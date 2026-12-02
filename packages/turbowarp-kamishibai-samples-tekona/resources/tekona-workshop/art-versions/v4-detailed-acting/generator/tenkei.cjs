@@ -12,6 +12,7 @@
 //   nio-1〜3    にほ鳥（カイツブリ）：浮かぶ／潜る／水の輪だけ（100x70）
 //   kari-1・2   雁の列：羽を上げる／下げる（160x90）
 // 実行：node generator/tenkei.cjs 出力先フォルダ
+// Run with --yoake-panorama to render the three scrolling costumes into assets/ambient.
 const fs = require('fs');
 const path = require('path');
 const {reeds, grove, fuseya, grebe, tamamo, rnd0, pineRow, marukibune, grass, ripples, soften, HORIZON} = require('./backdrops.cjs');
@@ -56,41 +57,53 @@ const bentReeds = (x0, x1, base, color, seed, h, lean) => {
 const birdV = (x, y, s, c, w = 2) => `<g data-ambient="birds"><path d="M${x - 6 * s} ${y} q${3 * s} ${-4 * s} ${6 * s} 0 q${3 * s} ${-4 * s} ${6 * s} 0" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/></g>`;
 
 // ---------- 夜明けの入江（国府台の上から見下ろす） ----------
-function yoake() {
-  let s = `<rect width="480" height="360" fill="${grad([[0, '#2f3d6e'], [.38, '#8c7aa6'], [.62, '#eeb09c'], [.78, '#fbe0b6'], [1, '#f6e8cc']])}"/>`;
+function yoakeLayers(panorama = false) {
+  const left = panorama ? -60 : 0;
+  const right = panorama ? 540 : 480;
+  const width = panorama ? 'x="-60" width="600"' : 'width="480"';
+  let s = `<rect ${width} height="360" fill="${grad([[0, '#2f3d6e'], [.38, '#8c7aa6'], [.62, '#eeb09c'], [.78, '#fbe0b6'], [1, '#f6e8cc']])}"/>`;
   s += glow(392, 150, 170, '#fff1c4', .75);
   // 朝焼けの細い雲
   s += `<path d="M40 62 q50 -10 120 -2 M80 78 q40 -6 92 0 M282 52 q60 -10 136 -2 M318 70 q40 -6 96 0" stroke="#f4b6a6" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>`;
   // 遠くの海
-  s += `<rect y="146" width="480" height="16" fill="${grad([[0, '#d8c4cc'], [1, '#c4bccf']])}"/>`;
+  s += `<rect y="146" ${width} height="16" fill="${grad([[0, '#d8c4cc'], [1, '#c4bccf']])}"/>`;
   s += ripples([[352, 152, 60], [404, 157, 40], [300, 156, 30]], '#fff4d6', .8);
   // 市川砂州：横に長くのびる砂の帯と松（もやで淡く）
-  s += `<path d="M120 166 Q260 156 480 158 V170 Q300 168 120 172 Z" fill="${grad([[0, '#b8a6a8'], [1, '#a89aa2']])}"/>`;
-  s += pineRow([150, 172, 196, 222, 250, 280, 308, 338, 366, 396, 424, 452, 474], 164, .32, ['#7e7488', '#8e849a'], 51);
+  s += `<path d="M120 166 Q260 156 ${right} 158 V170 Q300 168 120 172 Z" fill="${grad([[0, '#b8a6a8'], [1, '#a89aa2']])}"/>`;
+  const pines = [150, 172, 196, 222, 250, 280, 308, 338, 366, 396, 424, 452, 474];
+  if (panorama) pines.push(500, 525);
+  s += pineRow(pines, 164, .32, ['#7e7488', '#8e849a'], 51);
+  const far = s;
   // 真間の入江：砂州の内側の静かな水面
-  s += `<path d="M0 176 Q240 168 480 170 V360 H0 Z" fill="${grad([[0, '#e6d0d0'], [.45, '#c6c4d6'], [1, '#98aec6']])}"/>`;
+  s = `<path d="M${left} 176 Q240 168 ${right} 170 V360 H${left} Z" fill="${grad([[0, '#e6d0d0'], [.45, '#c6c4d6'], [1, '#98aec6']])}"/>`;
   s += ripples([[360, 186, 70], [372, 198, 50], [384, 210, 30], [150, 214, 40], [250, 236, 50], [330, 262, 40]], '#fff4d6', .7);
   // 入江の葦原の島
   s += `<path d="M206 252 q40 -10 84 0 q-40 8 -84 0 z M332 222 q30 -8 64 0 q-30 6 -64 0 z" fill="#8a9a88" opacity=".8"/>`;
-  s += reeds(212, 286, 252, '#7a8c78', 23, 16) + reeds(336, 394, 222, '#7e9080', 29, 12);
+  if (!panorama) s += reeds(212, 286, 252, '#7a8c78', 23, 16) + reeds(336, 394, 222, '#7e9080', 29, 12);
   // 入江の岸の低い里：伏屋と立ちのぼる煙
-  s += `<path d="M0 206 Q90 200 170 214 Q210 222 214 236 Q140 246 0 244 Z" fill="${grad([[0, '#a8a08a'], [1, '#8c8a78']])}"/>`;
+  s += `<path d="M${left} 206 Q90 200 170 214 Q210 222 214 236 Q140 246 ${left} 244 Z" fill="${grad([[0, '#a8a08a'], [1, '#8c8a78']])}"/>`;
   s += fuseya(62, 226, 24, '#8a7c6a', '#6e6254', '#4a4038') + fuseya(98, 230, 20, '#8e806c', '#6e6254', '#4a4038') + fuseya(134, 228, 22, '#8a7c6a', '#6e6254', '#4a4038');
   for (const [x, y] of [[62, 207], [134, 210]]) s += `<path d="M${x} ${y} q-4 -8 2 -14 q6 -7 0 -14" stroke="#f6ecec" stroke-width="2.2" fill="none" opacity=".7" stroke-linecap="round"/>`;
   // 朝もや：入江の上に、横に長い白い帯を重ねる
   for (const [y, x, w, a] of [[182, -20, 300, .45], [204, 160, 340, .4], [232, -40, 260, .35], [272, 200, 300, .3], [196, 300, 200, .35]])
     s += `<ellipse cx="${x + w / 2}" cy="${y}" rx="${w / 2}" ry="7" fill="#ffffff" opacity="${a}"/>`;
+  const middle = s;
   // 手前：見下ろしている国府台の縁と雑木林（左下から画面をふちどる）
-  s += `<path d="M0 262 Q70 256 132 280 Q186 302 214 360 H0 Z" fill="${grad([[0, '#4c6650'], [1, '#2c4034']])}"/>`;
-  s += grove(-6, 150, 268, '#3e5a46', '#466450', 17);
-  s += `<path d="M300 360 Q360 318 480 300 V360 Z" fill="${grad([[0, '#486250'], [1, '#2c4034']])}"/>`;
-  s += grove(372, 486, 312, '#3a5442', '#44604c', 19);
+  s = `<path d="M${left} 262 Q70 256 132 280 Q186 302 214 360 H${left} Z" fill="${grad([[0, '#4c6650'], [1, '#2c4034']])}"/>`;
+  s += grove(left - 6, 150, 268, '#3e5a46', '#466450', 17);
+  s += `<path d="M300 360 Q360 318 ${right} 300 V360 Z" fill="${grad([[0, '#486250'], [1, '#2c4034']])}"/>`;
+  s += grove(372, right + 6, 312, '#3a5442', '#44604c', 19);
   // 左上からかかる木の枝
-  s += `<path d="M-4 30 Q40 40 70 70 Q86 86 104 92" stroke="#2c3a32" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 52 q10 -12 26 -10" stroke="#2c3a32" stroke-width="3" fill="none"/>`;
+  const branch = panorama ? '-60 10 Q-30 24 -4 30' : '-4 30';
+  s += `<path d="M${branch} Q40 40 70 70 Q86 86 104 92" stroke="#2c3a32" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 52 q10 -12 26 -10" stroke="#2c3a32" stroke-width="3" fill="none"/>`;
   for (const [x, y, r] of [[0, 20, 26], [30, 30, 20], [58, 54, 16], [84, 78, 14], [104, 90, 11], [62, 40, 12], [16, 50, 16]]) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${r > 15 ? '#30443a' : '#3a5044'}"/>`;
   // ねぐらから飛び立つ水鳥
-  s += birdV(250, 110, 1.3, '#4a4466', 2.2) + birdV(274, 98, 1.1, '#4a4466', 2) + birdV(232, 96, 1, '#4a4466', 2);
-  return s;
+  const birds = birdV(250, 110, 1.3, '#4a4466', 2.2) + birdV(274, 98, 1.1, '#4a4466', 2) + birdV(232, 96, 1, '#4a4466', 2);
+  return {far, middle, near: s, birds};
+}
+
+function yoake() {
+  return Object.values(yoakeLayers()).join('');
 }
 
 // ---------- 真間の井の寄り ----------
@@ -100,37 +113,63 @@ function idoMizu() {
   // 井戸のまわりの、踏みならされて濡れた土
   s += `<ellipse cx="240" cy="200" rx="230" ry="150" fill="#b89a68" opacity=".55"/>`;
   s += `<ellipse cx="300" cy="300" rx="70" ry="16" fill="#9a8058" opacity=".5"/>`;
-  // 井戸の内側（土の壁）と水面
-  const inner = 'M146 118 L334 118 L362 258 L118 258 Z';
-  s += `<path d="${inner}" fill="${grad([[0, '#4a3420'], [1, '#2a1c10']])}"/>`;
-  s += `<path d="M156 150 L324 150 L344 246 L136 246 Z" fill="${grad([[0, '#8ec8e6'], [.6, '#5fa2c8'], [1, '#3f7fa8']])}"/>`;
-  // 水面に映る空と雲
-  s += `<path d="M176 168 q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z" fill="#ffffff" opacity=".7"/>`;
-  s += `<path d="M268 206 q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#ffffff" opacity=".55"/>`;
-  // つるべが水に触れたところの、水の輪
-  for (const [rx, ry, a] of [[14, 4, .9], [30, 8, .6], [48, 13, .4]]) s += `<ellipse cx="252" cy="214" rx="${rx}" ry="${ry}" fill="none" stroke="#e8f6ff" stroke-width="1.8" opacity="${a}"/>`;
-  // なわで下ろした曲物のつるべ
-  s += `<path d="M252 0 L252 190" stroke="#a8885a" stroke-width="3"/><path d="M252 0 L252 190" stroke="#6e5434" stroke-width="1" stroke-dasharray="3 3"/>`;
-  s += `<path d="M236 190 q16 -10 32 0" stroke="#8a6a40" stroke-width="2" fill="none"/>`;
-  s += `<path d="M234 192 L236 212 Q252 218 268 212 L270 192 Z" fill="${grad([[0, '#d8b47a'], [1, '#b08a52']], 1, 0)}"/>`;
-  s += `<ellipse cx="252" cy="192" rx="18" ry="5" fill="#8a6a3e"/><ellipse cx="252" cy="192" rx="15" ry="3.6" fill="#6aa8cc"/>`;
-  s += `<path d="M235 200 Q252 205 269 200" stroke="#8a6a3e" stroke-width="2" fill="none"/>`;
-  // 井の字に組んだ木の枠（丸太を2段。角で交差して、丸太の端が外へ出る）
-  const log = (x1, y1, x2, y2, w, c1, c2) => {
-    const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a) * w / 2, ny = Math.cos(a) * w / 2;
-    return `<path d="M${f1(x1 + nx)} ${f1(y1 + ny)} L${f1(x2 + nx)} ${f1(y2 + ny)} L${f1(x2 - nx)} ${f1(y2 - ny)} L${f1(x1 - nx)} ${f1(y1 - ny)} Z" fill="${grad([[0, c1], [1, c2]])}"/>` +
-      `<path d="M${f1(x1 + nx * .4)} ${f1(y1 + ny * .4 - 1)} L${f1(x2 + nx * .4)} ${f1(y2 + ny * .4 - 1)}" stroke="#c8965c" stroke-width="1.4" opacity=".7"/>` +
-      `<ellipse cx="${f1(x1)}" cy="${f1(y1)}" rx="${f1(w * .32)}" ry="${f1(w / 2)}" fill="#c89a62"/><ellipse cx="${f1(x1)}" cy="${f1(y1)}" rx="${f1(w * .16)}" ry="${f1(w / 4)}" fill="none" stroke="#9a6a3a" stroke-width="1"/>` +
-      `<ellipse cx="${f1(x2)}" cy="${f1(y2)}" rx="${f1(w * .32)}" ry="${f1(w / 2)}" fill="#c89a62"/><ellipse cx="${f1(x2)}" cy="${f1(y2)}" rx="${f1(w * .16)}" ry="${f1(w / 4)}" fill="none" stroke="#9a6a3a" stroke-width="1"/>`;
+  // Project the opening, water surface and both courses of timber from the same viewpoint.
+  const point = (x, y, height) => `${f1(238 + x - .3 * y)},${f1(176 + .67 * y + .11 * x - height)}`;
+  const plane = (left, far, right, near, height) =>
+    [point(left, far, height), point(right, far, height), point(right, near, height), point(left, near, height)].join(' ');
+  const opening = plane(-82, -78, 82, 76, 17);
+  defs.push(`<clipPath id="well-opening"><polygon points="${opening}"/></clipPath>`);
+  s += `<polygon points="${plane(-114, -103, 125, 114, -2)}" fill="#9b8154" opacity=".34"/>`;
+  s += `<polygon points="${opening}" fill="${grad([[0, '#4b392d'], [1, '#2f241d']])}"/>`;
+  s += `<g clip-path="url(#well-opening)"><polygon points="${plane(-79, -75, 79, 75, -19)}" fill="${grad([[0, '#8ec8e6'], [.6, '#5fa2c8'], [1, '#3f7fa8']])}"/>`;
+  s += `<path d="M158 149 q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z M269 172 q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#fff" opacity=".52"/>`;
+  for (const [rx, ry, a] of [[14, 4, .9], [28, 7, .6], [43, 11, .4]]) s += `<ellipse cx="253" cy="190" rx="${rx}" ry="${ry}" fill="none" stroke="#e8f6ff" stroke-width="1.6" opacity="${a}"/>`;
+  s += `<path d="M235 169 L237 189 Q253 195 269 188 L271 169 Z" fill="${grad([[0, '#d8b47a'], [1, '#b08a52']], 1, 0)}"/>`;
+  s += `<ellipse cx="253" cy="169" rx="18" ry="5" fill="#8a6a3e"/><ellipse cx="253" cy="169" rx="14" ry="3.1" fill="#6aa8cc"/><path d="M236 179 Q253 184 270 178" stroke="#8a6a3e" stroke-width="2" fill="none"/>`;
+  s += `<path d="M237 168 Q253 141 269 167" stroke="#765535" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`;
+  const timber = (left, far, right, near, base) => {
+    const top = base + 16;
+    const across = right - left > near - far;
+    const front = [point(left, near, top), point(right, near, top), point(right, near, base), point(left, near, base)].join(' ');
+    const side = [point(right, far, top), point(right, near, top), point(right, near, base), point(right, far, base)].join(' ');
+    const grain = [5, 12, 18].map(offset => across
+      ? `M${point(left + 5, far + offset, top)} L${point(right - 6, far + offset + 1, top)}`
+      : `M${point(left + offset, far + 5, top)} L${point(left + offset + 1, near - 6, top)}`).join(' ');
+    return `<polygon points="${front}" fill="${across ? '#80512f' : '#a67244'}"/><polygon points="${side}" fill="${across ? '#8e5d37' : '#694630'}"/>` +
+      `<polygon points="${plane(left, far, right, near, top)}" fill="${grad([[0, '#bb8c58'], [1, '#9a673c']])}" stroke="#8e603a" stroke-width="1" stroke-linejoin="round"/>` +
+      `<path d="${grain}" fill="none" stroke="#d9ae77" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>`;
   };
-  // 奥の段（左右の丸太）→ 奥・手前の丸太 の順に重ねる
-  s += log(140, 92, 112, 286, 22, '#8a5a30', '#6a4020') + log(340, 92, 368, 286, 22, '#8a5a30', '#6a4020');
-  s += log(112, 112, 368, 112, 22, '#9a6a3a', '#7a4c26');
-  s += log(92, 266, 388, 266, 30, '#a0703e', '#7a4c26');
+  s += timber(-105, -113, -82, 113, 0) + timber(82, -113, 105, 113, 0);
+  s += timber(-127, -99, 127, -77, 16) + timber(-127, 76, 127, 98, 16);
+  // The rope is hitched around the rear beam and drops to a knot on the bucket handle.
+  const wrap = x => `M${point(x, -99, 32)} L${point(x, -79, 32)} Q${point(x, -77, 32)} ${point(x, -77, 29)} L${point(x, -77, 19)}`;
+  const rope = `${wrap(-15)} ${wrap(-9)} L253 155`;
+  s += `<path d="${rope}" fill="none" stroke="#694b31" stroke-width="3.5" stroke-linecap="round"/>`;
+  s += `<path d="${rope}" fill="none" stroke="#c5a77a" stroke-width="1.4" stroke-dasharray="2.5 2" stroke-linecap="round"/>`;
+  s += `<ellipse cx="253" cy="155" rx="3.1" ry="2.3" fill="#9b754b" stroke="#694b31" stroke-width="1"/>`;
   // 左下：水を待つ土師器の甕、右下：手前に置いたかご
   s += `<path d="M44 300 q-14 18 -4 34 q16 12 32 0 q10 -16 -4 -34 z" fill="#b5703c"/><ellipse cx="56" cy="300" rx="12" ry="4" fill="#7a4a24"/><path d="M40 314 q16 4 32 0" stroke="#9a5a2c" stroke-width="1.6" fill="none"/>`;
-  s += `<path d="M412 316 Q413 334 420 337 L446 337 Q453 334 454 316 Z" fill="#c9a865"/><path d="M410 316 Q433 319 456 316" stroke="#8a6a32" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  for (const yy of [322, 328, 333]) s += `<path d="M412 ${yy} Q433 ${yy + 2} 454 ${yy}" stroke="#9a7a3e" stroke-width="1.1" fill="none"/>`;
+  // Project the basket's circular opening and base in the well's ground plane.
+  const basketPoint = (x, y, height) => point(251 + x, 199 + y, height);
+  const basketArc = (radius, height, depth = 1, direction = 1) => {
+    const x = radius * direction, y = radius * depth, curve = .5523;
+    return `C${basketPoint(-x, y * curve, height)} ${basketPoint(-x * curve, y, height)} ${basketPoint(0, y, height)} C${basketPoint(x * curve, y, height)} ${basketPoint(x, y * curve, height)} ${basketPoint(x, 0, height)}`;
+  };
+  const basketFront = (radius, height) => `M${basketPoint(-radius, 0, height)} ${basketArc(radius, height)}`;
+  const basketRing = (radius, height) => `${basketFront(radius, height)} ${basketArc(radius, height, -1, -1)} Z`;
+  const basketTop = 21, basketBase = 15, basketHeight = 18;
+  s += `<path d="${basketRing(18, -1)}" fill="#8f7446" opacity=".32"/>`;
+  s += `<path d="${basketFront(basketTop, basketHeight)} L${basketPoint(basketBase, 0, 0)} ${basketArc(basketBase, 0, 1, -1)} Z" fill="${grad([[0, '#d5b574'], [1, '#a58048']])}"/>`;
+  for (const height of [4, 8, 12, 16]) {
+    const radius = basketBase + (basketTop - basketBase) * height / basketHeight;
+    s += `<path d="${basketFront(radius, height)}" stroke="#94703f" stroke-width="1" fill="none" opacity=".7"/>`;
+  }
+  for (const angle of [.18, .34, .5, .66, .82].map(turn => turn * Math.PI)) {
+    const x = Math.cos(angle), y = Math.sin(angle);
+    s += `<path d="M${basketPoint(basketTop * x, basketTop * y, basketHeight)} L${basketPoint(basketBase * x, basketBase * y, 0)}" stroke="#e7c78c" stroke-width="1" opacity=".65"/>`;
+  }
+  s += `<path d="${basketRing(basketTop, basketHeight)}" fill="${grad([[0, '#6e5331'], [1, '#a48652']])}" stroke="#aa864d" stroke-width="2.4"/>`;
+  s += `<path d="${basketFront(basketTop, basketHeight)}" fill="none" stroke="#e2bf7d" stroke-width="1.9" stroke-linecap="round"/>`;
   // 葉の影
   s += `<path d="M380 0 q40 30 100 20 V0 Z M0 0 q30 26 80 10 q-20 -6 -30 -10 Z" fill="#5a6a3a" opacity=".25"/>`;
   return soften(s, .18);
@@ -365,11 +404,18 @@ const kari = (up) => {
 const out = process.argv[2];
 const write = (name, w, h, body, vb = `0 0 ${w} ${h}`) =>
   fs.writeFileSync(path.join(out, `${name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}"><title>${name}</title>${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${body}</svg>\n`);
-const backdrops = {yoake, 'ido-mizu': idoMizu, yugure, haru, natsu, aki, arashi};
-for (const [n, f] of Object.entries(backdrops)) { defs = []; gid = 0; write(n, 480, 360, f()); }
-defs = [];
-write('kemuri-1', 120, 160, kemuri(0)); write('kemuri-2', 120, 160, kemuri(1));
-for (const k of [1, 2, 3]) write(`nio-${k}`, 100, 70, nio(k));
-write('kari-1', 160, 90, kari(true)); write('kari-2', 160, 90, kari(false));
-for (let phase = 0; phase < 16; phase++) { defs = []; gid = 0; write(`storm-${String(phase + 1).padStart(2, '0')}`, 480, 360, arashi(phase, true)); }
-console.log(`${Object.keys(backdrops).length + 23} files`);
+if (process.argv[3] === '--yoake-panorama') {
+  const {far, middle, near} = yoakeLayers(true);
+  for (const [depth, body] of Object.entries({far, middle, near})) {
+    write(`yoake-${depth}`, 600, 360, `<g transform="translate(60 0)">${body}</g>`);
+  }
+} else {
+  const backdrops = {yoake, 'ido-mizu': idoMizu, yugure, haru, natsu, aki, arashi};
+  for (const [n, f] of Object.entries(backdrops)) { defs = []; gid = 0; write(n, 480, 360, f()); }
+  defs = [];
+  write('kemuri-1', 120, 160, kemuri(0)); write('kemuri-2', 120, 160, kemuri(1));
+  for (const k of [1, 2, 3]) write(`nio-${k}`, 100, 70, nio(k));
+  write('kari-1', 160, 90, kari(true)); write('kari-2', 160, 90, kari(false));
+  for (let phase = 0; phase < 16; phase++) { defs = []; gid = 0; write(`storm-${String(phase + 1).padStart(2, '0')}`, 480, 360, arashi(phase, true)); }
+  console.log(`${Object.keys(backdrops).length + 23} files`);
+}

@@ -13,15 +13,14 @@
 # 参加者がつくった求婚者の場面を席番号ごとに1つずつ加えて完成させます。
 # 追加する場所と雛形は「★参加者」の箇所に示します。
 kamishibai: "4.0"
-# 台本定数：入江の漁師から防人に出る若者までの5人は、ワークショップで参加者が呼び戻す求婚者です。
-# true にすると、その人の場面の取り込み（SB3生成時に分割した共通の文書の invalidate）、場面の中の
-# kime・rejected のポーズ認識、継橋の場面の1行がまとめてオンになります。実モデルのURLを入れてから true にします。
+# The Sakimori scene plays by default. Enable its pose checks only after registering a trained model.
 constants:
   useRyoshi: false
   useUtabito: false
   useHataori: false
   useGunji: false
-  useSakimori: false
+  useSakimori: true
+  useSakimoriPose: false
 controls:
   keymaps:
     production:
@@ -92,6 +91,9 @@ assets:
   ryo-birds: costume:AmbientBirds
   TitleCardWind: backdrop
   yoake-birds: costume:AmbientBirds
+  yoake-far: costume:DawnFar
+  yoake-middle: costume:DawnMiddle
+  yoake-near: costume:DawnNear
   yugure-birds: costume:AmbientBirds
   storm-01: costume:Storm
   storm-02: costume:Storm
@@ -362,6 +364,8 @@ assets:
   # ナレーション用の透明な下地
   TextPlaceholder: costume:Narration
   TitleHeadingPlaceholder: costume:TitleHeading
+  FadeBlack: costume:FadeCurtain
+  FadeBlackBackdrop: backdrop
   # 音
   Goal Cheer: sound
   Crowd Gasp: sound
@@ -443,6 +447,10 @@ actors:
   Reeds1: WindBlank
   AmbientBirds: hama-birds
   Storm: storm-01
+  DawnFar: yoake-far
+  DawnMiddle: yoake-middle
+  DawnNear: yoake-near
+  FadeCurtain: FadeBlack
 cover:
   backdrop: TitleCard
 bubbleStyles:
@@ -486,7 +494,6 @@ scenes:
   # アバンタイトル：再生直後、夕暮れの入江を背景に、水辺からコウノトリが飛び立ち、旋回しながら奥へ遠ざかる
   avant:
     - broadcastMessageAndWait: tekonaNatureStart
-    - transition: {effect: fadeOut, seconds: 0.5}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -513,7 +520,6 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: AvantDusk
-    - transition: {effect: fadeUp, seconds: 1}
     - Stork.show: {skin: stork-1, x: 120, y: -120, scale: 100}
     - wait: 1.6
     - Stork.setSkin: {skin: stork-2}
@@ -536,7 +542,6 @@ scenes:
     - wait: 0.9
     - Stork.hide: {}
     - wait: 0.4
-    - transition: {effect: fadeOut, seconds: 1}
 
   opening:
     - AmbientBirds.animate:
@@ -606,7 +611,6 @@ scenes:
             seconds: 0.2
           - skin: title-card-reeds-16
             seconds: 0.2
-    - transition: {effect: fadeUp, seconds: 1}
     - TitleHeading.show: {skin: TitleHeadingPlaceholder, x: 0, y: 58, scale: 100}
     - TitleHeading.setText:
         text: 市川市国府台の伝承物語
@@ -616,14 +620,22 @@ scenes:
         text: 真間の手児奈
         style: title
     - wait: 4.5
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 100
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.6}
+    # Keep the screen black while the runtime hides actors at the scene boundary.
+    - stage: FadeBlackBackdrop
     - Narration.hide: {}
     - TitleHeading.hide: {}
 
   # 里の暮らし：夜明けの入江の大きな景色から、入江の沖の網漁、遠浅の浜の貝・海藻とり、水辺で甲羅干しをする亀、
   # 真間の井の井戸端を経て、夕げの煙で終わる「里の一日」
   kurashi:
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 0
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
     - TitleHeading.hide: {}
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -650,9 +662,11 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: Yoake
+    - DawnNear.show: {skin: yoake-near, x: 54, y: 0, scale: 100}
+    - DawnNear.setLayer: back
     - Reeds1.show:
         skin: yoake-reeds-01
-        x: 0
+        x: 27
         y: 0
         scale: 100
         direction: 90
@@ -697,6 +711,17 @@ scenes:
         y: -4
         scale: 100
     - AmbientBirds.setLayer: back
+    - DawnMiddle.show: {skin: yoake-middle, x: 27, y: 0, scale: 100}
+    - DawnMiddle.setLayer: back
+    - DawnFar.show: {skin: yoake-far, x: 10, y: 0, scale: 100}
+    - DawnFar.setLayer: back
+    - wait: 0.35
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.8}
+    - FadeCurtain.hide: {}
+    - DawnFar.animate: {to: {x: -10}, seconds: 7.5, easing: easeInOut, background: true}
+    - DawnMiddle.animate: {to: {x: -27}, seconds: 7.5, easing: easeInOut, background: true}
+    - DawnNear.animate: {to: {x: -54}, seconds: 7.5, easing: easeInOut, background: true}
+    - Reeds1.animate: {to: {x: -27}, seconds: 7.5, easing: easeInOut, background: true}
     - AmbientBirds.animate:
         to:
           x: 18
@@ -713,7 +738,6 @@ scenes:
         repeat: 20
         alternate: true
         background: true
-    - transition: {effect: fadeUp, seconds: 1.5}
     - wait: 1
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
@@ -732,7 +756,6 @@ scenes:
         style: narration
     - wait: 3
     - Narration.hide: {}
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -759,6 +782,9 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: Ryo
+    - DawnNear.hide: {}
+    - DawnMiddle.hide: {}
+    - DawnFar.hide: {}
     - AmbientBirds.show:
         skin: ryo-birds
         x: -18
@@ -781,7 +807,6 @@ scenes:
         repeat: 20
         alternate: true
         background: true
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -790,7 +815,6 @@ scenes:
         style: narration
     - wait: 3.5
     - Narration.hide: {}
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -839,7 +863,6 @@ scenes:
         repeat: 20
         alternate: true
         background: true
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -848,7 +871,6 @@ scenes:
         style: narration
     - wait: 3.5
     - Narration.hide: {}
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -916,14 +938,12 @@ scenes:
             seconds: 0.2
           - skin: kame-reeds-16
             seconds: 0.2
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: 近隣には、豊かな自然が広がっていました
         style: narration
     - wait: 3
     - Narration.hide: {}
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -950,7 +970,6 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: IdoBata
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -960,7 +979,6 @@ scenes:
     - wait: 3.5
     - Narration.hide: {}
     # 夕げの煙：伏屋の煙出し（背景の座標 280,190）から煙を立ちのぼらせる
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -1050,7 +1068,6 @@ scenes:
         repeat: 20
         alternate: true
         background: true
-    - transition: {effect: fadeUp, seconds: 1}
     - Kemuri.show: {skin: kemuri-1, x: 40, y: -10, scale: 100}
     - Kemuri.loop:
         steps:
@@ -1071,7 +1088,6 @@ scenes:
 
   # 真間の井：井戸の寄り（空を映す清水とつるべ）から、真間の井の全景と手児奈へ
   well:
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -1098,7 +1114,6 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: IdoMizu
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -1107,7 +1122,6 @@ scenes:
         style: narration
     - wait: 3.5
     - Narration.hide: {}
-    - transition: {effect: fadeOut, seconds: 0.6}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -1175,7 +1189,6 @@ scenes:
             seconds: 0.2
           - skin: mama-well-reeds-16
             seconds: 0.2
-    - transition: {effect: fadeUp, seconds: 0.6}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
     - Narration.setText:
@@ -1204,7 +1217,6 @@ scenes:
   ryoshi:
     recognitionModel: RyoshiPose
     actions:
-      - transition: {effect: fadeOut, seconds: 1}
       - Tekona.hide: {}
       - AmbientBirds.animate:
           to:
@@ -1256,7 +1268,6 @@ scenes:
           alternate: true
           background: true
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-      - transition: {effect: fadeUp, seconds: 1}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText:
           text: |-
@@ -1301,7 +1312,6 @@ scenes:
 
   # 季節のカット：求婚者のあいだに春・夏・秋・冬を挟み、言葉なしで「何年も求婚が続いた」ことを見せる（考証メモ 6章）
   haru:
-    - transition: {effect: fadeOut, seconds: 1}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -1392,7 +1402,6 @@ scenes:
         repeat: 20
         alternate: true
         background: true
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -1401,7 +1410,6 @@ scenes:
         style: narration
     - wait: 3.5
     - Narration.hide: {}
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -1470,7 +1478,6 @@ scenes:
           - skin: mama-well-reeds-16
             seconds: 0.2
     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-    - transition: {effect: fadeUp, seconds: 1}
 
   # 用意済みの求婚者。どの求婚者も同じ流れ（登場 → kime で求婚 → 断られる → rejected でがっかり）です。
   sato:
@@ -1585,7 +1592,6 @@ scenes:
   utabito:
     recognitionModel: UtabitoPose
     actions:
-      - transition: {effect: fadeOut, seconds: 1}
       - Tekona.hide: {}
       - AmbientBirds.animate:
           to:
@@ -1677,7 +1683,6 @@ scenes:
           alternate: true
           background: true
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-      - transition: {effect: fadeUp, seconds: 1}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText:
           text: |-
@@ -1730,7 +1735,6 @@ scenes:
   hataori:
     recognitionModel: HataoriPose
     actions:
-      - transition: {effect: fadeOut, seconds: 1}
       - Tekona.hide: {}
       - AmbientBirds.animate:
           to:
@@ -1800,7 +1804,6 @@ scenes:
             - skin: mama-well-reeds-16
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-      - transition: {effect: fadeUp, seconds: 1}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText:
           text: |-
@@ -1845,7 +1848,6 @@ scenes:
 
   # 季節のカット（夏）：にほ鳥が入江の中ほどで潜っては浮かびながら、ゆっくり右へ進む
   natsu:
-    - transition: {effect: fadeOut, seconds: 1}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -1914,7 +1916,6 @@ scenes:
             seconds: 0.2
           - skin: natsu-reeds-16
             seconds: 0.2
-    - transition: {effect: fadeUp, seconds: 1}
     - Nio.show: {skin: nio-1, x: -30, y: -72, scale: 100}
     - Nio.loop:
         steps:
@@ -2057,7 +2058,6 @@ scenes:
 
   # 国府の工事場：国府の役人の求婚の前に、手児奈のうわさが国府にも届いていたことを見せる
   kokuga:
-    - transition: {effect: fadeOut, seconds: 1}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -2085,7 +2085,6 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: Kokuga
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -2100,7 +2099,6 @@ scenes:
         style: narration
     - wait: 3.5
     - Narration.hide: {}
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -2169,7 +2167,6 @@ scenes:
           - skin: mama-well-reeds-16
             seconds: 0.2
     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-    - transition: {effect: fadeUp, seconds: 1}
 
   kokufu:
     recognitionModel: KokufuPose
@@ -2280,7 +2277,6 @@ scenes:
 
   # 季節のカット（秋）：雁の列が空を左から右へ渡る。字幕は空をあけて画面の下に出す
   aki:
-    - transition: {effect: fadeOut, seconds: 1}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -2349,7 +2345,6 @@ scenes:
             seconds: 0.2
           - skin: aki-reeds-16
             seconds: 0.2
-    - transition: {effect: fadeUp, seconds: 1}
     - Kari.show: {skin: kari-1, x: -260, y: 70, scale: 90}
     - Kari.loop:
         steps:
@@ -2371,7 +2366,6 @@ scenes:
   # 都からの旅：都の貴族の求婚の前に、従者に馬を引かせて入江の板橋をわたり、真間へやって来るところを見せる
   # （継橋は物語の終わりに男たちがかけるので、ここでは「継橋」と呼ばない）
   uma:
-    - transition: {effect: fadeOut, seconds: 1}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -2440,7 +2434,6 @@ scenes:
             seconds: 0.2
           - skin: uma-reeds-16
             seconds: 0.2
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -2455,7 +2448,6 @@ scenes:
         style: narration
     - wait: 4
     - Narration.hide: {}
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -2524,7 +2516,6 @@ scenes:
           - skin: mama-well-reeds-16
             seconds: 0.2
     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-    - transition: {effect: fadeUp, seconds: 1}
 
   miyako:
     recognitionModel: MiyakoPose
@@ -2639,7 +2630,6 @@ scenes:
   sakimori:
     recognitionModel: SakimoriPose
     actions:
-      - transition: {effect: fadeOut, seconds: 1}
       - Tekona.hide: {}
       - AmbientBirds.animate:
           to:
@@ -2707,7 +2697,6 @@ scenes:
               seconds: 0.25
             - skin: departure-16
               seconds: 0.25
-      - transition: {effect: fadeUp, seconds: 1}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText:
           text: |-
@@ -2736,7 +2725,6 @@ scenes:
           style: narration
       - wait: 4.5
       - Narration.hide: {}
-      - transition: {effect: fadeOut, seconds: 1}
       - AmbientBirds.animate:
           to:
             x: 0
@@ -2806,7 +2794,6 @@ scenes:
             - skin: mama-well-dusk-reeds-16
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-      - transition: {effect: fadeUp, seconds: 1}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText:
           text: |-
@@ -2820,7 +2807,7 @@ scenes:
       - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
       - Sakimori.think: {text: 足を広げて、手児奈のほうの手を胸に。弓矢は下げたまま！, seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useSakimori}
+          condition: {constant: useSakimoriPose}
           then:
             - Sakimori.pose:
                 steps:
@@ -2837,7 +2824,7 @@ scenes:
       - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
       - Sakimori.think: {text: 弓の先を地につけ、まっすぐ立ったまま……。, seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useSakimori}
+          condition: {constant: useSakimoriPose}
           then:
             - Sakimori.pose:
                 steps:
@@ -2952,7 +2939,6 @@ scenes:
   # 争い（冬の嵐の夜）：「真間のおすひに波もとどろに」（巻14・3385）、「波の音の騒く」（巻9・1807）を下敷きに、
   # 波のとどろく夜の入江で争いの重さを見せ、手児奈を岸に立たせて伝承の結末を暗示する
   quarrel:
-    - transition: {effect: fadeOut, seconds: 1}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -3020,7 +3006,6 @@ scenes:
             seconds: 0.15
           - skin: storm-16
             seconds: 0.15
-    - transition: {effect: fadeUp, seconds: 1.5}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -3051,9 +3036,16 @@ scenes:
     - Tekona.think: {text: わたしの心はひとつ。からだもひとつ。, seconds: 3, styles: [Thought], waitFor: advance}
     - Tekona.think: {text: わたしのせいで、みんながあらそうなんて……。, seconds: 3, styles: [Thought], waitFor: advance}
     - Narration.hide: {}
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 100
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.5}
+    - stage: FadeBlackBackdrop
 
   inlet:
-    - transition: {effect: fadeOut, seconds: 1}
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 0
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -3144,7 +3136,8 @@ scenes:
         alternate: true
         background: true
     - Tekona.show: {skin: tekona-stand, x: 0, y: -75, scale: 60}
-    - transition: {effect: fadeUp, seconds: 1}
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.5}
+    - FadeCurtain.hide: {}
     - broadcastMessageAndWait: tekonaSoundscapeStart
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
@@ -3161,7 +3154,6 @@ scenes:
     - Tekona.say: {text: だれかひとりのものには、なりません。, seconds: 3, styles: [Dialogue], waitFor: advance}
 
   tsugihashi:
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -3230,7 +3222,6 @@ scenes:
           - skin: tsugihashi-reeds-16
             seconds: 0.2
     - Tekona.show: {skin: tekona-resolve, x: -150, y: -75, scale: 60}
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -3291,10 +3282,18 @@ scenes:
     - wait: 3.5
     - Tekona.setSkin: tekona-stand
     - wait: 1.5
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 100
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.7}
+    - stage: FadeBlackBackdrop
 
   # 後日談：やがて国府台の丘の上に下総国分寺が建てられる（天平13年の国分寺建立の詔のあと。考証メモ1.5）
   kokubunji:
-    - transition: {effect: fadeOut, seconds: 1}
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 0
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - Narration.hide: {}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -3322,7 +3321,8 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: Kokubunji
-    - transition: {effect: fadeUp, seconds: 1}
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.7}
+    - FadeCurtain.hide: {}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text:
@@ -3350,7 +3350,6 @@ scenes:
     - wait: 1.5
 
   afterword:
-    - transition: {effect: fadeOut, seconds: 1}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -3418,7 +3417,6 @@ scenes:
             seconds: 0.2
           - skin: title-card-reeds-16
             seconds: 0.2
-    - transition: {effect: fadeUp, seconds: 1}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 0, scale: 100}
     - Narration.setText:
         text: |-

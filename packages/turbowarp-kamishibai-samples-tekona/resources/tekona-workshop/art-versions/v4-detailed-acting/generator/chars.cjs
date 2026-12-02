@@ -455,9 +455,13 @@ function miyako(pose) {
   }
   // 言葉を失い、上体を引いて片手で口元を覆う。笏はもう片方の手にだらりと下げる
   const p = {...malePoses.rejected, pelvis: [132, 192], hipTilt: 2, chest: [140, 104], shoulderTilt: .04,
-    ankleL: [118, 334], ankleR: [158, 332], wristL: [134, 86], elbowL: 1, handL: 'open',
-    wristR: [164, 236], elbowR: -1, handR: 'grip', shaku: {at: [164, 234], angle: 172}, headDx: -2, headTilt: 4, liftL: 0};
+    ankleL: [118, 334], ankleR: [158, 332], wristL: [126, 94], elbowL: 1, handL: 'open',
+    wristR: [168, 210], elbowR: -1, handR: 'grip', headDx: -2, headTilt: 4, liftL: 0};
   const k = skeleton(MALE, p);
+  // Foreshorten the raised upper arm, keeping the elbow below its own shoulder.
+  k.armL.mid = [104, 145];
+  k.under = shaku(add(k.armR.end, [-2, 8]), 172);
+  k.underFirst = true;
   return officialFigure(k, MIYAKO, 'stunned') + gloom(add(k.head, [0, -32])) + sweat(r1(k.head[0] + 28), r1(k.head[1] - 10));
 }
 
@@ -660,16 +664,19 @@ function hataori(pose) {
   if (pose === 'kime') {
     // 布を広げる：両手を胸の前で左右へ開き、織った布をたらす
     const k = skeleton(MALE, {...malePoses.kime, chest: [118, 94],
-      wristL: [26, 120], elbowL: 1, handL: 'grip', wristR: [208, 116], elbowR: -1, handR: 'grip', headTilt: -3});
-    return satoFigure({...k, behind: nuno([26, 122], [208, 118], 46, 34)}, 'focus',
-      tasuki(k) + motion([[188, 300, 20], [182, 312, 13]]), HATAORI);
+      wristL: [30, 149], elbowL: -1, handL: 'grip', wristR: [207, 147], elbowR: 1, handR: 'grip', headTilt: -3});
+    const leftGrip = lerp(k.armL.mid, k.armL.end, 1.12);
+    const rightGrip = lerp(k.armR.mid, k.armR.end, 1.12);
+    return satoFigure({...k, behind: tasuki(k) + nuno(leftGrip, rightGrip, 30, 34)}, 'focus',
+      motion([[188, 300, 20], [182, 312, 13]]), HATAORI);
   }
   // 織った布を両手で胸に抱きしめ、背を丸めて静かにうつむく
-  const k = skeleton(MALE, {...malePoses.rejected, pelvis: [134, 204], hipTilt: 3, chest: [124, 116], shoulderTilt: .1,
-    ankleL: [110, 334], ankleR: [154, 334], wristL: [116, 150], elbowL: 1, handL: 'grip',
-    wristR: [138, 154], elbowR: -1, handR: 'grip', headDx: -8, headTilt: 26, liftL: 0});
-  return satoFigure({...k, behind: nunoDrop([127, 146], 34, 58)}, 'pained',
-    tasuki(k) + gloom(add(k.head, [0, -30])) + sweat(r1(k.head[0] + 26), r1(k.head[1] - 12)), HATAORI);
+  // The forearms reach forward around the cloth, so their projected length is shorter.
+  const k = skeleton({...MALE, ua: 54, fa: 37}, {...malePoses.rejected, pelvis: [134, 204], hipTilt: 3, chest: [124, 116], shoulderTilt: .1,
+    ankleL: [110, 334], ankleR: [154, 334], wristL: [112, 180], elbowL: 1, handL: 'grip',
+    wristR: [145, 182], elbowR: -1, handR: 'grip', headDx: -8, headTilt: 26, liftL: 0});
+  return satoFigure({...k, behind: tasuki(k) + nunoDrop([129, 174], 34, 49)}, 'pained',
+    gloom(add(k.head, [0, -30])) + sweat(r1(k.head[0] + 26), r1(k.head[1] - 12)), HATAORI);
 }
 
 // ---------------- 手児奈 ----------------
