@@ -90,9 +90,9 @@ function yoakeLayers(panorama = false) {
   const middle = s;
   // 手前：見下ろしている国府台の縁と雑木林（左下から画面をふちどる）
   s = `<path d="M${left} 262 Q70 256 132 280 Q186 302 214 360 H${left} Z" fill="${grad([[0, '#4c6650'], [1, '#2c4034']])}"/>`;
-  s += grove(left - 6, 150, 268, '#3e5a46', '#466450', 17);
+  s += grove(left - 6, 150, 268, '#3e5a46', '#466450', 17, {layered: false});
   s += `<path d="M300 360 Q360 318 ${right} 300 V360 Z" fill="${grad([[0, '#486250'], [1, '#2c4034']])}"/>`;
-  s += grove(372, right + 6, 312, '#3a5442', '#44604c', 19);
+  s += grove(372, right + 6, 312, '#3a5442', '#44604c', 19, {layered: false});
   // 左上からかかる木の枝
   const branch = panorama ? '-60 10 Q-30 24 -4 30' : '-4 30';
   s += `<path d="M${branch} Q40 40 70 70 Q86 86 104 92" stroke="#2c3a32" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 52 q10 -12 26 -10" stroke="#2c3a32" stroke-width="3" fill="none"/>`;
@@ -242,6 +242,11 @@ function idoMizu() {
   // 葉の影
   s += `<path d="M380 0 q40 30 100 20 V0 Z M0 0 q30 26 80 10 q-20 -6 -30 -10 Z" fill="#5a6a3a" opacity=".25"/>`;
   s += tekonaAtWell(point, roundProfile);
+  // Stagger the foreground reeds so the clump tapers toward the well.
+  s += reeds(-10, 58, 357, '#83915a', 29, 85, {ambient: false});
+  s += reeds(-6, 91, 369, '#596d44', 17, 73, {ambient: false});
+  s += `<path d="M19 370 C17 344 5 322 -10 313 C8 314 23 338 25 370 Z M43 370 C45 344 63 325 84 318 C67 329 56 345 49 370 Z M68 372 C73 353 87 342 105 340 C91 347 82 357 76 372 Z" fill="#6a7f4b"/>`;
+  s += `<path d="M29 366 C24 338 12 316 -4 305 C13 308 30 331 34 366 Z M55 371 C58 346 52 325 40 312 C55 321 63 344 61 371 Z" fill="#7e9055"/>`;
   return soften(s, .18);
 }
 
@@ -283,7 +288,7 @@ function haru() {
   s += pineRow([290, 312, 336, 360, 386, 412, 436, 460], H - 39, .3, ['#5f8a5e', '#78a272'], 61);
   // 国府台：若葉の雑木林と、花の咲く木
   s += `<path d="M0 ${H - 46} Q90 ${H - 56} 190 ${H - 48} Q240 ${H - 42} 270 ${H - 30} H0 Z" fill="${grad([[0, '#a8d48a'], [1, '#8cc070']])}"/>`;
-  s += grove(0, 250, H - 46, '#9cd07c', '#b4dc8e', 41).replace(/r="([\d.]+)"/g, (m, r) => `r="${(r * .55).toFixed(1)}"`);
+  s += grove(0, 250, H - 46, '#9cd07c', '#b4dc8e', 41, {scale: .55});
   for (const [x, y] of [[48, 146], [150, 142], [214, 150]]) {
     const rnd = rnd0(x * 3 + y);
     for (let i = 0; i < 9; i++) s += `<circle cx="${f1(x + (rnd() - .5) * 26)}" cy="${f1(y + (rnd() - .5) * 14)}" r="${f1(5 + rnd() * 4)}" fill="${rnd() > .5 ? '#f6d8de' : '#fbe8ec'}"/>`;
@@ -357,8 +362,8 @@ function aki() {
   s += pineRow([298, 322, 348, 374, 400, 426, 452, 474], H - 39, .3, ['#4f7650', '#6a8e62'], 89);
   // 国府台：色づいた雑木林
   s += `<path d="M0 ${H - 46} Q100 ${H - 56} 200 ${H - 48} Q250 ${H - 40} 280 ${H - 30} H0 Z" fill="${grad([[0, '#b8a060'], [1, '#9c8a50']])}"/>`;
-  s += grove(0, 262, H - 46, '#d08a3a', '#b8662e', 97).replace(/r="([\d.]+)"/g, (m, r) => `r="${(r * .55).toFixed(1)}"`);
-  s += grove(10, 250, H - 44, '#8a9a48', '#e0a848', 101).replace(/r="([\d.]+)"/g, (m, r) => `r="${(r * .4).toFixed(1)}"`);
+  s += grove(0, 262, H - 46, '#d08a3a', '#b8662e', 97, {scale: .55});
+  s += grove(10, 250, H - 44, '#8a9a48', '#e0a848', 101, {scale: .4});
   // 入江（右）
   s += `<path d="M280 ${H - 30} H480 V300 Q430 284 390 266 Q340 240 280 ${H - 30} Z" fill="${grad([[0, '#8cc4de'], [1, '#6aaed0']])}"/>`;
   s += ripples([[350, 196, 34], [420, 214, 40], [410, 250, 30]], '#ffffff', .55);
