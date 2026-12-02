@@ -113,20 +113,47 @@ function idoMizu() {
   // 井戸のまわりの、踏みならされて濡れた土
   s += `<ellipse cx="240" cy="200" rx="230" ry="150" fill="#b89a68" opacity=".55"/>`;
   s += `<ellipse cx="300" cy="300" rx="70" ry="16" fill="#9a8058" opacity=".5"/>`;
-  // Project the opening, water surface and both courses of timber from the same viewpoint.
+  // Project the timbers, water and round vessels from the same viewpoint.
   const point = (x, y, height) => `${f1(238 + x - .3 * y)},${f1(176 + .67 * y + .11 * x - height)}`;
   const plane = (left, far, right, near, height) =>
     [point(left, far, height), point(right, far, height), point(right, near, height), point(left, near, height)].join(' ');
+  const roundProfile = (x, y) => {
+    const at = (dx, dy, height) => point(x + dx, y + dy, height);
+    const arc = (radius, height, depth = 1, direction = 1) => {
+      const dx = radius * direction, dy = radius * depth, curve = .5523;
+      return `C${at(-dx, dy * curve, height)} ${at(-dx * curve, dy, height)} ${at(0, dy, height)} C${at(dx * curve, dy, height)} ${at(dx, dy * curve, height)} ${at(dx, 0, height)}`;
+    };
+    const front = (radius, height) => `M${at(-radius, 0, height)} ${arc(radius, height)}`;
+    const ring = (radius, height) => `${front(radius, height)} ${arc(radius, height, -1, -1)} Z`;
+    const wall = (topRadius, topHeight, baseRadius, baseHeight) =>
+      `${front(topRadius, topHeight)} L${at(baseRadius, 0, baseHeight)} ${arc(baseRadius, baseHeight, 1, -1)} Z`;
+    return { at, front, ring, wall };
+  };
   const opening = plane(-82, -78, 82, 76, 17);
+  const waterHeight = -19;
+  const waterSurface = plane(-79, -75, 79, 75, waterHeight);
   defs.push(`<clipPath id="well-opening"><polygon points="${opening}"/></clipPath>`);
+  defs.push(`<clipPath id="well-water"><polygon points="${waterSurface}"/></clipPath>`);
   s += `<polygon points="${plane(-114, -103, 125, 114, -2)}" fill="#9b8154" opacity=".34"/>`;
   s += `<polygon points="${opening}" fill="${grad([[0, '#4b392d'], [1, '#2f241d']])}"/>`;
-  s += `<g clip-path="url(#well-opening)"><polygon points="${plane(-79, -75, 79, 75, -19)}" fill="${grad([[0, '#8ec8e6'], [.6, '#5fa2c8'], [1, '#3f7fa8']])}"/>`;
-  s += `<path d="M158 149 q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z M269 172 q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#fff" opacity=".52"/>`;
-  for (const [rx, ry, a] of [[14, 4, .9], [28, 7, .6], [43, 11, .4]]) s += `<ellipse cx="253" cy="190" rx="${rx}" ry="${ry}" fill="none" stroke="#e8f6ff" stroke-width="1.6" opacity="${a}"/>`;
-  s += `<path d="M235 169 L237 189 Q253 195 269 188 L271 169 Z" fill="${grad([[0, '#d8b47a'], [1, '#b08a52']], 1, 0)}"/>`;
-  s += `<ellipse cx="253" cy="169" rx="18" ry="5" fill="#8a6a3e"/><ellipse cx="253" cy="169" rx="14" ry="3.1" fill="#6aa8cc"/><path d="M236 179 Q253 184 270 178" stroke="#8a6a3e" stroke-width="2" fill="none"/>`;
-  s += `<path d="M237 168 Q253 141 269 167" stroke="#765535" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`;
+  s += `<g clip-path="url(#well-opening)"><polygon points="${waterSurface}" fill="${grad([[0, '#8ec8e6'], [.6, '#5fa2c8'], [1, '#3f7fa8']])}"/>`;
+  s += `<path d="M158 149 q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z M269 172 q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#fff" opacity=".52" clip-path="url(#well-water)"/>`;
+  const bucket = roundProfile(20, -19);
+  const bucketRim = 18, bucketTop = 4, bucketWaterline = 15, handleTop = 29;
+  const bucketKnot = bucket.at(0, 0, handleTop);
+  s += `<path d="${bucket.wall(bucketWaterline, waterHeight, 14, -25)}" fill="#436b79" opacity=".36"/>`;
+  for (const [radius, opacity] of [[17, .8], [25, .46], [34, .3]]) {
+    s += `<path d="${bucket.ring(radius, waterHeight)}" fill="none" stroke="#e8f6ff" stroke-width="1.3" opacity="${opacity}"/>`;
+  }
+  s += `<path d="${bucket.wall(bucketRim, bucketTop, bucketWaterline, waterHeight)}" fill="${grad([[0, '#d8b47a'], [1, '#a57b45']], 1, 0)}"/>`;
+  for (const angle of [.26, .47, .69].map(turn => turn * Math.PI)) {
+    const x = Math.cos(angle), y = Math.sin(angle);
+    s += `<path d="M${bucket.at(bucketRim * x, bucketRim * y, bucketTop)} L${bucket.at(bucketWaterline * x, bucketWaterline * y, waterHeight)}" stroke="#8d683f" stroke-width="1" opacity=".7"/>`;
+  }
+  s += `<path d="${bucket.front(17, -5)} ${bucket.front(16, -15)}" fill="none" stroke="#85603b" stroke-width="2"/>`;
+  s += `<path d="${bucket.ring(bucketRim, bucketTop)}" fill="${grad([[0, '#674b34'], [.65, '#503b2a'], [1, '#8f714e']])}" stroke="#967248" stroke-width="2.5"/>`;
+  s += `<path d="${bucket.front(bucketRim, bucketTop)}" fill="none" stroke="#dfbb80" stroke-width="1.8"/>`;
+  s += `<path d="M${bucket.at(-17, 0, bucketTop)} C${bucket.at(-17, 0, 18)} ${bucket.at(-9, 0, handleTop)} ${bucketKnot} C${bucket.at(9, 0, handleTop)} ${bucket.at(17, 0, 18)} ${bucket.at(17, 0, bucketTop)}" fill="none" stroke="#765535" stroke-width="2.3" stroke-linecap="round"/></g>`;
   const timber = (left, far, right, near, base) => {
     const top = base + 16;
     const across = right - left > near - far;
@@ -139,37 +166,38 @@ function idoMizu() {
       `<polygon points="${plane(left, far, right, near, top)}" fill="${grad([[0, '#bb8c58'], [1, '#9a673c']])}" stroke="#8e603a" stroke-width="1" stroke-linejoin="round"/>` +
       `<path d="${grain}" fill="none" stroke="#d9ae77" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>`;
   };
+  const rearBeam = { far: -99, near: -77, base: 16 };
   s += timber(-105, -113, -82, 113, 0) + timber(82, -113, 105, 113, 0);
-  s += timber(-127, -99, 127, -77, 16) + timber(-127, 76, 127, 98, 16);
-  // The rope is hitched around the rear beam and drops to a knot on the bucket handle.
-  const wrap = x => `M${point(x, -99, 32)} L${point(x, -79, 32)} Q${point(x, -77, 32)} ${point(x, -77, 29)} L${point(x, -77, 19)}`;
-  const rope = `${wrap(-15)} ${wrap(-9)} L253 155`;
-  s += `<path d="${rope}" fill="none" stroke="#694b31" stroke-width="3.5" stroke-linecap="round"/>`;
-  s += `<path d="${rope}" fill="none" stroke="#c5a77a" stroke-width="1.4" stroke-dasharray="2.5 2" stroke-linecap="round"/>`;
-  s += `<ellipse cx="253" cy="155" rx="3.1" ry="2.3" fill="#9b754b" stroke="#694b31" stroke-width="1"/>`;
+  s += timber(-127, rearBeam.far, 127, rearBeam.near, rearBeam.base) + timber(-127, 76, 127, 98, 16);
+  // The turns wrap over the rear timber and under its inner face.
+  // The running end hangs slack between the hitch and the floating bucket.
+  const anchorX = -32;
+  const innerFace = (x, height) => point(x, rearBeam.near, height);
+  const beamTop = rearBeam.base + 16;
+  const wrap = x => `M${point(x, rearBeam.far, beamTop)} L${point(x, rearBeam.near - 2, beamTop)} Q${innerFace(x, beamTop)} ${innerFace(x, beamTop - 3)}`;
+  const hitch = innerFace(anchorX + 4, rearBeam.base + 4);
+  const wraps = `${wrap(anchorX)} L${innerFace(anchorX, rearBeam.base)} ${wrap(anchorX + 7)} Q${innerFace(anchorX + 7, 23)} ${hitch} Q${innerFace(anchorX + 1, 19)} ${innerFace(anchorX - 4, 22)}`;
+  const runningEnd = `M${hitch} L${innerFace(anchorX + 4, rearBeam.base)} C${point(anchorX + 9, -56, -16)} ${bucket.at(-16, -4, 1)} ${bucketKnot}`;
+  const rope = d => `<path d="${d}" fill="none" stroke="#5b402a" stroke-width="3.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c5a77a" stroke-width="1.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8e6c48" stroke-width="1" stroke-dasharray="1 3" stroke-linecap="round" opacity=".6"/>`;
+  s += rope(wraps) + rope(runningEnd);
+  s += `<path d="M${innerFace(anchorX + 6, 22)} Q${innerFace(anchorX + 1, 25)} ${innerFace(anchorX + 2, 19)} Q${innerFace(anchorX + 3, 17)} ${innerFace(anchorX + 6, 19)}" fill="none" stroke="#d3b78a" stroke-width="2" stroke-linecap="round"/>`;
+  s += `<g transform="translate(${bucketKnot}) rotate(-23)"><ellipse rx="3.1" ry="2.3" fill="#b8996b" stroke="#694b31"/><path d="M-1.4 -1.8 Q.3 -.2 -.1 1.9 M.6 -2 Q2.1 -.2 1.5 1.7" fill="none" stroke="#81603d" stroke-width=".8"/></g>`;
   // 左下：水を待つ土師器の甕、右下：手前に置いたかご
   s += `<path d="M44 300 q-14 18 -4 34 q16 12 32 0 q10 -16 -4 -34 z" fill="#b5703c"/><ellipse cx="56" cy="300" rx="12" ry="4" fill="#7a4a24"/><path d="M40 314 q16 4 32 0" stroke="#9a5a2c" stroke-width="1.6" fill="none"/>`;
-  // Project the basket's circular opening and base in the well's ground plane.
-  const basketPoint = (x, y, height) => point(251 + x, 199 + y, height);
-  const basketArc = (radius, height, depth = 1, direction = 1) => {
-    const x = radius * direction, y = radius * depth, curve = .5523;
-    return `C${basketPoint(-x, y * curve, height)} ${basketPoint(-x * curve, y, height)} ${basketPoint(0, y, height)} C${basketPoint(x * curve, y, height)} ${basketPoint(x, y * curve, height)} ${basketPoint(x, 0, height)}`;
-  };
-  const basketFront = (radius, height) => `M${basketPoint(-radius, 0, height)} ${basketArc(radius, height)}`;
-  const basketRing = (radius, height) => `${basketFront(radius, height)} ${basketArc(radius, height, -1, -1)} Z`;
+  const basket = roundProfile(251, 199);
   const basketTop = 21, basketBase = 15, basketHeight = 18;
-  s += `<path d="${basketRing(18, -1)}" fill="#8f7446" opacity=".32"/>`;
-  s += `<path d="${basketFront(basketTop, basketHeight)} L${basketPoint(basketBase, 0, 0)} ${basketArc(basketBase, 0, 1, -1)} Z" fill="${grad([[0, '#d5b574'], [1, '#a58048']])}"/>`;
+  s += `<path d="${basket.ring(18, -1)}" fill="#8f7446" opacity=".32"/>`;
+  s += `<path d="${basket.wall(basketTop, basketHeight, basketBase, 0)}" fill="${grad([[0, '#d5b574'], [1, '#a58048']])}"/>`;
   for (const height of [4, 8, 12, 16]) {
     const radius = basketBase + (basketTop - basketBase) * height / basketHeight;
-    s += `<path d="${basketFront(radius, height)}" stroke="#94703f" stroke-width="1" fill="none" opacity=".7"/>`;
+    s += `<path d="${basket.front(radius, height)}" stroke="#94703f" stroke-width="1" fill="none" opacity=".7"/>`;
   }
   for (const angle of [.18, .34, .5, .66, .82].map(turn => turn * Math.PI)) {
     const x = Math.cos(angle), y = Math.sin(angle);
-    s += `<path d="M${basketPoint(basketTop * x, basketTop * y, basketHeight)} L${basketPoint(basketBase * x, basketBase * y, 0)}" stroke="#e7c78c" stroke-width="1" opacity=".65"/>`;
+    s += `<path d="M${basket.at(basketTop * x, basketTop * y, basketHeight)} L${basket.at(basketBase * x, basketBase * y, 0)}" stroke="#e7c78c" stroke-width="1" opacity=".65"/>`;
   }
-  s += `<path d="${basketRing(basketTop, basketHeight)}" fill="${grad([[0, '#6e5331'], [1, '#a48652']])}" stroke="#aa864d" stroke-width="2.4"/>`;
-  s += `<path d="${basketFront(basketTop, basketHeight)}" fill="none" stroke="#e2bf7d" stroke-width="1.9" stroke-linecap="round"/>`;
+  s += `<path d="${basket.ring(basketTop, basketHeight)}" fill="${grad([[0, '#6e5331'], [1, '#a48652']])}" stroke="#aa864d" stroke-width="2.4"/>`;
+  s += `<path d="${basket.front(basketTop, basketHeight)}" fill="none" stroke="#e2bf7d" stroke-width="1.9" stroke-linecap="round"/>`;
   // 葉の影
   s += `<path d="M380 0 q40 30 100 20 V0 Z M0 0 q30 26 80 10 q-20 -6 -30 -10 Z" fill="#5a6a3a" opacity=".25"/>`;
   return soften(s, .18);
