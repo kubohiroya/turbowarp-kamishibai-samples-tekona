@@ -144,11 +144,15 @@ function idoMizu() {
   s += `<ellipse cx="266" cy="219" rx="230" ry="150" fill="#b89a68" opacity=".55"/>`;
   s += `<ellipse cx="300" cy="300" rx="70" ry="16" fill="#9a8058" opacity=".5"/>`;
   // Project the timbers, water and round vessels from the same viewpoint.
-  const point = (x, y, height) => `${f1(238 + x - .3 * y)},${f1(176 + .67 * y + .11 * x - height)}`;
+  const wellShiftX = 44, wellShiftY = 40;
+  const projection = (offsetX = 0, offsetY = 0) => (x, y, height) =>
+    `${f1(238 + x - .3 * y + offsetX)},${f1(176 + .67 * y + .11 * x - height + offsetY)}`;
+  const point = projection();
+  const wellPoint = projection(wellShiftX, wellShiftY);
   const plane = (left, far, right, near, height) =>
-    [point(left, far, height), point(right, far, height), point(right, near, height), point(left, near, height)].join(' ');
-  const roundProfile = (x, y) => {
-    const at = (dx, dy, height) => point(x + dx, y + dy, height);
+    [wellPoint(left, far, height), wellPoint(right, far, height), wellPoint(right, near, height), wellPoint(left, near, height)].join(' ');
+  const roundProfile = (x, y, project = point) => {
+    const at = (dx, dy, height) => project(x + dx, y + dy, height);
     const arc = (radius, height, depth = 1, direction = 1) => {
       const dx = radius * direction, dy = radius * depth, curve = .5523;
       return `C${at(-dx, dy * curve, height)} ${at(-dx * curve, dy, height)} ${at(0, dy, height)} C${at(dx * curve, dy, height)} ${at(dx, dy * curve, height)} ${at(dx, 0, height)}`;
@@ -157,19 +161,18 @@ function idoMizu() {
     const ring = (radius, height) => `${front(radius, height)} ${arc(radius, height, -1, -1)} Z`;
     const wall = (topRadius, topHeight, baseRadius, baseHeight) =>
       `${front(topRadius, topHeight)} L${at(baseRadius, 0, baseHeight)} ${arc(baseRadius, baseHeight, 1, -1)} Z`;
-    return { at, front, ring, wall };
+    return { at, arc, front, ring, wall };
   };
   const opening = plane(-82, -78, 82, 76, 17);
   const waterHeight = -19;
   const waterSurface = plane(-79, -75, 79, 75, waterHeight);
   defs.push(`<clipPath id="well-opening"><polygon points="${opening}"/></clipPath>`);
   defs.push(`<clipPath id="well-water"><polygon points="${waterSurface}"/></clipPath>`);
-  s += `<g transform="translate(44 40)">`;
   s += `<polygon points="${plane(-114, -103, 125, 114, -2)}" fill="#9b8154" opacity=".34"/>`;
   s += `<polygon points="${opening}" fill="${grad([[0, '#4b392d'], [1, '#2f241d']])}"/>`;
   s += `<g clip-path="url(#well-opening)"><polygon points="${waterSurface}" fill="${grad([[0, '#8ec8e6'], [.6, '#5fa2c8'], [1, '#3f7fa8']])}"/>`;
-  s += `<path d="M158 149 q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z M269 172 q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#fff" opacity=".52" clip-path="url(#well-water)"/>`;
-  const bucket = roundProfile(20, -19);
+  s += `<path d="M${158 + wellShiftX} ${149 + wellShiftY} q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z M${269 + wellShiftX} ${172 + wellShiftY} q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#fff" opacity=".52" clip-path="url(#well-water)"/>`;
+  const bucket = roundProfile(20, -19, wellPoint);
   const bucketRim = 18, bucketTop = 4, bucketWaterline = 15, handleTop = 29;
   const bucketKnot = bucket.at(0, 0, handleTop);
   s += `<path d="${bucket.wall(bucketWaterline, waterHeight, 14, -25)}" fill="#436b79" opacity=".36"/>`;
@@ -188,11 +191,11 @@ function idoMizu() {
   const timber = (left, far, right, near, base) => {
     const top = base + 16;
     const across = right - left > near - far;
-    const front = [point(left, near, top), point(right, near, top), point(right, near, base), point(left, near, base)].join(' ');
-    const side = [point(right, far, top), point(right, near, top), point(right, near, base), point(right, far, base)].join(' ');
+    const front = [wellPoint(left, near, top), wellPoint(right, near, top), wellPoint(right, near, base), wellPoint(left, near, base)].join(' ');
+    const side = [wellPoint(right, far, top), wellPoint(right, near, top), wellPoint(right, near, base), wellPoint(right, far, base)].join(' ');
     const grain = [5, 12, 18].map(offset => across
-      ? `M${point(left + 5, far + offset, top)} L${point(right - 6, far + offset + 1, top)}`
-      : `M${point(left + offset, far + 5, top)} L${point(left + offset + 1, near - 6, top)}`).join(' ');
+      ? `M${wellPoint(left + 5, far + offset, top)} L${wellPoint(right - 6, far + offset + 1, top)}`
+      : `M${wellPoint(left + offset, far + 5, top)} L${wellPoint(left + offset + 1, near - 6, top)}`).join(' ');
     return `<polygon points="${front}" fill="${across ? '#80512f' : '#a67244'}"/><polygon points="${side}" fill="${across ? '#8e5d37' : '#694630'}"/>` +
       `<polygon points="${plane(left, far, right, near, top)}" fill="${grad([[0, '#bb8c58'], [1, '#9a673c']])}" stroke="#8e603a" stroke-width="1" stroke-linejoin="round"/>` +
       `<path d="${grain}" fill="none" stroke="#d9ae77" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>`;
@@ -203,19 +206,16 @@ function idoMizu() {
   // The turns wrap over the rear timber and under its inner face.
   // The running end hangs slack between the hitch and the floating bucket.
   const anchorX = -32;
-  const innerFace = (x, height) => point(x, rearBeam.near, height);
+  const innerFace = (x, height) => wellPoint(x, rearBeam.near, height);
   const beamTop = rearBeam.base + 16;
-  const wrap = x => `M${point(x, rearBeam.far, beamTop)} L${point(x, rearBeam.near - 2, beamTop)} Q${innerFace(x, beamTop)} ${innerFace(x, beamTop - 3)}`;
+  const wrap = x => `M${wellPoint(x, rearBeam.far, beamTop)} L${wellPoint(x, rearBeam.near - 2, beamTop)} Q${innerFace(x, beamTop)} ${innerFace(x, beamTop - 3)}`;
   const hitch = innerFace(anchorX + 4, rearBeam.base + 4);
   const wraps = `${wrap(anchorX)} L${innerFace(anchorX, rearBeam.base)} ${wrap(anchorX + 7)} Q${innerFace(anchorX + 7, 23)} ${hitch} Q${innerFace(anchorX + 1, 19)} ${innerFace(anchorX - 4, 22)}`;
-  const runningEnd = `M${hitch} L${innerFace(anchorX + 4, rearBeam.base)} C${point(anchorX + 9, -56, -16)} ${bucket.at(-16, -4, 1)} ${bucketKnot}`;
+  const runningEnd = `M${hitch} L${innerFace(anchorX + 4, rearBeam.base)} C${wellPoint(anchorX + 9, -56, -16)} ${bucket.at(-16, -4, 1)} ${bucketKnot}`;
   const rope = d => `<path d="${d}" fill="none" stroke="#5b402a" stroke-width="3.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c5a77a" stroke-width="1.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8e6c48" stroke-width="1" stroke-dasharray="1 3" stroke-linecap="round" opacity=".6"/>`;
   s += rope(wraps) + rope(runningEnd);
   s += `<path d="M${innerFace(anchorX + 6, 22)} Q${innerFace(anchorX + 1, 25)} ${innerFace(anchorX + 2, 19)} Q${innerFace(anchorX + 3, 17)} ${innerFace(anchorX + 6, 19)}" fill="none" stroke="#d3b78a" stroke-width="2" stroke-linecap="round"/>`;
   s += `<g transform="translate(${bucketKnot}) rotate(-23)"><ellipse rx="3.1" ry="2.3" fill="#b8996b" stroke="#694b31"/><path d="M-1.4 -1.8 Q.3 -.2 -.1 1.9 M.6 -2 Q2.1 -.2 1.5 1.7" fill="none" stroke="#81603d" stroke-width=".8"/></g>`;
-  s += '</g>';
-  // 左下：水を待つ土師器の甕、右下：手前に置いたかご
-  s += `<path d="M44 300 q-14 18 -4 34 q16 12 32 0 q10 -16 -4 -34 z" fill="#b5703c"/><ellipse cx="56" cy="300" rx="12" ry="4" fill="#7a4a24"/><path d="M40 314 q16 4 32 0" stroke="#9a5a2c" stroke-width="1.6" fill="none"/>`;
   const basket = roundProfile(251, 199);
   const basketTop = 21, basketBase = 15, basketHeight = 18;
   s += `<path d="${basket.ring(18, -1)}" fill="#8f7446" opacity=".32"/>`;
@@ -230,6 +230,15 @@ function idoMizu() {
   }
   s += `<path d="${basket.ring(basketTop, basketHeight)}" fill="${grad([[0, '#6e5331'], [1, '#a48652']])}" stroke="#aa864d" stroke-width="2.4"/>`;
   s += `<path d="${basket.front(basketTop, basketHeight)}" fill="none" stroke="#e2bf7d" stroke-width="1.9" stroke-linecap="round"/>`;
+  // The foreground jar overlaps the basket, with its base crossing the frame edge.
+  const jar = roundProfile(226, 238);
+  const jarBody = `M${jar.at(-11, 0, 39)} C${jar.at(-11, 0, 32)} ${jar.at(-25, 0, 31)} ${jar.at(-25, 0, 20)} C${jar.at(-25, 0, 11)} ${jar.at(-20, 0, 4)} ${jar.at(-12, 0, 0)} ${jar.arc(12, 0)} C${jar.at(19, 0, 3)} ${jar.at(25, 0, 12)} ${jar.at(25, 0, 20)} C${jar.at(25, 0, 31)} ${jar.at(11, 0, 32)} ${jar.at(11, 0, 39)} Z`;
+  s += `<path d="${jar.ring(16, -1)}" fill="#8f7446" opacity=".25"/>`;
+  s += `<path d="${jarBody}" fill="${grad([[0, '#cf9055'], [.48, '#b5703c'], [1, '#8f502b']], 1, 0)}"/>`;
+  s += `<path d="${jar.front(23.5, 19)}" fill="none" stroke="#935228" stroke-width="1.3" opacity=".62"/>`;
+  s += `<path d="${jar.wall(13, 42, 11, 39)}" fill="#a66a3d"/>`;
+  s += `<path d="${jar.ring(13, 42)}" fill="${grad([[0, '#633b24'], [1, '#493021']])}" stroke="#c38249" stroke-width="2.4"/>`;
+  s += `<path d="${jar.front(13, 42)}" fill="none" stroke="#dda264" stroke-width="1.7" stroke-linecap="round"/>`;
   // 葉の影
   s += `<path d="M380 0 q40 30 100 20 V0 Z M0 0 q30 26 80 10 q-20 -6 -30 -10 Z" fill="#5a6a3a" opacity=".25"/>`;
   s += tekonaAtWell(point, roundProfile);
