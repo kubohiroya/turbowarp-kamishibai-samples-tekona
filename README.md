@@ -2,7 +2,7 @@
 
 TurboWarp 紙芝居の作品ソース、ビルド、GitHub Pages の公開設定を管理します。
 
-- [作品の公開ページ](https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.74-4fca4a4/stories/tekona/)
+- [作品の公開ページ](https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.74-8d08905/stories/tekona/)
 - [移行元の Samples コミット](https://github.com/kubohiroya/turbowarp-kamishibai-samples/tree/d316974f90b6bb3e57e20b83cbf6abada5b0597c)
 - [App 4.0.74 の公開版](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.74)
 
