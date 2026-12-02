@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const {footShadow, face, placeHead, limb, hand, foot, lerp, add, seg, ang, P, r1, FEMALE, skeleton} = require('./chars.cjs');
+const {fuseya} = require('./backdrops.cjs');
 
 let defs = [], gid = 0;
 const grad = (stops, x2 = 0, y2 = 1) => {
@@ -130,8 +131,8 @@ function scene() {
   s += `<path d="M0 200 H250 Q270 214 300 230 Q360 234 420 236 Q450 240 480 250 V360 H0 Z" fill="${grad([[0, '#e6d5a6'], [1, '#d2b984']])}"/>`;
   s += `<path d="M268 212 Q300 228 360 232 Q420 234 480 248" stroke="#f3e6c0" stroke-width="3" fill="none" opacity=".8"/>`;
   // 伏屋（左奥）
-  const fuseya = (x, y, w) => `<path d="M${x - w / 2} ${y} Q${x - w * .42} ${y - w * .5} ${x - w * .12} ${y - w * .62} L${x + w * .12} ${y - w * .62} Q${x + w * .42} ${y - w * .5} ${x + w / 2} ${y} Z" fill="#c4a76c"/><path d="M${x - w * .14} ${y - w * .62} l${w * .14} -${w * .16} l${w * .14} ${w * .16} z" fill="#8a6c3c"/><path d="M${x - w * .36} ${y - w * .18} q${w * .36} -${w * .08} ${w * .72} 0" stroke="#8a6c3c" stroke-width="2" fill="none" opacity=".6"/><path d="M${x - w * .1} ${y} v-${w * .18} q${w * .1} -${w * .08} ${w * .2} 0 v${w * .18} z" fill="#4a3720"/>`;
-  s += fuseya(46, 222, 70) + fuseya(132, 214, 52);
+  s += fuseya(46, 222, 70, '#c4a76c', '#8a6c3c', '#4a3720') +
+    fuseya(132, 214, 52, '#bea363', '#8a6c3c', '#4a3720');
   // 干した布（竿にかけた麻布）
   s += `<path d="M176 196 V226 M222 196 V226" stroke="#7a5a34" stroke-width="2.4"/><path d="M174 198 H224" stroke="#7a5a34" stroke-width="2"/><path d="M180 199 h18 v20 q-9 3 -18 0 z" fill="#ece4cf"/><path d="M201 199 h18 v16 q-9 3 -18 0 z" fill="#7a9ab8"/>`;
   // 位置のめやす：人物の足もとの基準（120, 334）を (x, y) に、倍率 sc、向き f で置いたときの画面の座標

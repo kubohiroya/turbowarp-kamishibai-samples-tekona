@@ -38,12 +38,46 @@ const grove = (x0, x1, y, c1, c2, seed = 3, {scale = 1, layered = true} = {}) =>
   }
   return s;
 };
-// 伏屋（竪穴住居）：地面までとどく草ぶき屋根と煙出し
-const fuseya = (x, y, w, roof, roofDark, door) =>
-  `<path d="M${x - w / 2} ${y} Q${x - w * 0.42} ${y - w * 0.5} ${x - w * 0.12} ${y - w * 0.62} L${x + w * 0.12} ${y - w * 0.62} Q${x + w * 0.42} ${y - w * 0.5} ${x + w / 2} ${y} Z" fill="${roof}"/>` +
-  `<path d="M${x - w * 0.14} ${y - w * 0.62} l${w * 0.14} -${w * 0.16} l${w * 0.14} ${w * 0.16} z" fill="${roofDark}"/>` +
-  `<path d="M${x - w * 0.36} ${y - w * 0.18} q${w * 0.36} -${w * 0.08} ${w * 0.72} 0 M${x - w * 0.28} ${y - w * 0.36} q${w * 0.28} -${w * 0.06} ${w * 0.56} 0" stroke="${roofDark}" stroke-width="2" fill="none" opacity=".6"/>` +
-  (door ? `<path d="M${x - w * 0.1} ${y} v-${w * 0.18} q${w * 0.1} -${w * 0.08} ${w * 0.2} 0 v${w * 0.18} z" fill="${door}"/>` : '');
+// Show the front and the hipped end of a low thatched dwelling.
+const fuseya = (x, y, w, roof, roofDark, door, {lit = false} = {}) => {
+  const scale = w / 100;
+  const thatch = rnd0(Math.round(x * 11 + y * 17 + w));
+  const roofPoint = (across, down) => {
+    const ridgeX = -19 + 31 * across, eaveX = -49 + 77 * across;
+    const ridgeY = -70 - 3 * across, eaveY = -9 + 4 * across;
+    return `${(ridgeX + (eaveX - ridgeX) * down).toFixed(1)} ${(ridgeY + (eaveY - ridgeY) * down).toFixed(1)}`;
+  };
+  let s = `<g transform="translate(${x} ${y}) scale(${scale})">`;
+  s += `<ellipse cx="2" cy="-1" rx="52" ry="7" fill="${door}" opacity=".22"/>`;
+  s += `<path d="M-46 -12 L28 -10 L47 -18 L46 -10 L28 1 L-46 -3 Z" fill="${roofDark}"/><path d="M-45 -6 L28 -2 L46 -13" fill="none" stroke="${door}" stroke-width="1.6" opacity=".52"/>`;
+  s += `<path d="M12 -73 L33 -53 L17.4 -50 Z" fill="${roofDark}"/><path d="M20 -64 L20 -51 M25 -59 L25 -51 M29 -55 L29 -52" fill="none" stroke="${door}" stroke-width="1.1" opacity=".58"/>`;
+  s += `<path d="M17.4 -50 L33 -53 L49 -16 L28 -5 Z" fill="${roof}"/><path d="M17.4 -50 L33 -53 L49 -16 L28 -5 Z" fill="${roofDark}" opacity=".58"/>`;
+  s += `<path d="M20.8 -38 L38 -41 M23 -28 L43 -32 M25.6 -16 L46.5 -22 M24 -50 Q31 -35 35 -15 M30 -52 Q38 -39 44 -24" stroke="${door}" fill="none" stroke-width="1.1" opacity=".23"/>`;
+  s += `<path d="M${roofPoint(0, 0)} L${roofPoint(1, 0)} L${roofPoint(1, 1)} L${roofPoint(0, 1)} Z" fill="${roof}"/>`;
+  const courses = [0, .24, .48, .72, 1];
+  const strandCount = w < 35 ? 8 : 25;
+  for (let row = 0; row < courses.length - 1; row++) {
+    const top = courses[row], bottom = courses[row + 1], depth = bottom - top;
+    const light = [], shade = [];
+    for (let i = 0; i < strandCount; i++) {
+      const across = (i + .28 + thatch() * .46) / strandCount;
+      const from = top + depth * (.08 + thatch() * .3);
+      const to = bottom - depth * thatch() * .29;
+      const strokes = i % 3 === 0 ? light : shade;
+      strokes.push(`M${roofPoint(across, from)} L${roofPoint(across + .009, to)}`);
+    }
+    s += `<path d="${shade.join(' ')}" fill="none" stroke="${roofDark}" stroke-width=".78" stroke-linecap="round" opacity=".44"/><path d="${light.join(' ')}" fill="none" stroke="#e2bf84" stroke-width=".75" opacity=".3"/>`;
+    s += `<path d="M${roofPoint(0, bottom)} Q${roofPoint(.52, bottom - .022)} ${roofPoint(1, bottom)}" fill="none" stroke="${roofDark}" stroke-width="${bottom === 1 ? 2.6 : 1.1}" stroke-linecap="round" opacity=".72"/>`;
+  }
+  s += `<path d="M-21 -70 Q-20 -74 -15 -75 L9 -77 Q13 -77 14 -73 L12 -70 Q-4 -72 -21 -70 Z" fill="${roofDark}"/><path d="M-17 -73 L10 -75" stroke="#dfbc82" stroke-width="1.2" opacity=".5"/>`;
+  // Two jambs and a lower floor give the entrance depth beneath its hood.
+  s += `<path d="M-23 -1 L8 0 L13 5 Q-7 7 -27 4 Z" fill="${lit ? '#dc925f' : roofDark}" opacity=".37"/>`;
+  s += `<path d="M-21 -24 L3 -24 L7 0 L-22 -2 Z" fill="${door}"/><path d="M-20 -23 L-14 -19 L-15 -5 L-21 -2 Z" fill="${roofDark}"/>`;
+  if (lit) s += '<path d="M-13 -18 L-1 -19 L2 -5 L-13 -5 Z" fill="#f2a050"/><path d="M-10 -15 L-4 -16 L-3 -6 L-11 -6 Z" fill="#ffd890"/>';
+  s += `<path d="M-15 -5 L2 -5 L7 0 L-21 -2 Z" fill="${roof}" opacity=".63"/><path d="M-21 -22 L-22 -1 M4 -22 L6 0" fill="none" stroke="${roofDark}" stroke-width="2.8"/>`;
+  s += `<path d="M-25 -22 L-17 -32 L-6 -35 L2 -34 L10 -23 L8 -19 Q-8 -22 -25 -18 Z" fill="${roofDark}"/><path d="M-25 -22 L-15 -32 L-6 -35 L-1 -24 Z" fill="${roof}"/><path d="M-13 -29 L-19 -22 M-8 -31 L-12 -23 M1 -32 L6 -24" stroke="#e1bd86" stroke-width=".85" opacity=".55"/>`;
+  return s + '</g>';
+};
 // にほ鳥（カイツブリ）
 const grebe = (x, y, s = 1, c = '#5a4632', d = '#8a5a3a') =>
   `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-12 0 q2 -10 14 -9 q6 -9 13 -4 q2 3 -1 5 l5 1 l-5 2 q-1 6 -10 6 h-14 q-4 0 -2 -1 z" fill="${c}"/><circle cx="12" cy="-9" r="1.5" fill="#f5e6a8"/><path d="M4 -7 q4 3 7 -1" stroke="${d}" stroke-width="2.5" fill="none"/><path d="M-16 4 h34" stroke="#ffffff" stroke-width="1.5" opacity=".6"/></g>`;

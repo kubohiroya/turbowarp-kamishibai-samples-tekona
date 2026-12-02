@@ -13,6 +13,9 @@
 # 参加者がつくった求婚者の場面を席番号ごとに1つずつ加えて完成させます。
 # 追加する場所と雛形は「★参加者」の箇所に示します。
 kamishibai: "4.0"
+titleScreen:
+  title: 真間の手児奈
+  subtitle: 市川市国府台の伝承物語
 # The Sakimori scene plays by default. Enable its pose checks only after registering a trained model.
 constants:
   useRyoshi: false

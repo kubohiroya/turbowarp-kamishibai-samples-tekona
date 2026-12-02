@@ -265,8 +265,7 @@ function yugure() {
   // 伏屋の列：戸口に、なかで燃える火の明かり
   for (const [x, y, w] of [[70, 250, 70], [170, 238, 56], [280, 248, 74], [392, 238, 58]]) {
     s += glow(x, y - 6, w * .55, '#ffb060', .45);
-    s += fuseya(x, y, w, '#6e4c4c', '#4a3036', '#f2a050');
-    s += `<path d="M${x - w * .06} ${y} v-${f1(w * .1)} q${f1(w * .06)} -${f1(w * .05)} ${f1(w * .12)} 0 v${f1(w * .1)} z" fill="#ffd890"/>`;
+    s += fuseya(x, y, w, '#6e4c4c', '#4a3036', '#2e2228', {lit: true});
   }
   // 遠い伏屋の細い煙（動かない）
   for (const [x, y] of [[70, 196], [392, 193]]) s += `<path d="M${x} ${y} q-5 -10 2 -18 q8 -9 0 -18 q-6 -8 2 -16" stroke="#e8c8c0" stroke-width="2.6" fill="none" opacity=".45" stroke-linecap="round"/>`;
