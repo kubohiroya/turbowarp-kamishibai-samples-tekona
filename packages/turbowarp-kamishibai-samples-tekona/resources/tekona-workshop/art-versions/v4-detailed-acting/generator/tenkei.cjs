@@ -1,7 +1,7 @@
 // 点景（版4の絵柄：輪郭線なしの平面イラスト）。考証メモ 2.6・6章にもとづく、人物の出ない短いカットと、背景の上で動かす小さなアクター。
 // 背景（480x360）
 //   yoake    夜明けの入江：国府台の上から、朝もやの真間の入江・砂州・里を見下ろす大きな景色
-//   ido-mizu 真間の井の寄り：井の字に組んだ木の枠の中に、空を映す清水と、なわで下ろした曲物のつるべ
+//   ido-mizu The well, with a tethered bucket and Tekona's feet seen from above
 //   yugure   夕げの煙：日暮れの里。伏屋の戸口に火の明かり（煙はアクター Kemuri で立ちのぼらせる）
 //   haru     春：水を張った田に苗の列、入江の若い葦、花の咲く台地、つばめ
 //   natsu    夏：入道雲と、玉藻のなびく入江（にほ鳥はアクター Nio で潜らせる）
@@ -106,12 +106,42 @@ function yoake() {
   return Object.values(yoakeLayers()).join('');
 }
 
+function tekonaAtWell(point, roundProfile) {
+  // Turn Tekona toward the opening in the same ground plane as the well.
+  const stanceX = -195, stanceY = -48;
+  const at = (side, forward, height) =>
+    point(stanceX + .55 * side + .835 * forward, stanceY - .835 * side + .55 * forward, height);
+  const shadow = roundProfile(stanceX + 9, stanceY + 5);
+  defs.push('<radialGradient id="tekona-shadow"><stop offset="0" stop-color="#7c6744" stop-opacity=".28"/><stop offset=".65" stop-color="#7c6744" stop-opacity=".17"/><stop offset="1" stop-color="#7c6744" stop-opacity="0"/></radialGradient>');
+  let s = `<path d="${shadow.ring(29, -1)}" fill="url(#tekona-shadow)"/>`;
+  const foot = (side, forward, skin) => {
+    const p = (across, length, height) => at(side + across, forward + length, height);
+    return `<path d="M${p(-4, -4, 23)} L${p(-5, -4, 4)} C${p(-6, 0, 3)} ${p(-7, 11, 1)} ${p(-5, 14, 1)} Q${p(-1, 17, 1)} ${p(4, 14, 1)} C${p(8, 10, 1)} ${p(5, 4, 5)} ${p(4, -2, 7)} L${p(5, -3, 23)} Z" fill="${skin}"/>` +
+      `<path d="M${p(-4, 11, 1)} l1.4,1.1 M${p(-1, 12, 1)} l1.4,1.1" stroke="#ca9778" stroke-width=".75" stroke-linecap="round" opacity=".7"/>`;
+  };
+  s += foot(13, 9, '#e8bc9b') + foot(-12, 4, '#f6d7bd');
+  const skirt = `M${at(-19, 1, 122)} C${at(-27, 5, 94)} ${at(-32, 6, 70)} ${at(-28, 8, 49)} C${at(-27, 9, 35)} ${at(-31, 7, 22)} ${at(-31, 8, 15)} C${at(-23, 14, 12)} ${at(-11, 18, 11)} ${at(0, 18, 13)} C${at(13, 17, 14)} ${at(24, 14, 15)} ${at(29, 8, 17)} C${at(26, 7, 47)} ${at(30, 7, 86)} ${at(19, 1, 122)} Z`;
+  s += `<path d="${skirt}" fill="${grad([[0, '#c5b68e'], [.42, '#e4d8ba'], [1, '#dfd2b1']], 1, 0)}"/>`;
+  s += `<path d="M${at(-13, 8, 114)} C${at(-23, 15, 78)} ${at(-22, 15, 39)} ${at(-25, 13, 14)} L${at(-31, 8, 15)} C${at(-26, 9, 58)} ${at(-33, 6, 74)} ${at(-19, 1, 122)} Z" fill="#b4a583" opacity=".32"/>`;
+  for (const [side, depth] of [[-22, 14], [-12, 18], [-1, 18], [11, 17], [22, 14]]) {
+    s += `<path d="M${at(side * .64, 8, 112)} C${at(side - 2, depth - 2, 77)} ${at(side + 2, depth, 44)} ${at(side, depth, 14)}" fill="none" stroke="#b8a981" stroke-width="1.15" opacity=".68"/>`;
+  }
+  // The frame crops the belt, the upper body and all but the foot of the carried jar.
+  const tunic = `M${at(-19, 1, 125)} C${at(-24, 10, 102)} ${at(-29, 10, 92)} ${at(-22, 14, 87)} Q${at(0, 18, 88)} ${at(24, 12, 89)} Q${at(24, 11, 100)} ${at(18, 3, 122)} Z`;
+  s += `<path d="${tunic}" fill="${grad([[0, '#d7cbab'], [.58, '#eee4cb'], [1, '#ded2af']], 1, 0)}"/>`;
+  s += `<path d="M${at(7, 13, 120)} Q${at(4, 17, 105)} ${at(-8, 17, 88)}" fill="none" stroke="#2f5b9a" stroke-width="3.6"/>`;
+  s += `<path d="M${at(-19, 7, 113)} Q${at(-1, 16, 108)} ${at(19, 7, 113)}" fill="none" stroke="#7a4a3a" stroke-width="4.6" stroke-linecap="round"/>`;
+  const jar = `M${at(-17, 25, 145)} C${at(-21, 26, 129)} ${at(-14, 28, 118)} ${at(-7, 28, 114)} Q${at(0, 30, 111)} ${at(8, 27, 114)} C${at(17, 23, 119)} ${at(20, 24, 136)} ${at(16, 25, 145)} Z`;
+  s += `<path d="${jar}" fill="${grad([[0, '#bd7946'], [.7, '#a46538'], [1, '#814923']])}"/>`;
+  return s;
+}
+
 // ---------- 真間の井の寄り ----------
 function idoMizu() {
   let s = `<rect width="480" height="360" fill="${grad([[0, '#d9c396'], [1, '#c4a878']])}"/>`;
   s += grass(0, 480, 18, '#9aa864', 7, 7) + grass(0, 480, 300, '#8e9c5a', 9, 8);
   // 井戸のまわりの、踏みならされて濡れた土
-  s += `<ellipse cx="240" cy="200" rx="230" ry="150" fill="#b89a68" opacity=".55"/>`;
+  s += `<ellipse cx="266" cy="219" rx="230" ry="150" fill="#b89a68" opacity=".55"/>`;
   s += `<ellipse cx="300" cy="300" rx="70" ry="16" fill="#9a8058" opacity=".5"/>`;
   // Project the timbers, water and round vessels from the same viewpoint.
   const point = (x, y, height) => `${f1(238 + x - .3 * y)},${f1(176 + .67 * y + .11 * x - height)}`;
@@ -134,6 +164,7 @@ function idoMizu() {
   const waterSurface = plane(-79, -75, 79, 75, waterHeight);
   defs.push(`<clipPath id="well-opening"><polygon points="${opening}"/></clipPath>`);
   defs.push(`<clipPath id="well-water"><polygon points="${waterSurface}"/></clipPath>`);
+  s += `<g transform="translate(44 40)">`;
   s += `<polygon points="${plane(-114, -103, 125, 114, -2)}" fill="#9b8154" opacity=".34"/>`;
   s += `<polygon points="${opening}" fill="${grad([[0, '#4b392d'], [1, '#2f241d']])}"/>`;
   s += `<g clip-path="url(#well-opening)"><polygon points="${waterSurface}" fill="${grad([[0, '#8ec8e6'], [.6, '#5fa2c8'], [1, '#3f7fa8']])}"/>`;
@@ -182,6 +213,7 @@ function idoMizu() {
   s += rope(wraps) + rope(runningEnd);
   s += `<path d="M${innerFace(anchorX + 6, 22)} Q${innerFace(anchorX + 1, 25)} ${innerFace(anchorX + 2, 19)} Q${innerFace(anchorX + 3, 17)} ${innerFace(anchorX + 6, 19)}" fill="none" stroke="#d3b78a" stroke-width="2" stroke-linecap="round"/>`;
   s += `<g transform="translate(${bucketKnot}) rotate(-23)"><ellipse rx="3.1" ry="2.3" fill="#b8996b" stroke="#694b31"/><path d="M-1.4 -1.8 Q.3 -.2 -.1 1.9 M.6 -2 Q2.1 -.2 1.5 1.7" fill="none" stroke="#81603d" stroke-width=".8"/></g>`;
+  s += '</g>';
   // 左下：水を待つ土師器の甕、右下：手前に置いたかご
   s += `<path d="M44 300 q-14 18 -4 34 q16 12 32 0 q10 -16 -4 -34 z" fill="#b5703c"/><ellipse cx="56" cy="300" rx="12" ry="4" fill="#7a4a24"/><path d="M40 314 q16 4 32 0" stroke="#9a5a2c" stroke-width="1.6" fill="none"/>`;
   const basket = roundProfile(251, 199);
@@ -200,6 +232,7 @@ function idoMizu() {
   s += `<path d="${basket.front(basketTop, basketHeight)}" fill="none" stroke="#e2bf7d" stroke-width="1.9" stroke-linecap="round"/>`;
   // 葉の影
   s += `<path d="M380 0 q40 30 100 20 V0 Z M0 0 q30 26 80 10 q-20 -6 -30 -10 Z" fill="#5a6a3a" opacity=".25"/>`;
+  s += tekonaAtWell(point, roundProfile);
   return soften(s, .18);
 }
 

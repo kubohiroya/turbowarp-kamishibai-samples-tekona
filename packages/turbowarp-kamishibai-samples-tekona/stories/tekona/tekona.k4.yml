@@ -1114,11 +1114,12 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: IdoMizu
-    - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
+    - Narration.show: {skin: TextPlaceholder, x: 42, y: 140, scale: 100}
     - Narration.setText:
         text: |-
           井戸の水はしおからいものばかり。
-          でも「真間の井」だけは、きれいな水がわきました。
+          でも「真間の井」だけは、
+          きれいな水がわきました。
         style: narration
     - wait: 3.5
     - Narration.hide: {}
