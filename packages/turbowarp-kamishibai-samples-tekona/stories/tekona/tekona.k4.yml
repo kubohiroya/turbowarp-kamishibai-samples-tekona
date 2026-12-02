@@ -468,6 +468,10 @@ bubbleStyles:
     continueIndicator:
       frames: [DialogueNextA, DialogueNextB]
       frameIntervalSeconds: 0.24
+  WideDialogue:
+    styles: [Dialogue]
+    maxWidth: 320
+    offset: [60, 0]
   Thought:
     styles: [Dialogue]
     visualStyle: THINKING
@@ -2629,7 +2633,7 @@ scenes:
       - Miyako.setSkin: miyako-kime
       - Miyako.say: {text: 都の屋敷も、絹の着物も、ぜんぶあなたのものです！, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: 私は、自分が生まれ育ったこの真間の自然と人々が好き。私はここを離れるつもりはありません, seconds: 7, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: 私は、自分が生まれ育ったこの真間の自然と人々が好き。私はここを離れるつもりはありません, seconds: 7, styles: [WideDialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: false
