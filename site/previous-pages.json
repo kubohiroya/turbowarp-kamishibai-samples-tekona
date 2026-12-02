@@ -10,5 +10,11 @@
     "ref": "legacy/pages-samples-7995ebb",
     "commit": "4dee84ec3feba10ecd280df1a3da623b124c4e4e",
     "edition": "editions/samples-7995ebb"
+  },
+  {
+    "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona.git",
+    "ref": "legacy/pages-app-4.0.74-390ad4a",
+    "commit": "e607c4e839cbc02ccbad216a0d1c0db7cfa9344d",
+    "edition": "editions/app-4.0.74-390ad4a"
   }
 ]
