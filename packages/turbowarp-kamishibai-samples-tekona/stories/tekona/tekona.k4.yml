@@ -471,6 +471,11 @@ bubbleStyles:
   Thought:
     styles: [Dialogue]
     visualStyle: THINKING
+  PoseGuide:
+    styles: [Dialogue]
+    placement: FOOTER_LIKE
+    visualStyle: NARRATION
+    maxWidth: 360
 textStyles:
   narration:
     background: "#1d1a2bcc"
@@ -1204,7 +1209,9 @@ scenes:
           - がいました。
         style: narration
     - wait: 3
+    - Narration.hide: {}
     - Tekona.say: {text: きょうも、いい水がわいていますね。, seconds: 2.5, styles: [Dialogue], waitFor: advance}
+    - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
           うわさは国府にも、遠い都にも広まり、
@@ -1282,35 +1289,31 @@ scenes:
       - Ryoshi.show: {skin: ryoshi-stand, x: 140, y: -75, scale: 60}
       - Narration.setText: {text: 入江の漁師, style: narration}
       - wait: 2
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Ryoshi.think: {text: 両うでを斜め上へ！ 網を投げるぞ！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - Narration.hide: {}
       - invalidate:
           condition: {constant: useRyoshi}
           then:
+            - Ryoshi.think: {text: 両うでを斜め上へ！ 網を投げるぞ！, seconds: 2.5, styles: [PoseGuide], waitFor: advance}
             - Ryoshi.pose:
                 steps:
                   - pose: kime
                     skin: ryoshi-kime
                     sound: Goal Cheer
       - Ryoshi.setSkin: ryoshi-kime
-      - Narration.hide: {}
       - Ryoshi.say: {text: この入江でいちばんの魚を、毎朝とどけよう！, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: ありがとう。その魚は、里のみんなに分けてください。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Ryoshi.think: {text: 両手で頭をかかえて、うなだれる……。, seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useRyoshi}
           then:
+            - Ryoshi.think: {text: 両手で頭をかかえて、うなだれる……。, seconds: 2, styles: [PoseGuide], waitFor: advance}
             - Ryoshi.pose:
                 steps:
                   - pose: rejected
                     skin: ryoshi-rejected
                     sound: Crowd Gasp
       - Ryoshi.setSkin: ryoshi-rejected
-      - Narration.hide: {}
       - Ryoshi.say: {text: ……そうか。みんなに、か。, seconds: 2, styles: [Dialogue], waitFor: advance}
       - Ryoshi.hide: {}
 
@@ -1413,6 +1416,10 @@ scenes:
           入江の葦が芽ぶくころのことです。
         style: narration
     - wait: 3.5
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 100
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.5}
     - Narration.hide: {}
     - AmbientBirds.animate:
         to:
@@ -1482,6 +1489,8 @@ scenes:
           - skin: mama-well-reeds-16
             seconds: 0.2
     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.5}
+    - FadeCurtain.hide: {}
 
   # 用意済みの求婚者。どの求婚者も同じ流れ（登場 → kime で求婚 → 断られる → rejected でがっかり）です。
   sato:
@@ -1559,35 +1568,31 @@ scenes:
       - Sato.show: {skin: sato-stand, x: 140, y: -75, scale: 60}
       - Narration.setText: {text: 里の若者, style: narration}
       - wait: 2
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Sato.think: {text: 両うでで頭の上に大きなハート！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - Narration.hide: {}
       - invalidate:
           condition: false
           then:
+            - Sato.think: {text: 両うでで頭の上に大きなハート！, seconds: 2.5, styles: [PoseGuide], waitFor: advance}
             - Sato.pose:
                 steps:
                   - pose: kime
                     skin: sato-kime
                     sound: Goal Cheer
       - Sato.setSkin: sato-kime
-      - Narration.hide: {}
       - Sato.say: {text: 毎日、水がめを運ぶのを手伝います！ およめさんになってください！, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: ありがとう。でも、水がめは自分で運べます。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Sato.think: {text: 両うでをだらりと下げて、前かがみで立ちつくして……。, seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: false
           then:
+            - Sato.think: {text: 両うでをだらりと下げて、前かがみで立ちつくして……。, seconds: 2, styles: [PoseGuide], waitFor: advance}
             - Sato.pose:
                 steps:
                   - pose: rejected
                     skin: sato-rejected
                     sound: Crowd Gasp
       - Sato.setSkin: sato-rejected
-      - Narration.hide: {}
       - Sato.say: {text: とほほ……。, seconds: 1.5, styles: [Dialogue], waitFor: advance}
       - Sato.hide: {}
 
@@ -1703,35 +1708,31 @@ scenes:
       - Utabito.show: {skin: utabito-stand, x: 140, y: -75, scale: 60}
       - Narration.setText: {text: 歌の上手な若者, style: narration}
       - wait: 2
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Utabito.think: {text: 片手を耳に当てて、片手は高く！ 歌うぞ！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - Narration.hide: {}
       - invalidate:
           condition: {constant: useUtabito}
           then:
+            - Utabito.think: {text: 片手を耳に当てて、片手は高く！ 歌うぞ！, seconds: 2.5, styles: [PoseGuide], waitFor: advance}
             - Utabito.pose:
                 steps:
                   - pose: kime
                     skin: utabito-kime
                     sound: Goal Cheer
       - Utabito.setSkin: utabito-kime
-      - Narration.hide: {}
       - Utabito.say: {text: 真間の井に　水くむ君の　手のしずく　玉かとまがう　朝のひかりに, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: よき歌を　うれしく聞きぬ　されどわが　心は誰の　ものにもあらず, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Utabito.think: {text: 片手を額に当てて、天をあおぐ……。, seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useUtabito}
           then:
+            - Utabito.think: {text: 片手を額に当てて、天をあおぐ……。, seconds: 2, styles: [PoseGuide], waitFor: advance}
             - Utabito.pose:
                 steps:
                   - pose: rejected
                     skin: utabito-rejected
                     sound: Crowd Gasp
       - Utabito.setSkin: utabito-rejected
-      - Narration.hide: {}
       - Utabito.say: {text: ……歌は、とどいたのだけれど。, seconds: 2, styles: [Dialogue], waitFor: advance}
       - Utabito.hide: {}
 
@@ -1818,35 +1819,31 @@ scenes:
       - Hataori.show: {skin: hataori-stand, x: 140, y: -75, scale: 60}
       - Narration.setText: {text: 機織りの名人の若者, style: narration}
       - wait: 2
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Hataori.think: {text: 両手を胸の前で、左右へひらいて！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - Narration.hide: {}
       - invalidate:
           condition: {constant: useHataori}
           then:
+            - Hataori.think: {text: 両手を胸の前で、左右へひらいて！, seconds: 2.5, styles: [PoseGuide], waitFor: advance}
             - Hataori.pose:
                 steps:
                   - pose: kime
                     skin: hataori-kime
                     sound: Goal Cheer
       - Hataori.setSkin: hataori-kime
-      - Narration.hide: {}
       - Hataori.say: {text: あなたのために、いちばん美しい布を織りました。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: 見事な織りですね。この布は、里の娘たちみんなに織ってください。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Hataori.think: {text: 布を胸に抱きしめて、うつむく……。, seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useHataori}
           then:
+            - Hataori.think: {text: 布を胸に抱きしめて、うつむく……。, seconds: 2, styles: [PoseGuide], waitFor: advance}
             - Hataori.pose:
                 steps:
                   - pose: rejected
                     skin: hataori-rejected
                     sound: Crowd Gasp
       - Hataori.setSkin: hataori-rejected
-      - Narration.hide: {}
       - Hataori.say: {text: ……みんなに、ですか。, seconds: 2, styles: [Dialogue], waitFor: advance}
       - Hataori.hide: {}
 
@@ -1936,6 +1933,11 @@ scenes:
           にほ鳥がもぐっては浮かんでいます。
         style: narration
     - Nio.moveTo: {x: 30, y: -76, seconds: 4.5}
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 100
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.5}
+    - stage: FadeBlackBackdrop
     - Narration.hide: {}
     - Nio.hide: {}
 
@@ -1944,6 +1946,9 @@ scenes:
   gunji:
     recognitionModel: GunjiPose
     actions:
+      - FadeCurtain.setLayer: front
+      - FadeCurtain.setTransparency: 0
+      - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
       - AmbientBirds.animate:
           to:
             x: 0
@@ -2012,6 +2017,8 @@ scenes:
             - skin: mama-well-reeds-16
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
+      - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.5}
+      - FadeCurtain.hide: {}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText:
           text: |-
@@ -2028,40 +2035,42 @@ scenes:
       - Gunji.show: {skin: gunji-stand, x: 140, y: -75, scale: 60}
       - Narration.setText: {text: 郡司の息子, style: narration}
       - wait: 2
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Gunji.think: {text: 両手を腰に当てて、胸を張って！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - Narration.hide: {}
       - invalidate:
           condition: {constant: useGunji}
           then:
+            - Gunji.think: {text: 両手を腰に当てて、胸を張って！, seconds: 2.5, styles: [PoseGuide], waitFor: advance}
             - Gunji.pose:
                 steps:
                   - pose: kime
                     skin: gunji-kime
                     sound: Goal Cheer
       - Gunji.setSkin: gunji-kime
-      - Narration.hide: {}
       - Gunji.say: {text: わが家の田は、この葛飾でいちばん広いぞ。どうだ。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: 広い田のことは、よくわかりました。わたしは、あなたのことを知りません。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Gunji.think: {text: むちを取り落として、腕を組む……。, seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useGunji}
           then:
+            - Gunji.think: {text: むちを取り落として、腕を組む……。, seconds: 2, styles: [PoseGuide], waitFor: advance}
             - Gunji.pose:
                 steps:
                   - pose: rejected
                     skin: gunji-rejected
                     sound: Crowd Gasp
       - Gunji.setSkin: gunji-rejected
-      - Narration.hide: {}
       - Gunji.say: {text: ……ぐっ。この、おれが。, seconds: 2, styles: [Dialogue], waitFor: advance}
       - Gunji.hide: {}
 
   # 国府の工事場：国府の役人の求婚の前に、手児奈のうわさが国府にも届いていたことを見せる
   kokuga:
+    - if:
+        condition: {not: {constant: useGunji}}
+        then:
+          - FadeCurtain.setLayer: front
+          - FadeCurtain.setTransparency: 0
+          - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -2089,6 +2098,11 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: Kokuga
+    - if:
+        condition: {not: {constant: useGunji}}
+        then:
+          - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.5}
+          - FadeCurtain.hide: {}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -2247,35 +2261,31 @@ scenes:
       - Kokufu.show: {skin: kokufu-stand, x: 140, y: -75, scale: 60}
       - Narration.setText: {text: 国府の役人, style: narration}
       - wait: 2
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Kokufu.think: {text: 片手を胸に、もう片方の手をさしだして！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - Narration.hide: {}
       - invalidate:
           condition: false
           then:
+            - Kokufu.think: {text: 片手を胸に、もう片方の手をさしだして！, seconds: 2.5, styles: [PoseGuide], waitFor: advance}
             - Kokufu.pose:
                 steps:
                   - pose: kime
                     skin: kokufu-kime
                     sound: Goal Cheer
       - Kokufu.setSkin: kokufu-kime
-      - Narration.hide: {}
       - Kokufu.say: {text: 国府の役人として、あなたを一生守ってみせましょう。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: お役目、ごくろうさまです。でも、お受けできません。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Kokufu.think: {text: 背すじをのばしたまま、深く頭を下げる……。, seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: false
           then:
+            - Kokufu.think: {text: 背すじをのばしたまま、深く頭を下げる……。, seconds: 2, styles: [PoseGuide], waitFor: advance}
             - Kokufu.pose:
                 steps:
                   - pose: rejected
                     skin: kokufu-rejected
                     sound: Crowd Gasp
       - Kokufu.setSkin: kokufu-rejected
-      - Narration.hide: {}
       - Kokufu.say: {text: ……役目にもどります。, seconds: 1.5, styles: [Dialogue], waitFor: advance}
       - Kokufu.hide: {}
 
@@ -2364,12 +2374,20 @@ scenes:
         style: narration
     - Kari.animate: {to: {y: 100}, seconds: 2.5, easing: easeInOut, repeat: 2, alternate: true, background: true}
     - Kari.animate: {to: {x: 270}, seconds: 8, easing: easeInOut}
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 100
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.5}
+    - stage: FadeBlackBackdrop
     - Narration.hide: {}
     - Kari.hide: {}
 
   # 都からの旅：都の貴族の求婚の前に、従者に馬を引かせて入江の板橋をわたり、真間へやって来るところを見せる
   # （継橋は物語の終わりに男たちがかけるので、ここでは「継橋」と呼ばない）
   uma:
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 0
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -2438,6 +2456,8 @@ scenes:
             seconds: 0.2
           - skin: uma-reeds-16
             seconds: 0.2
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.5}
+    - FadeCurtain.hide: {}
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
     - Narration.setText:
         text: |-
@@ -2596,35 +2616,31 @@ scenes:
       - Miyako.show: {skin: miyako-stand, x: 140, y: -75, scale: 60}
       - Narration.setText: {text: 都の貴族, style: narration}
       - wait: 2
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Miyako.think: {text: 両うでを大きく、横にひろげて！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - Narration.hide: {}
       - invalidate:
           condition: false
           then:
+            - Miyako.think: {text: 両うでを大きく、横にひろげて！, seconds: 2.5, styles: [PoseGuide], waitFor: advance}
             - Miyako.pose:
                 steps:
                   - pose: kime
                     skin: miyako-kime
                     sound: Goal Cheer
       - Miyako.setSkin: miyako-kime
-      - Narration.hide: {}
       - Miyako.say: {text: 都の屋敷も、絹の着物も、ぜんぶあなたのものです！, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: 私は、自分が生まれ育ったこの真間の自然と人々が好き。私はここを離れるつもりはありません, seconds: 7, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Miyako.think: {text: 上体を引いて、片手で口もとをおおって……。, seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: false
           then:
+            - Miyako.think: {text: 上体を引いて、片手で口もとをおおって……。, seconds: 2, styles: [PoseGuide], waitFor: advance}
             - Miyako.pose:
                 steps:
                   - pose: rejected
                     skin: miyako-rejected
                     sound: Crowd Gasp
       - Miyako.setSkin: miyako-rejected
-      - Narration.hide: {}
       - Miyako.say: {text: 都に帰るとするか……。, seconds: 1.5, styles: [Dialogue], waitFor: advance}
       - Miyako.hide: {}
 
@@ -2704,28 +2720,20 @@ scenes:
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText:
           text: |-
-            防人は、九州北部の海辺などを守る兵士です。
-            下総を含む東国からも、多くの男たちが送られました。
-          style: narration
-      - wait: 5
-      - Narration.setText:
-          text: |-
-            務めは原則として三年でした。
-            故郷と任地を往復する旅の日数は、
-            この三年に含まれませんでした。
+            防人は、九州北部の海辺を守る兵士です。
+            下総など東国からも男たちが送られました。
           style: narration
       - wait: 4.5
       - Narration.setText:
           text: |-
-            武器や、難波までの道中の食べ物は、
-            自分たちで用意しました。
-            働き手を失う家族にも、重い負担がかかりました。
+            務めは原則三年。往復の旅は別でした。
+            働き手を失う家族にも、大きな負担でした。
           style: narration
-      - wait: 5.5
+      - wait: 4.5
       - Narration.setText:
           text: |-
-            『万葉集』の防人の歌には、
-            父母や妻子との別れを悲しむ思いが残されています。
+            『万葉集』には、父母や妻子との別れを悲しむ
+            防人の歌が残っています。
           style: narration
       - wait: 4.5
       - Narration.hide: {}
@@ -2808,35 +2816,31 @@ scenes:
       - Sakimori.show: {skin: sakimori-stand, x: 140, y: -75, scale: 60}
       - Narration.setText: {text: 防人に出る若者, style: narration}
       - wait: 2
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Sakimori.think: {text: 足を広げて、手児奈のほうの手を胸に。弓矢は下げたまま！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - Narration.hide: {}
       - invalidate:
           condition: {constant: useSakimoriPose}
           then:
+            - Sakimori.think: {text: 足を広げて、手児奈のほうの手を胸に。弓矢は下げたまま！, seconds: 2.5, styles: [PoseGuide], waitFor: advance}
             - Sakimori.pose:
                 steps:
                   - pose: kime
                     skin: sakimori-kime
                     sound: Goal Cheer
       - Sakimori.setSkin: sakimori-kime
-      - Narration.hide: {}
       - Sakimori.say: {text: 遠い九州から帰ったら、妻になってくれないか。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: ......あなたが無事に戻ることを、心からお祈りしています。, seconds: 4.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Sakimori.think: {text: 弓の先を地につけ、まっすぐ立ったまま……。, seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useSakimoriPose}
           then:
+            - Sakimori.think: {text: 弓の先を地につけ、まっすぐ立ったまま……。, seconds: 2, styles: [PoseGuide], waitFor: advance}
             - Sakimori.pose:
                 steps:
                   - pose: rejected
                     skin: sakimori-rejected
                     sound: Crowd Gasp
       - Sakimori.setSkin: sakimori-rejected
-      - Narration.hide: {}
       - Sakimori.say: {text: ……その言葉を、持っていく。, seconds: 2, styles: [Dialogue], waitFor: advance}
       - Sakimori.hide: {}
 
@@ -2914,28 +2918,24 @@ scenes:
   #     - SuitorNN.show: {skin: sNN-stand, x: 140, y: -75, scale: 65}
   #     - Narration.setText: {text: 〔作者の名前〕さんの求婚者「〔求婚者の名前〕」, style: narration}
   #     - wait: 2
-  #     - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-  #     - SuitorNN.think: {text: 〔決めポーズの説明〕, seconds: 2.5, styles: [Thought], waitFor: advance}
+  #     - Narration.hide: {}
+  #     - SuitorNN.think: {text: 〔決めポーズの説明〕, seconds: 2.5, styles: [PoseGuide], waitFor: advance}
   #     - SuitorNN.pose:
   #         steps:
   #           - pose: kime
   #             skin: sNN-kime
   #             sound: Goal Cheer
-  #     - Narration.hide: {}
   #     - SuitorNN.say: {text: 〔求婚の言葉〕, seconds: 3.5, styles: [Dialogue], waitFor: advance}
   #     - Tekona.think: {text: （……ちょっとだけ、心が揺れました）, seconds: 2.5, styles: [Thought], waitFor: advance}
   #     - Tekona.setSkin: tekona-refuse
   #     - Tekona.say: {text: 〔手児奈の断りの言葉〕, seconds: 3.5, styles: [Dialogue], waitFor: advance}
   #     - Tekona.setSkin: tekona-stand
-  #     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-  #     - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-  #     - SuitorNN.think: {text: 〔落胆のポーズの説明〕, seconds: 2, styles: [Thought], waitFor: advance}
+  #     - SuitorNN.think: {text: 〔落胆のポーズの説明〕, seconds: 2, styles: [PoseGuide], waitFor: advance}
   #     - SuitorNN.pose:
   #         steps:
   #           - pose: rejected
   #             skin: sNN-rejected
   #             sound: Crowd Gasp
-  #     - Narration.hide: {}
   #     - SuitorNN.say: {text: 〔断られたときの一言〕, seconds: 1.5, styles: [Dialogue], waitFor: advance}
   #     - SuitorNN.hide: {}
   #   （手児奈の心が揺れなかったときは、Tekona.think の1行を消します）
@@ -3036,10 +3036,10 @@ scenes:
           とどろくほどだったといいます。
         style: narration
     - wait: 3.5
+    - Narration.hide: {}
     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
     - Tekona.think: {text: わたしの心はひとつ。からだもひとつ。, seconds: 3, styles: [Thought], waitFor: advance}
     - Tekona.think: {text: わたしのせいで、みんながあらそうなんて……。, seconds: 3, styles: [Thought], waitFor: advance}
-    - Narration.hide: {}
     - FadeCurtain.setLayer: front
     - FadeCurtain.setTransparency: 100
     - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
@@ -3449,4 +3449,7 @@ scenes:
           by BerryDeep via Pixabay
         style: narration
     - wait: 3.2
+
+  return-to-title:
     - broadcastMessageAndWait: tekonaMusicFinish
+    - broadcastMessageAndWait: tekonaReturnToTitle

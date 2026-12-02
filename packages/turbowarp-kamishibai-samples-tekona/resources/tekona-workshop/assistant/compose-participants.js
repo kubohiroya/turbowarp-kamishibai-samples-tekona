@@ -108,8 +108,8 @@ export function participantYaml(source, submission, {pose = 'kime'} = {}) {
   if (!submission.moved) scene = scene.split('\n').filter((line) => !line.includes('Tekona.think')).join('\n');
   if (/〔|NN/u.test(scene)) throw new Error(`席番号${nn}の場面に置き換えていない部分があります。`);
   if (submission.model === placeholderModelUrl) {
-    // Guard each pose independently: enabling a participant scene must not enable a dummy model.
-    scene = scene.replace(/^      - Suitor\d+\.pose:\n(?:^ {10,}.+(?:\n|$))+/gmu, (body) =>
+    // Guard the guidance and its pose together when the model is a placeholder.
+    scene = scene.replace(/^(?:      - Suitor\d+\.think: [^\n]+\n)?      - Suitor\d+\.pose:\n(?:^ {10,}.+(?:\n|$))+/gmu, (body) =>
       '      - invalidate:\n          condition: false\n          then:\n' +
       body.trimEnd().split('\n').map((line) => `      ${line}`).join('\n') + '\n' +
       `      - Suitor${nn}.setSkin: ${/skin: (\S+)/u.exec(body)[1]}\n`);

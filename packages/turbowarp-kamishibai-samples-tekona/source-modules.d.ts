@@ -14,6 +14,6 @@ export function writeTekonaSourceModules(
 
 export function countDisabledPoseBlocks(project: {
   targets: Array<{
-    blocks: Record<string, {opcode: string; parent?: string | null; fields?: Record<string, unknown[]>}>;
+    blocks: Record<string, {opcode: string; parent?: string | null; next?: string | null; fields?: Record<string, unknown[]>}>;
   }>;
 }): number;

@@ -95,9 +95,17 @@ export async function writeTekonaSourceModules(
 export function countDisabledPoseBlocks(project) {
   let count = 0;
   for (const target of project.targets) {
-    for (const block of Object.values(target.blocks)) {
+    for (const [id, block] of Object.entries(target.blocks)) {
       if (!block.opcode.endsWith('_poseSteps') || !block.parent) continue;
-      const parent = target.blocks[block.parent];
+      let firstId = id;
+      let parentId = block.parent;
+      let parent = target.blocks[parentId];
+      // Scratch links each block to its preceding sibling or to the enclosing block.
+      while (parent?.next === firstId) {
+        firstId = parentId;
+        parentId = parent.parent;
+        parent = parentId ? target.blocks[parentId] : undefined;
+      }
       const mode = parent?.fields?.ENABLED?.[0];
       if (parent?.opcode.endsWith('_useSection') && (mode === 'off' || String(mode).startsWith('constant:')))
         count++;
