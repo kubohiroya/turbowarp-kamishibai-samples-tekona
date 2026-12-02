@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {copyFile, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
+import path from 'node:path';
+
+import {projectRoot} from './app-dependency.ts';
+import {buildTekona} from './build-tekona.ts';
+import {tekonaWorkshopRoot} from 'turbowarp-kamishibai-samples-tekona';
+
+const site = path.join(projectRoot, 'site');
+const publish = JSON.parse(await readFile(path.join(site, 'publication.json'), 'utf8')) as {
+  title: string;
+  story: string;
+  edition: string;
+  publicUrl: string;
+  samplesSourceCommit: string;
+};
+assert.match(publish.samplesSourceCommit, /^[a-f0-9]{40}$/u);
+assert.equal(publish.edition, `editions/samples-${publish.samplesSourceCommit.slice(0, 7)}`);
+assert.equal(publish.story, 'tekona');
+assert(new URL(publish.publicUrl).pathname.endsWith(`/${publish.edition}/stories/${publish.story}/`));
+
+const pages = path.join(projectRoot, 'dist/pages');
+const edition = path.join(pages, publish.edition);
+const story = path.join(edition, 'stories', publish.story);
+const workshop = path.join(edition, 'resources/tekona-workshop');
+await rm(pages, {recursive: true, force: true});
+await buildTekona({outputDirectory: story});
+await mkdir(path.join(workshop, 'assistant'), {recursive: true});
+const handouts = [
+  'README.md', 'pose-dataset-plan.md', 'research-notes.md', 'research-worksheet.md',
+  'tekona-workshop.md', 'tekona-workshop-staff.md', 'assistant/compose.html',
+];
+const artArchive = 'https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/packages/turbowarp-kamishibai-samples-tekona/resources/tekona-workshop/art-versions/README.md';
+await Promise.all(handouts.map(async (file) => {
+  const source = await readFile(path.join(tekonaWorkshopRoot, file), 'utf8');
+  await writeFile(path.join(workshop, file), source.replaceAll('](art-versions/README.md)', `](${artArchive})`));
+}));
+await Promise.all([
+  copyFile(path.join(site, 'story.html'), path.join(story, 'index.html')),
+  copyFile(path.join(site, 'site-shell.css'), path.join(edition, 'site-shell.css')),
+  copyFile(path.join(site, 'favicon.png'), path.join(edition, 'favicon.png')),
+  copyFile(path.join(site, 'publication.json'), path.join(edition, 'publication.json')),
+  copyFile(path.join(projectRoot, 'LICENSE'), path.join(edition, 'LICENSE')),
+  writeFile(path.join(pages, '.nojekyll'), ''),
+  writeFile(path.join(pages, 'index.html'),
+    `<!doctype html><html lang="ja"><meta charset="utf-8"><title>真間の手児奈</title><h1>真間の手児奈</h1><p><a href="${publish.edition}/stories/${publish.story}/">作品を開く</a></p></html>\n`),
+]);
+
+const storyHtml = await readFile(path.join(story, 'index.html'), 'utf8');
+for (const match of storyHtml.matchAll(/(?:href|src)="([a-z0-9./-]+)"/giu)) {
+  const relative = match[1]!;
+  const target = path.join(story, relative.endsWith('/') ? relative + 'index.html' : relative);
+  assert((await stat(target)).isFile(), `Missing public file ${relative}`);
+}
