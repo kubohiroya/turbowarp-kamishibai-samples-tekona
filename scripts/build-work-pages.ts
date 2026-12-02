@@ -29,7 +29,6 @@ const details = (await readFile(path.join(site, 'details.html'), 'utf8'))
   .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl))
   .replaceAll('{{appVersion}}', (await readAppRelease()).version);
 const workshop = path.join(edition, 'resources/tekona-workshop');
-const workshop = path.join(edition, 'resources/tekona-workshop');
 await rm(pages, {recursive: true, force: true});
 await buildTekona({outputDirectory: story});
 await mkdir(path.join(workshop, 'assistant'), {recursive: true});
