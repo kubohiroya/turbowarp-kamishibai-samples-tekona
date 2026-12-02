@@ -200,6 +200,46 @@ sprites:
     draggable: false
     rotationStyle: all around
     volume: 100
+  DawnFar:
+    layerOrder: 22
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  DawnMiddle:
+    layerOrder: 23
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  DawnNear:
+    layerOrder: 24
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  FadeCurtain:
+    layerOrder: 25
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
 assets:
   TitleCard:
     kind: backdrop
@@ -689,6 +729,40 @@ assets:
     file: assets/text-placeholder.svg
     rotationCenterX: 1
     rotationCenterY: 1
+    license: "MPL-2.0: LICENSES.md"
+  FadeBlack:
+    kind: costume
+    target: FadeCurtain
+    file: assets/fade-black.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  FadeBlackBackdrop:
+    kind: backdrop
+    file: assets/fade-black.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  yoake-far:
+    kind: costume
+    target: DawnFar
+    file: assets/ambient/yoake-far.svg
+    rotationCenterX: 300
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  yoake-middle:
+    kind: costume
+    target: DawnMiddle
+    file: assets/ambient/yoake-middle.svg
+    rotationCenterX: 300
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  yoake-near:
+    kind: costume
+    target: DawnNear
+    file: assets/ambient/yoake-near.svg
+    rotationCenterX: 300
+    rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
   # Sound effects are shared with the Urashima sample (MPL-2.0).
   Goal Cheer:

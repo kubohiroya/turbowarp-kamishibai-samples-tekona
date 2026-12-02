@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const reeds = (x0, x1, base, color, seed = 1, h = 70) => {
+const reeds = (x0, x1, base, color, seed = 1, h = 70, {ambient = true} = {}) => {
   let s = '', r = seed;
   const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
   for (let x = x0; x < x1; x += 5 + rnd() * 6) {
@@ -12,28 +12,72 @@ const reeds = (x0, x1, base, color, seed = 1, h = 70) => {
     s += `<path d="M${x.toFixed(1)} ${base} q${(lean / 3).toFixed(1)} ${(-hh / 2).toFixed(1)} ${lean.toFixed(1)} ${(-hh).toFixed(1)}" stroke="${color}" stroke-width="${(2 + rnd() * 1.5).toFixed(1)}" fill="none" stroke-linecap="round"/>`;
     if (rnd() > 0.55) s += `<path d="M${(x + lean).toFixed(1)} ${(base - hh).toFixed(1)} q2 10 0 18" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`;
   }
-  return `<g data-ambient="reeds" data-pivot-x="${(x0 + x1) / 2}" data-pivot-y="${base}">${s}</g>`;
+  return ambient ? `<g data-ambient="reeds" data-pivot-x="${(x0 + x1) / 2}" data-pivot-y="${base}">${s}</g>` : s;
 };
 // 松（砂州の松。考証メモでは黒松の景観は後世の可能性ありとして控えめに）
 const pine = (x, y, s, c) =>
   `<path d="M${x} ${y} v${-18 * s}" stroke="${c}" stroke-width="${3 * s}"/>` +
   `<path d="M${x - 16 * s} ${y - 16 * s} q${16 * s} -10 ${32 * s} 0 q-${8 * s} -6 -${16 * s} -12 q-${8 * s} 6 -${16 * s} 12 z M${x - 12 * s} ${y - 26 * s} q${12 * s} -8 ${24 * s} 0 q-${6 * s} -6 -${12 * s} -10 q-${6 * s} 4 -${12 * s} 10 z" fill="${c}"/>`;
-// 雑木林（台地の上）
-const grove = (x0, x1, y, c1, c2, seed = 3) => {
-  let s = '', r = seed;
-  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+// Broadleaf crowns on the distant ridgeline share one silhouette per tree.
+const grove = (x0, x1, y, c1, c2, seed = 3, {scale = 1, layered = true} = {}) => {
+  let s = '';
+  const rnd = rnd0(seed), shape = rnd0(seed + 71);
   for (let x = x0; x < x1; x += 14 + rnd() * 10) {
-    const rr = 10 + rnd() * 9;
-    s += `<circle cx="${x.toFixed(1)}" cy="${(y - rr * 0.6).toFixed(1)}" r="${rr.toFixed(1)}" fill="${rnd() > 0.5 ? c1 : c2}"/>`;
+    const radius = (10 + rnd() * 9) * scale;
+    const color = rnd() > .5 ? c1 : c2;
+    const center = y - radius * .6;
+    const circle = (dx, dy, r) => `<circle cx="${(x + dx).toFixed(1)}" cy="${(center + dy).toFixed(1)}" r="${r.toFixed(1)}" fill="${color}"/>`;
+    if (!layered) {
+      s += circle(0, 0, radius);
+      continue;
+    }
+    const side = shape() > .5 ? 1 : -1;
+    s += circle(0, 0, radius * .86);
+    s += circle(side * radius * .58, -radius * (.27 + shape() * .24), radius * (.57 + shape() * .12));
+    if (shape() > .36) s += circle(-side * radius * .64, radius * (.02 + shape() * .14), radius * (.43 + shape() * .16));
   }
   return s;
 };
-// 伏屋（竪穴住居）：地面までとどく草ぶき屋根と煙出し
-const fuseya = (x, y, w, roof, roofDark, door) =>
-  `<path d="M${x - w / 2} ${y} Q${x - w * 0.42} ${y - w * 0.5} ${x - w * 0.12} ${y - w * 0.62} L${x + w * 0.12} ${y - w * 0.62} Q${x + w * 0.42} ${y - w * 0.5} ${x + w / 2} ${y} Z" fill="${roof}"/>` +
-  `<path d="M${x - w * 0.14} ${y - w * 0.62} l${w * 0.14} -${w * 0.16} l${w * 0.14} ${w * 0.16} z" fill="${roofDark}"/>` +
-  `<path d="M${x - w * 0.36} ${y - w * 0.18} q${w * 0.36} -${w * 0.08} ${w * 0.72} 0 M${x - w * 0.28} ${y - w * 0.36} q${w * 0.28} -${w * 0.06} ${w * 0.56} 0" stroke="${roofDark}" stroke-width="2" fill="none" opacity=".6"/>` +
-  (door ? `<path d="M${x - w * 0.1} ${y} v-${w * 0.18} q${w * 0.1} -${w * 0.08} ${w * 0.2} 0 v${w * 0.18} z" fill="${door}"/>` : '');
+// Show the front and the hipped end of a low thatched dwelling.
+const fuseya = (x, y, w, roof, roofDark, door, {lit = false} = {}) => {
+  const scale = w / 100;
+  const thatch = rnd0(Math.round(x * 11 + y * 17 + w));
+  const roofPoint = (across, down) => {
+    const ridgeX = -19 + 31 * across, eaveX = -49 + 77 * across;
+    const ridgeY = -70 - 3 * across, eaveY = -9 + 4 * across;
+    return `${(ridgeX + (eaveX - ridgeX) * down).toFixed(1)} ${(ridgeY + (eaveY - ridgeY) * down).toFixed(1)}`;
+  };
+  let s = `<g transform="translate(${x} ${y}) scale(${scale})">`;
+  s += `<ellipse cx="2" cy="-1" rx="52" ry="7" fill="${door}" opacity=".22"/>`;
+  s += `<path d="M-46 -12 L28 -10 L47 -18 L46 -10 L28 1 L-46 -3 Z" fill="${roofDark}"/><path d="M-45 -6 L28 -2 L46 -13" fill="none" stroke="${door}" stroke-width="1.6" opacity=".52"/>`;
+  s += `<path d="M12 -73 L33 -53 L17.4 -50 Z" fill="${roofDark}"/><path d="M20 -64 L20 -51 M25 -59 L25 -51 M29 -55 L29 -52" fill="none" stroke="${door}" stroke-width="1.1" opacity=".58"/>`;
+  s += `<path d="M17.4 -50 L33 -53 L49 -16 L28 -5 Z" fill="${roof}"/><path d="M17.4 -50 L33 -53 L49 -16 L28 -5 Z" fill="${roofDark}" opacity=".58"/>`;
+  s += `<path d="M20.8 -38 L38 -41 M23 -28 L43 -32 M25.6 -16 L46.5 -22 M24 -50 Q31 -35 35 -15 M30 -52 Q38 -39 44 -24" stroke="${door}" fill="none" stroke-width="1.1" opacity=".23"/>`;
+  s += `<path d="M${roofPoint(0, 0)} L${roofPoint(1, 0)} L${roofPoint(1, 1)} L${roofPoint(0, 1)} Z" fill="${roof}"/>`;
+  const courses = [0, .24, .48, .72, 1];
+  const strandCount = w < 35 ? 8 : 25;
+  for (let row = 0; row < courses.length - 1; row++) {
+    const top = courses[row], bottom = courses[row + 1], depth = bottom - top;
+    const light = [], shade = [];
+    for (let i = 0; i < strandCount; i++) {
+      const across = (i + .28 + thatch() * .46) / strandCount;
+      const from = top + depth * (.08 + thatch() * .3);
+      const to = bottom - depth * thatch() * .29;
+      const strokes = i % 3 === 0 ? light : shade;
+      strokes.push(`M${roofPoint(across, from)} L${roofPoint(across + .009, to)}`);
+    }
+    s += `<path d="${shade.join(' ')}" fill="none" stroke="${roofDark}" stroke-width=".78" stroke-linecap="round" opacity=".44"/><path d="${light.join(' ')}" fill="none" stroke="#e2bf84" stroke-width=".75" opacity=".3"/>`;
+    s += `<path d="M${roofPoint(0, bottom)} Q${roofPoint(.52, bottom - .022)} ${roofPoint(1, bottom)}" fill="none" stroke="${roofDark}" stroke-width="${bottom === 1 ? 2.6 : 1.1}" stroke-linecap="round" opacity=".72"/>`;
+  }
+  s += `<path d="M-21 -70 Q-20 -74 -15 -75 L9 -77 Q13 -77 14 -73 L12 -70 Q-4 -72 -21 -70 Z" fill="${roofDark}"/><path d="M-17 -73 L10 -75" stroke="#dfbc82" stroke-width="1.2" opacity=".5"/>`;
+  // Two jambs and a lower floor give the entrance depth beneath its hood.
+  s += `<path d="M-23 -1 L8 0 L13 5 Q-7 7 -27 4 Z" fill="${lit ? '#dc925f' : roofDark}" opacity=".37"/>`;
+  s += `<path d="M-21 -24 L3 -24 L7 0 L-22 -2 Z" fill="${door}"/><path d="M-20 -23 L-14 -19 L-15 -5 L-21 -2 Z" fill="${roofDark}"/>`;
+  if (lit) s += '<path d="M-13 -18 L-1 -19 L2 -5 L-13 -5 Z" fill="#f2a050"/><path d="M-10 -15 L-4 -16 L-3 -6 L-11 -6 Z" fill="#ffd890"/>';
+  s += `<path d="M-15 -5 L2 -5 L7 0 L-21 -2 Z" fill="${roof}" opacity=".63"/><path d="M-21 -22 L-22 -1 M4 -22 L6 0" fill="none" stroke="${roofDark}" stroke-width="2.8"/>`;
+  s += `<path d="M-25 -22 L-17 -32 L-6 -35 L2 -34 L10 -23 L8 -19 Q-8 -22 -25 -18 Z" fill="${roofDark}"/><path d="M-25 -22 L-15 -32 L-6 -35 L-1 -24 Z" fill="${roof}"/><path d="M-13 -29 L-19 -22 M-8 -31 L-12 -23 M1 -32 L6 -24" stroke="#e1bd86" stroke-width=".85" opacity=".55"/>`;
+  return s + '</g>';
+};
 // にほ鳥（カイツブリ）
 const grebe = (x, y, s = 1, c = '#5a4632', d = '#8a5a3a') =>
   `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-12 0 q2 -10 14 -9 q6 -9 13 -4 q2 3 -1 5 l5 1 l-5 2 q-1 6 -10 6 h-14 q-4 0 -2 -1 z" fill="${c}"/><circle cx="12" cy="-9" r="1.5" fill="#f5e6a8"/><path d="M4 -7 q4 3 7 -1" stroke="${d}" stroke-width="2.5" fill="none"/><path d="M-16 4 h34" stroke="#ffffff" stroke-width="1.5" opacity=".6"/></g>`;
@@ -97,11 +141,14 @@ const pineRow = (xs, y, s, colors, seed, lean = 4) => { const rnd = rnd0(seed); 
 // 丸木舟：一本の丸太をくりぬいた舟。櫂を添える。f=-1 で左右反転
 const marukibune = (x, y, s = 1, {f = 1, dark = false, paddle = true} = {}) => {
   const c1 = dark ? '#2a2030' : '#8a5a30', c2 = dark ? '#1a1420' : '#5e3a1c', c3 = dark ? '#3a2e40' : '#b07a44';
+  const submerged = dark ? '#888096' : '#526e76';
+  const ripple = dark ? '#c4a9b5' : '#d5edf2';
   return `<g transform="translate(${x} ${y}) scale(${s * f} ${s})">` +
+    (paddle ? `<g opacity=".57"><path d="M13 7 L39 23" stroke="${submerged}" stroke-width="2.6"/><path d="M32 18 Q37 17 41 20 L50 27 Q55 31 51 34 Q47 36 42 32 L34 25 Q31 22 32 18 Z" fill="${submerged}"/></g>` : '') +
     `<path d="M-46 -4 Q-40 6 -20 8 L28 8 Q44 6 50 -6 Q20 -2 -10 -2 Q-30 -2 -46 -4 Z" fill="${c1}"/>` +
     `<path d="M-42 -4 Q-28 -9 -10 -8 L30 -8 Q44 -8 48 -6 Q20 -3 -10 -3 Q-30 -3 -42 -4 Z" fill="${c2}"/>` +
     `<path d="M-30 3 Q0 6 34 3" stroke="${c3}" stroke-width="1.6" fill="none" opacity=".8"/>` +
-    (paddle ? `<path d="M-6 -6 L30 -22" stroke="${c3}" stroke-width="2.6" stroke-linecap="round"/><path d="M28 -24 q10 -6 14 -2 q-2 6 -10 6 z" fill="${c3}"/>` : '') +
+    (paddle ? `<path d="M-8 -6 L13 7" stroke="${c3}" stroke-width="2.6" stroke-linecap="round"/><path d="M6 8 Q13 10 20 8 M4 11 Q13 14 23 11" stroke="${ripple}" stroke-width="1.3" opacity=".64" fill="none" stroke-linecap="round"/>` : '') +
     `</g>`;
 };
 // 草で編んだかご（中に魚や菜）
@@ -167,7 +214,7 @@ function mamaWell({dusk = false} = {}) {
   s += pineRow([300, 318, 340, 362, 384, 408, 432, 454, 474], H + 1, .34, ['#4f7a52', '#6a9466'], 21);
   // 国府台：左手に低くのびる台地のすそ（上は y≈190、木の頭でも 182 まで。人物の顔より下）
   s += `<path d="M0 ${H - 9} Q70 ${H - 12} 150 ${H - 9} Q200 ${H - 6} 236 ${H + 4} H0 Z" fill="${grad([[0, '#8fbf72'], [1, '#6f9f5c']])}"/>`;
-  s += grove(0, 200, H - 8, '#5f8f4f', '#6f9f58', 4).replace(/r="([\d.]+)"/g, (m, r) => `r="${(r * .4).toFixed(1)}"`);
+  s += grove(0, 200, H - 6, '#5f8f4f', '#6f9f58', 4, {scale: .4});
   // 真間の入江（右手前に広がる）
   s += `<path d="M236 ${H + 4} H480 V318 Q430 290 372 284 Q318 276 290 252 Q268 224 236 ${H + 4} Z" fill="${grad(dusk ? [[0, '#3c4d6c'], [.6, '#2f4062'], [1, '#273656']] : [[0, '#8ac6e0'], [.6, '#72b4d6'], [1, '#62a8cc']])}"/>`;
   s += `<path d="M290 252 Q318 276 372 284 Q430 290 480 318 V306 Q430 280 374 274 Q322 268 298 248 Z" fill="${dusk ? 'DUSK_SHALLOW' : '#a8d8ec'}" opacity=".6"/>`;
@@ -191,10 +238,10 @@ function mamaWell({dusk = false} = {}) {
   s += `<path d="M${wx + 30} ${wy - 2} q18 -4 24 10" stroke="#a88a5a" stroke-width="2" fill="none"/><rect x="${wx + 48}" y="${wy + 6}" width="18" height="14" rx="2" fill="#c8a46a"/><path d="M${wx + 48} ${wy + 10} h18" stroke="#9a7a48" stroke-width="2"/>`;
   s += `<path d="M30 ${wy + 12} q-12 16 -4 30 q14 10 28 0 q8 -14 -4 -30 z" fill="#b5703c"/><ellipse cx="40" cy="${wy + 12}" rx="10" ry="3.5" fill="#7a4a24"/>`;
   s += kago(wx + 2, wy + 54, .85) + kago(wx - 40, wy + 50, .7, {fill: 'greens'});
-  // 右：岸に引き上げた丸木舟と、竿に干した網（求婚者の後ろ）
+  // The dugout floats off the bank, beside the drying net.
   s += net(404, H + 6, 36, 26);
-  s += marukibune(372, 280, .7, {f: -1});
-  s += `<path d="M332 288 q40 6 84 2" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".7"/>`;
+  s += marukibune(372, 243, .7, {f: -1});
+  s += `<path d="M345 249 q10 2 16 2 M374 252 q14 1 30 -4" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".55"/>`;
   // 手前の葦
   s += reeds(0, 50, 360, '#5f8d44', 7, 80) + reeds(436, 480, 360, '#4f7a3a', 11, 86);
   // 夕暮れの海の浅瀬と波頭は、soften と duskTint で色が変わらないよう、最後に色を入れる
@@ -223,7 +270,7 @@ function inletSunset() {
   s += `<g data-ambient="birds"><path d="M150 70 q6 -6 12 0 q6 -6 12 0 M182 56 q5 -5 10 0 q5 -5 10 0 M126 84 q4 -4 8 0 q4 -4 8 0" stroke="#3b2d4b" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
   // 手前の岸と葦
   s += `<path d="M0 300 Q120 284 220 312 T480 300 V360 H0 Z" fill="${grad([[0, '#4a3e2c'], [1, '#2e281c']])}"/>`;
-  s += marukibune(236, 318, .9, {dark: true, f: -1});
+  s += marukibune(236, 270, .9, {dark: true, f: -1});
   s += reeds(0, 80, 340, '#2a2a1a', 5, 100) + reeds(400, 480, 340, '#2a2a1a', 9, 110);
   return s;
 }
@@ -235,7 +282,7 @@ function tsugihashi() {
   s += `<path d="M380 52 q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z M60 70 q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#ffffff" opacity=".85"/>`;
   // 国府台（奥、低く）
   s += `<path d="M0 ${H - 9} Q110 ${H - 12} 210 ${H - 9} Q250 ${H - 6} 270 ${H + 2} H0 Z" fill="${grad([[0, '#a6cf8c'], [1, '#86b46c']])}"/>`;
-  s += grove(0, 250, H - 8, '#78a862', '#86b46c', 5).replace(/r="([\d.]+)"/g, (m, r) => `r="${(r * .4).toFixed(1)}"`);
+  s += grove(0, 250, H - 6, '#78a862', '#86b46c', 5, {scale: .4});
   // 入江と海
   s += `<rect y="${H}" width="480" height="${360 - H}" fill="${grad([[0, '#9acfe6'], [.4, '#7cbcdb'], [1, '#5ea3c8']])}"/>`;
   s += `<rect x="270" y="${H}" width="210" height="6" fill="#b2dbee"/>`;
