@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {copyFile, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
+import {retainPreviousPages} from './retain-pages.ts';
 import {projectRoot, readAppRelease} from './app-dependency.ts';
 import {buildTekona} from './build-tekona.ts';
 import {tekonaWorkshopRoot} from 'turbowarp-kamishibai-samples-tekona';
@@ -27,6 +28,7 @@ const details = (await readFile(path.join(site, 'details.html'), 'utf8'))
   .replaceAll('{{storyPath}}', `${publish.edition}/stories/${publish.story}/`)
   .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl))
   .replaceAll('{{appVersion}}', (await readAppRelease()).version);
+const workshop = path.join(edition, 'resources/tekona-workshop');
 const workshop = path.join(edition, 'resources/tekona-workshop');
 await rm(pages, {recursive: true, force: true});
 await buildTekona({outputDirectory: story});
@@ -58,3 +60,5 @@ for (const [html, directory] of [[storyHtml, story], [details, pages]] as const)
     assert((await stat(target)).isFile(), `Missing public file ${relative}`);
   }
 }
+
+await retainPreviousPages(projectRoot, pages);
