@@ -461,6 +461,9 @@ bubbleStyles:
     placement: HEADER_LIKE
     visualStyle: NO_BUBBLE
     textStyle: narration
+    continueIndicator:
+      frames: [DialogueNextA, DialogueNextB]
+      frameIntervalSeconds: 0.24
   NarrationCentered:
     styles: [NarrationAtTop]
     placement: CENTER
@@ -761,12 +764,14 @@ scenes:
             山のすぐ下まで入江がせまる土地でした。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - narration:
         text: |-
           朝もやが晴れると、
           入江のほとりの里の一日がはじまります。
         styles: [NarrationAtTop]
         seconds: 3
+        waitFor: advance
     - AmbientBirds.animate:
         to:
           x: 0
@@ -824,6 +829,7 @@ scenes:
           網をたぐって魚をとりました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - AmbientBirds.animate:
         to:
           x: 0
@@ -878,6 +884,7 @@ scenes:
           貝や海藻をひろい、かごに集めました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - AmbientBirds.animate:
         to:
           x: 0
@@ -949,6 +956,7 @@ scenes:
         text: 近隣には、豊かな自然が広がっていました
         styles: [NarrationAtTop]
         seconds: 3
+        waitFor: advance
     - AmbientBirds.animate:
         to:
           x: 0
@@ -981,6 +989,7 @@ scenes:
           おしゃべりに花をさかせました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     # 夕げの煙：伏屋の煙出し（背景の座標 280,190）から煙を立ちのぼらせる
     - AmbientBirds.animate:
         to:
@@ -1084,6 +1093,7 @@ scenes:
           夕げのけむりが立ちのぼりました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - wait: 1
     - Kemuri.hide: {}
 
@@ -1122,6 +1132,7 @@ scenes:
           きれいな水がわきました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - AmbientBirds.animate:
         to:
           x: 0
@@ -1199,6 +1210,7 @@ scenes:
           - がいました。
         styles: [NarrationAtTop]
         seconds: 3
+        waitFor: advance
     - Tekona.say: {text: きょうも、いい水がわいていますね。, seconds: 2.5, styles: [Dialogue], waitFor: advance}
     - narration:
         text: |-
@@ -1206,6 +1218,7 @@ scenes:
           つぎつぎと男たちが求婚にやってきました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     # 以前ここにあった方式A（#4〜#8を地の文で一行ずつ紹介する forEach）は、
     # 8人とも場面として登場するようになったので外しました。短縮上演で人を減らすときの手順は
     # stories/tekona/README.md の「上演に合わせて求婚者を減らす」にあります。
@@ -1272,8 +1285,9 @@ scenes:
             網を上げて浜へ戻った漁師が、声をかけました。
           styles: [NarrationAtTop]
           seconds: 3.5
+          waitFor: advance
       - Ryoshi.show: {skin: ryoshi-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 入江の漁師, styles: [NarrationAtTop], seconds: 2}
+      - narration: {text: 入江の漁師, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
       - Ryoshi.think: {text: 両うでを斜め上へ！ 網を投げるぞ！, seconds: 2.5, styles: [Thought], waitFor: advance}
@@ -1405,6 +1419,7 @@ scenes:
           入江の葦が芽ぶくころのことです。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - AmbientBirds.animate:
         to:
           x: 0
@@ -1547,7 +1562,7 @@ scenes:
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
       - Sato.show: {skin: sato-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 里の若者, styles: [NarrationAtTop], seconds: 2}
+      - narration: {text: 里の若者, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
       - Sato.think: {text: 両うでで頭の上に大きなハート！, seconds: 2.5, styles: [Thought], waitFor: advance}
@@ -1683,14 +1698,16 @@ scenes:
             「歌垣」の場がありました。
           styles: [NarrationAtTop]
           seconds: 3.5
+          waitFor: advance
       - narration:
           text: |-
             水をくんで通りかかった手児奈に、
             歌の上手な若者が歌を詠みかけます。
           styles: [NarrationAtTop]
           seconds: 3.5
+          waitFor: advance
       - Utabito.show: {skin: utabito-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 歌の上手な若者, styles: [NarrationAtTop], seconds: 2}
+      - narration: {text: 歌の上手な若者, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
       - Utabito.think: {text: 片手を耳に当てて、片手は高く！ 歌うぞ！, seconds: 2.5, styles: [Thought], waitFor: advance}
@@ -1803,8 +1820,9 @@ scenes:
             国へ納める布のほかに、一反だけ自分のために。
           styles: [NarrationAtTop]
           seconds: 4
+          waitFor: advance
       - Hataori.show: {skin: hataori-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 機織りの名人の若者, styles: [NarrationAtTop], seconds: 2}
+      - narration: {text: 機織りの名人の若者, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
       - Hataori.think: {text: 両手を胸の前で、左右へひらいて！, seconds: 2.5, styles: [Thought], waitFor: advance}
@@ -1924,6 +1942,7 @@ scenes:
           にほ鳥がもぐっては浮かんでいます。
         styles: [NarrationAtTop]
         seconds: 4.5
+        waitFor: advance
     - Nio.hide: {}
 
   # 郡司の息子（考証メモ4.4）。郡司に地元の有力者が任じられたこと、租・庸・調、葛飾早稲は〔確〕（2.4、1.5）。
@@ -2005,14 +2024,16 @@ scenes:
             行列をつくって国府へ運ばれていきます。
           styles: [NarrationAtTop]
           seconds: 3.5
+          waitFor: advance
       - narration:
           text: |-
             その先頭で馬に乗っていた息子が、
             井で水をくむ手児奈を見つけました。
           styles: [NarrationAtTop]
           seconds: 3.5
+          waitFor: advance
       - Gunji.show: {skin: gunji-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 郡司の息子, styles: [NarrationAtTop], seconds: 2}
+      - narration: {text: 郡司の息子, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
       - Gunji.think: {text: 両手を腰に当てて、胸を張って！, seconds: 2.5, styles: [Thought], waitFor: advance}
@@ -2081,12 +2102,14 @@ scenes:
           役人たちは木簡を広げ、大工の棟梁と工事の進み具合を話し合います。
         styles: [NarrationAtTop]
         seconds: 4
+        waitFor: advance
     - narration:
         text: |-
           けれども若い役人の心は、
           真間の井の手児奈のことでいっぱいでした。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - AmbientBirds.animate:
         to:
           x: 0
@@ -2228,7 +2251,7 @@ scenes:
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
       - Kokufu.show: {skin: kokufu-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 国府の役人, styles: [NarrationAtTop], seconds: 2}
+      - narration: {text: 国府の役人, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
       - Kokufu.think: {text: 片手を胸に、もう片方の手をさしだして！, seconds: 2.5, styles: [Thought], waitFor: advance}
@@ -2347,6 +2370,7 @@ scenes:
           北から雁がわたってきました。
         styles: [NarrationAtBottom]
         seconds: 8
+        waitFor: advance
     - Kari.hide: {}
 
   # 都からの旅：都の貴族の求婚の前に、従者に馬を引かせて入江の板橋をわたり、真間へやって来るところを見せる
@@ -2426,12 +2450,14 @@ scenes:
           都の貴族が、従者に馬を引かせて真間へやって来ます。
         styles: [NarrationAtTop]
         seconds: 4
+        waitFor: advance
     - narration:
         text: |-
           入江の板橋をわたる馬の上から、浜で働く女たちをながめ、
           貴族は「手児奈はどこにいるのだろう」と思いました。
         styles: [NarrationAtTop]
         seconds: 4
+        waitFor: advance
     - AmbientBirds.animate:
         to:
           x: 0
@@ -2573,7 +2599,7 @@ scenes:
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
       - Miyako.show: {skin: miyako-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 都の貴族, styles: [NarrationAtTop], seconds: 2}
+      - narration: {text: 都の貴族, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
       - Miyako.think: {text: 両うでを大きく、横にひろげて！, seconds: 2.5, styles: [Thought], waitFor: advance}
@@ -2686,6 +2712,7 @@ scenes:
             下総を含む東国からも、多くの男たちが送られました。
           styles: [NarrationAtTop]
           seconds: 5
+          waitFor: advance
       - narration:
           text: |-
             務めは原則として三年でした。
@@ -2693,6 +2720,7 @@ scenes:
             この三年に含まれませんでした。
           styles: [NarrationAtTop]
           seconds: 4.5
+          waitFor: advance
       - narration:
           text: |-
             武器や、難波までの道中の食べ物は、
@@ -2700,12 +2728,14 @@ scenes:
             働き手を失う家族にも、重い負担がかかりました。
           styles: [NarrationAtTop]
           seconds: 5.5
+          waitFor: advance
       - narration:
           text: |-
             『万葉集』の防人の歌には、
             父母や妻子との別れを悲しむ思いが残されています。
           styles: [NarrationAtTop]
           seconds: 4.5
+          waitFor: advance
       - AmbientBirds.animate:
           to:
             x: 0
@@ -2781,8 +2811,9 @@ scenes:
             水を飲みに寄りました。
           styles: [NarrationAtTop]
           seconds: 3
+          waitFor: advance
       - Sakimori.show: {skin: sakimori-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 防人に出る若者, styles: [NarrationAtTop], seconds: 2}
+      - narration: {text: 防人に出る若者, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
       - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
       - Sakimori.think: {text: 足を広げて、手児奈のほうの手を胸に。弓矢は下げたまま！, seconds: 2.5, styles: [Thought], waitFor: advance}
@@ -2991,6 +3022,7 @@ scenes:
           「手児奈にふさわしいのは、このわたしだ！」
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     # 方式C（終盤の回収）：言い出したのは郡司の息子（考証メモ4.4）
     - narration:
         text: |-
@@ -2998,18 +3030,21 @@ scenes:
           郡司の息子でした。
         styles: [NarrationAtTop]
         seconds: 3
+        waitFor: advance
     - narration:
         text: |-
           男たちは言いあらそいをはじめ、
           なかよしの兄弟まで、けんかをするようになりました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - narration:
         text: |-
           そのさわぎは、真間の磯辺の波が
           とどろくほどだったといいます。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
     - Tekona.think: {text: わたしの心はひとつ。からだもひとつ。, seconds: 3, styles: [Thought], waitFor: advance}
     - Tekona.think: {text: わたしのせいで、みんながあらそうなんて……。, seconds: 3, styles: [Thought], waitFor: advance}
@@ -3122,6 +3157,7 @@ scenes:
           夕日にそまる真間の入江にやってきました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - Tekona.think: {text: だれかを選ばなければ、いけないのかしら。, seconds: 3, styles: [Thought], waitFor: advance}
     - wait: 1
     - Tekona.setSkin: tekona-resolve
@@ -3203,6 +3239,7 @@ scenes:
           男たちの前で、はっきりと言いました。
         styles: [NarrationAtTop]
         seconds: 3
+        waitFor: advance
     - Tekona.say: {text: あらそうのは、もうやめてください。, seconds: 3, styles: [Dialogue], waitFor: advance}
     - Tekona.say: {text: その力を、みんなのために使ってほしいのです。, seconds: 3, styles: [Dialogue], waitFor: advance}
     - Tekona.say: {text: 入江をこえて、だれもが真間の井に来られるように。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
@@ -3215,6 +3252,7 @@ scenes:
           橋をかけました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     # 方式C（終盤の回収）：求婚した男たちの技が橋づくりでどう生きたかを一行ずつ（考証メモ4.2〜4.6、4.8）。
     # 各行の shown は、その人の台本定数（constants の useRyoshi など）。場面の取り込みと同じ定数で、出す・出さないがそろう。
     - forEach:
@@ -3244,13 +3282,14 @@ scenes:
           - if:
               condition: {ref: man.shown}
               then:
-                - narration: {text: {ref: man.text}, styles: [NarrationAtTop], seconds: 3}
+                - narration: {text: {ref: man.text}, styles: [NarrationAtTop], seconds: 3, waitFor: advance}
     - narration:
         text: |-
           そして手児奈は、今日も真間の井で
           みんなといっしょに水をくんでいます。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - Tekona.setSkin: tekona-stand
     - wait: 1.5
     - FadeCurtain.setLayer: front
@@ -3302,12 +3341,14 @@ scenes:
             下総の国分寺が建てられることになりました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - narration:
         text: |-
           男たちは力をあわせて大きなお堂の屋根を上げ、
           仏師は木を彫って、仏さまをつくりました。
         styles: [NarrationAtTop]
         seconds: 4
+        waitFor: advance
     # 方式C（終盤の回収）：機織りの名人と郡司の息子（考証メモ4.4、4.6）
     - narration:
         text: |-
@@ -3315,6 +3356,7 @@ scenes:
           郡司の息子は、はたらく人びとを集めました。
         styles: [NarrationAtTop]
         seconds: 3.5
+        waitFor: advance
     - wait: 1.5
 
   afterword:
@@ -3391,18 +3433,21 @@ scenes:
           「真間の手児奈」をもとにした再話です。
         styles: [NarrationCentered]
         seconds: 3.5
+        waitFor: advance
     - narration:
         text: |-
           言い伝えでは、手児奈は夕日の入江に姿を消し、
           里の人びとが真間の井のそばにまつったといいます。
         styles: [NarrationCentered]
         seconds: 4.5
+        waitFor: advance
     - narration:
         text: |-
           いまも真間には手児奈霊堂があり、
           真間の井や継橋のあとも残っています。
         styles: [NarrationCentered]
         seconds: 4
+        waitFor: advance
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 0, scale: 100}
     - Narration.setText: {text: おしまい, style: title}
     - wait: 3
