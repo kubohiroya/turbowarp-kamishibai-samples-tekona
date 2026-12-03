@@ -5,6 +5,16 @@
 # 画像はすべて assets/ のSVG仮素材です（MPL-2.0: LICENSES.md）。
 formatVersion: 1
 sprites:
+  AvantBackground:
+    layerOrder: 28
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: all around
+    volume: 100
   Tekona:
     layerOrder: 1
     visible: false
@@ -241,6 +251,13 @@ sprites:
     rotationStyle: don't rotate
     volume: 100
 assets:
+  AvantBackgroundSkin:
+    kind: costume
+    target: AvantBackground
+    file: assets/avant-dusk-wide.svg
+    rotationCenterX: 360
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   TitleCard:
     kind: backdrop
     file: assets/title-card.svg
