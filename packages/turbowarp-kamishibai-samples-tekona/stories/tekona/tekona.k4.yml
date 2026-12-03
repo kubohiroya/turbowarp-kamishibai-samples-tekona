@@ -365,6 +365,7 @@ assets:
   kari-1: costume:Kari
   kari-2: costume:Kari
   # ナレーション用の透明な下地
+  AvantBackgroundSkin: costume:AvantBackground
   TextPlaceholder: costume:Narration
   TitleHeadingPlaceholder: costume:TitleHeading
   FadeBlack: costume:FadeCurtain
@@ -444,6 +445,7 @@ actors:
   Kemuri: kemuri-1
   Nio: nio-1
   Kari: kari-1
+  AvantBackground: AvantBackgroundSkin
   Narration: TextPlaceholder
   TitleHeading: TitleHeadingPlaceholder
   Farewell: FarewellBlank
@@ -536,6 +538,8 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: AvantDusk
+    - AvantBackground.show: {skin: AvantBackgroundSkin, x: 0, y: 0, scale: 100}
+    - AvantBackground.setLayer: back
     - Stork.show: {skin: stork-1, x: 120, y: -120, scale: 100}
     - wait: 1.6
     - Stork.setSkin: {skin: stork-2}
@@ -544,12 +548,18 @@ scenes:
     - wait: 0.3
     - Stork.animate: {to: {x: 80}, seconds: 5.5, easing: easeInOut, background: true}
     - Stork.animate: {to: {y: -90}, seconds: 2.8, easing: easeInOut, repeat: 1, alternate: true, background: true}
+    - AvantBackground.animate: {to: {x: 40}, seconds: 0.4, easing: easeIn, background: true}
     - Stork.setSkin: {skin: stork-4}
     - wait: 0.4
+    - AvantBackground.animate: {to: {x: 70}, seconds: 0.3, easing: easeOut, background: true}
     - Stork.setSkin: {skin: stork-5}
-    - wait: 0.6
+    - wait: 0.3
+    - AvantBackground.animate: {to: {x: 67}, seconds: 0.6, easing: easeIn, background: true}
+    - wait: 0.3
     - Stork.setSkin: {skin: stork-6}
-    - wait: 0.7
+    - wait: 0.3
+    - AvantBackground.animate: {to: {x: 33}, seconds: 3.4, easing: linear, background: true}
+    - wait: 0.4
     - Stork.setSkin: {skin: stork-7}
     - wait: 0.7
     - Stork.setSkin: {skin: stork-8}
@@ -557,7 +567,7 @@ scenes:
     - Stork.setSkin: {skin: stork-9}
     - wait: 0.9
     - Stork.hide: {}
-    - wait: 0.4
+    - wait: 0.7
 
   opening:
     - AmbientBirds.animate:
