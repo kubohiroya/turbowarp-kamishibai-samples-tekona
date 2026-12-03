@@ -2,23 +2,23 @@
   "formatVersion": 1,
   "runtime": {
     "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
-    "version": "4.0.74",
-    "commit": "cab5b44368f9b12947e64ec3eaab94c9a21cde49",
-    "basePath": "app-base/kamishibai-4.0.74.sb3",
-    "baseSourceIdentity": "sha256:f9a7a40bf83cfde66b962938bf5d53880d7c4dc202a8fdcaac1369ca185f28e4",
-    "baseSize": 1646118,
-    "baseSha256": "47bf3fbecedb5f160c407c52286fc625564d7efa75d90014b83a044e56bc9f5c"
+    "version": "4.0.76",
+    "commit": "224f5b504836d410831924781546bfc1a9fd1c74",
+    "basePath": "app-base/kamishibai-4.0.76.sb3",
+    "baseSourceIdentity": "sha256:f0a83684207512564109b93cc959087c0cfb88b9f6ca9741ef3fa9fa331b41ac",
+    "baseSize": 1649815,
+    "baseSha256": "870b25c0f175c6b989ca526f061298e67a0d9a1551279d6695b24e13726704a2"
   },
   "builder": {
     "package": "@kubohiroya/turbowarp-kamishibai-app",
-    "version": "4.0.74",
-    "commit": "cab5b44368f9b12947e64ec3eaab94c9a21cde49"
+    "version": "4.0.76",
+    "commit": "224f5b504836d410831924781546bfc1a9fd1c74"
   },
   "sources": [
     {
       "path": "tekona.k4.yml",
-      "size": 110293,
-      "sha256": "f8e00dd40e9ee783670d0c46d46e4cf034e40f08aaa33c2cdfe16360972241cc"
+      "size": 110284,
+      "sha256": "51e87c8cb8c6951b5b56f65ec2907cd7733ee33e3fa7c7f1a369af6dab1a12c1"
     },
     {
       "path": "project-assets-dsl4.yml",
@@ -28,7 +28,7 @@
     {
       "path": "app-release.json",
       "size": 596,
-      "sha256": "a59ca89c23405e16c4cf6917b553f5c8b00be50a57f5bc75b198295f8e0cf7fa"
+      "sha256": "d9f83f022f018f4937c3cb3cb3da44196b616c7b8eace514fc93e2c38f97372f"
     },
     {
       "path": "music-credit.json",
@@ -69,23 +69,23 @@
   "outputs": {
     "workshop": {
       "path": "tekona-workshop-4.0.sb3",
-      "size": 6564587,
-      "sha256": "688c030ab5b2f7413c159c0bd1e14f79a7e2b7364e057f6434c1bdef9a6b8a2a"
+      "size": 6567664,
+      "sha256": "dc0090e556a54feb98d5bba7db4ae6215d3ae6097507fce2e95763f1e0eede0e"
     },
     "yaml": {
       "path": "tekona-4.0.sb3",
-      "size": 6431514,
-      "sha256": "f45f5b209c30fd851c9318e48f66a1c1b3d41881c37e36590458a8691891dc5a"
+      "size": 6433505,
+      "sha256": "bea9c04187c7736196d6d29e2c395bceff98d3ebd2059b9a36a5fe495b4116ee"
     },
     "blocks": {
       "path": "tekona-blocks-4.0.sb3",
-      "size": 6653346,
-      "sha256": "4640517b1422af4a659f77525ed519590ee8f594da21a79ee03ff726aa4ea980"
+      "size": 6653608,
+      "sha256": "be3f946dc7278143da6ba83fa7a069bef8fbb3e889d2d76be1d074659f15da24"
     },
     "blockWorkshop": {
       "path": "tekona-workshop-blocks-4.0.sb3",
-      "size": 6653346,
-      "sha256": "4640517b1422af4a659f77525ed519590ee8f594da21a79ee03ff726aa4ea980"
+      "size": 6653608,
+      "sha256": "be3f946dc7278143da6ba83fa7a069bef8fbb3e889d2d76be1d074659f15da24"
     }
   },
   "web": {
@@ -94,14 +94,14 @@
     "input": {
       "profile": "dsl4-offline",
       "path": "tekona-4.0.sb3",
-      "size": 6431514,
-      "sha256": "f45f5b209c30fd851c9318e48f66a1c1b3d41881c37e36590458a8691891dc5a"
+      "size": 6433505,
+      "sha256": "bea9c04187c7736196d6d29e2c395bceff98d3ebd2059b9a36a5fe495b4116ee"
     },
     "output": {
       "path": "web-4.0/index.html",
       "contentType": "text/html",
-      "size": 14346668,
-      "sha256": "24619547b04674d32d5f237ef7157555d853ccd308b90fefdd6bfcd2eb507020"
+      "size": 14357213,
+      "sha256": "d115e6ecb1ed2fc503d4a5b69932325ef44f2ea46543ba0e7bb00b38a0615218"
     },
     "packager": {
       "package": "@turbowarp/packager",
@@ -122,7 +122,7 @@
         {
           "id": "kubohiroyakamishibai4",
           "source": "input-sb3-data-url",
-          "sha256": "cfd132c1d12faa82c713f848009cd49667fc18f60283b41b53b2822874fc5db7"
+          "sha256": "3202c71036e50ccba7142dccda3763e36ebd2c0b217944ccd4540edf18d7d432"
         }
       ],
       "scratchRender": {
