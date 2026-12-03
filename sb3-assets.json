@@ -4,9 +4,9 @@
   "files": [
     {
       "path": "stories/tekona/tekona-4.0.sb3",
-      "size": 6433110,
-      "sha256": "4f53054e07ba474d7198af5a330f348c99d30ba300b24551c61f52a5dc472e16",
-      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261203-0c67bad3/tekona-4.0.sb3",
+      "size": 6433505,
+      "sha256": "bea9c04187c7736196d6d29e2c395bceff98d3ebd2059b9a36a5fe495b4116ee",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261203-aee73ed8/tekona-4.0.sb3",
       "runtime": {
         "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
         "version": "4.0.76",
@@ -15,9 +15,9 @@
     },
     {
       "path": "stories/tekona/tekona-blocks-4.0.sb3",
-      "size": 6653206,
-      "sha256": "237716750be6cb48b5b283c30871f8015336d474267d48bf52379ae84231aa8a",
-      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261203-0c67bad3/tekona-blocks-4.0.sb3",
+      "size": 6653608,
+      "sha256": "be3f946dc7278143da6ba83fa7a069bef8fbb3e889d2d76be1d074659f15da24",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261203-aee73ed8/tekona-blocks-4.0.sb3",
       "runtime": {
         "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
         "version": "4.0.76",
@@ -37,9 +37,9 @@
     },
     {
       "path": "stories/tekona/tekona-workshop-blocks-4.0.sb3",
-      "size": 6653206,
-      "sha256": "237716750be6cb48b5b283c30871f8015336d474267d48bf52379ae84231aa8a",
-      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261203-0c67bad3/tekona-workshop-blocks-4.0.sb3",
+      "size": 6653608,
+      "sha256": "be3f946dc7278143da6ba83fa7a069bef8fbb3e889d2d76be1d074659f15da24",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261203-aee73ed8/tekona-workshop-blocks-4.0.sb3",
       "runtime": {
         "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
         "version": "4.0.76",
