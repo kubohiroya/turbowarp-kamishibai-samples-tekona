@@ -3492,4 +3492,7 @@ scenes:
           by BerryDeep via Pixabay
         style: narration
     - wait: 3.2
+
+  return-to-title:
     - broadcastMessageAndWait: tekonaMusicFinish
+    - broadcastMessageAndWait: tekonaReturnToTitle

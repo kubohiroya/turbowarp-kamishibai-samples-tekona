@@ -185,9 +185,24 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       await writeFile(filename, bytes);
       return filename;
     }));
-    const addSoundtrack = (original: Uint8Array) => {
+    const installPlaybackScripts = (original: Uint8Array) => {
       const archive = unzipSync(original);
       const project = JSON.parse(strFromU8(archive['project.json']!));
+      const stage = project.targets.find((target: {isStage: boolean}) => target.isStage);
+      const showTitle = stage?.blocks.titleFlagShow;
+      assert(showTitle?.opcode.endsWith('__showTitle'), 'The App base must supply its title command.');
+      const returnEvent = 'tekonaReturnToTitle';
+      const returnBroadcast = `${returnEvent}Broadcast`;
+      const returnHat = `${returnEvent}Hat`;
+      const returnCommand = `${returnEvent}Show`;
+      assert(!stage.broadcasts[returnBroadcast] && !stage.blocks[returnHat] && !stage.blocks[returnCommand]);
+      // Reuse the App's launch title command after the final credits.
+      stage.broadcasts[returnBroadcast] = returnEvent;
+      stage.blocks[returnHat] = {
+        opcode: 'event_whenbroadcastreceived', next: returnCommand, parent: null, inputs: {},
+        fields: {BROADCAST_OPTION: [returnEvent, returnBroadcast]}, shadow: false, topLevel: true, x: 0, y: 240,
+      };
+      stage.blocks[returnCommand] = {...showTitle, parent: returnHat};
       const [nature, soundscape] = musicCredit.tracks;
       installLoopedMusic(archive, project, [{
         actor: actorNames[0], title: nature!.title, file: musicPaths[0]!,
@@ -213,7 +228,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       projectAssetsPath: path.join(storyRoot, projectAssetsName),
     });
     const storyBasePath = path.join(temporary, 'story-base.sb3');
-    await writeFile(storyBasePath, addSoundtrack(storyBase.archive));
+    await writeFile(storyBasePath, installPlaybackScripts(storyBase.archive));
 
     // Workshop base: one sprite SuitorNN per seat, with placeholder costumes stand/kime/rejected.
     const config = JSON.parse(await readFile(path.join(storyRoot, workshopConfigName), 'utf8')) as WorkshopConfig;
@@ -246,7 +261,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
     await writeFile(slotManifestPath, stringify(manifest));
     const workshop = await createDeterministicSb3(imported, {allowedAssetRoots, projectAssetsPath: slotManifestPath});
     const workshopPath = path.join(temporary, tekonaWorkshopOutput);
-    await writeFile(workshopPath, arrangeSb3(addSoundtrack(workshop.archive)));
+    await writeFile(workshopPath, arrangeSb3(installPlaybackScripts(workshop.archive)));
 
     const sourcePath = path.join(storyRoot, sourceName);
     const source = await readFile(sourcePath, 'utf8');
