@@ -3448,6 +3448,26 @@ scenes:
     - wait: 3
     - Narration.setText:
         text: |-
+          参考資料
+
+          奈良県立万葉文化館「万葉百科」巻9-1807 ほか
+          市川市「真間の手児奈」
+          （出典『市川のむかし話』市川民話の会編）
+          市川市「市史コラム（下総国葛飾郡の戸籍）」
+        style: narration
+    - wait: 10
+    - Narration.setText:
+        text: |-
+          参考資料
+
+          コトバンク「位袍」「当色」
+          国立歴史民俗博物館「れきはく 奈良時代の衣服（教材）」
+          篠原浩恵「奈良時代の『百姓』衣
+          出土遺物から見た復元衣服」
+        style: narration
+    - wait: 10
+    - Narration.setText:
+        text: |-
           音楽
           「Nature」「Soundscape」
           by BerryDeep via Pixabay
