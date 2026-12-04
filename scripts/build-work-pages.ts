@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {copyFile, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
+import {copyFile, cp, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
 import {retainPreviousPages} from './retain-pages.ts';
@@ -57,6 +57,7 @@ await Promise.all([
   copyFile(path.join(site, 'publication.json'), path.join(edition, 'publication.json')),
   copyFile(path.join(projectRoot, 'LICENSE'), path.join(edition, 'LICENSE')),
   writeFile(path.join(pages, '.nojekyll'), ''),
+  cp(path.join(site, 'suitors'), path.join(pages, 'suitors'), {recursive: true}),
   writeFile(path.join(pages, 'index.html'), details),
 ]);
 
