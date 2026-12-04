@@ -366,6 +366,23 @@ assets:
   kari-2: costume:Kari
   # ナレーション用の透明な下地
   AvantBackgroundSkin: costume:AvantBackground
+  AvantBackgroundRightSkin: costume:AvantBackgroundRight
+  AvantDrizzleSkin: costume:AvantDrizzle
+  AvantDrizzleFarSkin: costume:AvantDrizzleFar
+  stork-4-splash: costume:StorkSplash
+  stork-4-splash-02: costume:StorkSplash
+  stork-4-splash-03: costume:StorkSplash
+  stork-4-splash-04: costume:StorkSplash
+  stork-4-splash-05: costume:StorkSplash
+  stork-4-splash-06: costume:StorkSplash
+  stork-4-splash-07: costume:StorkSplash
+  stork-4-splash-08: costume:StorkSplash
+  stork-4-splash-09: costume:StorkSplash
+  stork-4-splash-10: costume:StorkSplash
+  stork-4-splash-11: costume:StorkSplash
+  stork-4-splash-12: costume:StorkSplash
+  stork-4-splash-13: costume:StorkSplash
+  stork-4-splash-clear: costume:StorkSplash
   TextPlaceholder: costume:Narration
   TitleHeadingPlaceholder: costume:TitleHeading
   FadeBlack: costume:FadeCurtain
@@ -446,6 +463,10 @@ actors:
   Nio: nio-1
   Kari: kari-1
   AvantBackground: AvantBackgroundSkin
+  AvantBackgroundRight: AvantBackgroundRightSkin
+  AvantDrizzle: AvantDrizzleSkin
+  AvantDrizzleFar: AvantDrizzleFarSkin
+  StorkSplash: stork-4-splash
   Narration: TextPlaceholder
   TitleHeading: TitleHeadingPlaceholder
   Farewell: FarewellBlank
@@ -540,34 +561,81 @@ scenes:
     - stage: AvantDusk
     - AvantBackground.show: {skin: AvantBackgroundSkin, x: 0, y: 0, scale: 100}
     - AvantBackground.setLayer: back
+    - AvantBackgroundRight.show: {skin: AvantBackgroundRightSkin, x: 0, y: 0, scale: 100}
+    - AvantBackgroundRight.setLayer: back
+    - AvantDrizzleFar.setTransparency: 32
+    - AvantDrizzleFar.show: {skin: AvantDrizzleFarSkin, x: 0, y: 0, scale: 100}
+    - AvantDrizzleFar.setLayer: front
+    - AvantDrizzle.setTransparency: 36
+    - AvantDrizzle.show: {skin: AvantDrizzleSkin, x: 0, y: 0, scale: 100}
     - Stork.show: {skin: stork-1, x: 120, y: -120, scale: 100}
+    - Stork.setLayer: front
+    - AvantDrizzle.setLayer: front
+    - AvantDrizzleFar.animate: {to: {x: 12, y: -144}, seconds: 2.7, easing: linear, repeat: 4, background: true}
+    - AvantDrizzleFar.animate: {to: {transparency: 84}, seconds: 10.5, easing: easeInOut, background: true}
+    - AvantDrizzle.animate: {to: {y: -288}, seconds: 1.1, easing: linear, repeat: 11, background: true}
+    - AvantDrizzle.animate: {to: {transparency: 86}, seconds: 10.5, easing: easeInOut, background: true}
     - wait: 1.6
     - Stork.setSkin: {skin: stork-2}
     - wait: 0.6
     - Stork.setSkin: {skin: stork-3}
     - wait: 0.3
-    - Stork.animate: {to: {x: 80}, seconds: 5.5, easing: easeInOut, background: true}
-    - Stork.animate: {to: {y: -90}, seconds: 2.8, easing: easeInOut, repeat: 1, alternate: true, background: true}
-    - AvantBackground.animate: {to: {x: 40}, seconds: 0.4, easing: easeIn, background: true}
     - Stork.setSkin: {skin: stork-4}
-    - wait: 0.4
-    - AvantBackground.animate: {to: {x: 70}, seconds: 0.3, easing: easeOut, background: true}
+    - StorkSplash.show: {skin: stork-4-splash, x: 135, y: -120, scale: 100}
+    - StorkSplash.setLayer: front
+    - Stork.setLayer: front
+    - AvantDrizzle.setLayer: front
+    - Stork.animate: {to: {x: 80}, seconds: 5.5, easing: easeOut, background: true}
+    - Stork.animate: {to: {y: -90}, seconds: 2.8, easing: easeOut, repeat: 1, alternate: true, background: true}
+    # Keep the spray at the preceding frame’s takeoff point as the inlet scrolls.
+    - StorkSplash.animate: {to: {x: 695}, seconds: 3, easing: easeInOut, background: true}
+    - StorkSplash.loop:
+        steps:
+          - {skin: stork-4-splash, seconds: 0.06}
+          - {skin: stork-4-splash-02, seconds: 0.06}
+          - {skin: stork-4-splash-03, seconds: 0.06}
+          - {skin: stork-4-splash-04, seconds: 0.06}
+          - {skin: stork-4-splash-05, seconds: 0.06}
+          - {skin: stork-4-splash-06, seconds: 0.06}
+          - {skin: stork-4-splash-07, seconds: 0.06}
+          - {skin: stork-4-splash-08, seconds: 0.06}
+          - {skin: stork-4-splash-09, seconds: 0.06}
+          - {skin: stork-4-splash-10, seconds: 0.06}
+          - {skin: stork-4-splash-11, seconds: 0.06}
+          - {skin: stork-4-splash-12, seconds: 0.06}
+          - {skin: stork-4-splash-13, seconds: 0.06}
+          - {skin: stork-4-splash-clear, seconds: 3}
+    - AvantBackgroundRight.animate: {to: {x: 560}, seconds: 3, easing: easeInOut, background: true}
+    - AvantBackground.animate: {to: {x: 560}, seconds: 3, easing: easeInOut}
+    - StorkSplash.hide: {}
     - Stork.setSkin: {skin: stork-5}
     - wait: 0.3
-    - AvantBackground.animate: {to: {x: 67}, seconds: 0.6, easing: easeIn, background: true}
+    - AvantBackgroundRight.animate: {to: {x: 486}, seconds: 3, easing: easeInOut, background: true}
+    - AvantBackground.animate: {to: {x: 486}, seconds: 3, easing: easeInOut, background: true}
     - wait: 0.3
     - Stork.setSkin: {skin: stork-6}
-    - wait: 0.3
-    - AvantBackground.animate: {to: {x: 33}, seconds: 3.4, easing: linear, background: true}
-    - wait: 0.4
+    - wait: 0.7
     - Stork.setSkin: {skin: stork-7}
     - wait: 0.7
     - Stork.setSkin: {skin: stork-8}
     - wait: 0.7
-    - Stork.setSkin: {skin: stork-9}
-    - wait: 0.9
+    - Stork.show: {skin: stork-9, x: 80, y: -120, scale: 88}
+    # Lower both scale endpoints equally to preserve the shrink rate.
+    - Stork.animate: {to: {x: 9.9, y: -37.4, scale: 42}, seconds: 4, easing: easeInOut, background: true}
+    - wait: 1.5
     - Stork.hide: {}
     - wait: 0.7
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: 100
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.6}
+    - stage: FadeBlackBackdrop
+    - AvantDrizzle.hide: {}
+    - AvantDrizzleFar.hide: {}
+    - AvantBackground.hide: {}
+    - AvantBackgroundRight.hide: {}
+    - wait: 0.25
+    - FadeCurtain.hide: {}
 
   opening:
     - AmbientBirds.animate:
