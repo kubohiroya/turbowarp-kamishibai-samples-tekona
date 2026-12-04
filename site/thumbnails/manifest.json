@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
-  "capturedAt": "2026-12-03",
-  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.76-4f9ca2a/stories/tekona/web-4.0/",
+  "capturedAt": "2026-12-04",
+  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.76-3fd723b/stories/tekona/web-4.0/",
   "captureProjectUrl": null,
-  "sourceCommit": "cf5bac7b34183317d1357fbe3ad0e7f6fe371cdc",
-  "method": "公開版の舞台を使用。台詞・カメラ・認識UIを停止し、台本に基づく撮影用の静止配置を一時適用。作品のSB3は変更しない。",
+  "sourceCommit": "3fd723b471104bc6d80d0d5b142db4ca026da4a3",
+  "method": "公開候補として生成したローカル版の舞台から撮影。台詞・カメラ・認識UIを停止し、台本に基づく撮影用の静止配置を一時適用。撮影時に作品のSB3は変更しない。",
   "frames": [
     {
       "stage": "TitleCard",
@@ -372,15 +372,15 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/utabito-stand.svg": "b4b9a8967957667a8d0a8d658ca161500cd7958cc65c60d373edf8f2b4353c22",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "d0c94cb4439fde0a68904f4ab68c7e559735ae8bfc754f0e76b06a1e02c0491d",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "36d496fbc945681f47c808c205f49b886a362f4cdbfbb4ac319a3bc806bcae91",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "0a1b0bf5b7b6a32ef2a541132a0331ae988bd2e12cbb36bdd4f78e1278921ccd",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "dbbde9a46049cdee36c3f9c2e3c522f595b8680923c5f6870a8248a2a9985ce9"
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "cdee668145db78aa96b301179fbb155d2ae465bfe1658590a7dade5a717beee6"
   },
   "files": {
-    "card-scenes.gif": "2288a4231338dcbbd70c38bda2e2e57bbd591fb47b74778dc8911dd5f3b20b89",
-    "card-scenes/01.webp": "937ee4c922555145fc5e5c938a5d6b40f9af18ee5ff6cf984d50769af989bfef",
-    "card-scenes/02.webp": "15b6311c593951fd0f9659866058c553e2b7409366cd4f67e767365880adf281",
-    "card-scenes/03.webp": "4db11a1e26e7dc641f2b8a84325100d085c34e8fa65c1d69b18711e7934d34b0",
-    "card-scenes/04.webp": "f87824ff0394345bba46b826d4ede685445239f3d3b176b753c3cefc8c487b30"
+    "card-scenes.gif": "afa1cf11313b92e53935589ec489cba74c571e48c88603cd0ecffb8dce0331f9",
+    "card-scenes/01.webp": "ac6d1c330010cc82f565e5e82d89394fd8f71796bbbdb499cc6ecf0148b5677e",
+    "card-scenes/02.webp": "05101dfcbc81d6257b9cafb970701baf82ece4d7aac55826868aef1cf814ed37",
+    "card-scenes/03.webp": "67a63bdae50b1f5294e80cbf1dd6b5d9f08a5b7eef1be456ce149483ddcb98a4",
+    "card-scenes/04.webp": "b2617739cac6a79a27cc273234bb4d54c4726239071bed70340d4a52ba2bdddf"
   }
 }
