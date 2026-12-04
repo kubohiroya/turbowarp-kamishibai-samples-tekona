@@ -35,6 +35,7 @@ export async function retainPreviousPages(root: string, pages: string): Promise<
     assert(manifest.equals(execFileSync('git', ['-C', checkout, 'show', 'HEAD:snapshot.json'])));
     const record = JSON.parse(manifest.toString('utf8')) as {
       edition: string;
+      gallery?: string;
       files: Record<string, {size: number; sha256: string}>;
     };
     assert.equal(record.edition, edition);
@@ -52,5 +53,16 @@ export async function retainPreviousPages(root: string, pages: string): Promise<
     }
     assert.equal(expected.size, 0, 'The previous edition has missing files.');
     await cp(source, path.join(pages, edition), {recursive: true, force: false, errorOnExist: true});
+    if (record.gallery !== undefined) {
+      assert.match(record.gallery, /^media\/card-scenes-[a-f0-9]{16}$/u);
+      const galleryManifest = record.files[`${record.gallery}/manifest.json`];
+      assert(galleryManifest, 'Previous gallery has no verified manifest.');
+      assert.equal(record.gallery, `media/card-scenes-${galleryManifest.sha256.slice(0, 16)}`);
+      await cp(path.join(source, record.gallery), path.join(pages, record.gallery), {
+        recursive: true,
+        force: false,
+        errorOnExist: true,
+      });
+    }
   }
 }
