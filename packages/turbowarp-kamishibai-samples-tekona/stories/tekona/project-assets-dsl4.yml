@@ -15,6 +15,46 @@ sprites:
     draggable: false
     rotationStyle: all around
     volume: 100
+  AvantBackgroundRight:
+    layerOrder: 28
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: all around
+    volume: 100
+  AvantDrizzle:
+    layerOrder: 29
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  AvantDrizzleFar:
+    layerOrder: 30
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  StorkSplash:
+    layerOrder: 31
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: all around
+    volume: 100
   Tekona:
     layerOrder: 1
     visible: false
@@ -255,8 +295,127 @@ assets:
     kind: costume
     target: AvantBackground
     file: assets/avant-dusk-wide.svg
-    rotationCenterX: 360
+    rotationCenterX: 240
     rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  AvantBackgroundRightSkin:
+    kind: costume
+    target: AvantBackgroundRight
+    file: assets/avant-dusk-right.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleSkin:
+    kind: costume
+    target: AvantDrizzle
+    file: assets/avant-drizzle.svg
+    rotationCenterX: 312
+    rotationCenterY: 468
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleFarSkin:
+    kind: costume
+    target: AvantDrizzleFar
+    file: assets/avant-drizzle-far.svg
+    rotationCenterX: 312
+    rotationCenterY: 324
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-02:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-02.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-03:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-03.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-04:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-04.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-05:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-05.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-06:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-06.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-07:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-07.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-08:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-08.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-09:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-09.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-10:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-10.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-11:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-11.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-12:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-12.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-13:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-13.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
+    license: "MPL-2.0: LICENSES.md"
+  stork-4-splash-clear:
+    kind: costume
+    target: StorkSplash
+    file: assets/stork-4-splash-clear.svg
+    rotationCenterX: 198
+    rotationCenterY: 210
     license: "MPL-2.0: LICENSES.md"
   TitleCard:
     kind: backdrop

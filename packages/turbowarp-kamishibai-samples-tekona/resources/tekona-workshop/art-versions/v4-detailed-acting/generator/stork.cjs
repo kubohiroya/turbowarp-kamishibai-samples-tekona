@@ -1,7 +1,6 @@
 // コウノトリが水辺から飛び立つ4枚の絵（版4の絵柄：輪郭線なしの平面イラスト）。
 // 320x240, viewBox -80 -40 320 240。4枚とも水面を y=170 にそろえる。回転中心は画像の左上から (198, 210)（水面）。
-// 鳥は2〜4枚目のあいだに前（画面の左）へ進み、飛び立った場所の波紋は鳥から見て後ろ（右）へ遠ざかる：
-// 1・2枚目は足もと、3枚目はけり出した足先より後ろ、4枚目は画像の右へ見切れる。
+// The bird flies left. The takeoff rings trail to the right in the third frame.
 // 動き：あごを引き、翼をたたんで片足で高く立ち、遠く前を見る → かがんで翼をひらく → 斜め前へ身を乗り出し、脚で後ろへけり出して、重心をいったん下げながら飛び出す
 //       → 翼で風をとらえ、前へ進みながら上がる（真上には跳ばない）。
 // コウノトリ：白い体、黒い風切羽、黒く長いくちばし、目のまわりと脚は赤。画面の左へ向かって飛び立つ。
@@ -15,10 +14,13 @@ const r1 = v => +v.toFixed(1);
 function neckHead(base, ang, len, {billDown = 0, bend = 0} = {}) {
   const a = ang * Math.PI / 180, mid = [base[0] + Math.cos(a) * len * .5 + bend, base[1] + Math.sin(a) * len * .5 - Math.abs(bend) * .4];
   const head = [base[0] + Math.cos(a) * len, base[1] + Math.sin(a) * len];
-  let s = `<path d="M${base[0]} ${base[1]} Q${r1(mid[0])} ${r1(mid[1])} ${r1(head[0])} ${r1(head[1])}" stroke="${C.white}" stroke-width="11" stroke-linecap="round" fill="none"/>`;
-  // 左向きは左右反転で描く（180度回すと上下も逆さになり、目が頭の下側へ行ってしまうため）
+  const neck = `<path d="M${base[0]} ${base[1]} Q${r1(mid[0])} ${r1(mid[1])} ${r1(head[0])} ${r1(head[1])}" stroke="${C.white}" stroke-width="11" stroke-linecap="round" fill="none"/>`;
   const dir = Math.cos(a) < 0 ? -1 : 1;
-  s += `<g transform="translate(${r1(head[0])} ${r1(head[1])}) rotate(${r1(billDown * dir)}) scale(${dir} 1)">`;
+  return neck + storkHead(head, dir, billDown);
+}
+
+function storkHead(head, dir, billDown) {
+  let s = `<g transform="translate(${r1(head[0])} ${r1(head[1])}) rotate(${r1(billDown * dir)}) scale(${dir} 1)">`;
   s += `<ellipse cx="0" cy="0" rx="9" ry="7.5" fill="${C.white}"/>`;
   s += `<path d="M5 -3 L40 1 L5 3 Z" fill="${C.bill}"/><path d="M8 0 L38 1" stroke="#55545c" stroke-width=".8"/>`;
   s += `<ellipse cx="2.6" cy="-3.4" rx="3.4" ry="2.8" fill="${C.red}"/><circle cx="3" cy="-3.5" r="1.5" fill="${C.eye}"/><circle cx="3.2" cy="-3.5" r=".8" fill="#1a1a1a"/>`;
@@ -136,7 +138,9 @@ function frame0() {
   // 軽く上げた足（手前）：かかとの関節を後ろへ曲げ、足先を前へ引き上げて指を軽く垂らす
   const lift = [bodyPt(c, tilt, -6, 12), [128, 128], [104, 138]];
   // 首はまっすぐ立て、あごを少し引いて、くちばしをやや下へ。目は前を見る
-  s += neckFromBody(c, tilt, [92, 92], -98, 46, {billDown: 16, bend: 3});
+  // Draw the resting neck as one tapered contour from the shoulder to the head.
+  s += `<path d="M82 100 C86 90 88 79 85 68 C83.5 61 81 54 80.5 50 C80 47 83 45 86 45 C89 45 91 47 91.5 50 C92 55 94 63 96 70 C98.5 80 101 89 111 96 Q100 103 82 100 Z" fill="${C.white}"/>`;
+  s += storkHead([85.6, 46.4], -1, 16);
   s += body(c, tilt);
   s += leg(lift[0], lift[1], lift[2], 118) + thigh(lift[0], lift[1]);
   s += foldedWing(c, tilt);
@@ -175,13 +179,11 @@ function frame2() {
   s += wing(sn, -102, 94, {spread: 1}) + upperArm(sn, -102, 94);
   return s;
 }
-// 4枚目：翼を打ちおろして風をとらえ、前へ進みながら上がる。首をのばし、脚は後ろへのばす。波紋は後ろに残る
+// Frame 4: The bird rises on the downstroke with its neck forward and legs trailing.
 function frame3() {
   const c = [62, 84], tilt = -6;
   const legs = [[bodyPt(c, tilt, 16, 5), [106, 92], [132, 100], true], [bodyPt(c, tilt, 12, 9), [104, 100], [130, 108], false]];
-  // 波紋はさらに後ろ（右）へ遠ざかり、画像の右へ見切れる
-  let s = ripple(272, 171, 70, .4) + ripple(272, 171, 44, .55);
-  s += drops([[132, 124, 2], [140, 140, 2.2], [146, 156, 1.8], [124, 146, 1.6]]);
+  let s = '';
   for (const [h, k, f, far] of legs) s += leg(h, k, f, 12, far) + (far ? thigh(h, k, true) : '');
   // 翼は肩から下へ打ちおろす。前へのばした首と頭にかからないよう、肩を首の付け根より後ろに置く
   const sf = bodyPt(c, tilt, 0, -10), sn = bodyPt(c, tilt, -2, -6);
@@ -270,5 +272,19 @@ const frame7 = () => soar({at: [-16, -22], k: .25, yaw: 128, bank: -28, look: -2
 const frame8 = () => soar({at: [2, -30], k: .17, yaw: 152, bank: -24, look: -22, haze: .9, drop: 24});
 const files = {'stork-1': frame0(), 'stork-2': frame1(), 'stork-3': frame2(), 'stork-4': frame3(), 'stork-5': frame4(), 'stork-6': frame5(),
   'stork-7': frame6(), 'stork-8': frame7(), 'stork-9': frame8()};
+const splashDrops = [[132, 124, 2], [140, 140, 2.2], [146, 156, 1.8], [124, 146, 1.6]];
+const waterline = 170;
+const splashFrameSeconds = .06;
+const gravity = 180;
+for (let frame = 0; frame < 13; frame++) {
+  const elapsed = frame * splashFrameSeconds;
+  const falling = splashDrops.map(([x, y, radius]) => [x, r1(y + gravity * elapsed ** 2 / 2), radius])
+    .filter(([, y, radius]) => y - radius * 1.6 < waterline);
+  const name = frame === 0 ? 'stork-4-splash' : `stork-4-splash-${String(frame + 1).padStart(2, '0')}`;
+  // Clip each drop to the takeoff waterline as it lands.
+  files[name] = '<defs><clipPath id="waterline"><rect x="-80" y="-40" width="320" height="' +
+    (waterline + 40) + '"/></clipPath></defs><g clip-path="url(#waterline)">' + drops(falling) + '</g>';
+}
+files['stork-4-splash-clear'] = '<rect width="1" height="1" fill="none"/>';
 for (const [n, b] of Object.entries(files)) fs.writeFileSync(path.join(out, `${n}.svg`), svg(n, b));
 console.log(Object.keys(files).length + ' files');
