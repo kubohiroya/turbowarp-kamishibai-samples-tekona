@@ -4,6 +4,7 @@
 
 const templateStart = '  # suitor-NN:';
 const templateEnd = '  #   （手児奈の心が揺れなかったときは';
+const placeholderText = /\{text: (.*〔.*?), (styles?|seconds): /u;
 const fields = {
   席番号: 'nn',
   '作者の名前（紙芝居に表示してよい名前）': 'author',
@@ -99,7 +100,7 @@ export function participantYaml(source, submission, {pose = 'kime'} = {}) {
   scene = scene
     .split('\n')
     .map((line) =>
-      line.replace(/\{text: (.*〔.*?), (style|seconds): /u, (_, text, next) => {
+      line.replace(placeholderText, (_, text, next) => {
         const filled = text.replace(/〔([^〕]+)〕/gu, (whole, label) =>
           placeholders[label] ? submission[placeholders[label]] : whole);
         return `{text: ${quoted(filled)}, ${next}: `;
@@ -175,6 +176,7 @@ export function composeSlots(source, count, {modelUrl, modelUrls = {}, pose = 'k
 
 /** Who speaks or shows each kind of text in a participant scene, as the assistant sees it. */
 function blockLabel(actor, action, nn) {
+  if (actor === 'narration') return 'ナレーションの文';
   const who = actor === 'Narration' ? 'ナレーション' : actor === 'Tekona' ? '手児奈' : `求婚者 Suitor${nn}`;
   const what = {setText: 'の文', say: 'が言う', think: 'が考える'}[action] ?? `（${action}）`;
   return `${who}${what}`;
@@ -191,9 +193,11 @@ export function blockEdits(source, submission) {
   for (const line of templateOf(source).split('\n')) {
     const think = /- Tekona\.think: \{text: (.*?), seconds: /u.exec(line);
     if (think && !submission.moved) edits.push({kind: 'remove', label: '手児奈が考える', current: think[1]});
-    const match = /- (\w+?)(?:NN)?\.(\w+): \{text: (.*〔.*?), (?:style|seconds): /u.exec(line);
-    if (!match) continue;
-    const [, actor, action, text] = match;
+    const name = /^\s*- ([\w.]+): /u.exec(line)?.[1];
+    const match = placeholderText.exec(line);
+    if (!name || !match) continue;
+    const [actor, action] = name.split('.');
+    const [, text] = match;
     edits.push({
       kind: 'text',
       label: blockLabel(actor, action, nn),
