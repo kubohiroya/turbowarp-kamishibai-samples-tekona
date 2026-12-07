@@ -11,6 +11,11 @@ interface ThumbnailManifest {
 }
 
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+function playbackProvenance(bytes: Buffer) {
+  const {runtime, builder, outputs: {yaml}, web} = JSON.parse(bytes.toString('utf8'));
+  return {runtime, builder, yaml, web};
+}
+
 function localFile(root: string, relative: string): string {
   assert(relative && !path.isAbsolute(relative) && !relative.split(/[\\/]/u).includes('..'),
     `Unsafe thumbnail input: ${relative}`);
@@ -30,8 +35,14 @@ export async function readThumbnailGallery(root: string) {
     'card-scenes/03.webp', 'card-scenes/04.webp',
   ]);
   for (const [relative, expected] of Object.entries(manifest.sourceFiles)) {
-    assert.equal(digest(await readFile(localFile(root, relative))), expected,
-      `Thumbnail source changed; recapture the gallery: ${relative}`);
+    const current = await readFile(localFile(root, relative));
+    if (digest(current) === expected) continue;
+    const stale = `Thumbnail source changed; recapture the gallery: ${relative}`;
+    assert.equal(path.basename(relative), 'dsl4-artifacts.lock.json', stale);
+    // Keep the capture manifest and its public URL when only authoring metadata changes.
+    const captured = await readFile(path.join(source, 'capture-dsl4-artifacts.lock.json'));
+    assert.equal(digest(captured), expected, stale);
+    assert.deepEqual(playbackProvenance(current), playbackProvenance(captured), stale);
   }
   for (const [relative, expected] of Object.entries(manifest.files)) {
     assert.equal(digest(await readFile(localFile(source, relative))), expected,

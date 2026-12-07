@@ -47,8 +47,8 @@
     },
     {
       "path": "resources/tekona-workshop/assistant/compose-participants.js",
-      "size": 11002,
-      "sha256": "8add3254e960525c0fb626b0be2e746d76a1f63a9191f3c4b3a6d811d8102496"
+      "size": 11151,
+      "sha256": "786dd59cdd4f21c9a02609de155f439192c1fbb961f3357f78d71f0791f400f1"
     },
     {
       "path": "resources/tekona-workshop/assistant/compose.template.html",
