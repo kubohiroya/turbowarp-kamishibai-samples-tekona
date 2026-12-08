@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "capturedAt": "2026-12-08",
-  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.82-f654ab6/stories/tekona/web-4.0/",
+  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.82-d347f72/stories/tekona/web-4.0/",
   "captureProjectUrl": null,
-  "sourceCommit": "f654ab628b3a6d402da253726c36b71cd91fb443",
-  "method": "公開中の editions/app-4.0.82-f654ab6 のWeb版をChromiumで開き、記録した4場面の配置を一時適用した舞台をcanvasから撮影。台詞・カメラ・認識UIを使わず、配布するSB3は変更しない。撮影し直した4枚は既存の画像とバイト単位で一致した。",
+  "sourceCommit": "d347f7224e502ef39dc6ca63d35686ff105b8e19",
+  "method": "editions/app-4.0.82-d347f72 として公開するWeb版（web-4.0/index.html、SHA-256 d29ee3653abaae18…、生成記録と一致）をChromiumで開き、記録した4場面の配置を一時適用した舞台をcanvasから撮影。台詞・カメラ・認識UIを使わず、配布するSB3は変更しない。同じ手順で公開中の editions/app-4.0.82-f654ab6 から撮った4枚が既存画像とバイト単位で一致することを確かめたうえで撮影し、新しい4枚も既存画像とバイト単位で一致した（4場面にナレーションは写らない）。",
   "frames": [
     {
       "stage": "TitleCard",
@@ -389,9 +389,9 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/utabito-stand.svg": "b4b9a8967957667a8d0a8d658ca161500cd7958cc65c60d373edf8f2b4353c22",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "80c8b5b9b852356adfb506c1b691c6db71778d00204744e9c29dd806300852e7",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "47bf898bf62c2dac5cc3134d084bf591825366405aa122d52246fa7c3b688e91",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "9d4876b6b61e8bf896dd0f1b176e1c6ab814b3c7ba13ee8e254b55640d57fb9c",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "795e048d88304f63db99b8f4645440ffd88dd3235fb575d972058aa8ba3958c0"
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "12b99aa12937a33b19fd7cb4a0b63ad8ac13144dd2ca97420b6e8a8d23f626fa"
   },
   "files": {
     "card-scenes.gif": "3291589530784203bfe95e27f54c771a5b1f33cda31190d8afa5715ecbbceea0",
