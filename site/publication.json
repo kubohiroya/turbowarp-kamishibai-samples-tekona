@@ -1,9 +1,9 @@
 {
   "title": "真間の手児奈",
   "story": "tekona",
-  "edition": "editions/app-4.0.77-5626d0d",
-  "publicUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.77-5626d0d/stories/tekona/",
+  "edition": "editions/app-4.0.82-f654ab6",
+  "publicUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.82-f654ab6/stories/tekona/",
   "samplesSourceCommit": "7995ebb3076bc4fd56af0029bf374ebe0055f5e2",
-  "appVersion": "4.0.77",
-  "workSourceCommit": "5626d0dc214e7e7fab6dc318ab906270960ba338"
+  "appVersion": "4.0.82",
+  "workSourceCommit": "f654ab628b3a6d402da253726c36b71cd91fb443"
 }

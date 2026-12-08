@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
-  "capturedAt": "2026-12-04",
-  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.77-5626d0d/stories/tekona/web-4.0/",
+  "capturedAt": "2026-12-08",
+  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.82-f654ab6/stories/tekona/web-4.0/",
   "captureProjectUrl": null,
-  "sourceCommit": "5626d0dc214e7e7fab6dc318ab906270960ba338",
-  "method": "新しい版の公開候補をChromiumで開き、既存の4場面と同じ配置を一時適用した舞台を撮影。台詞・カメラ・認識UIを使わず、配布するSB3は変更しない。",
+  "sourceCommit": "f654ab628b3a6d402da253726c36b71cd91fb443",
+  "method": "App 4.0.82で生成した公開候補のWeb版をChromiumで開き、既存の4場面と同じ配置を一時適用した舞台を撮影。台詞・カメラ・認識UIを使わず、配布するSB3は変更しない。",
   "frames": [
     {
       "stage": "TitleCard",
@@ -51,7 +51,7 @@
     "gif": "480x360, 1600ms/frame, 64 colors, no dithering, loop"
   },
   "sourceFiles": {
-    "app-release.json": "10be30c1213a239dd3d5dfea40209961e028744b34344645848cbde85df14bf4",
+    "app-release.json": "d76dbec783560a9f710810c3cbdfa0420f39e66c3832cfc5d9c94f3987b185a0",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/aki.svg": "e7a3d6310d164c4579ab1c247628622109fa2931a6505a5a19afa4f7092567f2",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-01.svg": "db429283844b5f5bba5fc4c1ab9ad8fed736b86b7dbcbff00cb530f4caaefff1",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-02.svg": "224b328f9ce598e0a68412630dad60c87365ef1306f0c345b845cd31ac8fe647",
@@ -389,15 +389,15 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/utabito-stand.svg": "b4b9a8967957667a8d0a8d658ca161500cd7958cc65c60d373edf8f2b4353c22",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "814e20d8cc1ca15fcd9d4aebaa700671976939e688d666451599c3640efb948f",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "80c8b5b9b852356adfb506c1b691c6db71778d00204744e9c29dd806300852e7",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "9d4876b6b61e8bf896dd0f1b176e1c6ab814b3c7ba13ee8e254b55640d57fb9c",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "795e048d88304f63db99b8f4645440ffd88dd3235fb575d972058aa8ba3958c0"
   },
   "files": {
-    "card-scenes.gif": "6ce1c205ad0436d02e7bf512dae490433320e135766c5e0cb6183f96d65e01be",
-    "card-scenes/01.webp": "9dd2c6c5a5566343059c9a06d0f8bcfdbdbd47e85623ccae0c1603fadcd809d3",
-    "card-scenes/02.webp": "15834b605d5297585ab384c43dc91843511f5a4e2d5d1fac77e261c3be16839f",
-    "card-scenes/03.webp": "662b2d9aed0cee3a816db627310217a9487139152f3a5f2e2a28d7ecfff61346",
-    "card-scenes/04.webp": "aa398914487524b4a59b2cc5bd3c72c0a573c2dccbbbebe9ca7f75df51ea5f1a"
+    "card-scenes.gif": "3291589530784203bfe95e27f54c771a5b1f33cda31190d8afa5715ecbbceea0",
+    "card-scenes/01.webp": "ac6d1c330010cc82f565e5e82d89394fd8f71796bbbdb499cc6ecf0148b5677e",
+    "card-scenes/02.webp": "05101dfcbc81d6257b9cafb970701baf82ece4d7aac55826868aef1cf814ed37",
+    "card-scenes/03.webp": "67a63bdae50b1f5294e80cbf1dd6b5d9f08a5b7eef1be456ce149483ddcb98a4",
+    "card-scenes/04.webp": "b2617739cac6a79a27cc273234bb4d54c4726239071bed70340d4a52ba2bdddf"
   }
 }
