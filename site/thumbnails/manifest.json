@@ -4,7 +4,7 @@
   "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.82-f654ab6/stories/tekona/web-4.0/",
   "captureProjectUrl": null,
   "sourceCommit": "f654ab628b3a6d402da253726c36b71cd91fb443",
-  "method": "App 4.0.82で生成した公開候補のWeb版をChromiumで開き、既存の4場面と同じ配置を一時適用した舞台を撮影。台詞・カメラ・認識UIを使わず、配布するSB3は変更しない。",
+  "method": "公開中の editions/app-4.0.82-f654ab6 のWeb版をChromiumで開き、記録した4場面の配置を一時適用した舞台をcanvasから撮影。台詞・カメラ・認識UIを使わず、配布するSB3は変更しない。撮影し直した4枚は既存の画像とバイト単位で一致した。",
   "frames": [
     {
       "stage": "TitleCard",
