@@ -33,6 +33,7 @@
     .work-formats h3 { margin: 0 0 .25rem; font-size: .95rem; }
     .work-formats ul { margin: 0; padding-left: 1.2rem; font-size: .9rem; }
     .work-formats__note { display: block; opacity: .8; }
+    .previous-editions { margin: .5rem 0; padding-left: 1.2rem; font-size: .9rem; }
     .work-formats__unavailable { opacity: .8; }
     .capability-note { margin: .5rem 0; font-size: .9rem; }
     .capability-gate { width: min(440px, calc(100vw - 48px)); padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper, white); color: var(--ink); box-sizing: border-box; }
@@ -224,6 +225,10 @@
         <summary>生成情報</summary>
     <p>生成元は <a href="https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v{{appVersion}}">App {{appVersion}}</a> です。<a href="{{storyPath}}dsl4-artifacts.lock.json">生成記録</a></p>
         <p><a href="{{storyPath}}">版付き公開ページ</a></p>
+        <p>このサイトで配信するのは最新版だけです。過去の版の公開ページはGitHub ReleaseのZIPとして保存しています（<a href="{{edition}}/previous-pages.json">保存記録</a>）。ZIPを展開して <code>editions/（版）/stories/tekona/web-4.0/index.html</code> を開くと、その版のまま再生できます。ZIPには、その版が配信していたギャラリー画像も含まれます。</p>
+        <ul class="previous-editions">
+          {{previousEditions}}
+        </ul>
       </details>
     </div>
   </div>
