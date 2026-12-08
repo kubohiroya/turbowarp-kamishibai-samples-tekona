@@ -509,7 +509,7 @@ bubbleStyles:
     visualStyle: THINKING
 textStyles:
   narration:
-    background: "#1d1a2bcc"
+    background: "#4a4a4acc"
     color: "#ffffff"
     font: Noto Sans JP
     size: 110
