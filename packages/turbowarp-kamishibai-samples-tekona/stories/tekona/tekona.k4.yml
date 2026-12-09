@@ -351,6 +351,13 @@ assets:
   stork-2: costume:Stork
   stork-3: costume:Stork
   stork-4: costume:Stork
+  stork-crouch: costume:Stork
+  stork-kick: costume:Stork
+  stork-glide: costume:Stork
+  stork-flap-reach: costume:Stork
+  stork-flap-drive: costume:Stork
+  stork-flap-low: costume:Stork
+  stork-flap-return: costume:Stork
   stork-5: costume:Stork
   stork-6: costume:Stork
   stork-7: costume:Stork
@@ -368,7 +375,19 @@ assets:
   AvantBackgroundSkin: costume:AvantBackground
   AvantBackgroundRightSkin: costume:AvantBackgroundRight
   AvantDrizzleSkin: costume:AvantDrizzle
+  AvantDrizzleSkinLeft100: costume:AvantDrizzle
+  AvantDrizzleSkinLeft50: costume:AvantDrizzle
+  AvantDrizzleSkinRight100: costume:AvantDrizzle
+  AvantDrizzleSkinRight75: costume:AvantDrizzle
+  AvantDrizzleSkinRight50: costume:AvantDrizzle
+  AvantDrizzleSkinRight25: costume:AvantDrizzle
   AvantDrizzleFarSkin: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft100: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft50: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight100: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight75: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight50: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight25: costume:AvantDrizzleFar
   stork-4-splash: costume:StorkSplash
   stork-4-splash-02: costume:StorkSplash
   stork-4-splash-03: costume:StorkSplash
@@ -580,15 +599,15 @@ scenes:
     - wait: 0.6
     - Stork.setSkin: {skin: stork-3}
     - wait: 0.3
-    - Stork.setSkin: {skin: stork-4}
-    - StorkSplash.show: {skin: stork-4-splash, x: 135, y: -120, scale: 100}
+    # The crouch, kick, and glide share the same head and body registration.
+    - Stork.show: {skin: stork-crouch, x: 96, y: -75, scale: 100, rotation: allAround, direction: 90}
+    - StorkSplash.show: {skin: stork-4-splash-clear, x: 172, y: -120, scale: 100}
     - StorkSplash.setLayer: front
     - Stork.setLayer: front
     - AvantDrizzle.setLayer: front
-    - Stork.animate: {to: {x: 80}, seconds: 5.5, easing: easeOut, background: true}
-    - Stork.animate: {to: {y: -90}, seconds: 2.8, easing: easeOut, repeat: 1, alternate: true, background: true}
-    # Keep the spray at the preceding frame’s takeoff point as the inlet scrolls.
-    - StorkSplash.animate: {to: {x: 695}, seconds: 3, easing: easeInOut, background: true}
+    - wait: 0.16
+    # The spray starts at the feet in the kick pose and fans backward.
+    - Stork.setSkin: stork-kick
     - StorkSplash.loop:
         steps:
           - {skin: stork-4-splash, seconds: 0.06}
@@ -604,26 +623,98 @@ scenes:
           - {skin: stork-4-splash-11, seconds: 0.06}
           - {skin: stork-4-splash-12, seconds: 0.06}
           - {skin: stork-4-splash-13, seconds: 0.06}
-          - {skin: stork-4-splash-clear, seconds: 3}
-    - AvantBackgroundRight.animate: {to: {x: 560}, seconds: 3, easing: easeInOut, background: true}
-    - AvantBackground.animate: {to: {x: 560}, seconds: 3, easing: easeInOut}
+          - {skin: stork-4-splash-clear, seconds: 4.1}
+    # Move the emitter with the water while the droplets travel relative to it.
+    - StorkSplash.animate: {to: {x: 732}, seconds: 4.98, easing: easeInOut, background: true}
+    - AvantBackgroundRight.animate: {to: {x: 560}, seconds: 4.98, easing: easeInOut, background: true}
+    - AvantBackground.animate: {to: {x: 560}, seconds: 4.98, easing: easeInOut, background: true}
+    - AvantDrizzle.loop:
+        steps:
+          - {skin: AvantDrizzleSkin, seconds: 0.311}
+          - {skin: AvantDrizzleSkinRight25, seconds: 0.622}
+          - {skin: AvantDrizzleSkinRight50, seconds: 0.623}
+          - {skin: AvantDrizzleSkinRight75, seconds: 0.623}
+          - {skin: AvantDrizzleSkinRight100, seconds: 0.622}
+          - {skin: AvantDrizzleSkinRight75, seconds: 0.623}
+          - {skin: AvantDrizzleSkinRight50, seconds: 0.623}
+          - {skin: AvantDrizzleSkinRight25, seconds: 0.622}
+          - {skin: AvantDrizzleSkin, seconds: 12}
+    - AvantDrizzleFar.loop:
+        steps:
+          - {skin: AvantDrizzleFarSkin, seconds: 0.311}
+          - {skin: AvantDrizzleFarSkinRight25, seconds: 0.622}
+          - {skin: AvantDrizzleFarSkinRight50, seconds: 0.623}
+          - {skin: AvantDrizzleFarSkinRight75, seconds: 0.623}
+          - {skin: AvantDrizzleFarSkinRight100, seconds: 0.622}
+          - {skin: AvantDrizzleFarSkinRight75, seconds: 0.623}
+          - {skin: AvantDrizzleFarSkinRight50, seconds: 0.623}
+          - {skin: AvantDrizzleFarSkinRight25, seconds: 0.622}
+          - {skin: AvantDrizzleFarSkin, seconds: 12}
+    # The level kick and unsteady glide total two seconds before the first wingbeat.
+    - Stork.animate: {to: {x: 93.8}, seconds: 0.24, easing: easeIn}
+    - Stork.setSkin: stork-glide
+    - Stork.animate: {to: {x: 61.6}, seconds: 1.76, easing: linear, background: true}
+    - Stork.animate: {to: {y: -75.5}, seconds: 0.28, easing: easeIn}
+    - Stork.animate: {to: {y: -81}, seconds: 0.49, easing: easeInOut}
+    - Stork.animate: {to: {y: -79.6}, seconds: 0.28, easing: easeInOut}
+    - Stork.animate: {to: {y: -84.2}, seconds: 0.71, easing: easeInOut}
+    # Two four-pose strokes. Each downstroke lifts the body while it continues forward.
+    - Stork.setSkin: stork-flap-reach
+    - Stork.animate: {to: {x: 40.6, scale: 94}, seconds: 0.88, easing: linear, background: true}
+    - wait: 0.20
+    - Stork.setSkin: stork-flap-drive
+    - Stork.animate: {to: {y: -79.3}, seconds: 0.41, easing: easeOut, background: true}
+    - wait: 0.19
+    - Stork.setSkin: stork-flap-low
+    - wait: 0.22
+    - Stork.setSkin: stork-flap-return
+    - wait: 0.27
+    - Stork.setSkin: stork-flap-reach
+    - Stork.animate: {to: {x: 7.7, scale: 88}, seconds: 0.88, easing: linear, background: true}
+    - wait: 0.20
+    - Stork.setSkin: stork-flap-drive
+    - Stork.animate: {to: {y: -74.7}, seconds: 0.41, easing: easeOut, background: true}
+    - wait: 0.19
+    - Stork.setSkin: stork-flap-low
+    - wait: 0.22
+    - Stork.setSkin: stork-flap-return
+    - wait: 0.27
     - StorkSplash.hide: {}
-    - Stork.setSkin: {skin: stork-5}
-    - wait: 0.3
+    - StorkSplash.setSkin: stork-4-splash-clear
+    # Roll and shrink continuously as the bird follows the arc into the inlet.
+    - Stork.setSkin: stork-5
+    - Stork.animate: {to: {scale: 17}, seconds: 4.035, easing: easeOut, background: true}
+    - Stork.animate: {to: {direction: 107}, seconds: 1.995, easing: easeInOut, background: true}
+    - Stork.animate: {to: {x: -17.3, y: -69.3}, seconds: 0.665, easing: linear}
+    - Stork.animate: {to: {x: -35.6, y: -51}, seconds: 0.665, easing: linear}
     - AvantBackgroundRight.animate: {to: {x: 486}, seconds: 3, easing: easeInOut, background: true}
     - AvantBackground.animate: {to: {x: 486}, seconds: 3, easing: easeInOut, background: true}
-    - wait: 0.3
-    - Stork.setSkin: {skin: stork-6}
-    - wait: 0.7
-    - Stork.setSkin: {skin: stork-7}
-    - wait: 0.7
-    - Stork.setSkin: {skin: stork-8}
-    - wait: 0.7
-    - Stork.show: {skin: stork-9, x: 80, y: -120, scale: 88}
-    # Lower both scale endpoints equally to preserve the shrink rate.
-    - Stork.animate: {to: {x: 9.9, y: -37.4, scale: 42}, seconds: 4, easing: easeInOut, background: true}
-    - wait: 1.5
+    - AvantDrizzle.loop:
+        steps:
+          - {skin: AvantDrizzleSkin, seconds: 0.375}
+          - {skin: AvantDrizzleSkinLeft50, seconds: 0.75}
+          - {skin: AvantDrizzleSkinLeft100, seconds: 0.75}
+          - {skin: AvantDrizzleSkinLeft50, seconds: 0.75}
+          - {skin: AvantDrizzleSkin, seconds: 12}
+    - AvantDrizzleFar.loop:
+        steps:
+          - {skin: AvantDrizzleFarSkin, seconds: 0.375}
+          - {skin: AvantDrizzleFarSkinLeft50, seconds: 0.75}
+          - {skin: AvantDrizzleFarSkinLeft100, seconds: 0.75}
+          - {skin: AvantDrizzleFarSkinLeft50, seconds: 0.75}
+          - {skin: AvantDrizzleFarSkin, seconds: 12}
+    - Stork.setSkin: stork-6
+    - Stork.animate: {to: {x: -42.3, y: -26}, seconds: 0.665, easing: linear}
+    - Stork.animate: {to: {direction: 90}, seconds: 2.04, easing: easeInOut, background: true}
+    - Stork.setSkin: stork-7
+    - Stork.animate: {to: {x: -35.6, y: -1}, seconds: 0.665, easing: linear}
+    - Stork.setSkin: stork-8
+    - Stork.animate: {to: {x: -17.3, y: 17.3}, seconds: 0.665, easing: linear}
+    - Stork.setSkin: stork-9
+    - Stork.setTransparency: {from: 0, to: 100, seconds: 0.71, background: true}
+    - Stork.animate: {to: {x: 4.4, y: 33.5}, seconds: 0.71, easing: linear}
     - Stork.hide: {}
+    - Stork.setTransparency: 0
     - wait: 0.7
     - FadeCurtain.setLayer: front
     - FadeCurtain.setTransparency: 100
@@ -632,6 +723,8 @@ scenes:
     - stage: FadeBlackBackdrop
     - AvantDrizzle.hide: {}
     - AvantDrizzleFar.hide: {}
+    - AvantDrizzle.setSkin: AvantDrizzleSkin
+    - AvantDrizzleFar.setSkin: AvantDrizzleFarSkin
     - AvantBackground.hide: {}
     - AvantBackgroundRight.hide: {}
     - wait: 0.25

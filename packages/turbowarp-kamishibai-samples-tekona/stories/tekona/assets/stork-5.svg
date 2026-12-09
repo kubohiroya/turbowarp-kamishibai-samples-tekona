@@ -1,1 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="-80 -40 320 240"><title>stork-5</title><path d="M11.7 33.4 L28.7 15 L53.2 -2.1 L60.7 -4.2 L69.6 4.2 L47.2 25.1 L24.3 39.6 Z" fill="#343840"/><path d="M55 -2.7 L69.4 -17.8 L71.7 -18.1 L57.7 -1.3 Z" fill="#343840"/><path d="M57.2 -1.6 L70.3 -14.3 L72.5 -14.7 L59.9 -0.3 Z" fill="#343840"/><path d="M59.4 -0.5 L71.1 -10.9 L73.4 -11.2 L62.1 0.8 Z" fill="#343840"/><path d="M61.5 0.5 L72 -7.5 L74.3 -7.8 L64.3 1.9 Z" fill="#343840"/><path d="M63.7 1.6 L72.9 -4 L75.1 -4.4 L66.5 2.9 Z" fill="#343840"/><path d="M65.9 2.7 L73.7 -0.6 L76 -0.9 L68.7 4 Z" fill="#343840"/><path d="M11.7 33.3 L28.7 14.9 L52 -1.3 L56.5 2.9 L38.4 20.7 L17.7 36.2 Z" fill="#c7c7bf"/><path d="M27.4 46.6 L50.6 58.5" stroke="#c45853" stroke-width="2.5" stroke-linecap="round"/><path d="M50.6 58.5 L56.3 60.4 M50.6 58.5 L55 61.3" stroke="#c45853" stroke-width="1.3" stroke-linecap="round"/><path d="M23.9 49.2 L47.1 61.1" stroke="#c45853" stroke-width="2.5" stroke-linecap="round"/><path d="M47.1 61.1 L52.8 63 M47.1 61.1 L51.5 63.9" stroke="#c45853" stroke-width="1.3" stroke-linecap="round"/><path d="M30.8 42.4 L40.3 52.8 L21.4 49.4 Z" fill="#dcdedb"/><path d="M36.1 47.9 L40.9 53.1 L31.4 51.4 Z" fill="#343840" opacity="0.8"/><path d="M34 45.4 L40.9 53.1 L33.8 48.2 Z" fill="#343840" opacity="0.5"/><path d="M26.9 50.6 L40.9 53.1 L31.5 50 Z" fill="#343840" opacity="0.45"/><path d="M-2.1 33.9 L-1.4 31.9 L0 30.4 L1.6 29.7 L8.7 29.8 L11.2 30.5 L18.2 33 L25.5 37.5 L30.4 43.5 L31.2 44.8 L31.2 46.7 L30.5 48.6 L29.1 50.2 L27.5 50.8 L20.4 50.7 L17.9 50 L9.8 47 L3.6 43.1 L-1.3 37.1 L-2.1 35.8 Z" fill="#dcdedb"/><path d="M-14.2 33.9 L-13.5 32.2 L-12.3 30.9 L-10.9 30.3 L2 29.9 L3.6 30.4 L4.6 31.9 L4.6 34.2 L3.7 36.6 L2.1 38.4 L0.2 39.2 L-12.2 37.1 L-13.4 36.8 L-14.2 35.6 Z" fill="#dcdedb"/><path d="M-17.8 33.7 L-16.7 30.9 L-14.8 28.8 L-12.6 27.9 L-10.7 28.4 L-9.5 30.2 L-9.5 32.9 L-10.5 35.7 L-12.4 37.8 L-14.6 38.7 L-16.6 38.2 L-17.7 36.3 Z" fill="#dcdedb"/><path d="M-14.6 30.8 L-33.3 27.8 L-15.9 34.2 Z" fill="#3c414a"/><ellipse cx="-17.2" cy="32.8" rx="2.1" ry="1.8" fill="#c45853"/><circle cx="-17.2" cy="32.8" r="0.8" fill="#303538"/><path d="M4.7 38.7 L-18.1 49.8 L-38.1 65.7 L-40.1 70.5 L-26.4 75.4 L0.3 59.9 L17.3 44.8 Z" fill="#343840"/><path d="M-38.8 66.8 L-59.5 77.8 L-59.5 79.2 L-36 68.2 Z" fill="#343840"/><path d="M-36.6 67.9 L-53.3 77.3 L-53.4 78.7 L-33.8 69.2 Z" fill="#343840"/><path d="M-34.4 69 L-47.2 76.8 L-47.3 78.2 L-31.6 70.3 Z" fill="#343840"/><path d="M-32.2 70 L-41.1 76.4 L-41.1 77.8 L-29.4 71.4 Z" fill="#343840"/><path d="M-30 71.1 L-34.9 75.9 L-35 77.3 L-27.2 72.4 Z" fill="#343840"/><path d="M-27.8 72.2 L-28.8 75.4 L-28.9 76.8 L-25 73.5 Z" fill="#343840"/><path d="M4.6 38.5 L-18.2 49.7 L-37 64.7 L-30.2 67.1 L-8.5 55.5 L10.7 41.5 Z" fill="#dcdedb"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="264" viewBox="-112 -64 352 264">
+  <title>Stork banking, pose 5</title>
+  <g transform="translate(14 40) scale(1.27) translate(-14 -40)">
+    <g id="far-wing" transform="translate(14 38) rotate(-43) scale(0.62 0.38)">
+      <g transform="translate(44 0) rotate(10)">
+        <g class="flight-primaries">
+          <path d="M35.00 -8.50 C41.00 -9.00 59.00 -0.29 70.72 22.52 Q71.99 25.15 71.15 24.74 L66.47 16.25 L71.96 28.84 Q73.46 33.28 72.39 31.07 Q73.67 33.70 72.22 32.57 L66.98 23.41 L71.90 35.34 Q72.80 39.06 71.73 36.84 Q73.00 39.48 71.04 37.52 L65.31 27.60 L69.76 38.77 Q70.13 41.67 69.06 39.45 Q70.33 42.09 67.76 39.41 L61.48 28.83 L65.36 39.33 Q65.13 41.51 64.06 39.29 Q65.33 41.93 62.49 39.25 L55.97 28.67 L59.61 39.17 Q59.12 41.35 58.05 39.13 C54.71 38.36 39.19 30.87 27 17 Q29 6 35 -8.5 Z" fill="#343840" />
+          <path d="M38.34 -2.23 Q58.69 8.27 69.92 27.60" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+          <path d="M36.69 0.92 Q56.69 11.27 69.26 33.37" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+          <path d="M35.04 4.07 Q54.69 15.27 66.59 35.98" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+          <path d="M33.39 7.22 Q51.69 19.27 61.58 35.82" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+          <path d="M31.74 10.37 Q47.69 23.27 55.58 35.66" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        </g>
+        <g class="wing-forearm">
+          <path d="M-5 -10 H38 L46 9 Q46 13 41 16 Q37 21 32 19 Q28 24 23 23 Q18 26 13 24 Q8 26 4 24 Q-1 25 -6 21 Z" fill="#343840" />
+          <path d="M-5 -10 H38 L42 -1 H-5.5 Z" fill="#dfe1db" />
+          <path d="M1 -4 H35" fill="none" stroke="#c5c9c3" stroke-width="1.1" stroke-linecap="round" />
+          <path d="M5 0 Q10 13 17 22 M14 0 Q20 12 27 21 M23 0 Q29 10 35 18 M32 0 Q36 6 41 14" fill="none" stroke="#727983" stroke-width=".77" opacity=".53" />
+        </g>
+      </g>
+      <g class="wing-upper-arm">
+        <path d="M3 -12 H45 L50 13 Q50 17 44 22 Q40 25 36 23 Q33 27 27 26 Q24 29 17 27 Q14 28 10 26 Q5 26 1 22 L0 15 Z" fill="#343840" />
+        <path d="M3 -12 H45 L47 -1 H1.5 Z" fill="#dfe1db" />
+        <path d="M16 -7 H43 M21 -3 H42" fill="none" stroke="#c5c9c3" stroke-width="1.12" stroke-linecap="round" />
+        <path d="M13 0 Q18 14 26 24 M23 0 Q28 13 35 21 M33 0 Q39 11 44 19 M42 0 L47 12" fill="none" stroke="#727983" stroke-width=".8" opacity=".62" />
+      </g>
+      <g class="wing-root">
+        <ellipse cx="6" cy="1" rx="17.7" ry="14.3" fill="#dfe1db" />
+        <path d="M-7 7 Q3 18 19 8 Q16 13 10 14 Q-1 16 -7 9 Z" fill="#c5c9c3" opacity=".66" />
+        <path d="M-5 1 Q1 -4 11 -6 M0 5 Q8 0 16 -2" fill="none" stroke="#c5c9c3" stroke-width=".94" stroke-linecap="round" opacity=".72" />
+      </g>
+    </g>
+    <path d="M27.4 46.6 L50.6 58.5" stroke="#c45853" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M50.6 58.5 L56.3 60.4 M50.6 58.5 L55 61.3" stroke="#c45853" stroke-width="1.3" stroke-linecap="round" />
+    <path d="M23.9 49.2 L47.1 61.1" stroke="#c45853" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M47.1 61.1 L52.8 63 M47.1 61.1 L51.5 63.9" stroke="#c45853" stroke-width="1.3" stroke-linecap="round" />
+    <path d="M30.8 42.4 L40.3 52.8 L21.4 49.4 Z" fill="#dcdedb" />
+    <path d="M36.1 47.9 L40.9 53.1 L31.4 51.4 Z" fill="#343840" opacity="0.8" />
+    <path d="M34 45.4 L40.9 53.1 L33.8 48.2 Z" fill="#343840" opacity="0.5" />
+    <path d="M26.9 50.6 L40.9 53.1 L31.5 50 Z" fill="#343840" opacity="0.45" />
+    <path d="M-2.1 33.9 L-1.4 31.9 L0 30.4 L1.6 29.7 L8.7 29.8 L11.2 30.5 L18.2 33 L25.5 37.5 L30.4 43.5 L31.2 44.8 L31.2 46.7 L30.5 48.6 L29.1 50.2 L27.5 50.8 L20.4 50.7 L17.9 50 L9.8 47 L3.6 43.1 L-1.3 37.1 L-2.1 35.8 Z" fill="#dcdedb" />
+    <path class="stork-flight-neck" d="M-15.6 32.4 C-11.1 32.3 -7.3 37 -1.8 38.3 Q3.4 39.4 8.1 35.4 L10.4 39.1 Q5.3 45.0 -2.1 43.3 C-8.2 42.2 -12 37.6 -15.8 37.2 Z" fill="#dfe1db" />
+    <path d="M-17.8 33.7 L-16.7 30.9 L-14.8 28.8 L-12.6 27.9 L-10.7 28.4 L-9.5 30.2 L-9.5 32.9 L-10.5 35.7 L-12.4 37.8 L-14.6 38.7 L-16.6 38.2 L-17.7 36.3 Z" fill="#dcdedb" />
+    <path d="M-14.6 30.8 L-33.3 27.8 L-15.9 34.2 Z" fill="#3c414a" />
+    <ellipse cx="-17.2" cy="32.8" rx="2.1" ry="1.8" fill="#c45853" />
+    <circle cx="-17.2" cy="32.8" r="0.8" fill="#303538" />
+    <g id="near-wing" transform="translate(11 41) rotate(151) scale(0.62 -0.34)">
+      <g transform="translate(44 0) rotate(-8)">
+        <g class="flight-primaries">
+          <path d="M35.00 -8.50 C41.00 -9.00 50.52 -0.75 41.02 21.09 Q39.47 23.60 39.91 23.24 L45.10 15.18 L37.86 27.22 Q35.44 31.49 36.75 29.38 Q35.20 31.89 35.81 30.84 L41.14 22.15 L34.06 33.55 Q31.81 37.14 33.12 35.02 Q31.56 37.53 32.81 35.72 L38.74 26.31 L32.24 37.00 Q30.63 39.81 31.93 37.70 Q30.38 40.21 31.79 37.71 L37.87 27.67 L31.53 37.72 Q30.08 39.85 31.39 37.73 Q29.83 40.24 30.98 37.74 L36.82 27.70 L30.24 37.76 Q28.53 39.88 29.84 37.76 C29.47 37.12 25.83 30.22 27 17 Q29 6 35 -8.5 Z" fill="#343840" />
+          <path d="M35.37 -2.36 Q46.83 7.62 37.99 26.07" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+          <path d="M33.72 0.79 Q44.83 10.62 34.36 31.71" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+          <path d="M32.07 3.94 Q42.83 14.62 33.18 34.39" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+          <path d="M30.42 7.09 Q39.83 18.62 32.63 34.43" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+          <path d="M28.77 10.24 Q35.83 22.62 31.08 34.46" fill="none" stroke="#727983" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        </g>
+        <g class="wing-forearm">
+          <path d="M-5 -10 H38 L46 9 Q46 13 41 16 Q37 21 32 19 Q28 24 23 23 Q18 26 13 24 Q8 26 4 24 Q-1 25 -6 21 Z" fill="#343840" />
+          <path d="M-5 -10 H38 L42 -1 H-5.5 Z" fill="#dfe1db" />
+          <path d="M1 -4 H35" fill="none" stroke="#c5c9c3" stroke-width="1.1" stroke-linecap="round" />
+          <path d="M5 0 Q10 13 17 22 M14 0 Q20 12 27 21 M23 0 Q29 10 35 18 M32 0 Q36 6 41 14" fill="none" stroke="#727983" stroke-width=".77" opacity=".53" />
+        </g>
+      </g>
+      <g class="wing-upper-arm">
+        <path d="M3 -12 H45 L50 13 Q50 17 44 22 Q40 25 36 23 Q33 27 27 26 Q24 29 17 27 Q14 28 10 26 Q5 26 1 22 L0 15 Z" fill="#343840" />
+        <path d="M3 -12 H45 L47 -1 H1.5 Z" fill="#dfe1db" />
+        <path d="M16 -7 H43 M21 -3 H42" fill="none" stroke="#c5c9c3" stroke-width="1.12" stroke-linecap="round" />
+        <path d="M13 0 Q18 14 26 24 M23 0 Q28 13 35 21 M33 0 Q39 11 44 19 M42 0 L47 12" fill="none" stroke="#727983" stroke-width=".8" opacity=".62" />
+      </g>
+      <g class="wing-root">
+        <ellipse cx="6" cy="1" rx="17.7" ry="14.3" fill="#dfe1db" />
+        <path d="M-7 7 Q3 18 19 8 Q16 13 10 14 Q-1 16 -7 9 Z" fill="#c5c9c3" opacity=".66" />
+        <path d="M-5 1 Q1 -4 11 -6 M0 5 Q8 0 16 -2" fill="none" stroke="#c5c9c3" stroke-width=".94" stroke-linecap="round" opacity=".72" />
+      </g>
+    </g>
+  </g>
+</svg>
