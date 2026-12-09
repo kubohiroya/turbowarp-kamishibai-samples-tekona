@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="624" height="936" viewBox="-72 -288 624 936">
+  <defs>
+    <path id="drizzle" d="M480.2 9.7l-0.729 9.472 M423.6 63.3l-0.560 7.278 M306.4 65.7l-0.460 5.982 M439.4 65.7l-0.706 9.173
+       M64.4 68.5l-0.598 7.777 M325.4 77.0l-0.514 6.680 M253.0 113.2l-0.560 7.278 M126.4 116.0l-0.783 10.170
+       M308.8 135.0l-0.552 7.179 M444.0 169.8l-0.568 7.378 M87.8 171.1l-0.767 9.971 M90.1 179.7l-0.637 8.276
+       M393.2 204.3l-0.476 6.182 M415.3 206.3l-0.821 10.668 M222.1 238.1l-0.713 9.273"
+          fill="none" stroke="#e7edf4" stroke-linecap="round" stroke-width=".76" opacity=".38"/>
+  </defs>
+  <!-- Repeat the irregular pattern vertically so it can scroll without a seam. -->
+  <use href="#drizzle" transform="translate(0 -288)"/>
+  <use href="#drizzle"/>
+  <use href="#drizzle" transform="translate(0 288)"/>
+  <use href="#drizzle" transform="translate(0 576)"/>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="-80 -40 320 240">
+  <title>Stork in flight, crouch</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80.7 87.7 L105 108 L110.5 125.3 L121.8 125.8" stroke="#b83a32" stroke-width="3.3" />
+    <path d="M113 125.4 L126.5 123.7 M114.3 125.6 L126.7 126.6 M112.6 125.5 L124.5 129.1" stroke="#b83a32" stroke-width="1.5" />
+    <path d="M77.4 92.4 L98.6 111.9 L103.1 128.5 L115.4 129.5" stroke="#d8473c" stroke-width="3.3" />
+    <path d="M107.1 128.9 L120.5 127.4 M108.5 129 L120.1 130.5 M106.7 129 L117.3 132.1" stroke="#d8473c" stroke-width="1.5" />
+  </g>
+  <g id="far-wing" transform="translate(61 77) rotate(-24) scale(0.86 0.62)">
+    <g transform="translate(44 0) rotate(15)">
+      <g class="flight-primaries">
+        <path d="M35.00 -8.50 C41.00 -9.00 61.34 -6.31 78.07 3.59 Q79.97 4.59 78.85 4.92 L71.95 2.14 L80.30 7.37 Q82.68 9.54 81.08 8.70 Q82.98 9.70 81.08 9.75 L73.46 6.72 L81.08 11.70 Q82.69 13.60 81.08 12.75 Q82.99 13.76 80.30 13.66 L71.96 10.49 L78.86 15.32 Q79.69 17.07 78.08 16.23 Q79.99 17.23 76.52 16.86 L67.45 13.43 L73.63 18.02 Q73.68 19.49 72.07 18.65 Q73.98 19.65 70.25 19.28 L60.94 15.85 L66.89 20.44 Q66.67 21.91 65.06 21.07 C61.06 22.01 42.53 22.27 27 17 Q29 6 35 -8.5 Z" fill="#393d46" />
+        <path d="M39.01 -3.95 Q62.03 -0.33 77.77 7.38" fill="none" stroke="#7b818a" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        <path d="M37.36 -0.80 Q60.03 2.67 77.78 11.44" fill="none" stroke="#7b818a" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        <path d="M35.71 2.35 Q58.03 6.67 74.77 14.91" fill="none" stroke="#7b818a" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        <path d="M34.06 5.50 Q55.03 10.67 68.76 17.33" fill="none" stroke="#7b818a" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        <path d="M32.41 8.65 Q51.03 14.67 61.76 19.75" fill="none" stroke="#7b818a" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+      </g>
+      <g class="wing-forearm">
+        <path d="M-5 -10 H38 L46 9 Q46 13 41 16 Q37 21 32 19 Q28 24 23 23 Q18 26 13 24 Q8 26 4 24 Q-1 25 -6 21 Z" fill="#393d46" />
+        <path d="M-5 -10 H38 L42 -1 H-5.5 Z" fill="#e6e4da" />
+        <path d="M1 -4 H35" fill="none" stroke="#c9cbc2" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M5 0 Q10 13 17 22 M14 0 Q20 12 27 21 M23 0 Q29 10 35 18 M32 0 Q36 6 41 14" fill="none" stroke="#7b818a" stroke-width=".77" opacity=".53" />
+      </g>
+    </g>
+    <g class="wing-upper-arm">
+      <path d="M3 -12 H45 L50 13 Q50 17 44 22 Q40 25 36 23 Q33 27 27 26 Q24 29 17 27 Q14 28 10 26 Q5 26 1 22 L0 15 Z" fill="#393d46" />
+      <path d="M3 -12 H45 L47 -1 H1.5 Z" fill="#e6e4da" />
+      <path d="M16 -7 H43 M21 -3 H42" fill="none" stroke="#c9cbc2" stroke-width="1.12" stroke-linecap="round" />
+      <path d="M13 0 Q18 14 26 24 M23 0 Q28 13 35 21 M33 0 Q39 11 44 19 M42 0 L47 12" fill="none" stroke="#7b818a" stroke-width=".8" opacity=".62" />
+    </g>
+    <g class="wing-root">
+      <ellipse cx="6" cy="1" rx="17.7" ry="14.3" fill="#e6e4da" />
+      <path d="M-7 7 Q3 18 19 8 Q16 13 10 14 Q-1 16 -7 9 Z" fill="#c9cbc2" opacity=".66" />
+      <path d="M-5 1 Q1 -4 11 -6 M0 5 Q8 0 16 -2" fill="none" stroke="#c9cbc2" stroke-width=".94" stroke-linecap="round" opacity=".72" />
+    </g>
+  </g>
+  <path class="stork-flight-neck" d="M5.5 79.3 C13.6 79.3 20.5 85.1 29.2 87.5 C38.8 90.2 45.7 88.0 53.6 83.6 Q60.2 79.4 65.9 80.1 L68.7 94.2 Q61.6 95.8 54.0 99.2 C45.1 103.2 36.0 102.9 27.6 100.1 C18.3 97.0 11.8 91.6 5.5 90.1 Z" fill="#f6f3ea" />
+  <path d="M8.2 88.1 C16.2 90.2 22.2 95.9 30.8 98.4 Q43.6 102 54.3 96.5" fill="none" stroke="#dedacf" stroke-width="1.1" stroke-linecap="round" opacity=".68" />
+  <g transform="translate(4 84) rotate(0) scale(-1 1)">
+    <ellipse cx="0" cy="0" rx="9" ry="7.5" fill="#f6f3ea" />
+    <path d="M5 -3 L40 1 L5 3 Z" fill="#2a2a30" />
+    <path d="M8 0 L38 1" stroke="#55545c" stroke-width=".8" />
+    <ellipse cx="2.6" cy="-3.4" rx="3.4" ry="2.8" fill="#d8473c" />
+    <circle cx="3" cy="-3.5" r="1.5" fill="#f2e6b0" />
+    <circle cx="3.2" cy="-3.5" r=".8" fill="#1a1a1a" />
+  </g>
+  <g transform="translate(62 84) rotate(-6)">
+    <g transform="rotate(23 24 1)">
+      <defs>
+        <clipPath id="tail">
+          <path d="M20 -8 Q44 -5 61 2 Q62 3.4 60 4.4 Q44 9 20 10 Z" />
+        </clipPath>
+      </defs>
+      <path d="M20 -8 Q44 -5 61 2 Q62 3.4 60 4.4 Q44 9 20 10 Z" fill="#f6f3ea" />
+      <g clip-path="url(#tail)">
+        <path d="M46 -1.5 Q53.5 1.1 61 3" stroke="#1f1e24" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.7" />
+        <path d="M52 0.8 Q56.5 1.6 61 3" stroke="#1f1e24" stroke-width="0.9" stroke-linecap="round" fill="none" opacity="0.4" />
+        <path d="M42 -0.6 Q51.5 1.5 61 3" stroke="#1f1e24" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.8" />
+        <path d="M54 2 Q57.5 2.2 61 3" stroke="#1f1e24" stroke-width="0.8" stroke-linecap="round" fill="none" opacity="0.35" />
+        <path d="M48 1.9 Q54.5 2.1 61 3" stroke="#1f1e24" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.6" />
+        <path d="M51 2.7 Q56 2.5 61 3" stroke="#1f1e24" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.45" />
+        <path d="M44 3.4 Q52.5 3.6 61 3" stroke="#1f1e24" stroke-width="1.7" stroke-linecap="round" fill="none" opacity="0.75" />
+        <path d="M55 3.5 Q58 2.9 61 3" stroke="#1f1e24" stroke-width="0.8" stroke-linecap="round" fill="none" opacity="0.35" />
+        <path d="M47 4.8 Q54 3.7 61 3" stroke="#1f1e24" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.6" />
+        <path d="M52 4.7 Q56.5 3.5 61 3" stroke="#1f1e24" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.4" />
+        <path d="M62 3 Q56 0 54 1 Q55 3 54 5.6 Q57 5 62 3.6 Z" fill="#1f1e24" opacity=".85" />
+      </g>
+    </g>
+    <ellipse cx="0" cy="0" rx="32" ry="15" fill="#f6f3ea" />
+    <path d="M-26 6 Q0 18 28 6 Q0 12 -26 6 Z" fill="#dcd6c6" />
+  </g>
+  <ellipse cx="77.4" cy="92.4" rx="10.1" ry="5.5" transform="rotate(15.9 77.4 92.4)" fill="#f6f3ea" />
+  <g id="near-wing" transform="translate(58 79) rotate(156) scale(0.81 -0.57)">
+    <g transform="translate(44 0) rotate(9)">
+      <g class="flight-primaries">
+        <path d="M35.00 -8.50 C41.00 -9.00 51.35 -3.64 43.62 11.97 Q42.29 13.70 42.63 13.70 L47.04 8.39 L40.81 16.88 Q38.71 20.06 39.83 18.61 Q38.50 20.33 38.94 19.86 L43.44 14.11 L37.31 22.17 Q35.31 24.87 36.43 23.42 Q35.10 25.15 36.09 24.23 L41.09 18.07 L35.46 25.71 Q34.01 27.97 35.13 26.51 Q33.80 28.24 34.89 26.85 L39.99 20.25 L34.46 27.46 Q33.10 29.24 34.22 27.79 Q32.90 29.52 33.73 28.12 L38.58 21.53 L32.82 28.73 Q31.20 30.52 32.32 29.07 C31.72 29.25 27.01 26.08 27 17 Q29 6 35 -8.5 Z" fill="#292c35" />
+        <path d="M35.60 -3.18 Q48.01 3.48 40.77 16.34" fill="none" stroke="#707680" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        <path d="M33.95 -0.03 Q46.01 6.48 37.37 21.15" fill="none" stroke="#707680" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        <path d="M32.30 3.12 Q44.01 10.48 36.07 24.24" fill="none" stroke="#707680" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        <path d="M30.65 6.27 Q41.01 14.48 35.17 25.52" fill="none" stroke="#707680" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+        <path d="M29.00 9.42 Q37.01 18.48 33.27 26.80" fill="none" stroke="#707680" stroke-width=".60" stroke-linecap="round" opacity=".60" />
+      </g>
+      <g class="wing-forearm">
+        <path d="M-5 -10 H38 L46 9 Q46 13 41 16 Q37 21 32 19 Q28 24 23 23 Q18 26 13 24 Q8 26 4 24 Q-1 25 -6 21 Z" fill="#292c35" />
+        <path d="M-5 -10 H38 L42 -1 H-5.5 Z" fill="#f7f4eb" />
+        <path d="M1 -4 H35" fill="none" stroke="#dedfd4" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M5 0 Q10 13 17 22 M14 0 Q20 12 27 21 M23 0 Q29 10 35 18 M32 0 Q36 6 41 14" fill="none" stroke="#707680" stroke-width=".77" opacity=".53" />
+      </g>
+    </g>
+    <g class="wing-upper-arm">
+      <path d="M3 -12 H45 L50 13 Q50 17 44 22 Q40 25 36 23 Q33 27 27 26 Q24 29 17 27 Q14 28 10 26 Q5 26 1 22 L0 15 Z" fill="#292c35" />
+      <path d="M3 -12 H45 L47 -1 H1.5 Z" fill="#f7f4eb" />
+      <path d="M16 -7 H43 M21 -3 H42" fill="none" stroke="#dedfd4" stroke-width="1.12" stroke-linecap="round" />
+      <path d="M13 0 Q18 14 26 24 M23 0 Q28 13 35 21 M33 0 Q39 11 44 19 M42 0 L47 12" fill="none" stroke="#707680" stroke-width=".8" opacity=".62" />
+    </g>
+    <g class="wing-root">
+      <ellipse cx="6" cy="1" rx="17.7" ry="14.3" fill="#f7f4eb" />
+      <path d="M-7 7 Q3 18 19 8 Q16 13 10 14 Q-1 16 -7 9 Z" fill="#dedfd4" opacity=".66" />
+      <path d="M-5 1 Q1 -4 11 -6 M0 5 Q8 0 16 -2" fill="none" stroke="#dedfd4" stroke-width=".94" stroke-linecap="round" opacity=".72" />
+    </g>
+  </g>
+</svg>

@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="-80 -40 320 240"><title>stork-4-splash-03</title><defs><clipPath id="waterline"><rect x="-80" y="-40" width="320" height="210"/></clipPath></defs><g clip-path="url(#waterline)"><path d="M132 122.1 Q134 125.3 132 127.3 Q130 125.3 132 122.1 Z" fill="#bfe6f6"/><path d="M140 137.78 Q142.2 141.3 140 143.5 Q137.8 141.3 140 137.78 Z" fill="#bfe6f6"/><path d="M146 154.42000000000002 Q147.8 157.3 146 159.10000000000002 Q144.2 157.3 146 154.42000000000002 Z" fill="#bfe6f6"/><path d="M124 144.74 Q125.6 147.3 124 148.9 Q122.4 147.3 124 144.74 Z" fill="#bfe6f6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="-80 -40 320 240">
+  <title>stork-4-splash-03</title>
+  <g transform="translate(118 170)">
+    <path d="M0 0 Q3 -4 10 -7 Q8 -5 9 -4 Q14 -7 21 -10 Q18 -7 15 -5 Q22 -6 29 -6 Q20 -3 11 -1 Z" transform="scale(1.23 1)" fill="#c7eaf7" opacity="0.59"/>
+    <ellipse cx="13.04" cy="-7.82" rx="2.3" ry="1.2" transform="rotate(-16.0 13.04 -7.82)" fill="#bfe6f6" opacity="0.88"/>
+    <ellipse cx="18.20" cy="-11.36" rx="2.0" ry="1.1" transform="rotate(-19.1 18.20 -11.36)" fill="#bfe6f6" opacity="0.88"/>
+    <ellipse cx="15.84" cy="-15.22" rx="1.6" ry="0.9" transform="rotate(-32.4 15.84 -15.22)" fill="#bfe6f6" opacity="0.88"/>
+    <ellipse cx="23.88" cy="-7.96" rx="2.2" ry="0.9" transform="rotate(-9.6 23.88 -7.96)" fill="#bfe6f6" opacity="0.88"/>
+    <ellipse cx="15.04" cy="-14.20" rx="1.3" ry="0.8" transform="rotate(-23.1 15.04 -14.20)" fill="#bfe6f6" opacity="0.88"/>
+    <ellipse cx="11.68" cy="-6.14" rx="1.7" ry="0.9" transform="rotate(-13.5 11.68 -6.14)" fill="#bfe6f6" opacity="0.88"/>
+    <ellipse cx="24.96" cy="-14.96" rx="1.4" ry="0.9" transform="rotate(-27.6 24.96 -14.96)" fill="#bfe6f6" opacity="0.88"/>
+    <ellipse cx="6.16" cy="0.5" rx="10.76" ry="2.05" fill="none" stroke="#d4edf8" stroke-width="1.3" opacity="0.53"/>
+  </g>
+</svg>

@@ -417,6 +417,90 @@ assets:
     rotationCenterX: 198
     rotationCenterY: 210
     license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleSkinRight25:
+    kind: costume
+    target: AvantDrizzle
+    file: assets/avant-drizzle-right25.svg
+    rotationCenterX: 312
+    rotationCenterY: 468
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleSkinRight50:
+    kind: costume
+    target: AvantDrizzle
+    file: assets/avant-drizzle-right50.svg
+    rotationCenterX: 312
+    rotationCenterY: 468
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleSkinRight75:
+    kind: costume
+    target: AvantDrizzle
+    file: assets/avant-drizzle-right75.svg
+    rotationCenterX: 312
+    rotationCenterY: 468
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleSkinRight100:
+    kind: costume
+    target: AvantDrizzle
+    file: assets/avant-drizzle-right100.svg
+    rotationCenterX: 312
+    rotationCenterY: 468
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleSkinLeft50:
+    kind: costume
+    target: AvantDrizzle
+    file: assets/avant-drizzle-left50.svg
+    rotationCenterX: 312
+    rotationCenterY: 468
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleSkinLeft100:
+    kind: costume
+    target: AvantDrizzle
+    file: assets/avant-drizzle-left100.svg
+    rotationCenterX: 312
+    rotationCenterY: 468
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleFarSkinRight25:
+    kind: costume
+    target: AvantDrizzleFar
+    file: assets/avant-drizzle-far-right25.svg
+    rotationCenterX: 312
+    rotationCenterY: 324
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleFarSkinRight50:
+    kind: costume
+    target: AvantDrizzleFar
+    file: assets/avant-drizzle-far-right50.svg
+    rotationCenterX: 312
+    rotationCenterY: 324
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleFarSkinRight75:
+    kind: costume
+    target: AvantDrizzleFar
+    file: assets/avant-drizzle-far-right75.svg
+    rotationCenterX: 312
+    rotationCenterY: 324
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleFarSkinRight100:
+    kind: costume
+    target: AvantDrizzleFar
+    file: assets/avant-drizzle-far-right100.svg
+    rotationCenterX: 312
+    rotationCenterY: 324
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleFarSkinLeft50:
+    kind: costume
+    target: AvantDrizzleFar
+    file: assets/avant-drizzle-far-left50.svg
+    rotationCenterX: 312
+    rotationCenterY: 324
+    license: "MPL-2.0: LICENSES.md"
+  AvantDrizzleFarSkinLeft100:
+    kind: costume
+    target: AvantDrizzleFar
+    file: assets/avant-drizzle-far-left100.svg
+    rotationCenterX: 312
+    rotationCenterY: 324
+    license: "MPL-2.0: LICENSES.md"
   TitleCard:
     kind: backdrop
     file: assets/title-card.svg
@@ -808,40 +892,89 @@ assets:
     rotationCenterX: 198
     rotationCenterY: 210
     license: "MPL-2.0: LICENSES.md"
+  stork-crouch:
+    kind: costume
+    target: Stork
+    file: assets/stork-crouch.svg
+    rotationCenterX: 145
+    rotationCenterY: 124
+    license: "MPL-2.0: LICENSES.md"
+  stork-kick:
+    kind: costume
+    target: Stork
+    file: assets/stork-kick.svg
+    rotationCenterX: 145
+    rotationCenterY: 124
+    license: "MPL-2.0: LICENSES.md"
+  stork-glide:
+    kind: costume
+    target: Stork
+    file: assets/stork-glide.svg
+    rotationCenterX: 145
+    rotationCenterY: 124
+    license: "MPL-2.0: LICENSES.md"
+  stork-flap-reach:
+    kind: costume
+    target: Stork
+    file: assets/stork-flap-reach.svg
+    rotationCenterX: 145
+    rotationCenterY: 140
+    license: "MPL-2.0: LICENSES.md"
+  stork-flap-drive:
+    kind: costume
+    target: Stork
+    file: assets/stork-flap-drive.svg
+    rotationCenterX: 145
+    rotationCenterY: 140
+    license: "MPL-2.0: LICENSES.md"
+  stork-flap-low:
+    kind: costume
+    target: Stork
+    file: assets/stork-flap-low.svg
+    rotationCenterX: 145
+    rotationCenterY: 140
+    license: "MPL-2.0: LICENSES.md"
+  stork-flap-return:
+    kind: costume
+    target: Stork
+    file: assets/stork-flap-return.svg
+    rotationCenterX: 145
+    rotationCenterY: 140
+    license: "MPL-2.0: LICENSES.md"
   stork-5:
     kind: costume
     target: Stork
     file: assets/stork-5.svg
-    rotationCenterX: 198
-    rotationCenterY: 210
+    rotationCenterX: 126
+    rotationCenterY: 104
     license: "MPL-2.0: LICENSES.md"
   stork-6:
     kind: costume
     target: Stork
     file: assets/stork-6.svg
-    rotationCenterX: 198
-    rotationCenterY: 210
+    rotationCenterX: 98
+    rotationCenterY: 72
     license: "MPL-2.0: LICENSES.md"
   stork-7:
     kind: costume
     target: Stork
     file: assets/stork-7.svg
-    rotationCenterX: 198
-    rotationCenterY: 210
+    rotationCenterX: 90
+    rotationCenterY: 55
     license: "MPL-2.0: LICENSES.md"
   stork-8:
     kind: costume
     target: Stork
     file: assets/stork-8.svg
-    rotationCenterX: 198
-    rotationCenterY: 210
+    rotationCenterX: 97
+    rotationCenterY: 42
     license: "MPL-2.0: LICENSES.md"
   stork-9:
     kind: costume
     target: Stork
     file: assets/stork-9.svg
-    rotationCenterX: 198
-    rotationCenterY: 210
+    rotationCenterX: 115
+    rotationCenterY: 34
     license: "MPL-2.0: LICENSES.md"
   kemuri-1:
     kind: costume

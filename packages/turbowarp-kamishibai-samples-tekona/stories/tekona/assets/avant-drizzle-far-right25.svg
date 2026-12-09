@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="624" height="648" viewBox="-72 -144 624 648">
+  <defs>
+    <path id="drizzle" d="M-127.2 117.9l0.092 1.700 M-81.4 106.5l0.168 3.110 M-47.9 119.2l0.163 3.011 M-14.4 45.4l0.097 1.800
+       M6.3 58.8l0.081 1.501 M49.4 12.6l0.103 1.908 M84.7 100.7l0.065 1.202 M105.2 47.6l0.071 1.302
+       M147.0 8.2l0.125 2.305 M185.1 115.2l0.114 2.106 M217.2 104.6l0.119 2.206 M237.9 71.1l0.130 2.405
+       M283.6 93.0l0.163 3.011 M306.1 7.6l0.071 1.302 M339.5 78.2l0.163 3.002 M376.2 54.2l0.136 2.504
+       M419.1 14.7l0.157 2.903 M441.1 73.8l0.130 2.405 M481.4 76.4l0.097 1.800 M519.7 91.5l0.136 2.504"
+          fill="none" stroke="#e7edf4" stroke-linecap="round" stroke-width=".62" opacity=".28"/>
+  </defs>
+  <!-- The tiles repeat along the direction of fall. -->
+  <use href="#drizzle" transform="translate(-12 -144)"/>
+  <use href="#drizzle"/>
+  <use href="#drizzle" transform="translate(12 144)"/>
+  <use href="#drizzle" transform="translate(24 288)"/>
+  <use href="#drizzle" transform="translate(36 432)"/>
+</svg>
