@@ -18,6 +18,7 @@ export interface JsonRecord {
 }
 
 export interface PackagerOptionsConfig {
+  customCss?: string;
   target: string;
   autoplay: boolean;
   app: {windowTitle: string; [key: string]: unknown};

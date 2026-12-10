@@ -389,6 +389,11 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
         options: {
           target: 'html',
           autoplay: true,
+          customCss: [
+            '[data-bubble-layer="body"][data-bubble-style="NORMAL"] { opacity: 0.8; }',
+            '[data-bubble-layer="body"][data-bubble-style="NARRATION"] path { fill: #404040; fill-opacity: 0.75; stroke: none; }',
+            '[data-bubble-layer="body"][data-bubble-style="NARRATION"] ~ [data-bubble-layer="text"] :is(text, tspan) { fill: #e6e6e6; }',
+          ].join('\n'),
           app: {windowTitle: '市川市国府台の伝承物語　真間の手児奈 | TurboWarp紙芝居'},
           cloudVariables: {mode: 'disabled'},
         },
