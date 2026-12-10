@@ -45,6 +45,8 @@ const details = (await readFile(path.join(site, 'details.html'), 'utf8'))
   .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl))
   .replaceAll('{{appVersion}}', (await readAppRelease()).version)
   .replaceAll('{{previousEditions}}', previousEditionItems);
+const storyHtml = (await readFile(path.join(site, 'story.html'), 'utf8'))
+  .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl));
 const workshop = path.join(edition, 'resources/tekona-workshop');
 await rm(pages, {recursive: true, force: true});
 await thumbnails.publish(pages);
@@ -60,7 +62,7 @@ await Promise.all(handouts.map(async (file) => {
   await writeFile(path.join(workshop, file), source.replaceAll('](art-versions/README.md)', `](${artArchive})`));
 }));
 await Promise.all([
-  copyFile(path.join(site, 'story.html'), path.join(story, 'index.html')),
+  writeFile(path.join(story, 'index.html'), storyHtml),
   copyFile(path.join(site, 'site-shell.css'), path.join(edition, 'site-shell.css')),
   copyFile(path.join(site, 'favicon.png'), path.join(edition, 'favicon.png')),
   copyFile(path.join(site, 'publication.json'), path.join(edition, 'publication.json')),
@@ -71,7 +73,6 @@ await Promise.all([
   writeFile(path.join(pages, 'index.html'), details),
 ]);
 
-const storyHtml = await readFile(path.join(story, 'index.html'), 'utf8');
 for (const [html, directory] of [[storyHtml, story], [details, pages]] as const) {
   for (const match of html.matchAll(/(?:href|src|srcset)="([a-z0-9./-]+)"/giu)) {
     const relative = match[1]!;
