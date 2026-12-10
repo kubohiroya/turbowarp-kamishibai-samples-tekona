@@ -3,6 +3,7 @@ import {copyFile, cp, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promis
 import path from 'node:path';
 
 import {readPreviousEditions} from './previous-pages.ts';
+import {retainPreviousPages} from './retain-pages.ts';
 import {readThumbnailGallery} from './thumbnail-gallery.ts';
 import {projectRoot, readAppRelease} from './app-dependency.ts';
 import {buildTekona} from './build-tekona.ts';
@@ -81,3 +82,5 @@ for (const [html, directory] of [[storyHtml, story], [details, pages]] as const)
     assert((await stat(target)).isFile(), `Missing public file ${relative}`);
   }
 }
+
+await retainPreviousPages(projectRoot, pages);

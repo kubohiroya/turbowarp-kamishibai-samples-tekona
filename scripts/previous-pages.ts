@@ -51,6 +51,7 @@ export interface PreviousEdition {
   edition: string;
   /** The published ZIP of this edition's Pages snapshot. Absent until it is published. */
   archive?: PreviousEditionArchive;
+  retainUrl?: boolean;
 }
 
 function sha256(contents: Uint8Array): string {
@@ -82,6 +83,7 @@ export async function readPreviousEditions(root = projectRoot): Promise<Previous
     );
     assert.match(edition.commit, /^[a-f0-9]{40}$/u, `${edition.edition}: commit must be a full object name.`);
     assert.equal(edition.repository, `https://github.com/${pagesRepository}.git`, `${edition.edition}: repository`);
+    assert(edition.retainUrl === undefined || typeof edition.retainUrl === 'boolean');
     const {archive} = edition;
     if (archive === undefined) continue;
     assert.equal(archive.name, archiveName(edition.edition), `${edition.edition}: archive.name`);
