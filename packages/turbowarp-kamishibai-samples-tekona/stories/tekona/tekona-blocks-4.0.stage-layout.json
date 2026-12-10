@@ -4,187 +4,179 @@
   "scripts": {
     "dsl4SourceHat": {
       "x": 48,
-      "y": 736
+      "y": 552
     },
     "dsl4SourceHat1": {
       "x": 48,
-      "y": 6456
+      "y": 6272
     },
     "dsl4SourceHat10": {
-      "x": 1732,
-      "y": 64
-    },
-    "dsl4SourceHat11": {
-      "x": 1732,
-      "y": 1088
-    },
-    "dsl4SourceHat12": {
-      "x": 1732,
-      "y": 2112
-    },
-    "dsl4SourceHat13": {
-      "x": 1732,
-      "y": 3136
-    },
-    "dsl4SourceHat14": {
-      "x": 1732,
+      "x": 942,
       "y": 4160
     },
-    "dsl4SourceHat15": {
-      "x": 1732,
+    "dsl4SourceHat11": {
+      "x": 942,
       "y": 5184
     },
-    "dsl4SourceHat16": {
-      "x": 1732,
+    "dsl4SourceHat12": {
+      "x": 942,
       "y": 6208
     },
-    "dsl4SourceHat17": {
-      "x": 2413,
+    "dsl4SourceHat13": {
+      "x": 942,
+      "y": 7232
+    },
+    "dsl4SourceHat14": {
+      "x": 942,
+      "y": 8256
+    },
+    "dsl4SourceHat15": {
+      "x": 1623,
       "y": 64
     },
-    "dsl4SourceHat18": {
-      "x": 2413,
+    "dsl4SourceHat16": {
+      "x": 1623,
       "y": 1088
     },
+    "dsl4SourceHat17": {
+      "x": 1623,
+      "y": 2112
+    },
+    "dsl4SourceHat18": {
+      "x": 1623,
+      "y": 3136
+    },
     "dsl4SourceHat19": {
-      "x": 2413,
-      "y": 1888
+      "x": 1623,
+      "y": 4160
     },
     "dsl4SourceHat2": {
       "x": 48,
-      "y": 6696
+      "y": 6624
     },
     "dsl4SourceHat20": {
-      "x": 2413,
-      "y": 2128
+      "x": 1623,
+      "y": 4960
     },
     "dsl4SourceHat21": {
-      "x": 2413,
-      "y": 2704
+      "x": 1623,
+      "y": 5536
     },
     "dsl4SourceHat22": {
-      "x": 2413,
-      "y": 8520
+      "x": 1623,
+      "y": 11440
     },
     "dsl4SourceHat23": {
-      "x": 2413,
-      "y": 10080
+      "x": 1623,
+      "y": 13000
     },
     "dsl4SourceHat24": {
-      "x": 3640,
+      "x": 2849,
       "y": 64
     },
     "dsl4SourceHat25": {
-      "x": 3640,
+      "x": 2849,
       "y": 1736
     },
     "dsl4SourceHat26": {
-      "x": 3640,
+      "x": 2849,
       "y": 3688
     },
     "dsl4SourceHat27": {
-      "x": 3640,
+      "x": 2849,
       "y": 5768
     },
     "dsl4SourceHat28": {
-      "x": 3640,
+      "x": 2849,
       "y": 6992
     },
     "dsl4SourceHat29": {
-      "x": 3640,
+      "x": 2849,
       "y": 8608
     },
     "dsl4SourceHat3": {
-      "x": 942,
-      "y": 64
+      "x": 48,
+      "y": 6864
     },
     "dsl4SourceHat30": {
-      "x": 3640,
+      "x": 2849,
       "y": 10688
     },
     "dsl4SourceHat31": {
-      "x": 4700,
-      "y": 64
+      "x": 2849,
+      "y": 11968
     },
     "dsl4SourceHat32": {
-      "x": 4700,
-      "y": 1848
+      "x": 2849,
+      "y": 13752
     },
     "dsl4SourceHat33": {
-      "x": 4700,
-      "y": 3928
-    },
-    "dsl4SourceHat34": {
-      "x": 4700,
-      "y": 7016
-    },
-    "dsl4SourceHat35": {
-      "x": 4700,
-      "y": 8632
-    },
-    "dsl4SourceHat36": {
-      "x": 4700,
-      "y": 10472
-    },
-    "dsl4SourceHat37": {
-      "x": 4700,
-      "y": 12600
-    },
-    "dsl4SourceHat38": {
-      "x": 5802,
+      "x": 3909,
       "y": 64
     },
+    "dsl4SourceHat34": {
+      "x": 3909,
+      "y": 3152
+    },
+    "dsl4SourceHat35": {
+      "x": 3909,
+      "y": 4768
+    },
+    "dsl4SourceHat36": {
+      "x": 3909,
+      "y": 6696
+    },
+    "dsl4SourceHat37": {
+      "x": 3909,
+      "y": 8824
+    },
+    "dsl4SourceHat38": {
+      "x": 3909,
+      "y": 10104
+    },
     "dsl4SourceHat39": {
-      "x": 5802,
-      "y": 1624
+      "x": 3909,
+      "y": 11552
     },
     "dsl4SourceHat4": {
-      "x": 942,
-      "y": 4840
+      "x": 48,
+      "y": 8392
     },
     "dsl4SourceHat40": {
-      "x": 5802,
-      "y": 1952
+      "x": 3909,
+      "y": 13800
     },
     "dsl4SourceHat41": {
-      "x": 5802,
-      "y": 4200
+      "x": 3909,
+      "y": 16272
     },
     "dsl4SourceHat42": {
-      "x": 5802,
-      "y": 6672
-    },
-    "dsl4SourceHat43": {
-      "x": 5802,
-      "y": 8864
+      "x": 5011,
+      "y": 64
     },
     "dsl4SourceHat5": {
-      "x": 942,
-      "y": 5864
+      "x": 48,
+      "y": 13168
     },
     "dsl4SourceHat6": {
       "x": 942,
-      "y": 6888
+      "y": 64
     },
     "dsl4SourceHat7": {
       "x": 942,
-      "y": 7912
+      "y": 1088
     },
     "dsl4SourceHat8": {
       "x": 942,
-      "y": 8936
+      "y": 2112
     },
     "dsl4SourceHat9": {
       "x": 942,
-      "y": 9960
+      "y": 3136
     },
     "embedded-yaml-root": {
       "x": 48,
       "y": 64
-    },
-    "tekonaReturnToTitleHat": {
-      "x": 48,
-      "y": 552
     },
     "titleFlag": {
       "x": 48,
