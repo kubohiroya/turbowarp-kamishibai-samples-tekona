@@ -49,6 +49,7 @@ const storyHtml = (await readFile(path.join(site, 'story.html'), 'utf8'))
   .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl));
 const workshop = path.join(edition, 'resources/tekona-workshop');
 await rm(pages, {recursive: true, force: true});
+await cp(path.join(site, 'thumbnail-history'), path.join(pages, 'media'), {recursive: true});
 await thumbnails.publish(pages);
 await buildTekona({outputDirectory: story});
 await mkdir(path.join(workshop, 'assistant'), {recursive: true});
