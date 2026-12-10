@@ -15,6 +15,7 @@
 kamishibai: "4.0"
 titleScreen:
   title: 真間の手児奈
+  scriptLicense: MPL-2.0
   subtitle: 市川市国府台の伝承物語
   credits:
     - title: Nature
