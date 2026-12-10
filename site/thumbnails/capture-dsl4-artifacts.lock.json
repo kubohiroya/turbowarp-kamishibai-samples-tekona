@@ -17,8 +17,8 @@
   "sources": [
     {
       "path": "tekona.k4.yml",
-      "size": 120119,
-      "sha256": "b6e12555f2a8c202fad185a1066c76fda151f0484e0904da6e76c8654efdb116"
+      "size": 116884,
+      "sha256": "52ef21081c6a565474e2b1dfc16e58e2969c7c402b6600ae2792ff0604d44f72"
     },
     {
       "path": "project-assets-dsl4.yml",
@@ -74,18 +74,18 @@
     },
     "yaml": {
       "path": "tekona-4.0.sb3",
-      "size": 6495209,
-      "sha256": "1c4920641f332461da7d1a896308936a7fdbd8d04a4bcdd6fa42423b39ede94b"
+      "size": 6493633,
+      "sha256": "002d3c800f4fdce9e9cfe73ff863bc86c797ef824339f5043c1c034fddabd2f2"
     },
     "blocks": {
       "path": "tekona-blocks-4.0.sb3",
-      "size": 6720400,
-      "sha256": "eee054b06de4d8f09edfd072ba9594e03101143443bbb8f23b1ee49adc9336f9"
+      "size": 6718212,
+      "sha256": "91b864fdc41058399853be195102ca1f4c10660f5adada1931f854b25cb3a875"
     },
     "blockWorkshop": {
       "path": "tekona-workshop-blocks-4.0.sb3",
-      "size": 6720400,
-      "sha256": "eee054b06de4d8f09edfd072ba9594e03101143443bbb8f23b1ee49adc9336f9"
+      "size": 6718212,
+      "sha256": "91b864fdc41058399853be195102ca1f4c10660f5adada1931f854b25cb3a875"
     }
   },
   "web": {
@@ -94,14 +94,14 @@
     "input": {
       "profile": "dsl4-offline",
       "path": "tekona-4.0.sb3",
-      "size": 6495209,
-      "sha256": "1c4920641f332461da7d1a896308936a7fdbd8d04a4bcdd6fa42423b39ede94b"
+      "size": 6493633,
+      "sha256": "002d3c800f4fdce9e9cfe73ff863bc86c797ef824339f5043c1c034fddabd2f2"
     },
     "output": {
       "path": "web-4.0/index.html",
       "contentType": "text/html",
-      "size": 14461918,
-      "sha256": "faf9e36499b430f05931758ffa8c02150047a613423270ca20499c5c63a225a1"
+      "size": 14460619,
+      "sha256": "13c1ee08bf92d9ce00eaed76fbd0473043ed6325d94464d2d487c83de371d701"
     },
     "packager": {
       "package": "@turbowarp/packager",

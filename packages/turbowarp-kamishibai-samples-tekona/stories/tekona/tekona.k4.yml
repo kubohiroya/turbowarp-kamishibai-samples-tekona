@@ -501,11 +501,10 @@ cover:
 bubbleStyles:
   NarrationAtTop:
     placement: HEADER_LIKE
-    visualStyle: NO_BUBBLE
-    textStyle: narration
-    continueIndicator:
-      frames: [DialogueNextA, DialogueNextB]
-      frameIntervalSeconds: 0.24
+    visualStyle: NARRATION
+    textStyle: narrationBubble
+    textLocale: ja
+    maxWidth: 416
   NarrationCentered:
     styles: [NarrationAtTop]
     placement: CENTER
@@ -513,20 +512,24 @@ bubbleStyles:
     styles: [NarrationAtTop]
     placement: FOOTER_LIKE
   Dialogue:
-    textStyle: default
+    textStyle: speechBubble
     visualStyle: NORMAL
     textLocale: ja
     reveal:
       unit: CHARACTER
       layout: RESERVED
       intervalSeconds: 0.035
-    continueIndicator:
-      frames: [DialogueNextA, DialogueNextB]
-      frameIntervalSeconds: 0.24
+    maxWidth: 312
   Thought:
     styles: [Dialogue]
     visualStyle: THINKING
 textStyles:
+  narrationBubble:
+    background: "#00000000"
+    color: "#ffffff"
+    font: Noto Sans JP
+    size: 110
+    align: center
   narration:
     background: "#1d1a2bcc"
     color: "#ffffff"
@@ -545,6 +548,8 @@ textStyles:
     font: Noto Sans JP
     size: 150
     align: center
+  speechBubble:
+    background: "#00000000"
 recognition:
   navigation:
     allowSkip: true
@@ -715,20 +720,12 @@ scenes:
     - Stork.animate: {to: {x: 4.4, y: 33.5}, seconds: 0.71, easing: linear}
     - Stork.hide: {}
     - Stork.setTransparency: 0
-    - wait: 0.7
-    - FadeCurtain.setLayer: front
-    - FadeCurtain.setTransparency: 100
-    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
-    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.6}
-    - stage: FadeBlackBackdrop
     - AvantDrizzle.hide: {}
     - AvantDrizzleFar.hide: {}
     - AvantDrizzle.setSkin: AvantDrizzleSkin
     - AvantDrizzleFar.setSkin: AvantDrizzleFarSkin
     - AvantBackground.hide: {}
     - AvantBackgroundRight.hide: {}
-    - wait: 0.25
-    - FadeCurtain.hide: {}
 
   opening:
     - AmbientBirds.animate:
@@ -932,14 +929,14 @@ scenes:
           - ruby: {base: 真間, reading: まま}
           - |-
             は
-            山のすぐ下まで入江がせまる土地でした。
+            山のすぐ下まで入江がせまる土地でした。▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
     - narration:
         text: |-
           朝もやが晴れると、
-          入江のほとりの里の一日がはじまります。
+          入江のほとりの里の一日がはじまります。⁠▼
         styles: [NarrationAtTop]
         seconds: 3
         waitFor: advance
@@ -997,7 +994,7 @@ scenes:
     - narration:
         text: |-
           入江の沖では、男たちが丸木舟に乗り、
-          網をたぐって魚をとりました。
+          網をたぐって魚をとりました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -1052,7 +1049,7 @@ scenes:
     - narration:
         text: |-
           潮が引くと、遠浅の浜では女や子どもたちが
-          貝や海藻をひろい、かごに集めました。
+          貝や海藻をひろい、かごに集めました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -1124,7 +1121,7 @@ scenes:
           - skin: kame-reeds-16
             seconds: 0.2
     - narration:
-        text: 近隣には、豊かな自然が広がっていました
+        text: "近隣には、豊かな自然が広がっていました⁠▼"
         styles: [NarrationAtTop]
         seconds: 3
         waitFor: advance
@@ -1157,7 +1154,7 @@ scenes:
     - narration:
         text: |-
           里の人びとは毎日、真間の井に水をくみに来て、
-          おしゃべりに花をさかせました。
+          おしゃべりに花をさかせました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -1261,7 +1258,7 @@ scenes:
     - narration:
         text: |-
           日がかたむくと、伏屋からは
-          夕げのけむりが立ちのぼりました。
+          夕げのけむりが立ちのぼりました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -1300,7 +1297,7 @@ scenes:
         text: |-
           井戸の水はしおからいものばかり。
           でも「真間の井」だけは、
-          きれいな水がわきました。
+          きれいな水がわきました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -1378,15 +1375,15 @@ scenes:
             水をくみに来る娘たちのなかに、
             ひときわ美しい
           - ruby: {base: 手児奈, reading: てこな}
-          - がいました。
+          - "がいました。▼"
         styles: [NarrationAtTop]
         seconds: 3
         waitFor: advance
-    - Tekona.say: {text: きょうも、いい水がわいていますね。, seconds: 2.5, styles: [Dialogue], waitFor: advance}
+    - Tekona.say: {text: "きょうも、いい水がわいていますね。⁠▼", seconds: 2.5, styles: [Dialogue], waitFor: advance}
     - narration:
         text: |-
           うわさは国府にも、遠い都にも広まり、
-          つぎつぎと男たちが求婚にやってきました。
+          つぎつぎと男たちが求婚にやってきました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -1453,15 +1450,13 @@ scenes:
       - narration:
           text: |-
             潮の引いた朝。浜辺で玉藻を刈る手児奈に、
-            網を上げて浜へ戻った漁師が、声をかけました。
+            網を上げて浜へ戻った漁師が、声をかけました。⁠▼
           styles: [NarrationAtTop]
           seconds: 3.5
           waitFor: advance
       - Ryoshi.show: {skin: ryoshi-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 入江の漁師, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Ryoshi.think: {text: 両うでを斜め上へ！ 網を投げるぞ！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - narration: {text: "入江の漁師⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Ryoshi.think: {text: "両うでを斜め上へ！ 網を投げるぞ！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useRyoshi}
           then:
@@ -1471,14 +1466,11 @@ scenes:
                     skin: ryoshi-kime
                     sound: Goal Cheer
       - Ryoshi.setSkin: ryoshi-kime
-      - Narration.hide: {}
-      - Ryoshi.say: {text: この入江でいちばんの魚を、毎朝とどけよう！, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Ryoshi.say: {text: "この入江でいちばんの魚を、毎朝とど\nけよう！⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: ありがとう。その魚は、里のみんなに分けてください。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "ありがとう。その魚は、里のみんなに分けてく\nださい。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Ryoshi.think: {text: 両手で頭をかかえて、うなだれる……。, seconds: 2, styles: [Thought], waitFor: advance}
+      - Ryoshi.think: {text: "両手で頭をかかえて、うなだれる……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useRyoshi}
           then:
@@ -1488,8 +1480,7 @@ scenes:
                     skin: ryoshi-rejected
                     sound: Crowd Gasp
       - Ryoshi.setSkin: ryoshi-rejected
-      - Narration.hide: {}
-      - Ryoshi.say: {text: ……そうか。みんなに、か。, seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Ryoshi.say: {text: "……そうか。みんなに、か。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
       - Ryoshi.hide: {}
 
   # 季節のカット：求婚者のあいだに春・夏・秋・冬を挟み、言葉なしで「何年も求婚が続いた」ことを見せる（考証メモ 6章）
@@ -1587,7 +1578,7 @@ scenes:
     - narration:
         text: |-
           春。田に水がはられ、
-          入江の葦が芽ぶくころのことです。
+          入江の葦が芽ぶくころのことです。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -1733,10 +1724,8 @@ scenes:
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
       - Sato.show: {skin: sato-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 里の若者, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Sato.think: {text: 両うでで頭の上に大きなハート！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - narration: {text: "里の若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Sato.think: {text: "両うでで頭の上に大きなハート！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: false
           then:
@@ -1746,14 +1735,11 @@ scenes:
                     skin: sato-kime
                     sound: Goal Cheer
       - Sato.setSkin: sato-kime
-      - Narration.hide: {}
-      - Sato.say: {text: 毎日、水がめを運ぶのを手伝います！ およめさんになってください！, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Sato.say: {text: "毎日、水がめを運ぶのを手伝います！ およめさんになってください！⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: ありがとう。でも、水がめは自分で運べます。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "ありがとう。でも、水がめは自分で運\nべます。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Sato.think: {text: 両うでをだらりと下げて、前かがみで立ちつくして……。, seconds: 2, styles: [Thought], waitFor: advance}
+      - Sato.think: {text: "両うでをだらりと下げて、前かがみで立ちつ\nくして……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: false
           then:
@@ -1763,8 +1749,7 @@ scenes:
                     skin: sato-rejected
                     sound: Crowd Gasp
       - Sato.setSkin: sato-rejected
-      - Narration.hide: {}
-      - Sato.say: {text: とほほ……。, seconds: 1.5, styles: [Dialogue], waitFor: advance}
+      - Sato.say: {text: "とほほ……。⁠▼", seconds: 1.5, styles: [Dialogue], waitFor: advance}
       - Sato.hide: {}
 
   # 歌の上手な若者（考証メモ4.3）。妻問ひに歌を詠みかけること、歌垣（嬥歌）は〔確〕（2.5）。
@@ -1866,22 +1851,20 @@ scenes:
       - narration:
           text: |-
             春の夕。里の若い男女が集まって歌をかけ合う
-            「歌垣」の場がありました。
+            「歌垣」の場がありました。⁠▼
           styles: [NarrationAtTop]
           seconds: 3.5
           waitFor: advance
       - narration:
           text: |-
             水をくんで通りかかった手児奈に、
-            歌の上手な若者が歌を詠みかけます。
+            歌の上手な若者が歌を詠みかけます。⁠▼
           styles: [NarrationAtTop]
           seconds: 3.5
           waitFor: advance
       - Utabito.show: {skin: utabito-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 歌の上手な若者, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Utabito.think: {text: 片手を耳に当てて、片手は高く！ 歌うぞ！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - narration: {text: "歌の上手な若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Utabito.think: {text: "片手を耳に当てて、片手は高く！ 歌うぞ！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useUtabito}
           then:
@@ -1891,14 +1874,11 @@ scenes:
                     skin: utabito-kime
                     sound: Goal Cheer
       - Utabito.setSkin: utabito-kime
-      - Narration.hide: {}
-      - Utabito.say: {text: 真間の井に　水くむ君の　手のしずく　玉かとまがう　朝のひかりに, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Utabito.say: {text: "真間の井に　水くむ君の　手のしずく　玉かとまがう　朝のひかりに⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: よき歌を　うれしく聞きぬ　されどわが　心は誰の　ものにもあらず, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "よき歌を　うれしく聞きぬ　されどわが　心は誰の　ものにもあらず⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Utabito.think: {text: 片手を額に当てて、天をあおぐ……。, seconds: 2, styles: [Thought], waitFor: advance}
+      - Utabito.think: {text: "片手を額に当てて、天をあおぐ……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useUtabito}
           then:
@@ -1908,8 +1888,7 @@ scenes:
                     skin: utabito-rejected
                     sound: Crowd Gasp
       - Utabito.setSkin: utabito-rejected
-      - Narration.hide: {}
-      - Utabito.say: {text: ……歌は、とどいたのだけれど。, seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Utabito.say: {text: "……歌は、とどいたのだけれど。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
       - Utabito.hide: {}
 
   # 機織りの名人の若者（考証メモ4.6）。麻を績んで織ること、倭文幡の帯は〔確〕（巻3・431、巻9・1807、2.3）。
@@ -1988,15 +1967,13 @@ scenes:
       - narration:
           text: |-
             伏屋の中で麻を績み、機で布を織る若者がいました。
-            国へ納める布のほかに、一反だけ自分のために。
+            国へ納める布のほかに、一反だけ自分のために。⁠▼
           styles: [NarrationAtTop]
           seconds: 4
           waitFor: advance
       - Hataori.show: {skin: hataori-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 機織りの名人の若者, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Hataori.think: {text: 両手を胸の前で、左右へひらいて！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - narration: {text: "機織りの名人の若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Hataori.think: {text: "両手を胸の前で、左右へひらいて！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useHataori}
           then:
@@ -2006,14 +1983,11 @@ scenes:
                     skin: hataori-kime
                     sound: Goal Cheer
       - Hataori.setSkin: hataori-kime
-      - Narration.hide: {}
-      - Hataori.say: {text: あなたのために、いちばん美しい布を織りました。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Hataori.say: {text: "あなたのために、いちばん美しい布を織り\nました。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: 見事な織りですね。この布は、里の娘たちみんなに織ってください。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "見事な織りですね。この布は、里の娘たちみんなに織ってください。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Hataori.think: {text: 布を胸に抱きしめて、うつむく……。, seconds: 2, styles: [Thought], waitFor: advance}
+      - Hataori.think: {text: "布を胸に抱きしめて、うつむく……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useHataori}
           then:
@@ -2023,8 +1997,7 @@ scenes:
                     skin: hataori-rejected
                     sound: Crowd Gasp
       - Hataori.setSkin: hataori-rejected
-      - Narration.hide: {}
-      - Hataori.say: {text: ……みんなに、ですか。, seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Hataori.say: {text: "……みんなに、ですか。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
       - Hataori.hide: {}
 
   # 季節のカット（夏）：にほ鳥が入江の中ほどで潜っては浮かびながら、ゆっくり右へ進む
@@ -2110,7 +2083,7 @@ scenes:
     - narration:
         text: |-
           夏。玉藻のなびく入江で、
-          にほ鳥がもぐっては浮かんでいます。
+          にほ鳥がもぐっては浮かんでいます。⁠▼
         styles: [NarrationAtTop]
         seconds: 4.5
         waitFor: advance
@@ -2192,22 +2165,20 @@ scenes:
       - narration:
           text: |-
             秋。郡司の家が集めた稲と麻布が、
-            行列をつくって国府へ運ばれていきます。
+            行列をつくって国府へ運ばれていきます。⁠▼
           styles: [NarrationAtTop]
           seconds: 3.5
           waitFor: advance
       - narration:
           text: |-
             その先頭で馬に乗っていた息子が、
-            井で水をくむ手児奈を見つけました。
+            井で水をくむ手児奈を見つけました。⁠▼
           styles: [NarrationAtTop]
           seconds: 3.5
           waitFor: advance
       - Gunji.show: {skin: gunji-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 郡司の息子, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Gunji.think: {text: 両手を腰に当てて、胸を張って！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - narration: {text: "郡司の息子⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Gunji.think: {text: "両手を腰に当てて、胸を張って！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useGunji}
           then:
@@ -2217,14 +2188,11 @@ scenes:
                     skin: gunji-kime
                     sound: Goal Cheer
       - Gunji.setSkin: gunji-kime
-      - Narration.hide: {}
-      - Gunji.say: {text: わが家の田は、この葛飾でいちばん広いぞ。どうだ。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Gunji.say: {text: "わが家の田は、この葛飾でいちばん広いぞ。\nどうだ。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: 広い田のことは、よくわかりました。わたしは、あなたのことを知りません。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "広い田のことは、よくわかりました。わたしは、あなたのことを知りません。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Gunji.think: {text: むちを取り落として、腕を組む……。, seconds: 2, styles: [Thought], waitFor: advance}
+      - Gunji.think: {text: "むちを取り落として、腕を組む……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useGunji}
           then:
@@ -2234,8 +2202,7 @@ scenes:
                     skin: gunji-rejected
                     sound: Crowd Gasp
       - Gunji.setSkin: gunji-rejected
-      - Narration.hide: {}
-      - Gunji.say: {text: ……ぐっ。この、おれが。, seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Gunji.say: {text: "……ぐっ。この、おれが。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
       - Gunji.hide: {}
 
   # 国府の工事場：国府の役人の求婚の前に、手児奈のうわさが国府にも届いていたことを見せる
@@ -2270,14 +2237,14 @@ scenes:
     - narration:
         text: |-
           そのころ国府では、新しい役所の建物を建てていました。
-          役人たちは木簡を広げ、大工の棟梁と工事の進み具合を話し合います。
+          役人たちは木簡を広げ、大工の棟梁と工事の進み具合を話し合います。⁠▼
         styles: [NarrationAtTop]
         seconds: 4
         waitFor: advance
     - narration:
         text: |-
           けれども若い役人の心は、
-          真間の井の手児奈のことでいっぱいでした。
+          真間の井の手児奈のことでいっぱいでした。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -2422,10 +2389,8 @@ scenes:
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
       - Kokufu.show: {skin: kokufu-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 国府の役人, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Kokufu.think: {text: 片手を胸に、もう片方の手をさしだして！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - narration: {text: "国府の役人⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Kokufu.think: {text: "片手を胸に、もう片方の手をさしだして！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: false
           then:
@@ -2435,14 +2400,11 @@ scenes:
                     skin: kokufu-kime
                     sound: Goal Cheer
       - Kokufu.setSkin: kokufu-kime
-      - Narration.hide: {}
-      - Kokufu.say: {text: 国府の役人として、あなたを一生守ってみせましょう。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Kokufu.say: {text: "国府の役人として、あなたを一生守ってみせましょう。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: お役目、ごくろうさまです。でも、お受けできません。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "お役目、ごくろうさまです。でも、お受けでき\nません。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Kokufu.think: {text: 背すじをのばしたまま、深く頭を下げる……。, seconds: 2, styles: [Thought], waitFor: advance}
+      - Kokufu.think: {text: "背すじをのばしたまま、深く頭を\n下げる……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: false
           then:
@@ -2452,8 +2414,7 @@ scenes:
                     skin: kokufu-rejected
                     sound: Crowd Gasp
       - Kokufu.setSkin: kokufu-rejected
-      - Narration.hide: {}
-      - Kokufu.say: {text: ……役目にもどります。, seconds: 1.5, styles: [Dialogue], waitFor: advance}
+      - Kokufu.say: {text: "……役目にもどります。⁠▼", seconds: 1.5, styles: [Dialogue], waitFor: advance}
       - Kokufu.hide: {}
 
   # 季節のカット（秋）：雁の列が空を左から右へ渡る。字幕は空をあけて画面の下に出す
@@ -2538,7 +2499,7 @@ scenes:
     - narration:
         text: |-
           秋。葛飾早稲が実り、
-          北から雁がわたってきました。
+          北から雁がわたってきました。⁠▼
         styles: [NarrationAtBottom]
         seconds: 8
         waitFor: advance
@@ -2618,14 +2579,14 @@ scenes:
     - narration:
         text: |-
           手児奈のうわさは、遠い都にまで届いていました。
-          都の貴族が、従者に馬を引かせて真間へやって来ます。
+          都の貴族が、従者に馬を引かせて真間へやって来ます。⁠▼
         styles: [NarrationAtTop]
         seconds: 4
         waitFor: advance
     - narration:
         text: |-
           入江の板橋をわたる馬の上から、浜で働く女たちをながめ、
-          貴族は「手児奈はどこにいるのだろう」と思いました。
+          貴族は「手児奈はどこにいるのだろう」と思いました。⁠▼
         styles: [NarrationAtTop]
         seconds: 4
         waitFor: advance
@@ -2770,10 +2731,8 @@ scenes:
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
       - Miyako.show: {skin: miyako-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 都の貴族, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Miyako.think: {text: 両うでを大きく、横にひろげて！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - narration: {text: "都の貴族⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Miyako.think: {text: "両うでを大きく、横にひろげて！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: false
           then:
@@ -2783,14 +2742,11 @@ scenes:
                     skin: miyako-kime
                     sound: Goal Cheer
       - Miyako.setSkin: miyako-kime
-      - Narration.hide: {}
-      - Miyako.say: {text: 都の屋敷も、絹の着物も、ぜんぶあなたのものです！, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Miyako.say: {text: "都の屋敷も、絹の着物も、ぜんぶあなたのも\nのです！⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: 私は、自分が生まれ育ったこの真間の自然と人々が好き。私はここを離れるつもりはありません, seconds: 7, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "私は、自分が生まれ育ったこの真間の自然と人々\nが好き。私はここを離れるつもりはあり\nません⁠▼", seconds: 7, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Miyako.think: {text: 上体を引いて、片手で口もとをおおって……。, seconds: 2, styles: [Thought], waitFor: advance}
+      - Miyako.think: {text: "上体を引いて、片手で口もとをお\nおって……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: false
           then:
@@ -2800,8 +2756,7 @@ scenes:
                     skin: miyako-rejected
                     sound: Crowd Gasp
       - Miyako.setSkin: miyako-rejected
-      - Narration.hide: {}
-      - Miyako.say: {text: 都に帰るとするか……。, seconds: 1.5, styles: [Dialogue], waitFor: advance}
+      - Miyako.say: {text: "都に帰るとするか……。⁠▼", seconds: 1.5, styles: [Dialogue], waitFor: advance}
       - Miyako.hide: {}
 
   # 防人に出る若者（考証メモ4.5）。東国から防人が出たことは〔確〕（2.4）。
@@ -2880,7 +2835,7 @@ scenes:
       - narration:
           text: |-
             防人は、九州北部の海辺などを守る兵士です。
-            下総を含む東国からも、多くの男たちが送られました。
+            下総を含む東国からも、多くの男たちが送られました。⁠▼
           styles: [NarrationAtTop]
           seconds: 5
           waitFor: advance
@@ -2888,7 +2843,7 @@ scenes:
           text: |-
             務めは原則として三年でした。
             故郷と任地を往復する旅の日数は、
-            この三年に含まれませんでした。
+            この三年に含まれませんでした。⁠▼
           styles: [NarrationAtTop]
           seconds: 4.5
           waitFor: advance
@@ -2896,14 +2851,14 @@ scenes:
           text: |-
             武器や、難波までの道中の食べ物は、
             自分たちで用意しました。
-            働き手を失う家族にも、重い負担がかかりました。
+            働き手を失う家族にも、重い負担がかかりました。⁠▼
           styles: [NarrationAtTop]
           seconds: 5.5
           waitFor: advance
       - narration:
           text: |-
             『万葉集』の防人の歌には、
-            父母や妻子との別れを悲しむ思いが残されています。
+            父母や妻子との別れを悲しむ思いが残されています。⁠▼
           styles: [NarrationAtTop]
           seconds: 4.5
           waitFor: advance
@@ -2979,15 +2934,13 @@ scenes:
       - narration:
           text: |-
             旅立ちを前に、青年は真間の井へ
-            水を飲みに寄りました。
+            水を飲みに寄りました。⁠▼
           styles: [NarrationAtTop]
           seconds: 3
           waitFor: advance
       - Sakimori.show: {skin: sakimori-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: 防人に出る若者, styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
-      - Sakimori.think: {text: 足を広げて、手児奈のほうの手を胸に。弓矢は下げたまま！, seconds: 2.5, styles: [Thought], waitFor: advance}
+      - narration: {text: "防人に出る若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Sakimori.think: {text: "足を広げて、手児奈のほうの手を胸に。弓矢は下げたまま！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useSakimoriPose}
           then:
@@ -2997,14 +2950,11 @@ scenes:
                     skin: sakimori-kime
                     sound: Goal Cheer
       - Sakimori.setSkin: sakimori-kime
-      - Narration.hide: {}
-      - Sakimori.say: {text: 遠い九州から帰ったら、妻になってくれないか。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Sakimori.say: {text: "遠い九州から帰ったら、妻になってくれ\nないか。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: ......あなたが無事に戻ることを、心からお祈りしています。, seconds: 4.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "......あなたが無事に戻ることを、心からお祈りしています。⁠▼", seconds: 4.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-      - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
-      - Sakimori.think: {text: 弓の先を地につけ、まっすぐ立ったまま……。, seconds: 2, styles: [Thought], waitFor: advance}
+      - Sakimori.think: {text: "弓の先を地につけ、まっすぐ立っ\nたまま……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
           condition: {constant: useSakimoriPose}
           then:
@@ -3014,8 +2964,7 @@ scenes:
                     skin: sakimori-rejected
                     sound: Crowd Gasp
       - Sakimori.setSkin: sakimori-rejected
-      - Narration.hide: {}
-      - Sakimori.say: {text: ……その言葉を、持っていく。, seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Sakimori.say: {text: "……その言葉を、持っていく。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
       - Sakimori.hide: {}
 
 
@@ -3090,29 +3039,23 @@ scenes:
   #     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
   #     - SuitorNN.show: {skin: sNN-stand, x: 140, y: -75, scale: 65}
   #     - narration: {text: 〔作者の名前〕さんの求婚者「〔求婚者の名前〕」, styles: [NarrationAtTop], seconds: 2}
-  #     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-  #     - Narration.setText: {text: カメラの前で、求婚のポーズを決めよう！, style: narration}
   #     - SuitorNN.think: {text: 〔決めポーズの説明〕, seconds: 2.5, styles: [Thought], waitFor: advance}
   #     - SuitorNN.pose:
   #         steps:
   #           - pose: kime
   #             skin: sNN-kime
   #             sound: Goal Cheer
-  #     - Narration.hide: {}
   #     - SuitorNN.say: {text: 〔求婚の言葉〕, seconds: 3.5, styles: [Dialogue], waitFor: advance}
   #     - Tekona.think: {text: （……ちょっとだけ、心が揺れました）, seconds: 2.5, styles: [Thought], waitFor: advance}
   #     - Tekona.setSkin: tekona-refuse
   #     - Tekona.say: {text: 〔手児奈の断りの言葉〕, seconds: 3.5, styles: [Dialogue], waitFor: advance}
   #     - Tekona.setSkin: tekona-stand
-  #     - Narration.show: {skin: TextPlaceholder, x: 0, y: 140, scale: 100}
-  #     - Narration.setText: {text: 断られた……。がっかりのポーズ！, style: narration}
   #     - SuitorNN.think: {text: 〔落胆のポーズの説明〕, seconds: 2, styles: [Thought], waitFor: advance}
   #     - SuitorNN.pose:
   #         steps:
   #           - pose: rejected
   #             skin: sNN-rejected
   #             sound: Crowd Gasp
-  #     - Narration.hide: {}
   #     - SuitorNN.say: {text: 〔断られたときの一言〕, seconds: 1.5, styles: [Dialogue], waitFor: advance}
   #     - SuitorNN.hide: {}
   #   （手児奈の心が揺れなかったときは、Tekona.think の1行を消します）
@@ -3190,7 +3133,7 @@ scenes:
     - narration:
         text: |-
           冬。断られても、男たちはあきらめません。
-          「手児奈にふさわしいのは、このわたしだ！」
+          「手児奈にふさわしいのは、このわたしだ！」⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -3198,27 +3141,27 @@ scenes:
     - narration:
         text: |-
           はじめにそう言い出したのは、
-          郡司の息子でした。
+          郡司の息子でした。⁠▼
         styles: [NarrationAtTop]
         seconds: 3
         waitFor: advance
     - narration:
         text: |-
           男たちは言いあらそいをはじめ、
-          なかよしの兄弟まで、けんかをするようになりました。
+          なかよしの兄弟まで、けんかをするようになりました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
     - narration:
         text: |-
           そのさわぎは、真間の磯辺の波が
-          とどろくほどだったといいます。
+          とどろくほどだったといいます。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-    - Tekona.think: {text: わたしの心はひとつ。からだもひとつ。, seconds: 3, styles: [Thought], waitFor: advance}
-    - Tekona.think: {text: わたしのせいで、みんながあらそうなんて……。, seconds: 3, styles: [Thought], waitFor: advance}
+    - Tekona.think: {text: "わたしの心はひとつ。からだもひとつ。⁠▼", seconds: 3, styles: [Thought], waitFor: advance}
+    - Tekona.think: {text: "わたしのせいで、みんながあらそう\nなんて……。⁠▼", seconds: 3, styles: [Thought], waitFor: advance}
     - FadeCurtain.setLayer: front
     - FadeCurtain.setTransparency: 100
     - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
@@ -3325,15 +3268,15 @@ scenes:
     - narration:
         text: |-
           嵐がすぎたあと、手児奈は小川にそって歩き、
-          夕日にそまる真間の入江にやってきました。
+          夕日にそまる真間の入江にやってきました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
-    - Tekona.think: {text: だれかを選ばなければ、いけないのかしら。, seconds: 3, styles: [Thought], waitFor: advance}
+    - Tekona.think: {text: "だれかを選ばなければ、いけないのかしら。⁠▼", seconds: 3, styles: [Thought], waitFor: advance}
     - wait: 1
     - Tekona.setSkin: tekona-resolve
-    - Tekona.say: {text: いいえ。わたしの心は、わたしのもの。, seconds: 3, styles: [Dialogue], waitFor: advance}
-    - Tekona.say: {text: だれかひとりのものには、なりません。, seconds: 3, styles: [Dialogue], waitFor: advance}
+    - Tekona.say: {text: "いいえ。わたしの心は、わたしのもの。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
+    - Tekona.say: {text: "だれかひとりのものには、なりません。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
 
   tsugihashi:
     - AmbientBirds.animate:
@@ -3407,20 +3350,20 @@ scenes:
     - narration:
         text: |-
           里にもどった手児奈は、
-          男たちの前で、はっきりと言いました。
+          男たちの前で、はっきりと言いました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3
         waitFor: advance
-    - Tekona.say: {text: あらそうのは、もうやめてください。, seconds: 3, styles: [Dialogue], waitFor: advance}
-    - Tekona.say: {text: その力を、みんなのために使ってほしいのです。, seconds: 3, styles: [Dialogue], waitFor: advance}
-    - Tekona.say: {text: 入江をこえて、だれもが真間の井に来られるように。, seconds: 3.5, styles: [Dialogue], waitFor: advance}
+    - Tekona.say: {text: "あらそうのは、もうやめてください。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
+    - Tekona.say: {text: "その力を、みんなのために使ってほしい\nのです。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
+    - Tekona.say: {text: "入江をこえて、だれもが真間の井に来られる\nように。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
     - Sato.show: {skin: sato-stand, x: 140, y: -75, scale: 60}
-    - Sato.say: {text: ……おれたち、はずかしいことをしていたな。, seconds: 3, styles: [Dialogue], waitFor: advance}
+    - Sato.say: {text: "……おれたち、はずかしいことをして\nいたな。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
     - Sato.hide: {}
     - narration:
         text: |-
           男たちは力をあわせ、入江に板をつないで
-          橋をかけました。
+          橋をかけました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -3432,23 +3375,23 @@ scenes:
           - shown: {constant: useRyoshi}
             text: |-
               入江の漁師は丸木舟を出し、
-              橋の杭を運びました。
+              橋の杭を運びました。⁠▼
           - shown: {constant: useHataori}
             text: |-
               機織りの名人は、橋板を結ぶ綱を
-              より合わせました。
+              より合わせました。⁠▼
           - shown: {constant: useUtabito}
             text: |-
               歌の上手な若者は、みんなの手が
-              そろうように歌で音頭をとりました。
+              そろうように歌で音頭をとりました。⁠▼
           - shown: {constant: useGunji}
             text: |-
               郡司の息子は、わが家の人手と
-              木材を出しました。
+              木材を出しました。⁠▼
           - shown: {constant: useSakimori}
             text: |-
               九州の守りに出た若者は、できた橋を
-              わたって旅立っていきました。
+              わたって旅立っていきました。⁠▼
         do:
           - if:
               condition: {ref: man.shown}
@@ -3457,7 +3400,7 @@ scenes:
     - narration:
         text: |-
           そして手児奈は、今日も真間の井で
-          みんなといっしょに水をくんでいます。
+          みんなといっしょに水をくんでいます。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -3509,14 +3452,14 @@ scenes:
           - ruby: {base: 国府台, reading: こうのだい}
           - |-
             の丘の上に
-            下総の国分寺が建てられることになりました。
+            下総の国分寺が建てられることになりました。▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
     - narration:
         text: |-
           男たちは力をあわせて大きなお堂の屋根を上げ、
-          仏師は木を彫って、仏さまをつくりました。
+          仏師は木を彫って、仏さまをつくりました。⁠▼
         styles: [NarrationAtTop]
         seconds: 4
         waitFor: advance
@@ -3524,7 +3467,7 @@ scenes:
     - narration:
         text: |-
           機織りの名人は金堂にかける幡を織り、
-          郡司の息子は、はたらく人びとを集めました。
+          郡司の息子は、はたらく人びとを集めました。⁠▼
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -3601,21 +3544,21 @@ scenes:
     - narration:
         text: |-
           この紙芝居は、市川市真間に伝わる
-          「真間の手児奈」をもとにした再話です。
+          「真間の手児奈」をもとにした再話です。⁠▼
         styles: [NarrationCentered]
         seconds: 3.5
         waitFor: advance
     - narration:
         text: |-
           言い伝えでは、手児奈は夕日の入江に姿を消し、
-          里の人びとが真間の井のそばにまつったといいます。
+          里の人びとが真間の井のそばにまつったといいます。⁠▼
         styles: [NarrationCentered]
         seconds: 4.5
         waitFor: advance
     - narration:
         text: |-
           いまも真間には手児奈霊堂があり、
-          真間の井や継橋のあとも残っています。
+          真間の井や継橋のあとも残っています。⁠▼
         styles: [NarrationCentered]
         seconds: 4
         waitFor: advance
@@ -3633,7 +3576,7 @@ scenes:
 
           市川市「市史コラム（下総国葛飾郡の戸籍）」
         style: narration
-    - wait: 10
+    - wait: 3.5
     - Narration.setText:
         text: |-
           参考資料
@@ -3645,14 +3588,14 @@ scenes:
           篠原浩恵「奈良時代の『百姓』衣
           出土遺物から見た復元衣服」
         style: narration
-    - wait: 10
+    - wait: 3.5
     - Narration.setText:
         text: |-
           音楽
           「Nature」「Soundscape」
           by BerryDeep via Pixabay
         style: narration
-    - wait: 3.2
+    - wait: 3.5
 
   return-to-title:
     - broadcastMessageAndWait: tekonaMusicFinish

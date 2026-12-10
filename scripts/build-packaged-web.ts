@@ -338,6 +338,9 @@ function configurePackager(
   packager.options.cloudVariables.mode = webConfig.packager.options.cloudVariables.mode;
   packager.options.bakeExtensions = true;
   packager.options.extensions = extensionUrls;
+  if (webConfig.packager.options.customCss !== undefined) {
+    packager.options.custom.css = webConfig.packager.options.customCss;
+  }
   // DSL 4 needs native sound bytes for audio actions after the VM decodes project sounds.
   if (webConfig.inputProfile.startsWith('dsl4-')) packager.options.packagedRuntime = false;
   if (webConfig.audioUnlock?.enabled === true) {
