@@ -22,7 +22,6 @@ import {composeDsl4Source, readExportedDsl4Source} from './simplify-published-ds
 import {tekonaPackageRoot, tekonaSoundRoot, tekonaStoryRoot as storyRoot} from 'turbowarp-kamishibai-samples-tekona';
 import {writeTekonaSourceModules} from 'turbowarp-kamishibai-samples-tekona/source-modules';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
-import {installLoopedMusic} from './install-looped-music.mjs';
 import musicCredit from '../packages/turbowarp-kamishibai-samples-tekona/stories/tekona/music-credit.json' with {type: 'json'};
 import {
   checkSubmission,
@@ -161,9 +160,8 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       '--replace-existing',
     ]);
   try {
-    const actorNames = ['TekonaNatureMusic', 'TekonaSoundscapeMusic'] as const;
     let released: ReturnType<typeof unzipSync> | undefined;
-    const musicPaths = await Promise.all(musicCredit.tracks.map(async (track, index) => {
+    const musicBytes = await Promise.all(musicCredit.tracks.map(async (track) => {
       const local = path.join(storyRoot, track.file);
       let bytes = writeLock ? await readFile(local).catch(error => {
         if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
@@ -172,47 +170,33 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       if (!bytes) {
         released ??= unzipSync(await readFile(path.join(artifactRoot, tekonaYamlOutput)));
         const project = JSON.parse(strFromU8(released['project.json']!)) as {
-          targets: {name: string; sounds: {md5ext: string}[]}[];
+          targets: {sounds: {name: string; md5ext: string}[]}[];
         };
-        const sound = project.targets.find(target => target.name === actorNames[index])?.sounds[0];
+        const sound = project.targets.flatMap(target => target.sounds).find(({name}) => name === track.title);
         assert(sound, `The released Tekona SB3 does not contain ${track.title}. Run prepare-music.mjs.`);
         assert(released[sound.md5ext], `The released Tekona SB3 is missing ${sound.md5ext}.`);
         bytes = Buffer.from(released[sound.md5ext]);
       }
       assert.equal(createHash('sha256').update(bytes).digest('hex'), track.encodedSha256,
         `${track.title}: the soundtrack does not match music-credit.json.`);
-      const filename = path.join(temporary, path.basename(track.file));
-      await writeFile(filename, bytes);
-      return filename;
+      return bytes;
     }));
-    const installPlaybackScripts = (original: Uint8Array) => {
+    const installBgmAssets = (original: Uint8Array) => {
       const archive = unzipSync(original);
       const project = JSON.parse(strFromU8(archive['project.json']!));
       const stage = project.targets.find((target: {isStage: boolean}) => target.isStage);
-      const showTitle = stage?.blocks.titleFlagShow;
-      assert(showTitle?.opcode.endsWith('__showTitle'), 'The App base must supply its title command.');
-      const returnEvent = 'tekonaReturnToTitle';
-      const returnBroadcast = `${returnEvent}Broadcast`;
-      const returnHat = `${returnEvent}Hat`;
-      const returnCommand = `${returnEvent}Show`;
-      assert(!stage.broadcasts[returnBroadcast] && !stage.blocks[returnHat] && !stage.blocks[returnCommand]);
-      // Reuse the App's launch title command after the final credits.
-      stage.broadcasts[returnBroadcast] = returnEvent;
-      stage.blocks[returnHat] = {
-        opcode: 'event_whenbroadcastreceived', next: returnCommand, parent: null, inputs: {},
-        fields: {BROADCAST_OPTION: [returnEvent, returnBroadcast]}, shadow: false, topLevel: true, x: 0, y: 240,
-      };
-      stage.blocks[returnCommand] = {...showTitle, parent: returnHat};
-      const [nature, soundscape] = musicCredit.tracks;
-      installLoopedMusic(archive, project, [{
-        actor: actorNames[0], title: nature!.title, file: musicPaths[0]!,
-        duration: nature!.seconds, volume: 30, start: 'tekonaNatureStart',
-        stops: [{event: 'tekonaSoundscapeStart', seconds: 1.6}, {event: 'tekonaMusicFinish', seconds: 0.8}],
-      }, {
-        actor: actorNames[1], title: soundscape!.title, file: musicPaths[1]!,
-        duration: soundscape!.seconds, volume: 26, start: 'tekonaSoundscapeStart', fadeIn: 1.6,
-        stops: [{event: 'tekonaMusicFinish', seconds: 0.8, stopAll: true}],
-      }]);
+      assert(stage, 'The App base must have a stage for its BGM assets.');
+      for (const [index, track] of musicCredit.tracks.entries()) {
+        const bytes = musicBytes[index]!;
+        const assetId = createHash('md5').update(bytes).digest('hex');
+        const md5ext = assetId + '.mp3';
+        const rate = 44100;
+        archive[md5ext] = bytes;
+        stage.sounds.push({
+          name: track.title, assetId, md5ext, dataFormat: 'mp3', format: '', rate,
+          sampleCount: Math.round(track.seconds * rate),
+        });
+      }
       archive['project.json'] = strToU8(JSON.stringify(project));
       return zipSync(archive, {mtime: new Date(1980, 0, 1)});
     };
@@ -228,7 +212,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       projectAssetsPath: path.join(storyRoot, projectAssetsName),
     });
     const storyBasePath = path.join(temporary, 'story-base.sb3');
-    await writeFile(storyBasePath, installPlaybackScripts(storyBase.archive));
+    await writeFile(storyBasePath, installBgmAssets(storyBase.archive));
 
     // Workshop base: one sprite SuitorNN per seat, with placeholder costumes stand/kime/rejected.
     const config = JSON.parse(await readFile(path.join(storyRoot, workshopConfigName), 'utf8')) as WorkshopConfig;
@@ -261,7 +245,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
     await writeFile(slotManifestPath, stringify(manifest));
     const workshop = await createDeterministicSb3(imported, {allowedAssetRoots, projectAssetsPath: slotManifestPath});
     const workshopPath = path.join(temporary, tekonaWorkshopOutput);
-    await writeFile(workshopPath, arrangeSb3(installPlaybackScripts(workshop.archive)));
+    await writeFile(workshopPath, arrangeSb3(installBgmAssets(workshop.archive)));
 
     const sourcePath = path.join(storyRoot, sourceName);
     const source = await readFile(sourcePath, 'utf8');

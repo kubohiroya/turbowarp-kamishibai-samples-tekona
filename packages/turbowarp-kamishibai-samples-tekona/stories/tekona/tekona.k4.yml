@@ -16,6 +16,24 @@ kamishibai: "4.0"
 titleScreen:
   title: 真間の手児奈
   subtitle: 市川市国府台の伝承物語
+  credits:
+    - title: Nature
+      author: BerryDeep
+      source: https://pixabay.com/music/ambient-nature-643452/
+      license: Pixabay Content License
+      licenseUrl: https://pixabay.com/service/license-summary/
+    - title: Soundscape
+      author: BerryDeep
+      source: https://pixabay.com/music/ambient-soundscape-643451/
+      license: Pixabay Content License
+      licenseUrl: https://pixabay.com/service/license-summary/
+ending:
+  card:
+    title: おしまい
+    seconds: 3.5
+    backgroundColor: "#20262c"
+    textColor: "#fff6e4"
+  returnToTitle: true
 # The Sakimori scene plays by default. Enable its pose checks only after registering a trained model.
 constants:
   useRyoshi: false
@@ -40,6 +58,8 @@ controls:
       ArrowUp: history.previousScene
 # 画像と音はSB3に登録済みの背景・コスチューム・音を名前で参照します（project-assets-dsl4.yml で登録）。
 assets:
+  TekonaNatureBgm: {kind: sound, name: Nature}
+  TekonaSoundscapeBgm: {kind: sound, name: Soundscape}
   DialogueNextA:
     kind: image
     file: assets/dialogue/next-a.svg
@@ -556,7 +576,7 @@ recognition:
 scenes:
   # アバンタイトル：再生直後、夕暮れの入江を背景に、水辺からコウノトリが飛び立ち、旋回しながら奥へ遠ざかる
   avant:
-    - broadcastMessageAndWait: tekonaNatureStart
+    - bgm: {sound: TekonaNatureBgm, loop: true, volume: 30}
     - AmbientBirds.animate:
         to:
           x: 0
@@ -3264,7 +3284,7 @@ scenes:
     - Tekona.show: {skin: tekona-stand, x: 0, y: -75, scale: 60}
     - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.5}
     - FadeCurtain.hide: {}
-    - broadcastMessageAndWait: tekonaSoundscapeStart
+    - bgm: {sound: TekonaSoundscapeBgm, loop: true, volume: 26, transition: 1.6}
     - narration:
         text: |-
           嵐がすぎたあと、手児奈は小川にそって歩き、
@@ -3563,8 +3583,6 @@ scenes:
         seconds: 4
         waitFor: advance
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 0, scale: 100}
-    - Narration.setText: {text: おしまい, style: title}
-    - wait: 3
     - Narration.setText:
         text: |-
           参考資料
@@ -3589,14 +3607,5 @@ scenes:
           出土遺物から見た復元衣服」
         style: narration
     - wait: 3.5
-    - Narration.setText:
-        text: |-
-          音楽
-          「Nature」「Soundscape」
-          by BerryDeep via Pixabay
-        style: narration
-    - wait: 3.5
-
-  return-to-title:
-    - broadcastMessageAndWait: tekonaMusicFinish
-    - broadcastMessageAndWait: tekonaReturnToTitle
+    - Narration.hide: {}
+    - stopBgm: 0.8

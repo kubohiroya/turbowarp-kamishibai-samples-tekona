@@ -26,7 +26,7 @@ import {readStoryArtifactRecords} from './story-artifact-records.ts';
  */
 
 export const manifestFilename = 'sb3-assets.json';
-export const repository = 'kubohiroya/turbowarp-kamishibai-samples';
+export const repository = 'kubohiroya/turbowarp-kamishibai-samples-tekona';
 const storiesDirectory = 'stories';
 const tekonaAppDirectory = 'packages/turbowarp-kamishibai-samples-tekona/stories/tekona';
 
@@ -323,8 +323,8 @@ export async function publishSb3Assets({
   const commit = target ?? (await run('git', ['rev-parse', 'origin/main'])).trim();
   assert.match(commit, /^[a-f0-9]{40}$/u);
   const notes = [
-    'SB3 files for turbowarp-kamishibai-samples, recorded in sb3-assets.json.',
-    'The works are published at https://kubohiroya.github.io/turbowarp-kamishibai-samples/ ; use those URLs to download or open them.',
+    'SB3 files for turbowarp-kamishibai-samples-tekona, recorded in sb3-assets.json.',
+    'The work is published at https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ .',
     '',
     ...status.changes.map((change) => `- \`${change.path}\` (${change.size} bytes, sha256 ${change.sha256})`),
   ].join('\n');
