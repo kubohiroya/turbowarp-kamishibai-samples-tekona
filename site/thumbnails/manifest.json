@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "capturedAt": "2026-12-10",
-  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.83-fa50c12/stories/tekona/web-4.0/",
+  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.83-f600890/stories/tekona/web-4.0/",
   "captureProjectUrl": null,
-  "sourceCommit": "fa50c12ec31eaeaf8f4106d4301e509b4981a3f7",
-  "method": "App 4.0.83の生成済みWeb版をChromiumで開き、記録した4場面の配置を一時適用した舞台をcanvasから撮影。従来の公開版から同じ手順で撮影した4枚とバイト単位で一致したため、掲載画像の既存のエンコードを使用した。",
+  "sourceCommit": "f60089004f478bf0b3e833aea5e66721ff3be495",
+  "method": "App 4.0.83の生成済みWeb版をChromiumで開き、記録した4場面の配置を一時適用して舞台のcanvasを撮影。直前の公開版の同じ配置を再撮影した結果と4枚ともバイト単位で一致したため、掲載画像の既存エンコードを使用した。",
   "frames": [
     {
       "stage": "TitleCard",
@@ -408,9 +408,9 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/utabito-stand.svg": "b4b9a8967957667a8d0a8d658ca161500cd7958cc65c60d373edf8f2b4353c22",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "fda9ffe2081c44466f5f19b2dd0c33289cf0831917e91d77e5acf73c0f73cdd1",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "0131e5c02ad0546652771cf55097fb8d1ab43a9ccda247faf1e9c2bda3a809a7",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "a584902b974f3e0fe1f5edd5ffda1c5576149b29100efb118b31d097e7a6f81d",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "b6e12555f2a8c202fad185a1066c76fda151f0484e0904da6e76c8654efdb116"
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "52ef21081c6a565474e2b1dfc16e58e2969c7c402b6600ae2792ff0604d44f72"
   },
   "files": {
     "card-scenes.gif": "3291589530784203bfe95e27f54c771a5b1f33cda31190d8afa5715ecbbceea0",
