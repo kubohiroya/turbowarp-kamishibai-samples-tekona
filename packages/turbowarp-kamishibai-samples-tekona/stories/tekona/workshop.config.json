@@ -13,7 +13,6 @@
   "sceneSwitches": {
     "ryoshi": "useRyoshi",
     "utabito": "useUtabito",
-    "hataori": "useHataori",
     "gunji": "useGunji",
     "sakimori": "useSakimori"
   }

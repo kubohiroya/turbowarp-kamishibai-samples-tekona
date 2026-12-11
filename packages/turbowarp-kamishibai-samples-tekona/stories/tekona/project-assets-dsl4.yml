@@ -909,6 +909,12 @@ assets:
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
+  HataoriHouse:
+    kind: backdrop
+    file: assets/hataori-house.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   MamaWell:
     kind: backdrop
     file: assets/ambient/mama-well-still.svg
