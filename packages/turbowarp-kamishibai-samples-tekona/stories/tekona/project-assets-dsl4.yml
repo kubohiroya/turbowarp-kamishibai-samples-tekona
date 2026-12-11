@@ -5,6 +5,166 @@
 # 画像はすべて assets/ のSVG仮素材です（MPL-2.0: LICENSES.md）。
 formatVersion: 1
 sprites:
+  WellBayDawn:
+    layerOrder: 32
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellBayBirds:
+    layerOrder: 34
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellEarlyLight:
+    layerOrder: 32
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellWomanA:
+    layerOrder: 41
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellWaterCarrier:
+    layerOrder: 33
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellWomanB:
+    layerOrder: 39
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellChildLeft:
+    layerOrder: 40
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellElder:
+    layerOrder: 35
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellWomanC:
+    layerOrder: 42
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellChildRight:
+    layerOrder: 43
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellTekona:
+    layerOrder: 36
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellTimber:
+    layerOrder: 38
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellFisherman:
+    layerOrder: 37
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellFeetInset:
+    layerOrder: 44
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  AutumnDragonflyFar:
+    layerOrder: 32
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: left-right
+    volume: 100
+  AutumnDragonflyNear:
+    layerOrder: 33
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: left-right
+    volume: 100
   AvantBackground:
     layerOrder: 28
     visible: false
@@ -291,6 +451,248 @@ sprites:
     rotationStyle: don't rotate
     volume: 100
 assets:
+  WellBaySunrise:
+    kind: backdrop
+    file: assets/well-autumn/well-bay-sunrise.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  WellMorning:
+    kind: backdrop
+    file: assets/well-autumn/well-morning.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  well-bay-dawn:
+    kind: costume
+    target: WellBayDawn
+    file: assets/well-autumn/well-bay-dawn.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  well-bay-birds-1:
+    kind: costume
+    target: WellBayBirds
+    file: assets/well-autumn/well-bay-birds-1.svg
+    rotationCenterX: 55
+    rotationCenterY: 31
+    license: "MPL-2.0: LICENSES.md"
+  well-bay-birds-2:
+    kind: costume
+    target: WellBayBirds
+    file: assets/well-autumn/well-bay-birds-2.svg
+    rotationCenterX: 55
+    rotationCenterY: 31
+    license: "MPL-2.0: LICENSES.md"
+  well-bay-birds-3:
+    kind: costume
+    target: WellBayBirds
+    file: assets/well-autumn/well-bay-birds-3.svg
+    rotationCenterX: 55
+    rotationCenterY: 31
+    license: "MPL-2.0: LICENSES.md"
+  well-bay-birds-4:
+    kind: costume
+    target: WellBayBirds
+    file: assets/well-autumn/well-bay-birds-4.svg
+    rotationCenterX: 55
+    rotationCenterY: 31
+    license: "MPL-2.0: LICENSES.md"
+  well-bay-birds-5:
+    kind: costume
+    target: WellBayBirds
+    file: assets/well-autumn/well-bay-birds-5.svg
+    rotationCenterX: 55
+    rotationCenterY: 31
+    license: "MPL-2.0: LICENSES.md"
+  well-bay-birds-6:
+    kind: costume
+    target: WellBayBirds
+    file: assets/well-autumn/well-bay-birds-6.svg
+    rotationCenterX: 55
+    rotationCenterY: 31
+    license: "MPL-2.0: LICENSES.md"
+  well-bay-birds-7:
+    kind: costume
+    target: WellBayBirds
+    file: assets/well-autumn/well-bay-birds-7.svg
+    rotationCenterX: 55
+    rotationCenterY: 31
+    license: "MPL-2.0: LICENSES.md"
+  well-bay-birds-8:
+    kind: costume
+    target: WellBayBirds
+    file: assets/well-autumn/well-bay-birds-8.svg
+    rotationCenterX: 55
+    rotationCenterY: 31
+    license: "MPL-2.0: LICENSES.md"
+  well-early-light:
+    kind: costume
+    target: WellEarlyLight
+    file: assets/well-autumn/well-early-light.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  well-woman-a:
+    kind: costume
+    target: WellWomanA
+    file: assets/well-autumn/well-woman-a.svg
+    rotationCenterX: 57
+    rotationCenterY: 109.5
+    license: "MPL-2.0: LICENSES.md"
+  well-water-carrier:
+    kind: costume
+    target: WellWaterCarrier
+    file: assets/well-autumn/well-water-carrier.svg
+    rotationCenterX: 24.5
+    rotationCenterY: 89.5
+    license: "MPL-2.0: LICENSES.md"
+  well-woman-b:
+    kind: costume
+    target: WellWomanB
+    file: assets/well-autumn/well-woman-b.svg
+    rotationCenterX: 62
+    rotationCenterY: 97
+    license: "MPL-2.0: LICENSES.md"
+  well-child-left:
+    kind: costume
+    target: WellChildLeft
+    file: assets/well-autumn/well-child-left.svg
+    rotationCenterX: 36.5
+    rotationCenterY: 73
+    license: "MPL-2.0: LICENSES.md"
+  well-elder:
+    kind: costume
+    target: WellElder
+    file: assets/well-autumn/well-elder.svg
+    rotationCenterX: 37
+    rotationCenterY: 75
+    license: "MPL-2.0: LICENSES.md"
+  well-woman-c:
+    kind: costume
+    target: WellWomanC
+    file: assets/well-autumn/well-woman-c.svg
+    rotationCenterX: 37.5
+    rotationCenterY: 113.5
+    license: "MPL-2.0: LICENSES.md"
+  well-child-right:
+    kind: costume
+    target: WellChildRight
+    file: assets/well-autumn/well-child-right.svg
+    rotationCenterX: 29.5
+    rotationCenterY: 71
+    license: "MPL-2.0: LICENSES.md"
+  well-tekona:
+    kind: costume
+    target: WellTekona
+    file: assets/well-autumn/well-tekona.png
+    bitmapResolution: 2
+    rotationCenterX: 68
+    rotationCenterY: 151
+    license: "MPL-2.0: LICENSES.md"
+  well-timber:
+    kind: costume
+    target: WellTimber
+    file: assets/well-autumn/well-timber.svg
+    rotationCenterX: 80.5
+    rotationCenterY: 30
+    license: "MPL-2.0: LICENSES.md"
+  well-fisherman:
+    kind: costume
+    target: WellFisherman
+    file: assets/well-autumn/well-fisherman.svg
+    rotationCenterX: 43.5
+    rotationCenterY: 72.5
+    license: "MPL-2.0: LICENSES.md"
+  well-feet-inset:
+    kind: costume
+    target: WellFeetInset
+    file: assets/well-autumn/well-feet-inset.png
+    bitmapResolution: 2
+    rotationCenterX: 260
+    rotationCenterY: 228
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-far-1:
+    kind: costume
+    target: AutumnDragonflyFar
+    file: assets/well-autumn/dragonfly-1.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-far-2:
+    kind: costume
+    target: AutumnDragonflyFar
+    file: assets/well-autumn/dragonfly-2.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-far-3:
+    kind: costume
+    target: AutumnDragonflyFar
+    file: assets/well-autumn/dragonfly-3.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-far-4:
+    kind: costume
+    target: AutumnDragonflyFar
+    file: assets/well-autumn/dragonfly-4.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-far-5:
+    kind: costume
+    target: AutumnDragonflyFar
+    file: assets/well-autumn/dragonfly-5.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-near-clear:
+    kind: costume
+    target: AutumnDragonflyNear
+    file: assets/well-autumn/dragonfly-clear.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-near-1:
+    kind: costume
+    target: AutumnDragonflyNear
+    file: assets/well-autumn/dragonfly-1.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-near-2:
+    kind: costume
+    target: AutumnDragonflyNear
+    file: assets/well-autumn/dragonfly-2.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-near-3:
+    kind: costume
+    target: AutumnDragonflyNear
+    file: assets/well-autumn/dragonfly-3.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-near-4:
+    kind: costume
+    target: AutumnDragonflyNear
+    file: assets/well-autumn/dragonfly-4.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
+  aki-dragonfly-near-5:
+    kind: costume
+    target: AutumnDragonflyNear
+    file: assets/well-autumn/dragonfly-5.svg
+    rotationCenterX: 16
+    rotationCenterY: 13
+    license: "MPL-2.0: LICENSES.md"
   AvantBackgroundSkin:
     kind: costume
     target: AvantBackground
@@ -504,6 +906,12 @@ assets:
   TitleCard:
     kind: backdrop
     file: assets/title-card.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  HataoriHouse:
+    kind: backdrop
+    file: assets/hataori-house.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"

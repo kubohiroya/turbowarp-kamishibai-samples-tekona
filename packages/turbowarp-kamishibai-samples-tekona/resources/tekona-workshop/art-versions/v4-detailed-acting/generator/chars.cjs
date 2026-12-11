@@ -295,16 +295,25 @@ function satoFigure(k, mood, extra = '', o = {}) {
   }
   // 上衣（太もも丈。o.hem を小さくすると短い上衣）。胴は肩から骨盤へ
   const hemL = add(k.hl, [-14, o.hem || 34]), hemR = add(k.hr, [14, o.hem || 34]);
-  s += `<path d="M${P(add(k.sl, [-6, -7]))} Q${P(add(lerp(k.sl, k.sr, .5), [0, -9]))} ${P(add(k.sr, [6, -7]))} L${P(add(k.hr, [10, 0]))} L${P(hemR)} L${P(hemL)} L${P(add(k.hl, [-10, 0]))} Z" fill="${c.cloth}"/>`;
-  s += `<path d="M${P(lerp(k.sr, k.hr, .1))} L${P(add(k.sr, [4, -2]))} L${P(add(k.hr, [10, 0]))} L${P(hemR)} L${P(lerp(hemL, hemR, .72))} Z" fill="${c.clothDark}" opacity=".5"/>`;
+  const shoulderL = add(k.sl, [-6, -7]), shoulderR = add(k.sr, [6, -7]);
+  const fullness = o.waistEase ?? 0;
+  const nearSide = fullness
+    ? `Q${P(add(lerp(shoulderL, hemL, .64), [-fullness, 0]))} ${P(shoulderL)}`
+    : `L${P(add(k.hl, [-10, 0]))}`;
+  const farSide = fullness
+    ? `Q${P(add(lerp(shoulderR, hemR, .64), [fullness, 0]))} ${P(hemR)}`
+    : `L${P(add(k.hr, [10, 0]))} L${P(hemR)}`;
+  s += `<path d="M${P(shoulderL)} Q${P(add(lerp(k.sl, k.sr, .5), [0, -9]))} ${P(shoulderR)} ${farSide} L${P(hemL)} ${nearSide} Z" fill="${c.cloth}"/>`;
+  s += `<path d="M${P(lerp(k.sr, k.hr, .1))} L${P(add(k.sr, [4, -2]))} ${farSide} L${P(lerp(hemL, hemR, .72))} Z" fill="${c.clothDark}" opacity=".5"/>`;
   const neckBase = lerp(k.sl, k.sr, .5);
   const waist = lerp(neckBase, k.pelvis, .72);
+  const beltHalf = 28 + fullness * .75;
   s += `<path d="M${P(add(neckBase, [7, 0]))} L${P(add(waist, [-14, 0]))} M${P(add(neckBase, [-7, 0]))} L${P(add(neckBase, [2, 18]))}" stroke="${c.clothDark}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  s += `<path d="M${P(add(waist, [-28, 0]))} Q${P(add(waist, [0, 5]))} ${P(add(waist, [28, 0]))}" stroke="${c.cord}" stroke-width="5" fill="none"/>`;
+  s += `<path d="M${P(add(waist, [-beltHalf, 0]))} Q${P(add(waist, [0, 5 + fullness * .18]))} ${P(add(waist, [beltHalf, 0]))}" stroke="${c.cord}" stroke-width="5" fill="none"/>`;
   s += `<path d="M${P(add(waist, [-10, 3]))} q-3 12 0 18 M${P(add(waist, [-7, 3]))} q4 10 8 14" stroke="${c.cord}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
   // o.fitting：帯の飾り（帯金具）。地元の有力者だけにつける
   if (c.fitting) for (let i = 0; i < 5; i++) {
-    const q = lerp(add(waist, [-22, 1]), add(waist, [22, 1]), (i + .5) / 5);
+    const q = lerp(add(waist, [6 - beltHalf, 1]), add(waist, [beltHalf - 6, 1]), (i + .5) / 5);
     s += `<rect x="${r1(q[0] - 2.6)}" y="${r1(q[1] - 2.4)}" width="5.2" height="4.8" rx="1" fill="${c.fitting}"/>`;
   }
   // 首（太く短く）
@@ -317,7 +326,7 @@ function satoFigure(k, mood, extra = '', o = {}) {
   if (!k.headOver) s += headSvg;
   // 腕（筒袖）と手
   // armW：腕の太さの倍率。bareForearm：袖をまくった前腕（ひじ寄りに盛り上がる筋肉）。力仕事の男に使う
-  const aw = k.armW || 1;
+  const aw = k.armW || o.armW || 1;
   const arm = (a, sh, side) => (k.bareForearm
     ? limb(sh, a.mid, 17 * aw, 15 * aw, c.cloth) + limb(a.mid, lerp(a.mid, a.end, .35), 13 * aw, 15 * aw, c.skin) + limb(lerp(a.mid, a.end, .35), a.end, 15 * aw, 10 * aw, c.skin) +
       `<path d="M${P(lerp(a.mid, a.end, .2))} L${P(lerp(a.mid, a.end, .7))}" stroke="${c.skinDark}" stroke-width="1.6" opacity=".6"/>` + `<path d="M${P(lerp(sh, a.mid, .78))} l${r1((a.mid[0] - sh[0]) * .02)} 0" stroke="${c.clothDark}" stroke-width="${r1(17 * aw)}" stroke-linecap="butt" opacity=".5"/>`
@@ -602,22 +611,23 @@ function utabito(pose) {
 
 // ---------------- 郡司の息子（地元の有力者） ----------------
 // 茜で染めた色のついた衣、濃い藍の袴、帯の飾り（帯金具）、馬のむち（考証メモ4章）
-const GUNJI = {faceType: 'gunji', hairStyle: 'bigMage', stubble: false, fitting: '#b99a4e',
+const GUNJI = {faceType: 'gunji', hairStyle: 'bigMage', waistEase: 21, armW: 1.13, stubble: false, fitting: '#b99a4e',
   skin: '#e6b489', skinDark: '#c48d5f', cloth: '#a8614c', clothDark: '#86432f', hakama: '#4a5a72', hakamaDark: '#3a4759', cord: '#6d4336', hair: '#241c16'};
+const GUNJI_BODY = {...MALE, shoulder: 33, hip: 21, neck: 11};
 function gunji(pose) {
   if (pose === 'stand') {
-    const k = skeleton(MALE, {...malePoses.stand, wristR: [154, 186], elbowR: -1, handR: 'grip'});
-    return satoFigure({...k, behind: muchi([154, 188], -12)}, 'stand', '', GUNJI);
+    const k = skeleton(GUNJI_BODY, {...malePoses.stand, wristR: [166, 186], elbowR: -1, handR: 'grip'});
+    return satoFigure({...k, behind: muchi([166, 188], -12)}, 'stand', '', GUNJI);
   }
   if (pose === 'kime') {
     // 両手を腰に当てて胸を張る。むちは帯にさす
-    const k = skeleton(MALE, {...malePoses.kime, chest: [120, 94],
-      wristL: [102, 178], elbowL: 1, handL: 'fist', wristR: [150, 180], elbowR: -1, handR: 'fist', headTilt: -3});
-    return satoFigure({...k, behind: muchi([156, 170], -6)}, 'proud', motion([[186, 300, 22], [180, 312, 14]]), GUNJI);
+    const k = skeleton(GUNJI_BODY, {...malePoses.kime, chest: [120, 94],
+      wristL: [89, 178], elbowL: 1, handL: 'fist', wristR: [162, 180], elbowR: -1, handR: 'fist', headTilt: -3});
+    return satoFigure({...k, behind: muchi([164, 171], -6)}, 'proud', motion([[186, 300, 22], [180, 312, 14]]), GUNJI);
   }
   // むちを取り落とし、腰から手を離して腕を組み、あごを上げて強がる
   // （`kime`の「両手を腰に当てる」と腕の形が重ならないよう、手を腰から胸の前へ移している）
-  const k = skeleton(MALE, {...malePoses.rejected, pelvis: [132, 192], hipTilt: 2, chest: [132, 98], shoulderTilt: .02,
+  const k = skeleton(GUNJI_BODY, {...malePoses.rejected, pelvis: [132, 192], hipTilt: 2, chest: [132, 98], shoulderTilt: .02,
     ankleL: [116, 334], ankleR: [152, 334], liftL: 0,
     wristL: [150, 150], elbowL: 1, wristR: [104, 142], elbowR: -1,
     headDx: -2, headTilt: -6});

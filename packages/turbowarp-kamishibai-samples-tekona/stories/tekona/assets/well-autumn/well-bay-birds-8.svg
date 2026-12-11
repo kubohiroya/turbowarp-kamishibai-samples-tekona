@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="62" viewBox="0 0 110 62" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <g transform="translate(-184 -90)">
+    <g transform="matrix(1.136986 0 0 1.136986 -33.8766 .000044)">
+      <g transform="translate(-18 4)">
+        <g id="tekona-board-dawn-birds">
+          <defs>
+            <g id="tekona-arrival-bird-profile">
+              <path d="M-5.1 .5 L-10.3 2.1 L-8.9 .8 L-10.4 .7 L-6.3 -.6Z" fill="#444353" />
+              <path d="M-6.7 .5 C-4.1 -1.6 -.7 -2.4 2.4 -1.6 C3.5 -1.6 3.9 -2.8 5.2 -2.8 Q6.7 -2.9 7.3 -1.4 L9.4 -.8 L7.2 -.33 Q6.4 .85 4.7 .96 C1.2 2.6 -3.1 2.2 -6.7 .5Z" fill="#4c4a5b" />
+              <path d="M-4.6 1 Q.1 2 4.7 .57 Q3.5 1.95 .1 2.12 Q-3 2.15 -4.6 1Z" fill="#878392" />
+            </g>
+            <path id="tekona-arrival-bird-far-wing" d="M1 -1 C1 -2.6 -.3 -4.1 -2.15 -6.25 C-3.55 -8.1 -4.9 -10.25 -6.9 -12.7 L-6.7 -10.5 L-8.6 -12.25 L-7.65 -9.95 L-9.15 -10.9 Q-8.45 -8.7 -6.5 -6.15 C-4.7 -3.9 -3.1 -.55 -1.1 .2Z" fill="#666377" />
+            <g id="tekona-arrival-bird-near-wing">
+              <path d="M1.1 -.3 C1.7 1.3 .8 3.8 -1.4 6.45 C-3 8.7 -5.75 11.4 -8.6 14.7 L-8.05 12.25 L-10.4 14 L-9.35 11.55 L-11.4 12.75 Q-10.5 10.95 -8.85 8.65 C-6.6 5.9 -5.4 4.5 -4.15 2.05 C-2.95 .4 -.45 -.75 1.1 -.3Z" fill="#444453" />
+              <path d="M-.4 .64 Q-3.6 3.7 -5.6 7.5" fill="none" stroke="#777487" stroke-width=".57" stroke-linecap="round" />
+            </g>
+          </defs>
+          <g transform="translate(249 109) scale(.96)">
+            <use transform="scale(1 0.550)" xlink:href="#tekona-arrival-bird-far-wing" />
+            <use xlink:href="#tekona-arrival-bird-profile" />
+            <use transform="scale(1 0.590)" xlink:href="#tekona-arrival-bird-near-wing" />
+          </g>
+          <g transform="translate(274 97) scale(.81)" opacity=".91">
+            <use transform="scale(1 0.550)" xlink:href="#tekona-arrival-bird-far-wing" />
+            <use xlink:href="#tekona-arrival-bird-profile" />
+            <use transform="scale(1 0.590)" xlink:href="#tekona-arrival-bird-near-wing" />
+          </g>
+          <g transform="translate(229 93) scale(.69)" opacity=".87">
+            <use transform="scale(1 0.550)" xlink:href="#tekona-arrival-bird-far-wing" />
+            <use xlink:href="#tekona-arrival-bird-profile" />
+            <use transform="scale(1 0.590)" xlink:href="#tekona-arrival-bird-near-wing" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

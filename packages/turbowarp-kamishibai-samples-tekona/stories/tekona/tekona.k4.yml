@@ -67,9 +67,44 @@ assets:
   DialogueNextB:
     kind: image
     file: assets/dialogue/next-b.svg
+  WellBaySunrise: backdrop
+  WellMorning: backdrop
+  well-bay-dawn: costume:WellBayDawn
+  well-bay-birds-1: costume:WellBayBirds
+  well-bay-birds-2: costume:WellBayBirds
+  well-bay-birds-3: costume:WellBayBirds
+  well-bay-birds-4: costume:WellBayBirds
+  well-bay-birds-5: costume:WellBayBirds
+  well-bay-birds-6: costume:WellBayBirds
+  well-bay-birds-7: costume:WellBayBirds
+  well-bay-birds-8: costume:WellBayBirds
+  well-early-light: costume:WellEarlyLight
+  well-woman-a: costume:WellWomanA
+  well-water-carrier: costume:WellWaterCarrier
+  well-woman-b: costume:WellWomanB
+  well-child-left: costume:WellChildLeft
+  well-elder: costume:WellElder
+  well-woman-c: costume:WellWomanC
+  well-child-right: costume:WellChildRight
+  well-tekona: costume:WellTekona
+  well-timber: costume:WellTimber
+  well-fisherman: costume:WellFisherman
+  well-feet-inset: costume:WellFeetInset
+  aki-dragonfly-far-1: costume:AutumnDragonflyFar
+  aki-dragonfly-far-2: costume:AutumnDragonflyFar
+  aki-dragonfly-far-3: costume:AutumnDragonflyFar
+  aki-dragonfly-far-4: costume:AutumnDragonflyFar
+  aki-dragonfly-far-5: costume:AutumnDragonflyFar
+  aki-dragonfly-near-clear: costume:AutumnDragonflyNear
+  aki-dragonfly-near-1: costume:AutumnDragonflyNear
+  aki-dragonfly-near-2: costume:AutumnDragonflyNear
+  aki-dragonfly-near-3: costume:AutumnDragonflyNear
+  aki-dragonfly-near-4: costume:AutumnDragonflyNear
+  aki-dragonfly-near-5: costume:AutumnDragonflyNear
   # 背景
   TitleCard: backdrop
   MamaWell: backdrop
+  HataoriHouse: backdrop
   MamaWellDusk: backdrop
   InletSunset: backdrop
   Tsugihashi: backdrop
@@ -489,6 +524,22 @@ assets:
   #   source:
   #     url: 参加者のモデルの共有リンク
 actors:
+  WellBayDawn: well-bay-dawn
+  WellBayBirds: well-bay-birds-1
+  WellEarlyLight: well-early-light
+  WellWomanA: well-woman-a
+  WellWaterCarrier: well-water-carrier
+  WellWomanB: well-woman-b
+  WellChildLeft: well-child-left
+  WellElder: well-elder
+  WellWomanC: well-woman-c
+  WellChildRight: well-child-right
+  WellTekona: well-tekona
+  WellTimber: well-timber
+  WellFisherman: well-fisherman
+  WellFeetInset: well-feet-inset
+  AutumnDragonflyFar: aki-dragonfly-far-1
+  AutumnDragonflyNear: aki-dragonfly-near-clear
   Tekona: tekona-stand
   Sato: sato-stand
   Kokufu: kokufu-stand
@@ -1299,7 +1350,7 @@ scenes:
     - wait: 1
     - Kemuri.hide: {}
 
-  # 真間の井：井戸の寄り（空を映す清水とつるべ）から、真間の井の全景と手児奈へ
+  # 真間の井：夜明けの入江、無人の井戸、足元の小画面、井戸端の会話、漁師の登場
   well:
     - AmbientBirds.animate:
         to:
@@ -1326,107 +1377,110 @@ scenes:
         y: 0
         scale: 100
     - Farewell.hide: {}
-    - stage: IdoMizu
-    - narration:
-        text: |-
-          井戸の水はしおからいものばかり。
-          でも「真間の井」だけは、
-          きれいな水がわきました。⁠▼
-        styles: [NarrationAtTop]
-        seconds: 3.5
-        waitFor: advance
-    - AmbientBirds.animate:
-        to:
-          x: 0
-          y: 0
-          direction: 90
-        seconds: 0
-    - AmbientBirds.hide: {}
-    - Reeds1.show:
-        skin: WindBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Reeds1.hide: {}
-    - Storm.show:
-        skin: StormBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Storm.hide: {}
-    - Farewell.show:
-        skin: FarewellBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Farewell.hide: {}
-    - stage: MamaWell
-    - Reeds1.show:
-        skin: mama-well-reeds-01
-        x: 0
-        y: 0
-        scale: 100
-        direction: 90
-    - Reeds1.setLayer: back
-    - Reeds1.loop:
+    - stage: WellBaySunrise
+    - WellBayDawn.setTransparency: 0
+    - WellBayDawn.show: {skin: well-bay-dawn, x: 0, y: 0, scale: 100}
+    - WellBayBirds.show: {skin: well-bay-birds-1, x: -1, y: 59, scale: 100, direction: 90}
+    - WellBayDawn.setTransparency: {from: 0, to: 100, seconds: 12, background: true}
+    - WellBayBirds.loop:
         steps:
-          - skin: mama-well-reeds-01
-            seconds: 0.2
-          - skin: mama-well-reeds-02
-            seconds: 0.2
-          - skin: mama-well-reeds-03
-            seconds: 0.2
-          - skin: mama-well-reeds-04
-            seconds: 0.2
-          - skin: mama-well-reeds-05
-            seconds: 0.2
-          - skin: mama-well-reeds-06
-            seconds: 0.2
-          - skin: mama-well-reeds-07
-            seconds: 0.2
-          - skin: mama-well-reeds-08
-            seconds: 0.2
-          - skin: mama-well-reeds-09
-            seconds: 0.2
-          - skin: mama-well-reeds-10
-            seconds: 0.2
-          - skin: mama-well-reeds-11
-            seconds: 0.2
-          - skin: mama-well-reeds-12
-            seconds: 0.2
-          - skin: mama-well-reeds-13
-            seconds: 0.2
-          - skin: mama-well-reeds-14
-            seconds: 0.2
-          - skin: mama-well-reeds-15
-            seconds: 0.2
-          - skin: mama-well-reeds-16
-            seconds: 0.2
-    - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-    - narration:
-        text:
-          - |-
-            水をくみに来る娘たちのなかに、
-            ひときわ美しい
-          - ruby: {base: 手児奈, reading: てこな}
-          - "がいました。▼"
-        styles: [NarrationAtTop]
-        seconds: 3
-        waitFor: advance
-    - Tekona.say: {text: "きょうも、いい水がわいていますね。⁠▼", seconds: 2.5, styles: [Dialogue], waitFor: advance}
-    - narration:
-        text: |-
-          うわさは国府にも、遠い都にも広まり、
-          つぎつぎと男たちが求婚にやってきました。⁠▼
-        styles: [NarrationAtTop]
-        seconds: 3.5
-        waitFor: advance
-    # 以前ここにあった方式A（#4〜#8を地の文で一行ずつ紹介する forEach）は、
-    # 8人とも場面として登場するようになったので外しました。短縮上演で人を減らすときの手順は
-    # stories/tekona/README.md の「上演に合わせて求婚者を減らす」にあります。
+          - {skin: well-bay-birds-1, seconds: 0.13}
+          - {skin: well-bay-birds-2, seconds: 0.13}
+          - {skin: well-bay-birds-3, seconds: 0.13}
+          - {skin: well-bay-birds-4, seconds: 0.13}
+          - {skin: well-bay-birds-5, seconds: 0.13}
+          - {skin: well-bay-birds-6, seconds: 0.8}
+          - {skin: well-bay-birds-7, seconds: 0.8}
+          - {skin: well-bay-birds-8, seconds: 0.8}
+    - WellBayBirds.animate: {to: {x: 118, y: 73}, seconds: 15, easing: linear, background: true}
+    - narration: {text: "里で真水が湧くのは、真間の井ただ一つでした。『万葉集』には、手児奈の姿がこう詠まれています。⁠▼", seconds: 6.4, styles: [NarrationAtTop], waitFor: advance}
+    - narration: {text: "勝鹿の真間の手児名が　麻衣に青衿着け　ひたさ麻を裳には織り着て⁠▼", seconds: 4.4, styles: [NarrationAtTop], waitFor: advance}
+    - WellBayBirds.hide: {}
+    - WellBayDawn.hide: {}
+    - stage: WellMorning
+    - WellEarlyLight.setTransparency: 0
+    - WellEarlyLight.show: {skin: well-early-light, x: 0, y: 0, scale: 100}
+    - WellTimber.show: {skin: well-timber, x: -5.5, y: -79, scale: 100}
+    - WellEarlyLight.setTransparency: {from: 0, to: 100, seconds: 10.8, background: true}
+    - narration: {text: "髪だにも掻きは梳らず　沓をだにはかず行けども⁠▼", seconds: 2.1, styles: [NarrationAtTop], waitFor: advance}
+    - WellFeetInset.setTransparency: 100
+    - WellFeetInset.show: {skin: well-feet-inset, x: 0, y: 0, scale: 100}
+    - WellFeetInset.setTransparency: {from: 100, to: 0, seconds: 0.65}
+    - wait: 2.4
+    - WellFeetInset.setTransparency: {from: 0, to: 100, seconds: 0.65}
+    - WellFeetInset.hide: {}
+    - WellTekona.show: {skin: well-tekona, x: -28, y: -21.5, scale: 100}
+    - narration: {text: "その朝、手児奈は、誰よりも早く真間の井へ水を汲みに来ました。⁠▼", seconds: 4.7, styles: [NarrationAtTop], waitFor: advance}
+    - WellEarlyLight.hide: {}
+    - wait: 1.3
+    - wait: 0.5
+    - WellWomanA.setTransparency: 100
+    - WellWomanA.show: {skin: well-woman-a, x: -157, y: -56.5, scale: 100}
+    - WellWomanA.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
+    - wait: 0.4
+    - WellWaterCarrier.setTransparency: 100
+    - WellWaterCarrier.show: {skin: well-water-carrier, x: -109.5, y: 1.5, scale: 100}
+    - WellWaterCarrier.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
+    - wait: 0.55
+    - WellWomanB.setTransparency: 100
+    - WellWomanB.show: {skin: well-woman-b, x: 52, y: -30, scale: 100}
+    - WellWomanB.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
+    - wait: 0.5
+    - WellChildLeft.setTransparency: 100
+    - WellChildLeft.show: {skin: well-child-left, x: -86.5, y: -62, scale: 100}
+    - WellChildLeft.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
+    - wait: 0.3
+    - WellElder.setTransparency: 100
+    - WellElder.show: {skin: well-elder, x: -224, y: -59, scale: 100}
+    - WellElder.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
+    - wait: 0.6
+    - WellWomanC.setTransparency: 100
+    - WellWomanC.show: {skin: well-woman-c, x: 197.5, y: -61.5, scale: 100}
+    - WellWomanC.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
+    - wait: 0.6
+    - WellChildRight.setTransparency: 100
+    - WellChildRight.show: {skin: well-child-right, x: 135.5, y: -111, scale: 100}
+    - WellChildRight.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
+    - wait: 1.65
+    - WellWomanA.say: {text: "ねぇ手児奈、またあなた、結婚を申し込まれたんだって？⁠▼", seconds: 3.3, styles: [Dialogue], waitFor: advance}
+    - WellWomanB.say: {text: "今度は網元の次男でしょ⁠▼", seconds: 2.45, styles: [Dialogue], waitFor: advance}
+    - WellTekona.say: {text: "そうなの…でも、もう断りました⁠▼", seconds: 3.1, styles: [Dialogue], waitFor: advance}
+    - WellWomanA.say: {text: "ついこのあいだ、あそこの長男もフラれてたんじゃなかった？⁠▼", seconds: 3.95, styles: [Dialogue], waitFor: advance}
+    - WellWomanC.say: {text: "……あれは、フラれたという感じなのかねぇ。⁠▼", seconds: 3.8, styles: [Dialogue], waitFor: advance}
+    - WellWomanB.say: {text: "あそこの兄弟、ガサツなのよね！⁠▼", seconds: 2.8, styles: [Dialogue], waitFor: advance}
+    - WellWomanA.say: {text: "ほんと、いやよね！！⁠▼", seconds: 2.2, styles: [Dialogue], waitFor: advance}
+    - WellWomanC.say: {text: "でも、手児奈は賢い子だからね。男たちのほうも、話しているうちに、身の程を知らされる、というような感じなのよね。⁠▼", seconds: 8.65, styles: [Dialogue], waitFor: advance}
+    - WellWomanC.say: {text: "手児奈は優しい、いい子よ、私たちが守らなきゃ！⁠▼", seconds: 3.55, styles: [Dialogue], waitFor: advance}
+    - WellWomanA.say: {text: "ほんと、そうよね！⁠▼", seconds: 2.3, styles: [Dialogue], waitFor: advance}
+    - WellTekona.say: {text: "…みんな、ありがとう。でも、私がしっかり考えて、きちんと自分の言葉でお返事したいの⁠▼", seconds: 6.9, styles: [Dialogue], waitFor: advance}
+    - WellWomanA.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
+    - WellWaterCarrier.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
+    - WellWomanB.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
+    - WellChildLeft.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
+    - WellElder.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
+    - WellWomanC.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
+    - WellChildRight.setTransparency: {from: 0, to: 100, seconds: 1.1}
+    - WellWomanA.hide: {}
+    - WellWaterCarrier.hide: {}
+    - WellWomanB.hide: {}
+    - WellChildLeft.hide: {}
+    - WellElder.hide: {}
+    - WellWomanC.hide: {}
+    - WellChildRight.hide: {}
+    - wait: 0.35
+    - WellFisherman.setTransparency: 100
+    - WellFisherman.show: {skin: well-fisherman, x: 300, y: -5, scale: 121.25}
+    - WellFisherman.setTransparency: {from: 100, to: 0, seconds: 0.41, background: true}
+    - WellFisherman.animate: {to: {x: 158, y: -33}, seconds: 2.05, easing: easeInOut}
+    - wait: 0.15
+    - WellFisherman.say: {text: "なあ手児奈、この間の返事を聞かせてくれよ。兄貴たちより、俺の方がずっと本気なんだ⁠▼", seconds: 7.9, styles: [Dialogue], waitFor: advance}
+    - WellFisherman.hide: {}
+    - narration: {text: "うわさは国府にも、遠い都にも広まり、つぎつぎと男たちが求婚にやってきました。⁠▼", seconds: 3.5, styles: [NarrationAtTop], waitFor: advance}
+    - WellTekona.hide: {}
+    - WellTimber.hide: {}
 
   # 入江の漁師（考証メモ4.2）。手児奈が入江で玉藻を刈る歌（巻3・433）にもとづく、
-  # 求婚の場が真間の井でない唯一の場面。網漁は kurashi で見せているので間奏はいらない。
+  # 網漁は kurashi で見せているので間奏はいらない。
   ryoshi:
     recognitionModel: RyoshiPose
     actions:
@@ -1925,115 +1979,6 @@ scenes:
       - Utabito.say: {text: "……歌は、とどいたのだけれど。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
       - Utabito.hide: {}
 
-  # 機織りの名人の若者（考証メモ4.6）。麻を績んで織ること、倭文幡の帯は〔確〕（巻3・431、巻9・1807、2.3）。
-  hataori:
-    recognitionModel: HataoriPose
-    actions:
-      - Tekona.hide: {}
-      - AmbientBirds.animate:
-          to:
-            x: 0
-            y: 0
-            direction: 90
-          seconds: 0
-      - AmbientBirds.hide: {}
-      - Reeds1.show:
-          skin: WindBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Reeds1.hide: {}
-      - Storm.show:
-          skin: StormBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Storm.hide: {}
-      - Farewell.show:
-          skin: FarewellBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Farewell.hide: {}
-      - stage: MamaWell
-      - Reeds1.show:
-          skin: mama-well-reeds-01
-          x: 0
-          y: 0
-          scale: 100
-          direction: 90
-      - Reeds1.setLayer: back
-      - Reeds1.loop:
-          steps:
-            - skin: mama-well-reeds-01
-              seconds: 0.2
-            - skin: mama-well-reeds-02
-              seconds: 0.2
-            - skin: mama-well-reeds-03
-              seconds: 0.2
-            - skin: mama-well-reeds-04
-              seconds: 0.2
-            - skin: mama-well-reeds-05
-              seconds: 0.2
-            - skin: mama-well-reeds-06
-              seconds: 0.2
-            - skin: mama-well-reeds-07
-              seconds: 0.2
-            - skin: mama-well-reeds-08
-              seconds: 0.2
-            - skin: mama-well-reeds-09
-              seconds: 0.2
-            - skin: mama-well-reeds-10
-              seconds: 0.2
-            - skin: mama-well-reeds-11
-              seconds: 0.2
-            - skin: mama-well-reeds-12
-              seconds: 0.2
-            - skin: mama-well-reeds-13
-              seconds: 0.2
-            - skin: mama-well-reeds-14
-              seconds: 0.2
-            - skin: mama-well-reeds-15
-              seconds: 0.2
-            - skin: mama-well-reeds-16
-              seconds: 0.2
-      - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-      - narration:
-          text: |-
-            伏屋の中で麻を績み、機で布を織る若者がいました。
-            国へ納める布のほかに、一反だけ自分のために。⁠▼
-          styles: [NarrationAtTop]
-          seconds: 4
-          waitFor: advance
-      - Hataori.show: {skin: hataori-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: "機織りの名人の若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Hataori.think: {text: "両手を胸の前で、左右へひらいて！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
-      - invalidate:
-          condition: {constant: useHataori}
-          then:
-            - Hataori.pose:
-                steps:
-                  - pose: kime
-                    skin: hataori-kime
-                    sound: Goal Cheer
-      - Hataori.setSkin: hataori-kime
-      - Hataori.say: {text: "あなたのために、いちばん美しい布を織り\nました。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
-      - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "見事な織りですね。この布は、里の娘たちみんなに織ってください。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
-      - Tekona.setSkin: tekona-stand
-      - Hataori.think: {text: "布を胸に抱きしめて、うつむく……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
-      - invalidate:
-          condition: {constant: useHataori}
-          then:
-            - Hataori.pose:
-                steps:
-                  - pose: rejected
-                    skin: hataori-rejected
-                    sound: Crowd Gasp
-      - Hataori.setSkin: hataori-rejected
-      - Hataori.say: {text: "……みんなに、ですか。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
-      - Hataori.hide: {}
-
   # 季節のカット（夏）：にほ鳥が入江の中ほどで潜っては浮かびながら、ゆっくり右へ進む
   natsu:
     - Tekona.hide: {}
@@ -2123,11 +2068,11 @@ scenes:
         waitFor: advance
     - Nio.hide: {}
 
-  # 郡司の息子（考証メモ4.4）。郡司に地元の有力者が任じられたこと、租・庸・調、葛飾早稲は〔確〕（2.4、1.5）。
-  # 身分の差があって断りにくい相手として、断る自由という主題を強める。
-  gunji:
-    recognitionModel: GunjiPose
+  # 機織りの名人の若者（考証メモ4.6）。麻を績んで織ること、倭文幡の帯は〔確〕（巻3・431、巻9・1807、2.3）。
+  hataori:
+    recognitionModel: HataoriPose
     actions:
+      - Tekona.hide: {}
       - AmbientBirds.animate:
           to:
             x: 0
@@ -2153,91 +2098,43 @@ scenes:
           y: 0
           scale: 100
       - Farewell.hide: {}
-      - stage: MamaWell
-      - Reeds1.show:
-          skin: mama-well-reeds-01
-          x: 0
-          y: 0
-          scale: 100
-          direction: 90
-      - Reeds1.setLayer: back
-      - Reeds1.loop:
-          steps:
-            - skin: mama-well-reeds-01
-              seconds: 0.2
-            - skin: mama-well-reeds-02
-              seconds: 0.2
-            - skin: mama-well-reeds-03
-              seconds: 0.2
-            - skin: mama-well-reeds-04
-              seconds: 0.2
-            - skin: mama-well-reeds-05
-              seconds: 0.2
-            - skin: mama-well-reeds-06
-              seconds: 0.2
-            - skin: mama-well-reeds-07
-              seconds: 0.2
-            - skin: mama-well-reeds-08
-              seconds: 0.2
-            - skin: mama-well-reeds-09
-              seconds: 0.2
-            - skin: mama-well-reeds-10
-              seconds: 0.2
-            - skin: mama-well-reeds-11
-              seconds: 0.2
-            - skin: mama-well-reeds-12
-              seconds: 0.2
-            - skin: mama-well-reeds-13
-              seconds: 0.2
-            - skin: mama-well-reeds-14
-              seconds: 0.2
-            - skin: mama-well-reeds-15
-              seconds: 0.2
-            - skin: mama-well-reeds-16
-              seconds: 0.2
-      - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
+      - stage: HataoriHouse
+      - Tekona.show: {skin: tekona-stand, x: -150, y: -71, scale: 60}
       - narration:
           text: |-
-            秋。郡司の家が集めた稲と麻布が、
-            行列をつくって国府へ運ばれていきます。⁠▼
+            伏屋の中で麻を績み、機で布を織る若者がいました。
+            国へ納める布のほかに、一反だけ自分のために。⁠▼
           styles: [NarrationAtTop]
-          seconds: 3.5
+          seconds: 4
           waitFor: advance
-      - narration:
-          text: |-
-            その先頭で馬に乗っていた息子が、
-            井で水をくむ手児奈を見つけました。⁠▼
-          styles: [NarrationAtTop]
-          seconds: 3.5
-          waitFor: advance
-      - Gunji.show: {skin: gunji-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: "郡司の息子⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Gunji.think: {text: "両手を腰に当てて、胸を張って！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
+      - Hataori.show: {skin: hataori-stand, x: 65, y: -71, scale: 60}
+      - narration: {text: "機織りの名人の若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Hataori.think: {text: "両手を胸の前で、左右へひらいて！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useGunji}
+          condition: {constant: useHataori}
           then:
-            - Gunji.pose:
+            - Hataori.pose:
                 steps:
                   - pose: kime
-                    skin: gunji-kime
+                    skin: hataori-kime
                     sound: Goal Cheer
-      - Gunji.setSkin: gunji-kime
-      - Gunji.say: {text: "わが家の田は、この葛飾でいちばん広いぞ。\nどうだ。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Hataori.setSkin: hataori-kime
+      - Hataori.say: {text: "あなたのために、いちばん美しい布を織り\nました。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "広い田のことは、よくわかりました。わたしは、あなたのことを知りません。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "見事な織りですね。この布は、里の娘たちみんなに織ってください。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
-      - Gunji.think: {text: "むちを取り落として、腕を組む……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
+      - Hataori.think: {text: "布を胸に抱きしめて、うつむく……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useGunji}
+          condition: {constant: useHataori}
           then:
-            - Gunji.pose:
+            - Hataori.pose:
                 steps:
                   - pose: rejected
-                    skin: gunji-rejected
+                    skin: hataori-rejected
                     sound: Crowd Gasp
-      - Gunji.setSkin: gunji-rejected
-      - Gunji.say: {text: "……ぐっ。この、おれが。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
-      - Gunji.hide: {}
+      - Hataori.setSkin: hataori-rejected
+      - Hataori.say: {text: "……みんなに、ですか。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Hataori.hide: {}
 
   # 国府の工事場：国府の役人の求婚の前に、手児奈のうわさが国府にも届いていたことを見せる
   kokuga:
@@ -2521,6 +2418,48 @@ scenes:
             seconds: 0.2
           - skin: aki-reeds-16
             seconds: 0.2
+    - AutumnDragonflyFar.show: {skin: aki-dragonfly-far-1, x: 93, y: -20, scale: 60, direction: 88}
+    - AutumnDragonflyFar.loop:
+        steps:
+          - {skin: aki-dragonfly-far-1, seconds: 0.046}
+          - {skin: aki-dragonfly-far-2, seconds: 0.046}
+          - {skin: aki-dragonfly-far-3, seconds: 0.046}
+          - {skin: aki-dragonfly-far-4, seconds: 0.046}
+          - {skin: aki-dragonfly-far-5, seconds: 0.046}
+    - AutumnDragonflyFar.animate: {to: {x: 188}, seconds: 3.85, easing: easeInOut, repeat: 1, alternate: true, background: true}
+    - AutumnDragonflyFar.animate: {to: {y: -33}, seconds: 1.91, easing: easeInOut, repeat: 3, alternate: true, background: true}
+    - AutumnDragonflyFar.animate: {to: {direction: -88}, seconds: 7.7, easing: linear, background: true}
+    - AutumnDragonflyNear.show: {skin: aki-dragonfly-near-clear, x: 145, y: -66, scale: 108, direction: 90}
+    - AutumnDragonflyNear.loop:
+        steps:
+          - {skin: aki-dragonfly-near-clear, seconds: 3.2}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-clear, seconds: 60}
+    - AutumnDragonflyNear.animate: {to: {x: 263, y: -59}, seconds: 1.2, delaySeconds: 3.2, easing: linear, background: true}
     - Kari.show: {skin: kari-1, x: -260, y: 70, scale: 90}
     - Kari.loop:
         steps:
@@ -2538,6 +2477,124 @@ scenes:
         seconds: 8
         waitFor: advance
     - Kari.hide: {}
+    - AutumnDragonflyNear.hide: {}
+    - AutumnDragonflyFar.hide: {}
+
+  # 郡司の息子（考証メモ4.4）。秋の田の風景に続き、実った稲を前に求婚する。
+  # 身分の差があって断りにくい相手として、断る自由という主題を強める。
+  gunji:
+    recognitionModel: GunjiPose
+    actions:
+      - AmbientBirds.animate:
+          to:
+            x: 0
+            y: 0
+            direction: 90
+          seconds: 0
+      - AmbientBirds.hide: {}
+      - Reeds1.show:
+          skin: WindBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Reeds1.hide: {}
+      - Storm.show:
+          skin: StormBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Storm.hide: {}
+      - Farewell.show:
+          skin: FarewellBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Farewell.hide: {}
+      - stage: Aki
+      - Reeds1.show:
+          skin: aki-reeds-01
+          x: 0
+          y: 0
+          scale: 100
+          direction: 90
+      - Reeds1.setLayer: back
+      - Reeds1.loop:
+          steps:
+            - skin: aki-reeds-01
+              seconds: 0.2
+            - skin: aki-reeds-02
+              seconds: 0.2
+            - skin: aki-reeds-03
+              seconds: 0.2
+            - skin: aki-reeds-04
+              seconds: 0.2
+            - skin: aki-reeds-05
+              seconds: 0.2
+            - skin: aki-reeds-06
+              seconds: 0.2
+            - skin: aki-reeds-07
+              seconds: 0.2
+            - skin: aki-reeds-08
+              seconds: 0.2
+            - skin: aki-reeds-09
+              seconds: 0.2
+            - skin: aki-reeds-10
+              seconds: 0.2
+            - skin: aki-reeds-11
+              seconds: 0.2
+            - skin: aki-reeds-12
+              seconds: 0.2
+            - skin: aki-reeds-13
+              seconds: 0.2
+            - skin: aki-reeds-14
+              seconds: 0.2
+            - skin: aki-reeds-15
+              seconds: 0.2
+            - skin: aki-reeds-16
+              seconds: 0.2
+      - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
+      - narration:
+          text: |-
+            このあたりの田を持つ郡司の家は、
+            収穫した稲と、織った麻布を国府へ納めていました。⁠▼
+          styles: [NarrationAtTop]
+          seconds: 3.5
+          waitFor: advance
+      - narration:
+          text: |-
+            田のそばを通りかかった手児奈を、
+            郡司の息子が呼び止めました。⁠▼
+          styles: [NarrationAtTop]
+          seconds: 3.5
+          waitFor: advance
+      - Gunji.show: {skin: gunji-stand, x: 140, y: -75, scale: 60}
+      - narration: {text: "郡司の息子⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Gunji.think: {text: "両手を腰に当てて、胸を張って！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
+      - invalidate:
+          condition: {constant: useGunji}
+          then:
+            - Gunji.pose:
+                steps:
+                  - pose: kime
+                    skin: gunji-kime
+                    sound: Goal Cheer
+      - Gunji.setSkin: gunji-kime
+      - Gunji.say: {text: "見ろ、今年もよく実ったぞ。\nこの葛飾でいちばん広い、わが家の田だ。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.setSkin: tekona-refuse
+      - Tekona.say: {text: "稲がよく実りましたね。\nでも、わたしは、あなたのことを知りません。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.setSkin: tekona-stand
+      - Gunji.think: {text: "むちを取り落として、腕を組む……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
+      - invalidate:
+          condition: {constant: useGunji}
+          then:
+            - Gunji.pose:
+                steps:
+                  - pose: rejected
+                    skin: gunji-rejected
+                    sound: Crowd Gasp
+      - Gunji.setSkin: gunji-rejected
+      - Gunji.say: {text: "……ぐっ。この、おれが。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Gunji.hide: {}
 
   # 都からの旅：都の貴族の求婚の前に、従者に馬を引かせて入江の板橋をわたり、真間へやって来るところを見せる
   # （継橋は物語の終わりに男たちがかけるので、ここでは「継橋」と呼ばない）
