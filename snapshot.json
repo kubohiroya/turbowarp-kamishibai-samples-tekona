@@ -1,0 +1,166 @@
+{
+  "edition": "editions/app-4.0.86-5babf71",
+  "gallery": "media/card-scenes-9bc314f0e3bddaf2",
+  "files": {
+    "LICENSE": {
+      "size": 16726,
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    },
+    "favicon.png": {
+      "size": 9624,
+      "sha256": "d60f222ed9bb0f52377810b4345e4817c81f90758c167af7084c0c3d3b51782c"
+    },
+    "media/card-scenes-9bc314f0e3bddaf2/card-scenes/01.webp": {
+      "size": 9900,
+      "sha256": "9dd2c6c5a5566343059c9a06d0f8bcfdbdbd47e85623ccae0c1603fadcd809d3"
+    },
+    "media/card-scenes-9bc314f0e3bddaf2/card-scenes/02.webp": {
+      "size": 20518,
+      "sha256": "15834b605d5297585ab384c43dc91843511f5a4e2d5d1fac77e261c3be16839f"
+    },
+    "media/card-scenes-9bc314f0e3bddaf2/card-scenes/03.webp": {
+      "size": 24298,
+      "sha256": "662b2d9aed0cee3a816db627310217a9487139152f3a5f2e2a28d7ecfff61346"
+    },
+    "media/card-scenes-9bc314f0e3bddaf2/card-scenes/04.webp": {
+      "size": 18452,
+      "sha256": "aa398914487524b4a59b2cc5bd3c72c0a573c2dccbbbebe9ca7f75df51ea5f1a"
+    },
+    "media/card-scenes-9bc314f0e3bddaf2/card-scenes.gif": {
+      "size": 52750,
+      "sha256": "6ce1c205ad0436d02e7bf512dae490433320e135766c5e0cb6183f96d65e01be"
+    },
+    "media/card-scenes-9bc314f0e3bddaf2/manifest.json": {
+      "size": 62158,
+      "sha256": "9bc314f0e3bddaf2bd6a833b66037c9bda632b27321cfb5dc1278c0ff77560da"
+    },
+    "previous-pages.json": {
+      "size": 8108,
+      "sha256": "b178cfa41a353ae41e163b65b24ca1c9282597ea04d32c4a6b0408ef93d93c63"
+    },
+    "publication.json": {
+      "size": 389,
+      "sha256": "d96ac946934f0695925236e3502bad2e6288c250cd027f866c6a1b908b775500"
+    },
+    "resources/tekona-workshop/README.md": {
+      "size": 7044,
+      "sha256": "1388c67b9bc5871f45b0e00ecb527c3763d70b01c384a896c9c691319a7775bf"
+    },
+    "resources/tekona-workshop/assistant/compose.html": {
+      "size": 21328,
+      "sha256": "a7a57410534c7a7f64e40b49d787a655b3e5f5fd07a423a1692cc90c2502ba15"
+    },
+    "resources/tekona-workshop/pose-dataset-plan.md": {
+      "size": 13176,
+      "sha256": "63d2ed4fd0fb2540c22c0739cfdf9608517e0fac87522b92a1a51b509cac7c80"
+    },
+    "resources/tekona-workshop/research-notes.md": {
+      "size": 46679,
+      "sha256": "af53089f0926d015a5d49a9785a21feacb097b3377c7fba1a376686727222322"
+    },
+    "resources/tekona-workshop/research-worksheet.md": {
+      "size": 5778,
+      "sha256": "df5101f9cbbd083373ba7cbf89045eba57451e8f69458e9b4adf5e95bd1102d5"
+    },
+    "resources/tekona-workshop/tekona-workshop-staff.md": {
+      "size": 28069,
+      "sha256": "b3a391d6da2c4a7f2dff922731b6845a476a415aac8062b0b8cce4fd3f6b62b1"
+    },
+    "resources/tekona-workshop/tekona-workshop.md": {
+      "size": 17994,
+      "sha256": "fbf63a432ca167c653acaa51f2e121cc8250f055d5a45eee66b1d8f786944b42"
+    },
+    "site-shell.css": {
+      "size": 10684,
+      "sha256": "d5d0ec8827a07644df4c1155bdbbad6100363699eaca3cc13fcd7a74a00fb69c"
+    },
+    "stories/tekona/LICENSES.md": {
+      "size": 3963,
+      "sha256": "da4e5855751c61db310135329015795db8f55a0d247fc97ffd2feb309342ae1b"
+    },
+    "stories/tekona/README.md": {
+      "size": 25118,
+      "sha256": "2df366d1503f466bdec92f02675f06fec15cc24eabcf830d9eebf393af42142d"
+    },
+    "stories/tekona/assets/dialogue/next-a.svg": {
+      "size": 130,
+      "sha256": "7cbeacd1a0ed3fd9d95e46afd1a7fb7fa47ebadd02095ecdcfd13b9b86bd4f4a"
+    },
+    "stories/tekona/assets/dialogue/next-b.svg": {
+      "size": 130,
+      "sha256": "826b0cf1aa3d07eac2aed52f9a1f748c5471a2b2554b3a94f8dbf3f94346178b"
+    },
+    "stories/tekona/assets/title-card.svg": {
+      "size": 17372,
+      "sha256": "433355d098def23d346345e2ed2c2f83998fd3b51c6cb685ee0482a3e5497379"
+    },
+    "stories/tekona/card-scenes/01.webp": {
+      "size": 3882,
+      "sha256": "f4cd201049ab29f6bc76337cb2fdda84ef56463ab28e505fbf8bfc552c840e8d"
+    },
+    "stories/tekona/card-scenes/02.webp": {
+      "size": 11652,
+      "sha256": "63b97b2a9e0fc2c12d95a82b58a78e7148d70f5f42e35980d8bf627c574fb630"
+    },
+    "stories/tekona/card-scenes/03.webp": {
+      "size": 13668,
+      "sha256": "a507e9ffbdaeeba2b32a9a62f26145d7b62b99611a06001e46ef66f87e47467e"
+    },
+    "stories/tekona/card-scenes/04.webp": {
+      "size": 9364,
+      "sha256": "a4c723ceb42dd92948db0deccc99bf43eec0d417eb565d138330db190a903cee"
+    },
+    "stories/tekona/card-scenes.gif": {
+      "size": 48549,
+      "sha256": "5716c540adfbb8a642e420d18d2d9cc550ef3813ddd5e16f01ecbeef249d3c95"
+    },
+    "stories/tekona/dsl4-artifacts.lock.json": {
+      "size": 4922,
+      "sha256": "a32d9897e658a017a53854d3c2c05f1dbf5bb2c49644ccd5895e52ba391fbe59"
+    },
+    "stories/tekona/index.html": {
+      "size": 9032,
+      "sha256": "2e671625abe86657a0bf198a1a2cc6832f091dccd3c24afd03704d6efed3852f"
+    },
+    "stories/tekona/music-credit.json": {
+      "size": 1001,
+      "sha256": "e9dbd37b08188fad8124a7573d120649dd7e43987d0b5d7e13e32aa63b2e9e33"
+    },
+    "stories/tekona/prepare-music.mjs": {
+      "size": 1159,
+      "sha256": "0316861790b8ff57fce5343dfb75392ae62eed74c64f805cbf72091237b62d2c"
+    },
+    "stories/tekona/project-assets-dsl4.yml": {
+      "size": 71887,
+      "sha256": "5228d43534736881333a8ae0745b20dba67bfef311df27748a4aa05fd3741a9a"
+    },
+    "stories/tekona/tekona-4.0.sb3": {
+      "size": 6594340,
+      "sha256": "935b5a6a068b1deebe98384132ca9ffa2060d52781bc0d49b8930692445677b3"
+    },
+    "stories/tekona/tekona-blocks-4.0.sb3": {
+      "size": 6821889,
+      "sha256": "81c02b1685f090fed8c651d384572f84ba173792f529e30d84b0ed8c7142dceb"
+    },
+    "stories/tekona/tekona-workshop-4.0.sb3": {
+      "size": 6724990,
+      "sha256": "f75784fc7a5080f9edc296d1ad20fb6600b4ffc7665a8cbeb359c4b14c767f96"
+    },
+    "stories/tekona/tekona-workshop-blocks-4.0.sb3": {
+      "size": 6821889,
+      "sha256": "81c02b1685f090fed8c651d384572f84ba173792f529e30d84b0ed8c7142dceb"
+    },
+    "stories/tekona/tekona.k4.yml": {
+      "size": 117985,
+      "sha256": "40a1e375e1070fbce149b1da8196571da07c8dc4bfb9260b4b6b06d022307e8e"
+    },
+    "stories/tekona/web-4.0/index.html": {
+      "size": 14849125,
+      "sha256": "431f917cf189720016fd579af29766c339305bef3caaf9de7b6c9893f66f593a"
+    },
+    "stories/tekona/workshop.config.json": {
+      "size": 501,
+      "sha256": "d9df6ae9146c19bd81e38eefce482ae0ad6fd642b5f9516afae074a0e6b1731e"
+    }
+  }
+}
