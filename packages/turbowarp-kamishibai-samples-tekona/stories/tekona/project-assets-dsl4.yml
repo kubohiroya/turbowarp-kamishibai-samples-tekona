@@ -897,19 +897,26 @@ assets:
     target: Stork
     file: assets/stork-crouch.svg
     rotationCenterX: 145
-    rotationCenterY: 124
+    rotationCenterY: 140
     license: "MPL-2.0: LICENSES.md"
   stork-kick:
     kind: costume
     target: Stork
     file: assets/stork-kick.svg
     rotationCenterX: 145
-    rotationCenterY: 124
+    rotationCenterY: 140
     license: "MPL-2.0: LICENSES.md"
   stork-glide:
     kind: costume
     target: Stork
     file: assets/stork-glide.svg
+    rotationCenterX: 145
+    rotationCenterY: 124
+    license: "MPL-2.0: LICENSES.md"
+  stork-glide-recover:
+    kind: costume
+    target: Stork
+    file: assets/stork-glide-recover.svg
     rotationCenterX: 145
     rotationCenterY: 124
     license: "MPL-2.0: LICENSES.md"
@@ -940,6 +947,13 @@ assets:
     file: assets/stork-flap-return.svg
     rotationCenterX: 145
     rotationCenterY: 140
+    license: "MPL-2.0: LICENSES.md"
+  stork-bank-entry:
+    kind: costume
+    target: Stork
+    file: assets/stork-bank-entry.svg
+    rotationCenterX: 145
+    rotationCenterY: 124
     license: "MPL-2.0: LICENSES.md"
   stork-5:
     kind: costume

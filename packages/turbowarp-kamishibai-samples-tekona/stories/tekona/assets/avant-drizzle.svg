@@ -4,7 +4,7 @@
        M64.4 68.5v7.8 M325.4 77.0v6.7 M253.0 113.2v7.3 M126.4 116.0v10.2
        M308.8 135.0v7.2 M444.0 169.8v7.4 M87.8 171.1v10.0 M90.1 179.7v8.3
        M393.2 204.3v6.2 M415.3 206.3v10.7 M222.1 238.1v9.3"
-          fill="none" stroke="#e7edf4" stroke-linecap="round" stroke-width=".76" opacity=".38"/>
+          fill="none" stroke="#e7edf4" stroke-linecap="round" stroke-width=".76" opacity=".57"/>
   </defs>
   <!-- Repeat the irregular pattern vertically so it can scroll without a seam. -->
   <use href="#drizzle" transform="translate(0 -288)"/>

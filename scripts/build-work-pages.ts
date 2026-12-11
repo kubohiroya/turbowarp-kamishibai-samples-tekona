@@ -18,11 +18,12 @@ const publish = JSON.parse(await readFile(path.join(site, 'publication.json'), '
   samplesSourceCommit: string;
   workSourceCommit: string;
 };
+const appVersion = (await readAppRelease()).version;
 assert.match(publish.samplesSourceCommit, /^[a-f0-9]{40}$/u);
 assert.match(publish.workSourceCommit, /^[a-f0-9]{40}$/u);
 assert.equal(
   publish.edition,
-  'editions/app-' + (await readAppRelease()).version + '-' + publish.workSourceCommit.slice(0, 7),
+  'editions/app-' + appVersion + '-' + publish.workSourceCommit.slice(0, 7),
 );
 assert.equal(publish.story, 'tekona');
 assert(new URL(publish.publicUrl).pathname.endsWith(`/${publish.edition}/stories/${publish.story}/`));
@@ -44,10 +45,11 @@ const details = (await readFile(path.join(site, 'details.html'), 'utf8'))
   .replaceAll('{{thumbnailPath}}', thumbnails.href)
   .replaceAll('{{storyPath}}', `${publish.edition}/stories/${publish.story}/`)
   .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl))
-  .replaceAll('{{appVersion}}', (await readAppRelease()).version)
+  .replaceAll('{{appVersion}}', appVersion)
   .replaceAll('{{previousEditions}}', previousEditionItems);
 const storyHtml = (await readFile(path.join(site, 'story.html'), 'utf8'))
-  .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl));
+  .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl))
+  .replaceAll('{{appVersion}}', appVersion);
 const workshop = path.join(edition, 'resources/tekona-workshop');
 await rm(pages, {recursive: true, force: true});
 await cp(path.join(site, 'thumbnail-history'), path.join(pages, 'media'), {recursive: true});

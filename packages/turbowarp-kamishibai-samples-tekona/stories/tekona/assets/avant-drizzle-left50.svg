@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="624" height="936" viewBox="-72 -288 624 936">
   <defs>
-    <path id="drizzle" d="M480.2 9.7l-0.365 9.493 M423.6 63.3l-0.280 7.295 M306.4 65.7l-0.230 5.996 M439.4 65.7l-0.353 9.193
-       M64.4 68.5l-0.299 7.794 M325.4 77.0l-0.257 6.695 M253.0 113.2l-0.280 7.295 M126.4 116.0l-0.392 10.192
-       M308.8 135.0l-0.276 7.195 M444.0 169.8l-0.284 7.395 M87.8 171.1l-0.384 9.993 M90.1 179.7l-0.319 8.294
-       M393.2 204.3l-0.238 6.195 M415.3 206.3l-0.411 10.692 M222.1 238.1l-0.357 9.293"
-          fill="none" stroke="#e7edf4" stroke-linecap="round" stroke-width=".76" opacity=".38"/>
+    <path id="drizzle" d="M480.2 9.7l-2.936 9.035 M423.6 63.3l-2.256 6.943 M306.4 65.7l-1.854 5.706 M439.4 65.7l-2.843 8.750
+       M64.4 68.5l-2.410 7.418 M325.4 77.0l-2.070 6.372 M253.0 113.2l-2.256 6.943 M126.4 116.0l-3.152 9.701
+       M308.8 135.0l-2.225 6.848 M444.0 169.8l-2.287 7.038 M87.8 171.1l-3.090 9.511 M90.1 179.7l-2.565 7.894
+       M393.2 204.3l-1.916 5.897 M415.3 206.3l-3.306 10.176 M222.1 238.1l-2.874 8.845"
+          fill="none" stroke="#e7edf4" stroke-linecap="round" stroke-width=".76" opacity=".57"/>
   </defs>
   <!-- Repeat the irregular pattern vertically so it can scroll without a seam. -->
   <use href="#drizzle" transform="translate(0 -288)"/>
