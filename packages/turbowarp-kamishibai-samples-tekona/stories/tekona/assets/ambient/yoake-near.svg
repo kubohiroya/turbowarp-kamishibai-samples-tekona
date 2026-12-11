@@ -1,1 +1,180 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><title>yoake-near</title><defs><linearGradient id="t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3d6e"/><stop offset="0.38" stop-color="#8c7aa6"/><stop offset="0.62" stop-color="#eeb09c"/><stop offset="0.78" stop-color="#fbe0b6"/><stop offset="1" stop-color="#f6e8cc"/></linearGradient><radialGradient id="t2" cx="392" cy="150" r="170" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff1c4" stop-opacity="0.75"/><stop offset="1" stop-color="#fff1c4" stop-opacity="0"/></radialGradient><linearGradient id="t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c4cc"/><stop offset="1" stop-color="#c4bccf"/></linearGradient><linearGradient id="t4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a6a8"/><stop offset="1" stop-color="#a89aa2"/></linearGradient><linearGradient id="t5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d0d0"/><stop offset="0.45" stop-color="#c6c4d6"/><stop offset="1" stop-color="#98aec6"/></linearGradient><linearGradient id="t6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8a08a"/><stop offset="1" stop-color="#8c8a78"/></linearGradient><linearGradient id="t7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c6650"/><stop offset="1" stop-color="#2c4034"/></linearGradient><linearGradient id="t8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#486250"/><stop offset="1" stop-color="#2c4034"/></linearGradient></defs><g transform="translate(60 0)"><path d="M-60 262 Q70 256 132 280 Q186 302 214 360 H-60 Z" fill="url(#t7)"/><circle cx="-66.0" cy="257.2" r="18.0" fill="#3e5a46"/><circle cx="-51.3" cy="259.9" r="13.5" fill="#3e5a46"/><circle cx="-35.9" cy="260.0" r="13.3" fill="#3e5a46"/><circle cx="-15.7" cy="260.8" r="12.1" fill="#466450"/><circle cx="7.7" cy="259.9" r="13.6" fill="#466450"/><circle cx="26.6" cy="260.5" r="12.5" fill="#466450"/><circle cx="47.9" cy="260.4" r="12.7" fill="#466450"/><circle cx="62.2" cy="257.3" r="17.9" fill="#466450"/><circle cx="84.5" cy="259.7" r="13.8" fill="#466450"/><circle cx="104.0" cy="260.1" r="13.2" fill="#3e5a46"/><circle cx="124.1" cy="261.5" r="10.8" fill="#466450"/><circle cx="142.1" cy="261.8" r="10.4" fill="#3e5a46"/><path d="M300 360 Q360 318 540 300 V360 Z" fill="url(#t8)"/><circle cx="372.0" cy="300.8" r="18.7" fill="#3a5442"/><circle cx="392.6" cy="301.5" r="17.4" fill="#3a5442"/><circle cx="409.3" cy="303.7" r="13.8" fill="#44604c"/><circle cx="425.6" cy="304.9" r="11.8" fill="#44604c"/><circle cx="449.2" cy="303.1" r="14.9" fill="#44604c"/><circle cx="472.2" cy="301.2" r="18.0" fill="#3a5442"/><circle cx="490.5" cy="302.5" r="15.8" fill="#44604c"/><circle cx="504.6" cy="304.7" r="12.2" fill="#44604c"/><circle cx="518.6" cy="305.6" r="10.7" fill="#3a5442"/><circle cx="541.3" cy="302.8" r="15.3" fill="#44604c"/><path d="M-60 10 Q-30 24 -4 30 Q40 40 70 70 Q86 86 104 92" stroke="#2c3a32" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 52 q10 -12 26 -10" stroke="#2c3a32" stroke-width="3" fill="none"/><circle cx="0" cy="20" r="26" fill="#30443a"/><circle cx="30" cy="30" r="20" fill="#30443a"/><circle cx="58" cy="54" r="16" fill="#30443a"/><circle cx="84" cy="78" r="14" fill="#3a5044"/><circle cx="104" cy="90" r="11" fill="#3a5044"/><circle cx="62" cy="40" r="12" fill="#3a5044"/><circle cx="16" cy="50" r="16" fill="#30443a"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="360" viewBox="0 0 600 360">
+  <title>真間の手児奈　朝靄の入江</title>
+  <defs>
+    <g id="tekona-board-dawn-near">
+      <defs>
+        <linearGradient id="tekona-board-dawn-near-t1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2f3d6e" />
+          <stop offset="0.38" stop-color="#8c7aa6" />
+          <stop offset="0.62" stop-color="#eeb09c" />
+          <stop offset="0.78" stop-color="#fbe0b6" />
+          <stop offset="1" stop-color="#f6e8cc" />
+        </linearGradient>
+        <radialGradient id="tekona-board-dawn-near-t2" cx="392" cy="150" r="170" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff1c4" stop-opacity="0.75" />
+          <stop offset="1" stop-color="#fff1c4" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="tekona-board-dawn-near-t3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d8c4cc" />
+          <stop offset="1" stop-color="#c4bccf" />
+        </linearGradient>
+        <linearGradient id="tekona-board-dawn-near-t4" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b8a6a8" />
+          <stop offset="1" stop-color="#a89aa2" />
+        </linearGradient>
+        <linearGradient id="tekona-board-dawn-near-t5" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e6d0d0" />
+          <stop offset="0.45" stop-color="#c6c4d6" />
+          <stop offset="1" stop-color="#98aec6" />
+        </linearGradient>
+        <linearGradient id="tekona-board-dawn-near-t6" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a8a08a" />
+          <stop offset="1" stop-color="#8c8a78" />
+        </linearGradient>
+        <linearGradient id="tekona-board-dawn-near-t7" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4c6650" />
+          <stop offset="1" stop-color="#2c4034" />
+        </linearGradient>
+        <linearGradient id="tekona-board-dawn-near-t8" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#486250" />
+          <stop offset="1" stop-color="#2c4034" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(60 0)">
+        <g id="tekona-arrival-bank-left">
+          <defs>
+            <g id="tekona-arrival-canopy-broadleaf">
+              <path d="M0 0 C3 -5 5 -9 12 -11 C17 -13 25 -11 31 -6 C25 -5 23 -1 18 1 C11 5 4 3 0 0Z" />
+              <path d="M2 0 Q14 -4.4 26 -6.2" fill="none" stroke="#afbaa0" stroke-width=".55" stroke-linecap="round" opacity=".3" />
+            </g>
+            <g id="tekona-arrival-canopy-roundleaf">
+              <path d="M0 0 C3 -8 7 -13 15 -15 C21 -17 27 -16 30 -15 C27 -11 25 -5 19 -1 C13 3 6 4 0 0Z" />
+              <path d="M2 -.1 Q13 -7 25 -13" fill="none" stroke="#9eae92" stroke-width=".6" stroke-linecap="round" opacity=".28" />
+            </g>
+          </defs>
+          <path d="M-66 277 C-59 259 -42 251 -34 245 Q-29 238 -19 240 Q-15 235 -6 235       Q5 230 17 238 Q29 233 37 244 C46 240 58 247 68 245 Q77 254 85 251       Q98 250 105 259 Q115 254 123 263 Q132 263 138 272 Q147 268 151 281       Q161 278 163 292 Q175 290 178 304 Q186 306 190 317 Q201 318 204 331       Q215 334 218 348 Q227 354 228 362 H-66Z" fill="url(#tekona-board-dawn-near-t7)" />
+          <path d="M-57 285 Q-47 267 -30 266 Q-33 255 -16 253 Q2 248 17 257 Q14 245 32 250       Q43 250 50 262 C62 249 72 262 80 265 Q92 258 103 271 Q117 265 120 278       Q139 276 143 295 Q129 294 115 289 Q105 297 91 287 Q79 289 62 282       Q50 295 38 284 Q24 298 8 285 Q-13 301 -57 304Z" fill="#3c5547" />
+          <path d="M-46 318 Q-30 300 -10 308 Q-1 294 18 302 Q32 293 45 307 Q63 299 75 310       Q97 307 104 325 Q116 314 137 322 Q150 313 162 326 Q178 322 186 340       Q204 338 215 359 L-51 362Z" fill="#32493e" />
+          <path d="M-20 358 C20 339 38 315 57 290 Q67 279 80 270 M22 330 Q8 315 -9 311       M38 314 Q51 304 78 303 M53 295 Q53 281 42 271 M70 352 Q88 334 120 320       Q135 313 151 307 M103 328 Q105 309 95 298 M133 316 Q145 320 162 321       M57 361 Q32 349 9 350" fill="none" stroke="#293d34" stroke-width="2.5" stroke-linecap="round" />
+          <g fill="#435d4d">
+            <use transform="translate(-27 258) rotate(212) scale(0.83 0.86)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(-15 251) rotate(305) scale(0.94 0.91)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(3 249) rotate(260) scale(0.99 0.94)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(15 251) rotate(299) scale(1.03 0.81)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(28 257) rotate(318) scale(0.88 0.78)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(38 258) rotate(8) scale(0.96 0.87)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(55 260) rotate(337) scale(1.08 0.91)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(71 270) rotate(302) scale(0.79 0.87)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(86 266) rotate(353) scale(0.86 0.78)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(102 278) rotate(332) scale(0.95 0.88)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(117 281) rotate(10) scale(0.95 0.86)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(131 297) rotate(332) scale(0.8 0.77)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(145 304) rotate(16) scale(0.96 0.96)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(160 319) rotate(338) scale(1.0 0.9)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(176 334) rotate(17) scale(0.84 0.78)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(191 346) rotate(333) scale(0.73 0.76)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+          </g>
+          <g fill="#52705a">
+            <use transform="translate(-18 253) rotate(282) scale(1.06 0.87)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(-10 264) rotate(210) scale(0.72 0.79)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(0 254) rotate(343) scale(0.91 0.91)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(12 267) rotate(221) scale(0.99 0.92)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(25 266) rotate(320) scale(0.94 1.02)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(43 267) rotate(13) scale(0.94 0.98)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(61 278) rotate(217) scale(1.07 0.98)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(68 286) rotate(281) scale(0.86 0.92)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(84 281) rotate(350) scale(0.94 0.84)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(101 288) rotate(327) scale(0.87 0.78)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(111 294) rotate(201) scale(1.01 0.91)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(127 300) rotate(340) scale(1.06 0.91)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(137 309) rotate(27) scale(0.94 0.91)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(153 319) rotate(211) scale(0.95 0.87)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(168 329) rotate(345) scale(0.86 0.93)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(189 354) rotate(282) scale(1.05 0.83)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+          </g>
+          <g fill="#496452">
+            <use transform="translate(-9 302) rotate(296) scale(1.2 0.98)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(6 295) rotate(191) scale(1.12 1.04)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(14 297) rotate(329) scale(1.15 0.96)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(28 294) rotate(6) scale(1.12 0.88)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(41 307) rotate(211) scale(1.16 0.94)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(51 312) rotate(314) scale(1.21 1.09)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(74 312) rotate(344) scale(1.1 0.98)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(89 313) rotate(228) scale(1.06 0.9)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(98 335) rotate(278) scale(1.16 0.98)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(111 336) rotate(355) scale(1.13 0.91)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(132 342) rotate(320) scale(1.23 0.93)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(147 343) rotate(214) scale(1.0 1.0)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(157 355) rotate(330) scale(1.2 0.98)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(175 357) rotate(232) scale(1.14 0.93)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+          </g>
+          <g fill="#5b7963">
+            <use transform="translate(-7 287) rotate(261) scale(1.16 1.04)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(11 283) rotate(2) scale(1.09 0.97)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(29 288) rotate(311) scale(1.18 1.03)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(44 298) rotate(226) scale(1.18 0.91)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(60 296) rotate(346) scale(0.88 1.02)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(82 304) rotate(333) scale(1.02 0.96)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(96 304) rotate(186) scale(1.0 0.95)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(107 308) rotate(8) scale(1.16 0.96)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(125 321) rotate(289) scale(1.04 0.91)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(143 332) rotate(10) scale(1.08 0.96)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(161 346) rotate(218) scale(1.1 0.91)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+          </g>
+          <g fill="#3b5547">
+            <use transform="translate(-3 346) rotate(217) scale(1.42 1.22)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(3 330) rotate(330) scale(1.39 1.13)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(24 339) rotate(304) scale(1.23 1.21)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(40 336) rotate(192) scale(1.39 1.08)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(46 353) rotate(332) scale(1.33 1.15)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(68 347) rotate(286) scale(1.27 1.04)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(77 352) rotate(3) scale(1.32 1.12)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+            <use transform="translate(117 357) rotate(325) scale(1.29 1.0)" xlink:href="#tekona-arrival-canopy-roundleaf" />
+            <use transform="translate(149 356) rotate(183) scale(1.22 0.96)" xlink:href="#tekona-arrival-canopy-broadleaf" />
+          </g>
+        </g>
+        <path d="M300 360 Q360 318 540 300 V360 Z" fill="url(#tekona-board-dawn-near-t8)" />
+        <g id="tekona-arrival-bank-right">
+          <path d="M347 343 Q353 332 364 328 L362 321 L370 319 Q367 313 376 312 L381 307 L389 308 L392 302 L398 304 Q402 302 407 305 L412 300 Q417 298 422 301 L432 297 L436 300 L444 295 L448 298 L457 295 L464 299 Q472 295 477 299 L484 297 Q493 298 497 303 L507 301 L512 305 Q521 301 529 305 L537 302 L550 310 V360 H414 Q388 353 347 343Z" fill="#385345" />
+          <path d="M359 333 Q371 320 378 322 L374 318 Q382 318 386 310 L395 310 Q398 306 409 309 L413 314 L419 315 Q405 320 397 315 Q394 321 380 323 L376 328 Q368 327 359 333Z M417 310 L425 304 L434 303 L441 300 L445 304 L453 301 Q458 300 464 306 L473 303 L481 306 L477 311 Q465 307 456 311 L448 307 Q432 313 417 310Z" fill="#4c6652" />
+          <path d="M381 340 Q380 327 388 317 M382 331 L369 328 M419 333 Q421 316 430 310 M420 323 L411 319 M473 329 Q474 318 469 312" fill="none" stroke="#304638" stroke-width="1.2" stroke-linecap="round" />
+        </g>
+        <g id="tekona-arrival-overhanging-tree">
+          <defs>
+            <path id="tekona-arrival-leaf" d="M-4.6 0 C-5.2 -4.4 -.7 -7.6 5.1 -7.3 C5 -3.8 1.4 1 -4.6 0Z" />
+          </defs>
+          <path d="M-63 5 C-39 10 -19 21 4 28 C24 34 47 48 61 57 Q79 72 105 88 L103 91 C81 81 68 69 57 63 Q29 45 1 38 C-22 32 -42 21 -64 16Z" fill="#2b3932" />
+          <path d="M4 32 Q9 18 21 13 Q26 8 32 4 M22 42 Q36 38 47 24 M40 47 Q50 47 62 41 L74 32 M56 57 Q58 68 53 75 M64 62 Q79 61 88 57 M79 74 Q89 72 101 63 M86 80 Q95 78 109 79" fill="none" stroke="#2b3932" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M-31 20 Q-30 9 -20 5 L-23 -1 Q-13 1 -8 -6 L27 -9 Q24 -4 34 -3 L39 4 Q36 9 42 13 L37 16 Q45 20 38 26 L41 32 Q32 34 29 40 L20 40 Q17 47 11 43 L6 48 L-1 44 Q-7 48 -11 42 L-22 40 Q-19 34 -28 31L-24 27Z" fill="#30483c" />
+          <path d="M9 22 Q12 13 22 12 L22 7 Q30 12 36 9 L43 12 Q47 8 54 12 L56 17 Q64 18 64 24 L60 29 L64 34 Q59 37 53 36 L49 41 L44 39 Q39 43 33 41 L31 45 L23 42 Q15 43 12 38 L16 35 Q8 32 9 22Z M34 48 Q39 41 47 43 L49 38 Q54 41 60 38 L65 42 Q75 41 77 47 L73 52 Q79 56 73 60 L65 60 L63 66 L57 64 Q58 70 50 70 L45 66 L39 67 Q36 62 41 58 L34 56Z" fill="#3c5748" />
+          <path d="M63 59 Q68 53 74 57 L78 52 L83 55 Q89 51 95 55 L97 60 L103 60 L101 65 Q108 67 103 72 L96 73 L93 77 L86 74 Q82 80 77 77 L71 78 L70 74 Q62 73 65 68 L60 65Z M89 77 Q96 72 100 76 L104 73 L109 76 L116 74 L121 80 L118 84 Q123 84 123 89 L115 90 L112 94 L106 91 L101 94 L98 89 L92 90 L91 85 L86 84Z" fill="#405c4b" />
+          <g fill="#58715c" opacity=".83">
+            <use transform="translate(-9 13) rotate(-20) scale(1.7 1.15)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(6 10) rotate(16) scale(1.45 1.2)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(16 16) rotate(-5) scale(1.55 1.24)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(-5 27) rotate(74) scale(1.45 1.15)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(2 36) rotate(37) scale(1.15 .98)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(31 22) rotate(-10) scale(1.4 .95)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(43 20) rotate(23) scale(1.08 .92)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(50 28) rotate(-19) scale(1.35 1)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(25 34) rotate(55) scale(1.07 .78)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(42 51) rotate(-14) scale(1.2 1.1)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(58 48) rotate(-35) scale(1.25 .95)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(53 63) rotate(57) scale(1.07 .8)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(69 53) rotate(23) scale(.91 .82)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(76 64) rotate(-5) scale(1.1 .9)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(91 63) rotate(28) scale(1.04 .86)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(89 73) rotate(58) scale(.86 .73)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(105 83) rotate(7) scale(.95 .82)" xlink:href="#tekona-arrival-leaf" />
+            <use transform="translate(114 85) rotate(37) scale(.78 .7)" xlink:href="#tekona-arrival-leaf" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </defs>
+  <g transform="translate(6 0)">
+    <g transform="matrix(1.136986 0 0 1.136986 -33.8766 .000044)">
+      <use transform="translate(-6 0)" xlink:href="#tekona-board-dawn-near" />
+    </g>
+  </g>
+</svg>

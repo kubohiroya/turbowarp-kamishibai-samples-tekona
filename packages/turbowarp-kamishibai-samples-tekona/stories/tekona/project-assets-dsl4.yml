@@ -1007,9 +1007,10 @@ assets:
   # 夜明けの入江：国府台の上から、朝もやの入江・砂州・里を見下ろす
   Yoake:
     kind: backdrop
-    file: assets/ambient/yoake-still.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-still.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   # 真間の井の寄り：井の字の木の枠と、空を映す清水、曲物のつるべ
   IdoMizu:
@@ -1477,23 +1478,26 @@ assets:
   yoake-far:
     kind: costume
     target: DawnFar
-    file: assets/ambient/yoake-far.svg
-    rotationCenterX: 300
-    rotationCenterY: 180
+    file: assets/ambient/yoake-far.png
+    bitmapResolution: 2
+    rotationCenterX: 600
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-middle:
     kind: costume
     target: DawnMiddle
-    file: assets/ambient/yoake-middle.svg
-    rotationCenterX: 300
-    rotationCenterY: 180
+    file: assets/ambient/yoake-middle.png
+    bitmapResolution: 2
+    rotationCenterX: 600
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-near:
     kind: costume
     target: DawnNear
-    file: assets/ambient/yoake-near.svg
-    rotationCenterX: 300
-    rotationCenterY: 180
+    file: assets/ambient/yoake-near.png
+    bitmapResolution: 2
+    rotationCenterX: 600
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   # Sound effects are shared with the Urashima sample (MPL-2.0).
   Goal Cheer:
@@ -2804,114 +2808,130 @@ assets:
   yoake-reeds-01:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-01.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-01.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-02:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-02.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-02.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-03:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-03.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-03.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-04:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-04.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-04.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-05:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-05.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-05.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-06:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-06.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-06.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-07:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-07.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-07.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-08:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-08.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-08.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-09:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-09.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-09.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-10:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-10.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-10.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-11:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-11.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-11.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-12:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-12.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-12.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-13:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-13.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-13.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-14:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-14.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-14.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-15:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-15.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-15.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yoake-reeds-16:
     kind: costume
     target: Reeds1
-    file: assets/ambient/yoake-reeds-16.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
+    file: assets/ambient/yoake-reeds-16.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   yugure-reeds-01:
     kind: costume
