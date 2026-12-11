@@ -375,10 +375,12 @@ assets:
   stork-crouch: costume:Stork
   stork-kick: costume:Stork
   stork-glide: costume:Stork
+  stork-glide-recover: costume:Stork
   stork-flap-reach: costume:Stork
   stork-flap-drive: costume:Stork
   stork-flap-low: costume:Stork
   stork-flap-return: costume:Stork
+  stork-bank-entry: costume:Stork
   stork-5: costume:Stork
   stork-6: costume:Stork
   stork-7: costume:Stork
@@ -684,10 +686,12 @@ scenes:
     - wait: 0.14
     - Stork.setSkin: stork-glide
     - Stork.animate: {to: {x: 61.6}, seconds: 1.76, easing: linear, background: true}
-    - Stork.animate: {to: {y: -67}, seconds: 0.28, easing: easeIn}
-    - Stork.animate: {to: {y: -81}, seconds: 0.49, easing: easeInOut}
-    - Stork.animate: {to: {y: -79.6}, seconds: 0.28, easing: easeInOut}
-    - Stork.animate: {to: {y: -84.2}, seconds: 0.71, easing: easeInOut}
+    - Stork.animate: {to: {y: -67, direction: 88}, seconds: 0.28, easing: easeIn}
+    - Stork.animate: {to: {y: -81, direction: 86}, seconds: 0.49, easing: easeInOut}
+    - Stork.setSkin: stork-glide-recover
+    - Stork.animate: {to: {y: -79.6, direction: 92}, seconds: 0.28, easing: easeInOut}
+    - Stork.setSkin: stork-glide
+    - Stork.animate: {to: {y: -84.2, direction: 90}, seconds: 0.71, easing: easeInOut}
     # Two more four-pose strokes lift the body while it continues forward.
     - Stork.setSkin: stork-flap-reach
     - Stork.animate: {to: {x: 40.6, scale: 94}, seconds: 0.88, easing: linear, background: true}
@@ -711,13 +715,16 @@ scenes:
     - wait: 0.27
     - StorkSplash.hide: {}
     - StorkSplash.setSkin: stork-4-splash-clear
-    # Keep the final wingbeat pose and continue straight before banking.
+    # Extend both wings for the straight glide before lowering the inside wing.
+    - Stork.setSkin: stork-glide
     - Stork.animate: {to: {x: -11}, seconds: 0.5, easing: linear}
-    # Roll and shrink continuously as the bird follows the arc into the inlet.
-    - Stork.setSkin: stork-5
-    - Stork.animate: {to: {scale: 17}, seconds: 4.035, easing: easeOut, background: true}
+    - Stork.setSkin: stork-bank-entry
     - Stork.animate: {to: {direction: 107}, seconds: 1.995, easing: easeInOut, background: true}
-    - Stork.animate: {to: {x: -36, y: -69.3}, seconds: 0.665, easing: linear}
+    - Stork.animate: {to: {x: -18.5, y: -73.1}, seconds: 0.20, easing: linear}
+    # Start shrinking once the bank is visible and the bird begins to recede.
+    - Stork.setSkin: stork-5
+    - Stork.animate: {to: {scale: 17}, seconds: 3.835, easing: linear, background: true}
+    - Stork.animate: {to: {x: -36, y: -69.3}, seconds: 0.465, easing: linear}
     - Stork.animate: {to: {x: -54.3, y: -51}, seconds: 0.665, easing: linear}
     - AvantBackgroundRight.animate: {to: {x: 486}, seconds: 3, easing: easeInOut, background: true}
     - AvantBackground.animate: {to: {x: 486}, seconds: 3, easing: easeInOut, background: true}
