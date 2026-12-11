@@ -1,9 +1,9 @@
 {
   "formatVersion": 1,
   "capturedAt": "2026-12-11",
-  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.86-e8b53ee/stories/tekona/web-4.0/",
-  "captureProjectUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.86-e8b53ee/stories/tekona/tekona-4.0.sb3",
-  "sourceCommit": "e8b53eef2abbe07648ae3ab2ba088526c2ed1933",
+  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.86-5babf71/stories/tekona/web-4.0/",
+  "captureProjectUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.86-5babf71/stories/tekona/tekona-4.0.sb3",
+  "sourceCommit": "5babf7180369282db0ad2c3bddf2da513e6d7453",
   "method": "App 4.0.86の生成済みWeb版をChromiumで開き、記録した構図を使って4場面を撮影。",
   "frames": [
     {
@@ -408,9 +408,9 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/utabito-stand.svg": "b4b9a8967957667a8d0a8d658ca161500cd7958cc65c60d373edf8f2b4353c22",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "362d5eeddb194b328429dc268afa273821f329c17e8d03eb34af8aa1e4cdb7d3",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "c5ad7445249bd88f944061e5cbd2cc97ebc16edf16ed3a63baef92a771408e8d",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "1836048cf20ec7b34721bb42d4b36c906cb45d3422ff660b8ac7c2bf1620e7a6"
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "a32d9897e658a017a53854d3c2c05f1dbf5bb2c49644ccd5895e52ba391fbe59",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "5228d43534736881333a8ae0745b20dba67bfef311df27748a4aa05fd3741a9a",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "40a1e375e1070fbce149b1da8196571da07c8dc4bfb9260b4b6b06d022307e8e"
   },
   "files": {
     "card-scenes.gif": "6ce1c205ad0436d02e7bf512dae490433320e135766c5e0cb6183f96d65e01be",
@@ -422,13 +422,13 @@
   "captureArtifacts": {
     "playback": {
       "path": "tekona-4.0.sb3",
-      "size": 6588235,
-      "sha256": "6f0e0d560004b8d7a9ddc7b83bd618e1230186272605b2e3a5f93b8144211d17"
+      "size": 6594340,
+      "sha256": "935b5a6a068b1deebe98384132ca9ffa2060d52781bc0d49b8930692445677b3"
     },
     "web": {
       "path": "web-4.0/index.html",
-      "size": 14841480,
-      "sha256": "a3306ce58dfb4a6358da4bbb72d853561b0e4a6ab6318d31857a582bc817f39a"
+      "size": 14849125,
+      "sha256": "431f917cf189720016fd579af29766c339305bef3caaf9de7b6c9893f66f593a"
     }
   }
 }
