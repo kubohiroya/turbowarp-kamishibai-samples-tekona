@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="75" height="227" viewBox="0 0 75 227">
+  <g transform="translate(-400 -128)">
+    <g transform="matrix(1.2125 0 0 1.2125 -52.2125 -76.5)">
+      <g>
+        <g transform="translate(404 344) scale(-0.55 0.55) translate(-120 -334)">
+          <ellipse cx="120.3" cy="341.2" rx="49.7" ry="7" fill="#2e2620" opacity=".2" />
+          <path d="M129.1 86.8 L107.1 131.7 L117.8 137.1 L140.7 92.6 Z" fill="#c9bb97" />
+          <circle cx="134.9" cy="89.7" r="6.5" fill="#c9bb97" />
+          <circle cx="112.5" cy="134.4" r="6" fill="#c9bb97" />
+          <path d="M107.7 138.1 L136 173.1 L144 166.9 L117.2 130.7 Z" fill="#c9bb97" />
+          <circle cx="112.5" cy="134.4" r="6" fill="#c9bb97" />
+          <circle cx="140" cy="170" r="5" fill="#c9bb97" />
+          <g transform="translate(140 170) rotate(52.3) scale(0.85 -0.85)">
+            <path d="M-2 -6 Q9 -8 12 -3 Q13 5 6 7 L-2 6 Z" fill="#dfaf88" />
+            <path d="M4 -6 Q9 -10 12 -7" stroke="#dfaf88" stroke-width="4" stroke-linecap="round" fill="none" />
+          </g>
+          <g transform="translate(140 170) scale(0.9)">
+            <path d="M-3 -1 q4 -2 7 .4 q-.4 3 -5 2 Z" fill="#806344" opacity=".27" />
+            <circle cx="5" cy="1" r=".9" fill="#806344" opacity=".22" />
+          </g>
+          <path d="M135.5 330.2 Q149 331.2 156 337.2 Q160 341.2 158 342.2 L135.5 341.2 Q133.5 337.2 135.5 330.2 Z" fill="#dfaf88" />
+          <g transform="translate(145 337.2) scale(1.2)">
+            <path d="M-3 -1 q4 -2 7 .4 q-.4 3 -5 2 Z" fill="#806344" opacity=".27" />
+            <circle cx="5" cy="1" r=".9" fill="#806344" opacity=".22" />
+          </g>
+          <path d="M96.1 323.9 Q109.6 324.9 116.6 330.9 Q120.6 334.9 118.6 335.9 L96.1 334.9 Q94.1 330.9 96.1 323.9 Z" fill="#dfaf88" />
+          <g transform="translate(105.6 330.9) scale(1.2)">
+            <path d="M-3 -1 q4 -2 7 .4 q-.4 3 -5 2 Z" fill="#806344" opacity=".27" />
+            <circle cx="5" cy="1" r=".9" fill="#806344" opacity=".22" />
+          </g>
+          <path d="M84.6 321.9 L99.9 151.4 L139.9 151.4 L149 189 L157.9 260.5 L154 328.2 L124 328.2 Z" fill="#b9a27a" />
+          <path d="M109.1 163.4 L108.5 305.4" stroke="#9a845e" stroke-width="1.4" opacity=".7" />
+          <path d="M116.3 163.4 L116.3 306.5" stroke="#9a845e" stroke-width="1.4" opacity=".7" />
+          <path d="M123.5 163.4 L124.1 307.7" stroke="#9a845e" stroke-width="1.4" opacity=".7" />
+          <path d="M130.7 163.4 L131.9 308.8" stroke="#9a845e" stroke-width="1.4" opacity=".7" />
+          <path d="M84.1 89.3 L112 85 L139.9 84.7 L150 191 L150.6 202.6 L99.4 196.7 Z" fill="#e6dcc3" />
+          <path d="M120 96 L139.9 85.7 L150.6 202.6 L132.7 200.5 Z" fill="#c9bb97" opacity=".4" />
+          <path d="M106 91 L113 106" stroke="#55728f" stroke-width="5" stroke-linecap="round" />
+          <path d="M118 91 L109.5 170.7" stroke="#6f8fb0" stroke-width="6" stroke-linecap="round" />
+          <path d="M100.9 153.4 L138.9 153.4" stroke="#6e5638" stroke-width="5" stroke-linecap="round" />
+          <path d="M111.9 155.4 q-2 10 1 16" stroke="#6e5638" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="M107 95 L105 76 L115 76 L117 95 Z" fill="#dfaf88" />
+          <g transform="translate(108.8 53) rotate(-10) scale(1 1)">
+            <path d="M-20 -6 Q-22 11 -11 22 Q0 29 11 25 Q20 18 21 7 Q23 -4 20 -10 Q15 -25 0 -25 Q-20 -23 -20 -6 Z" fill="#dfaf88" />
+            <g transform="translate(-3 0) scale(1 1)">
+              <path d="M-5.4 0 Q0 -6 5.4 -1 Q0 4 -5.4 0 Z" fill="#fbf6ee" />
+              <ellipse cx="1" cy="-.5" rx="3.2" ry="3.8" fill="#2a1d2a" />
+              <circle cx="0" cy="-2" r="1.2" fill="#fff" />
+              <path d="M-6 .2 Q0 -6.2 5.8 -1.2" stroke="#2a1d2a" stroke-width="1.9" fill="none" stroke-linecap="round" />
+            </g>
+            <g transform="translate(12.5 0) scale(0.74 0.9)">
+              <path d="M-5.4 0 Q0 -6 5.4 -1 Q0 4 -5.4 0 Z" fill="#fbf6ee" />
+              <ellipse cx="1" cy="-.5" rx="3.2" ry="3.8" fill="#2a1d2a" />
+              <circle cx="0" cy="-2" r="1.2" fill="#fff" />
+              <path d="M-6 .2 Q0 -6.2 5.8 -1.2" stroke="#2a1d2a" stroke-width="2.6" fill="none" stroke-linecap="round" />
+            </g>
+            <path d="M-9 -11 Q-4 -13.5 1 -11" stroke="#231a14" stroke-width="1.8" fill="none" stroke-linecap="round" />
+            <path d="M8.5 -11 Q12 -12.5 15.5 -11" stroke="#231a14" stroke-width="1.8" fill="none" stroke-linecap="round" />
+            <g transform="translate(5 15) scale(1.45 1.05) translate(-5 -15)">
+              <ellipse cx="5" cy="15" rx="3" ry="2.2" fill="#8a3a32" />
+            </g>
+            <ellipse cx="-4" cy="9" rx="4.4" ry="2.5" fill="#e4957c" opacity=".3" />
+            <ellipse cx="14" cy="9" rx="3.2" ry="2.3" fill="#e4957c" opacity=".3" />
+            <path d="M-12.4 7.4 q4.6 -2 6.7 1.3 q-2.3 3.5 -6.4 1.5 Z" fill="#806344" opacity=".23" />
+            <ellipse cx="13.8" cy="11.3" rx="2.1" ry="1.2" fill="#806344" opacity=".2" />
+            <path d="M-19 4 Q-23 -26 0 -28 Q22 -28 21 -8 Q14 -18 6 -19 Q-2 -20 -10 -14 Q-15 -6 -15 8 Z" fill="#231a14" />
+            <path d="M-18 -4 Q-30 16 -26 44 L-20 44 Q-22 20 -12 0 Z" fill="#231a14" />
+            <rect x="-24" y="2" width="8" height="4" rx="2" fill="#d8c49a" transform="rotate(20 -20 4)" />
+          </g>
+          <g transform="translate(126 238) scale(1.55)">
+            <path d="M-10 -30 Q-26 -14 -12 0 Q0 6 12 0 Q26 -14 10 -30 Z" fill="#b5703c" />
+            <path d="M6 -27 Q20 -14 9 -2" stroke="#94552a" stroke-width="3" fill="none" />
+            <ellipse cx="0" cy="-30" rx="11" ry="3.4" fill="#7a4a24" />
+            <ellipse cx="0" cy="-30.4" rx="7.4" ry="2" fill="#4d6f8f" />
+          </g>
+          <path d="M83.4 97.3 L107.1 141.3 L117.7 135.8 L94.9 91.3 Z" fill="#e6dcc3" />
+          <circle cx="89.1" cy="94.3" r="6.5" fill="#e6dcc3" />
+          <circle cx="112.4" cy="138.6" r="6" fill="#e6dcc3" />
+          <path d="M106.6 140.2 L120.2 183.2 L129.8 180.4 L118.1 136.9 Z" fill="#e6dcc3" />
+          <circle cx="112.4" cy="138.6" r="6" fill="#e6dcc3" />
+          <circle cx="125" cy="181.8" r="5" fill="#e6dcc3" />
+          <g transform="translate(125 181.8) rotate(73.8) scale(0.85 0.85)">
+            <path d="M-2 -6 Q9 -8 12 -3 Q13 5 6 7 L-2 6 Z" fill="#dfaf88" />
+            <path d="M4 -6 Q9 -10 12 -7" stroke="#dfaf88" stroke-width="4" stroke-linecap="round" fill="none" />
+          </g>
+          <g transform="translate(125 181.8) scale(0.9)">
+            <path d="M-3 -1 q4 -2 7 .4 q-.4 3 -5 2 Z" fill="#806344" opacity=".27" />
+            <circle cx="5" cy="1" r=".9" fill="#806344" opacity=".22" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
