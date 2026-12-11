@@ -897,14 +897,14 @@ assets:
     target: Stork
     file: assets/stork-crouch.svg
     rotationCenterX: 145
-    rotationCenterY: 124
+    rotationCenterY: 140
     license: "MPL-2.0: LICENSES.md"
   stork-kick:
     kind: costume
     target: Stork
     file: assets/stork-kick.svg
     rotationCenterX: 145
-    rotationCenterY: 124
+    rotationCenterY: 140
     license: "MPL-2.0: LICENSES.md"
   stork-glide:
     kind: costume

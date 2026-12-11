@@ -5,7 +5,7 @@
        M147.0 8.2l0.000 2.309 M185.1 115.2l0.000 2.110 M217.2 104.6l0.000 2.209 M237.9 71.1l0.000 2.408
        M283.6 93.0l0.000 3.015 M306.1 7.6l0.000 1.304 M339.5 78.2l0.000 3.007 M376.2 54.2l0.000 2.508
        M419.1 14.7l0.000 2.907 M441.1 73.8l0.000 2.408 M481.4 76.4l0.000 1.803 M519.7 91.5l0.000 2.508"
-          fill="none" stroke="#e7edf4" stroke-linecap="round" stroke-width=".62" opacity=".28"/>
+          fill="none" stroke="#e7edf4" stroke-linecap="round" stroke-width=".62" opacity=".42"/>
   </defs>
   <!-- The tiles repeat along the direction of fall. -->
   <use href="#drizzle" transform="translate(-12 -144)"/>
