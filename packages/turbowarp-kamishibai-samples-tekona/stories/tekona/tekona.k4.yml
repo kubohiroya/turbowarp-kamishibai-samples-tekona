@@ -1479,7 +1479,7 @@ scenes:
     - WellTimber.hide: {}
 
   # 入江の漁師（考証メモ4.2）。手児奈が入江で玉藻を刈る歌（巻3・433）にもとづく、
-  # 求婚の場が真間の井でない唯一の場面。網漁は kurashi で見せているので間奏はいらない。
+  # 網漁は kurashi で見せているので間奏はいらない。
   ryoshi:
     recognitionModel: RyoshiPose
     actions:
@@ -2176,122 +2176,6 @@ scenes:
         waitFor: advance
     - Nio.hide: {}
 
-  # 郡司の息子（考証メモ4.4）。郡司に地元の有力者が任じられたこと、租・庸・調、葛飾早稲は〔確〕（2.4、1.5）。
-  # 身分の差があって断りにくい相手として、断る自由という主題を強める。
-  gunji:
-    recognitionModel: GunjiPose
-    actions:
-      - AmbientBirds.animate:
-          to:
-            x: 0
-            y: 0
-            direction: 90
-          seconds: 0
-      - AmbientBirds.hide: {}
-      - Reeds1.show:
-          skin: WindBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Reeds1.hide: {}
-      - Storm.show:
-          skin: StormBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Storm.hide: {}
-      - Farewell.show:
-          skin: FarewellBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Farewell.hide: {}
-      - stage: MamaWell
-      - Reeds1.show:
-          skin: mama-well-reeds-01
-          x: 0
-          y: 0
-          scale: 100
-          direction: 90
-      - Reeds1.setLayer: back
-      - Reeds1.loop:
-          steps:
-            - skin: mama-well-reeds-01
-              seconds: 0.2
-            - skin: mama-well-reeds-02
-              seconds: 0.2
-            - skin: mama-well-reeds-03
-              seconds: 0.2
-            - skin: mama-well-reeds-04
-              seconds: 0.2
-            - skin: mama-well-reeds-05
-              seconds: 0.2
-            - skin: mama-well-reeds-06
-              seconds: 0.2
-            - skin: mama-well-reeds-07
-              seconds: 0.2
-            - skin: mama-well-reeds-08
-              seconds: 0.2
-            - skin: mama-well-reeds-09
-              seconds: 0.2
-            - skin: mama-well-reeds-10
-              seconds: 0.2
-            - skin: mama-well-reeds-11
-              seconds: 0.2
-            - skin: mama-well-reeds-12
-              seconds: 0.2
-            - skin: mama-well-reeds-13
-              seconds: 0.2
-            - skin: mama-well-reeds-14
-              seconds: 0.2
-            - skin: mama-well-reeds-15
-              seconds: 0.2
-            - skin: mama-well-reeds-16
-              seconds: 0.2
-      - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-      - narration:
-          text: |-
-            秋。郡司の家が集めた稲と麻布が、
-            行列をつくって国府へ運ばれていきます。⁠▼
-          styles: [NarrationAtTop]
-          seconds: 3.5
-          waitFor: advance
-      - narration:
-          text: |-
-            その先頭で馬に乗っていた息子が、
-            井で水をくむ手児奈を見つけました。⁠▼
-          styles: [NarrationAtTop]
-          seconds: 3.5
-          waitFor: advance
-      - Gunji.show: {skin: gunji-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: "郡司の息子⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Gunji.think: {text: "両手を腰に当てて、胸を張って！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
-      - invalidate:
-          condition: {constant: useGunji}
-          then:
-            - Gunji.pose:
-                steps:
-                  - pose: kime
-                    skin: gunji-kime
-                    sound: Goal Cheer
-      - Gunji.setSkin: gunji-kime
-      - Gunji.say: {text: "わが家の田は、この葛飾でいちばん広いぞ。\nどうだ。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
-      - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "広い田のことは、よくわかりました。わたしは、あなたのことを知りません。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
-      - Tekona.setSkin: tekona-stand
-      - Gunji.think: {text: "むちを取り落として、腕を組む……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
-      - invalidate:
-          condition: {constant: useGunji}
-          then:
-            - Gunji.pose:
-                steps:
-                  - pose: rejected
-                    skin: gunji-rejected
-                    sound: Crowd Gasp
-      - Gunji.setSkin: gunji-rejected
-      - Gunji.say: {text: "……ぐっ。この、おれが。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
-      - Gunji.hide: {}
-
   # 国府の工事場：国府の役人の求婚の前に、手児奈のうわさが国府にも届いていたことを見せる
   kokuga:
     - Tekona.hide: {}
@@ -2635,6 +2519,122 @@ scenes:
     - Kari.hide: {}
     - AutumnDragonflyNear.hide: {}
     - AutumnDragonflyFar.hide: {}
+
+  # 郡司の息子（考証メモ4.4）。秋の田の風景に続き、実った稲を前に求婚する。
+  # 身分の差があって断りにくい相手として、断る自由という主題を強める。
+  gunji:
+    recognitionModel: GunjiPose
+    actions:
+      - AmbientBirds.animate:
+          to:
+            x: 0
+            y: 0
+            direction: 90
+          seconds: 0
+      - AmbientBirds.hide: {}
+      - Reeds1.show:
+          skin: WindBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Reeds1.hide: {}
+      - Storm.show:
+          skin: StormBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Storm.hide: {}
+      - Farewell.show:
+          skin: FarewellBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Farewell.hide: {}
+      - stage: Aki
+      - Reeds1.show:
+          skin: aki-reeds-01
+          x: 0
+          y: 0
+          scale: 100
+          direction: 90
+      - Reeds1.setLayer: back
+      - Reeds1.loop:
+          steps:
+            - skin: aki-reeds-01
+              seconds: 0.2
+            - skin: aki-reeds-02
+              seconds: 0.2
+            - skin: aki-reeds-03
+              seconds: 0.2
+            - skin: aki-reeds-04
+              seconds: 0.2
+            - skin: aki-reeds-05
+              seconds: 0.2
+            - skin: aki-reeds-06
+              seconds: 0.2
+            - skin: aki-reeds-07
+              seconds: 0.2
+            - skin: aki-reeds-08
+              seconds: 0.2
+            - skin: aki-reeds-09
+              seconds: 0.2
+            - skin: aki-reeds-10
+              seconds: 0.2
+            - skin: aki-reeds-11
+              seconds: 0.2
+            - skin: aki-reeds-12
+              seconds: 0.2
+            - skin: aki-reeds-13
+              seconds: 0.2
+            - skin: aki-reeds-14
+              seconds: 0.2
+            - skin: aki-reeds-15
+              seconds: 0.2
+            - skin: aki-reeds-16
+              seconds: 0.2
+      - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
+      - narration:
+          text: |-
+            このあたりの田を持つ郡司の家は、
+            収穫した稲と、織った麻布を国府へ納めていました。⁠▼
+          styles: [NarrationAtTop]
+          seconds: 3.5
+          waitFor: advance
+      - narration:
+          text: |-
+            田のそばを通りかかった手児奈を、
+            郡司の息子が呼び止めました。⁠▼
+          styles: [NarrationAtTop]
+          seconds: 3.5
+          waitFor: advance
+      - Gunji.show: {skin: gunji-stand, x: 140, y: -75, scale: 60}
+      - narration: {text: "郡司の息子⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Gunji.think: {text: "両手を腰に当てて、胸を張って！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
+      - invalidate:
+          condition: {constant: useGunji}
+          then:
+            - Gunji.pose:
+                steps:
+                  - pose: kime
+                    skin: gunji-kime
+                    sound: Goal Cheer
+      - Gunji.setSkin: gunji-kime
+      - Gunji.say: {text: "見ろ、今年もよく実ったぞ。\nこの葛飾でいちばん広い、わが家の田だ。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.setSkin: tekona-refuse
+      - Tekona.say: {text: "稲がよく実りましたね。\nでも、わたしは、あなたのことを知りません。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.setSkin: tekona-stand
+      - Gunji.think: {text: "むちを取り落として、腕を組む……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
+      - invalidate:
+          condition: {constant: useGunji}
+          then:
+            - Gunji.pose:
+                steps:
+                  - pose: rejected
+                    skin: gunji-rejected
+                    sound: Crowd Gasp
+      - Gunji.setSkin: gunji-rejected
+      - Gunji.say: {text: "……ぐっ。この、おれが。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Gunji.hide: {}
 
   # 都からの旅：都の貴族の求婚の前に、従者に馬を引かせて入江の板橋をわたり、真間へやって来るところを見せる
   # （継橋は物語の終わりに男たちがかけるので、ここでは「継橋」と呼ばない）

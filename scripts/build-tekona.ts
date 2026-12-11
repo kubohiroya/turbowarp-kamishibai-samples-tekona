@@ -63,7 +63,7 @@ export const tekonaBlocksOutput = 'tekona-blocks-4.0.sb3';
 export const tekonaBlockWorkshopOutput = 'tekona-workshop-blocks-4.0.sb3';
 const workshopConfigName = 'workshop.config.json';
 /** The prepared suitors in story order; participants precede the final defender. */
-export const preparedScenes = ['ryoshi', 'sato', 'utabito', 'hataori', 'gunji', 'kokufu', 'miyako', 'sakimori'];
+export const preparedScenes = ['ryoshi', 'sato', 'utabito', 'hataori', 'kokufu', 'gunji', 'miyako', 'sakimori'];
 
 interface WorkshopConfig {
   formatVersion: 1;
