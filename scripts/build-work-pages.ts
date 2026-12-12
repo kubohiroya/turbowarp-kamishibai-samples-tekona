@@ -71,6 +71,7 @@ await Promise.all([
   copyFile(path.join(projectRoot, 'LICENSE'), path.join(edition, 'LICENSE')),
   writeFile(path.join(pages, '.nojekyll'), ''),
   cp(path.join(site, 'suitors'), path.join(pages, 'suitors'), {recursive: true}),
+  cp(path.join(site, 'camera-notes'), path.join(pages, 'camera-notes'), {recursive: true}),
   writeFile(path.join(pages, 'index.html'), details),
 ]);
 

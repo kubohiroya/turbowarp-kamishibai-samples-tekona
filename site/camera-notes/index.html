@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真間の手児奈｜冒頭のカメラワーク演出メモ</title>
+<style>
+  :root {
+    color-scheme: light;
+    --background:#fbfcfd; --foreground:#152635; --muted:#edf1f3; --muted-foreground:#485a68;
+    --font-size-base:16px; --blue:#1f6593; --orange:#9b4d12; --green:#176f56;
+    --purple:#82539c; --red:#a25524; --rule:#d3dce3;
+    background:var(--background); color:var(--foreground);
+    font-family:"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+    line-height:1.6;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; }
+  main { width:min(960px, calc(100% - 36px)); margin:0 auto; padding:2.3rem 0 2.5rem; }
+  header, section, footer { margin-bottom:2rem; }
+  h1,h2,h3,p { margin:0; }
+  h1 { line-height:1.3; font-size:clamp(1.6rem,4.3vw,2.7rem); }
+  h2 { font-size:1.26rem; }
+  h3 { font-size:1.03rem; }
+  p + p { margin-top:.7rem; }
+  #page-header { border-bottom:1px solid var(--rule); padding-bottom:1.25rem; }
+  #page-header p { color:var(--muted-foreground); margin:0 0 .35rem; }
+  .text-small, footer { font-size:.86rem; }
+  .text-muted, footer { color:var(--muted-foreground); }
+  .cues { margin:.55rem 0 0; padding:0; list-style:none; }
+  .cues li { display:grid; grid-template-columns:minmax(9rem, 12rem) 1fr; gap:.8rem; padding:.84rem 0; border-bottom:1px solid var(--rule); }
+  .cues li:last-child { border-bottom:0; }
+  a { color:#185784; text-underline-offset:.17em; }
+  a:hover { text-decoration-thickness:2px; }
+  footer { border-top:1px solid var(--rule); padding-top:1rem; margin-bottom:0; }
+  footer ul { margin:.3rem 0 0; padding-left:1.3rem; }
+  @media (max-width:520px) {
+    main { padding-top:1.4rem; }
+    .cues li { grid-template-columns:1fr; gap:.27rem; }
+  }
+  @media print {
+    main { width:auto; padding:0; }
+    :root { --background:#fff; }
+    .kohnodai-map,.cues li { break-inside:avoid; }
+    h2 { break-after:avoid; }
+    a { color:inherit; }
+    * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header id="page-header">
+  <p><a href="../">真間の手児奈</a></p>
+  <h1>冒頭のカメラワーク演出メモ</h1>
+</header>
+<section id="tekona-kohnodai-plan" lang="ja" aria-labelledby="kohnodai-heading">
+  <h2 id="kohnodai-heading">国府台・真間の入江</h2>
+  <p class="text-small text-muted">北が上 · 現代の地形と地名を手がかりにした演出用の模式図</p>
+  <div class="map-keys" aria-label="凡例">
+    <span class="water-key"><i></i>想定する汽水域</span>
+    <span class="modern-key"><i></i>現在の川・鉄道・参道</span>
+    <span class="cam-key"><i></i>カメラの移動</span>
+    <span class="flight-key"><i></i>コウノトリの飛行</span>
+  </div>
+
+  <svg class="kohnodai-map" viewBox="0 0 1024 510" role="img" aria-labelledby="kohnodai-map-title kohnodai-map-desc">
+    <title id="kohnodai-map-title">江戸川と真間川が入江だったと想定した、国府台の撮影平面図</title>
+    <desc id="kohnodai-map-desc">真間山下から江戸川の向こう岸の月を見て、南西の合流部の浅瀬へパン。離陸と並走して国府台駅方面に進み、真間川北岸に沿って東の大門通りへ。手前のカメラの西、南、東に水辺があり、遠ざかる鳥の先に日の出の方位が見える。汽水域の輪郭は作品のための想定。</desc>
+    <defs>
+      <marker id="kd-camera-tip" viewBox="0 0 12 10" refX="10" refY="5" markerWidth="4.3" markerHeight="3.6" orient="auto"><path class="camera-fill" d="M0 0L12 5 0 10Z"/></marker>
+      <marker id="kd-bird-tip" viewBox="0 0 12 10" refX="10" refY="5" markerWidth="4.3" markerHeight="3.6" orient="auto"><path class="bird-fill" d="M0 0L12 5 0 10Z"/></marker>
+      <marker id="kd-moon-tip" viewBox="0 0 12 10" refX="10" refY="5" markerWidth="4.3" markerHeight="3.6" orient="auto"><path class="moon-fill" d="M0 0L12 5 0 10Z"/></marker>
+      <marker id="kd-sun-tip" viewBox="0 0 12 10" refX="10" refY="5" markerWidth="4.3" markerHeight="3.6" orient="auto"><path class="sun-fill" d="M0 0L12 5 0 10Z"/></marker>
+    </defs>
+
+    <!-- Schematic shore based on the present river corridors. The wider water is fictional. -->
+    <path class="water-region" d="M165 0H320C330 50 359 90 371 124C377 157 374 191 403 211C438 219 500 216 551 217C603 219 628 236 661 241C687 246 701 247 720 244C742 231 757 207 792 191C844 166 937 172 1024 187V510H109C148 452 201 419 225 366C246 317 229 281 236 245C247 197 222 156 212 110C204 68 187 31 165 0Z"/>
+    <path class="upland" d="M328 0H892C863 24 817 29 779 63C745 94 700 111 642 114C588 116 532 99 485 111C455 116 422 98 393 74C359 51 344 29 328 0Z"/>
+    <!-- Traced and simplified from GSI standard map tiles at zoom 16. -->
+    <path class="river-now" d="M219 0C241 60 257 121 252 180C251 230 261 273 249 327C236 387 197 450 148 510M299 0C316 63 339 135 347 193C359 246 332 312 315 368C297 421 275 479 255 510"/>
+    <path class="river-now mama-now" d="M344 227C378 224 385 229 410 229L557 230C589 230 601 251 622 262C642 271 675 280 697 280C728 285 774 296 818 302C890 315 928 369 1024 386"/>
+    <path class="rail-now" d="M0 222C118 263 239 288 355 316C455 340 536 359 592 383C636 405 685 466 723 510"/>
+    <path class="street-now" d="M729 0L718 80L708 161L702 221L698 279L684 358L665 445L653 510"/>
+    <circle class="landmark" cx="398" cy="326" r="7"/>
+    <circle class="landmark" cx="693" cy="198" r="6"/>
+    <circle class="landmark" cx="698" cy="280" r="6"/>
+
+    <path class="moon-ray" d="M417 139L34 191" marker-end="url(#kd-moon-tip)"/>
+    <path class="view-ray" d="M417 139L332 232"/>
+    <path class="view-ray" d="M408 203L537 261"/>
+    <path class="sun-ray" d="M691 232L997 197" marker-end="url(#kd-sun-tip)"/>
+    <path class="camera-track" d="M417 139Q397 161 408 203C463 202 516 204 555 209C606 212 650 229 682 232" marker-end="url(#kd-camera-tip)"/>
+    <path class="pan-turn" d="M367 146Q364 167 382 177" marker-end="url(#kd-camera-tip)"/>
+    <path class="bird-track" d="M332 232C372 257 431 264 495 263C558 261 612 254 685 247C794 232 899 216 992 202" marker-end="url(#kd-bird-tip)"/>
+    <circle class="bird-point" cx="332" cy="232" r="6"/>
+    <circle class="cam-point" cx="417" cy="139" r="7"/>
+    <circle class="cam-point" cx="408" cy="203" r="7"/>
+    <circle class="cam-point" cx="691" cy="232" r="7"/>
+
+    <path class="callout-line" d="M398 326L398 365M693 198L662 153M698 280L727 342M323 240L267 336"/>
+    <text class="region-name" x="500" y="47" text-anchor="middle">国府台の高台</text>
+    <text x="982" y="52" text-anchor="middle">北</text>
+    <path class="callout-line" d="M982 97V65M972 76L982 65L992 76"/>
+    <text x="27" y="88">満月の入り</text>
+    <text x="27" y="134" class="muted">262.3°</text>
+    <text x="419" y="103">⓪→① 真間山下</text>
+    <text x="657" y="152" text-anchor="end" class="minor-landmark">弘法寺</text>
+    <text x="424" y="186">②</text>
+    <text x="685" y="212" text-anchor="end">③</text>
+    <text x="1000" y="105" text-anchor="end">日の出の方向</text>
+    <text x="1000" y="152" text-anchor="end" class="muted">83.5°</text>
+    <text x="43" y="306">江戸川</text>
+    <text x="292" y="375" text-anchor="end">浅瀬・離陸</text>
+    <text x="532" y="314" text-anchor="middle">真間川</text>
+    <text x="398" y="406" text-anchor="middle">国府台駅</text>
+    <text x="738" y="379" text-anchor="middle">大門通り</text>
+    <text x="730" y="468" text-anchor="middle" class="region-name">真間の入江（想定）</text>
+  </svg>
+
+</section>
+<style>
+#tekona-kohnodai-plan {
+  --bay: var(--viz-series-1, var(--blue));
+  --camera: var(--viz-series-2, var(--orange));
+  --bird: var(--viz-series-3, var(--green));
+  --moon: var(--viz-series-4, var(--purple));
+  --day: var(--viz-series-5, var(--red));
+  display: grid;
+  gap: calc(var(--font-size-base) * .55);
+}
+#tekona-kohnodai-plan .map-keys { display: flex; flex-wrap: wrap; gap: .35em 1em; }
+#tekona-kohnodai-plan .map-keys span { display: inline-flex; gap: .4em; align-items: center; }
+#tekona-kohnodai-plan .map-keys i { width: 16px; height: 0; border-top: 2px solid; }
+#tekona-kohnodai-plan .water-key i { border-top: 8px solid color-mix(in srgb, var(--bay) 30%, transparent); }
+#tekona-kohnodai-plan .modern-key i { border-top: 2px dashed var(--muted-foreground); }
+#tekona-kohnodai-plan .cam-key i { color: var(--camera); }
+#tekona-kohnodai-plan .flight-key i { color: var(--bird); }
+#tekona-kohnodai-plan .kohnodai-map { display:block; width:100%; height:auto; }
+#tekona-kohnodai-plan .kohnodai-map text {
+  fill: var(--foreground);
+  font-size: var(--map-font, 21px);
+  paint-order: stroke fill;
+  stroke: var(--background);
+  stroke-width: .18em;
+  stroke-linejoin: round;
+}
+#tekona-kohnodai-plan .kohnodai-map .muted, #tekona-kohnodai-plan .kohnodai-map .region-name { fill: var(--muted-foreground); }
+#tekona-kohnodai-plan .kohnodai-map path { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#tekona-kohnodai-plan .water-region { fill: color-mix(in srgb, var(--bay) 17%, var(--background)); stroke: color-mix(in srgb, var(--bay) 42%, var(--background)); }
+#tekona-kohnodai-plan .upland { fill: var(--muted); }
+#tekona-kohnodai-plan .river-now, #tekona-kohnodai-plan .rail-now, #tekona-kohnodai-plan .street-now, #tekona-kohnodai-plan .callout-line { fill: none; stroke: var(--muted-foreground); stroke-width: 1; }
+#tekona-kohnodai-plan .river-now { stroke: var(--bay); opacity:.75; }
+#tekona-kohnodai-plan .mama-now { stroke-width: 1.45; }
+#tekona-kohnodai-plan .rail-now { stroke-dasharray: 5 4; }
+#tekona-kohnodai-plan .street-now { stroke-dasharray: 1 4; }
+#tekona-kohnodai-plan .landmark { fill: var(--muted-foreground); }
+#tekona-kohnodai-plan .camera-track, #tekona-kohnodai-plan .view-ray, #tekona-kohnodai-plan .pan-turn { fill:none; stroke:var(--camera); }
+#tekona-kohnodai-plan .camera-track, #tekona-kohnodai-plan .bird-track { stroke-width: 2.6; }
+#tekona-kohnodai-plan .view-ray { stroke-dasharray: 3 4; stroke-width:1; }
+#tekona-kohnodai-plan .pan-turn { stroke-width: 1.65; }
+#tekona-kohnodai-plan .bird-track { fill:none; stroke:var(--bird); }
+#tekona-kohnodai-plan .moon-ray, #tekona-kohnodai-plan .sun-ray { fill:none; stroke-dasharray: 5 4; stroke-width:1.45; }
+#tekona-kohnodai-plan .moon-ray { stroke:var(--moon); }
+#tekona-kohnodai-plan .sun-ray { stroke:var(--day); }
+#tekona-kohnodai-plan .camera-fill, #tekona-kohnodai-plan .cam-point { fill:var(--camera); }
+#tekona-kohnodai-plan .bird-fill, #tekona-kohnodai-plan .bird-point { fill:var(--bird); }
+#tekona-kohnodai-plan .moon-fill { fill:var(--moon); }
+#tekona-kohnodai-plan .sun-fill { fill:var(--day); }
+@media (max-width:520px) { #tekona-kohnodai-plan .minor-landmark {display:none;} }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('tekona-kohnodai-plan');
+  const map = root.querySelector('.kohnodai-map');
+  function resizeMap() {
+    const width = map.getBoundingClientRect().width;
+    if (width) map.style.setProperty('--map-font', (width < 470 ? 12 : 14) * 1024 / width + 'px');
+  }
+  new ResizeObserver(resizeMap).observe(map);
+  resizeMap();
+})();
+</script>
+
+<section aria-labelledby="shot-heading">
+  <h2 id="shot-heading">カットの流れ</h2>
+  <ol class="cues">
+    <li><h3>⓪ 西の満月</h3><p>真間山下付近に構え、江戸川の向こう岸に沈む満月を望遠で捉える。その場から浅瀬へパンし、月が画面右へ抜けてからコウノトリを画面に入れる。月から鳥へ視線が移ったと分かる間を取る。</p></li>
+    <li><h3>① 浅瀬から離陸</h3><p>真間川と江戸川が出会うあたりの浅瀬に立つ鳥を、画面中央に捉える。離陸に合わせてカメラも動き、しばらく並走する。手前の葦や水面の動きで移動を感じさせる。</p></li>
+    <li><h3>② 並走から見送りへ</h3><p>国府台駅方面から真間川の北岸に沿ってゆるく東へ折れる。カメラの移動を落としながらパンを続け、葦と遠岸の流れる速さの差を弱める。鳥の横姿が背中に変わり、追いつけずに遠ざかる印象をつくる。</p></li>
+    <li><h3>③ 東の入江に落ち着く</h3><p>弘法寺へ続く大門通りのあたりでカメラが止まり、東の入江を見渡す。鳥は最後にふわっと高度を上げ、小さくなって消える。画角を保ち、日の出前の明るみの上に冒頭のナレーションを重ねる。ナレーションが消えてからタイトルを出す。</p></li>
+  </ol>
+</section>
+<section aria-labelledby="premise-heading">
+  <h2 id="premise-heading">地形と方位の前提</h2>
+  <p>川筋・駅・参道は現在の位置を目印にした。作品では海面が今より高く、真間川と江戸川の一帯がつながった汽水の入江で、水辺がカメラの西・南・東を回り込むと想定する。</p>
+  <p>天体の方位は、春分後の参考例として2026年4月2日の千葉を採用した。月の入りは5:09、方位262.3°。日の出は5:25、方位83.5°。西の月から日の出前の東へつなぐための方位の目安とする。</p>
+</section>
+<footer>
+  <h2>参照資料</h2>
+  <ul>
+    <li><a href="https://maps.gsi.go.jp/#16/35.7383/139.9040/">国土地理院「地理院地図」</a> · <a href="https://www.city.ichikawa.lg.jp/uploaded/attachment/11229.pdf">市川市「文化の街かど・回遊マップ」</a></li>
+    <li><a href="https://transfer-cloud.navitime.biz/keiseibus-group/courses?busstop=00021096">京成バスナビ「真間山下」</a></li>
+    <li>国立天文台 暦計算室 <a href="https://eco.mtk.nao.ac.jp/koyomi/dni/2026/m1204.html">千葉の月の出入り</a> · <a href="https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s1204.html">千葉の日の出入り</a></li>
+  </ul>
+</footer>
+</main>
+</body>
+</html>
