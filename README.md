@@ -18,6 +18,8 @@ TURBOWARP_KAMISHIBAI_APP_ROOT=/path/to/verified-app pnpm build
 
 `dist/pages/` が公開成果物です。公開中の版付きパスは `site/publication.json` にあります。
 
+作品一覧などから参照する固定 URL は `/latest/`（作品紹介）、`/latest/web/`（再生）、`/latest/downloads/blocks.sb3`（ブロック台本）です。同じ Pages ビルドでこれらの導線と `/latest/metadata.json`、`/latest/gallery/` の紹介画像を公開します。メタデータの `publicUrl` から対応する版固有ページを確認できます。
+
 各公開版の案内ページとメタデータは `/<版ID>/` と `/<版ID>/metadata.json` に残します。退役した版は `legacy/pages-*` ブランチの検証済みスナップショットから ZIP を作り、GitHub Release の資産として公開して `site/previous-pages.json` に名前・サイズ・SHA-256・URL を記録します。ZIP には、その版が配信していたギャラリー画像も含まれます。
 
 ```sh
