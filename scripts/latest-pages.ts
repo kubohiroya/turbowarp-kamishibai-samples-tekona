@@ -21,21 +21,18 @@ export async function publishLatestPages(
   publication: {edition: string; story: string},
   galleryPath: string,
 ): Promise<void> {
-  const player = path.posix.join(publication.edition, 'stories', publication.story, 'web-4.0');
-  const story = path.dirname(path.join(pages, player));
+  const story = path.join(pages, publication.edition, 'stories', publication.story);
   const latest = path.join(pages, 'latest');
   const editionId = path.posix.basename(publication.edition);
 
-  for (const file of ['index.html', path.posix.join(player, 'index.html')]) {
-    assert((await stat(path.join(pages, file))).isFile(), `Missing public file ${file}`);
-  }
+  assert((await stat(path.join(pages, 'index.html'))).isFile(), 'Missing work detail page.');
   await Promise.all([
     mkdir(path.join(latest, 'web'), {recursive: true}),
     mkdir(path.join(latest, 'downloads'), {recursive: true}),
   ]);
   await Promise.all([
     writeFile(path.join(latest, 'index.html'), redirect('../', '真間の手児奈の作品ページを開く')),
-    writeFile(path.join(latest, 'web/index.html'), redirect(`../../${player}/`, '真間の手児奈を再生する')),
+    copyFile(path.join(story, 'web-4.0/index.html'), path.join(latest, 'web/index.html')),
     copyFile(path.join(story, 'tekona-blocks-4.0.sb3'), path.join(latest, 'downloads/blocks.sb3')),
     ...['LICENSES.md', 'tekona.k4.yml', 'tekona-4.0.sb3'].map(file =>
       copyFile(path.join(story, file), path.join(latest, file))),

@@ -101,7 +101,7 @@ test('moves the Tekona latest routes together when the published edition changes
       await publishLatestPages(pages, publication, galleryPath);
 
       assert((await read('latest/index.html')).includes('url=../'));
-      assert((await read('latest/web/index.html')).includes('url=../../' + story + 'web-4.0/'));
+      assert.equal(await read('latest/web/index.html'), versionId);
       assert.equal(await read('latest/metadata.json'), metadata);
       for (const filename of ['downloads/blocks.sb3', 'tekona-4.0.sb3', 'tekona.k4.yml', 'LICENSES.md',
         'gallery/card-scenes.gif', 'gallery/manifest.json']) {
