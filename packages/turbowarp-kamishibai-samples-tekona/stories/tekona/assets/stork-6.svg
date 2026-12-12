@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="352" height="264" viewBox="-112 -64 352 264">
   <title>Stork banking, pose 6</title>
   <g transform="translate(-14 8) scale(1.62) translate(14 -8)">
-    <g id="far-wing" transform="translate(-13 7) rotate(-40) scale(0.44 0.23)">
+    <g id="far-wing" transform="translate(-13 9) rotate(-17) scale(0.44 0.23)">
       <g transform="translate(44 0) rotate(10)">
         <g class="flight-primaries">
           <path d="M35.00 -8.50 C41.00 -9.00 57.39 2.64 66.67 31.74 Q67.68 35.17 66.96 34.40 L63.20 23.12 L67.50 39.30 Q68.64 44.85 67.79 41.96 Q68.80 45.39 67.55 43.68 L63.29 31.54 L67.10 46.86 Q67.70 51.47 66.85 48.58 Q67.86 52.01 66.19 49.15 L61.56 35.94 L64.98 50.20 Q65.17 53.66 64.32 50.77 Q65.33 54.20 63.13 50.40 L57.99 36.33 L60.92 49.72 Q60.58 52.24 59.73 49.35 Q60.74 52.78 58.28 48.98 L52.90 34.91 L55.59 48.30 Q54.99 50.82 54.14 47.93 C51.08 46.32 37.30 35.06 27 17 Q29 6 35 -8.5 Z" fill="#414852" />
@@ -30,21 +30,25 @@
         <path d="M-5 1 Q1 -4 11 -6 M0 5 Q8 0 16 -2" fill="none" stroke="#b1bac0" stroke-width=".94" stroke-linecap="round" opacity=".72" />
       </g>
     </g>
-    <path d="M-9.4 12.5 L-4.1 20.5" stroke="#b86261" stroke-width="1.5" stroke-linecap="round" />
-    <path d="M-4.1 20.5 L-2.1 21.9 M-4.1 20.5 L-3.5 22.4" stroke="#b86261" stroke-width="0.8" stroke-linecap="round" />
-    <path d="M-12 14 L-6.7 22" stroke="#b86261" stroke-width="1.5" stroke-linecap="round" />
-    <path d="M-6.7 22 L-4.7 23.3 M-6.7 22 L-6.1 23.9" stroke="#b86261" stroke-width="0.8" stroke-linecap="round" />
+    <g class="stork-flight-legs" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-9.4 12.5 L-7.8 16.9 L-4.1 20.5" stroke="#b86261" stroke-width="1.5" fill="none" />
+      <path d="M-4.2 20.4 Q-2.8 21.7 -2.2 20.6 Q-1.8 20.2 -2.0 19.7" stroke="#b86261" stroke-width="0.75" fill="none" />
+      <path d="M-12 14 L-10.2 18.6 L-6.7 22" stroke="#b86261" stroke-width="1.5" fill="none" />
+      <path d="M-6.8 21.9 Q-5.2 23.2 -4.5 22.3 Q-4.1 21.9 -4.5 21.3" stroke="#b86261" stroke-width="0.75" fill="none" />
+    </g>
     <path d="M-7.9 10 L-8.2 16.7 L-14.8 13.9 Z" fill="#cbd0d1" />
     <path d="M-7.9 13.6 L-8.1 16.9 L-11.4 15.5 Z" fill="#414852" opacity="0.8" />
     <path d="M-7.8 12 L-8.1 16.9 L-9 13.7 Z" fill="#414852" opacity="0.5" />
     <path d="M-13 14.9 L-8.1 16.9 L-10.8 14.7 Z" fill="#414852" opacity="0.45" />
     <path d="M-19.8 5.9 L-19.3 3.7 L-18.9 2.5 L-18 1.7 L-16.7 1.3 L-15.1 1.6 L-13 2.1 L-11.5 3.6 L-9.6 5.6 L-8.4 8.3 L-8 10.4 L-8.4 12.7 L-8.8 13.8 L-9.8 14.7 L-11 15.1 L-12.6 14.7 L-14.7 14.2 L-16.2 12.7 L-18.4 10.4 L-19.4 8 Z" fill="#cbd0d1" />
-    <path class="stork-flight-neck" d="M-18.8 5.0 C-16.6 5.2 -15.2 7.6 -13.1 8.2 Q-11.2 8.7 -9.5 7.7 L-8.8 10.0 Q-11.4 11.5 -14.1 10.6 C-16.2 9.7 -17.6 8.1 -19.0 7.5 Z" fill="#cbd0d1" />
-    <path d="M-19.2 7 L-18.7 5.4 L-17.3 4.1 L-15.6 3.7 L-14 4 L-12.8 5.2 L-12.5 6.8 L-13 8.5 L-14.4 9.7 L-16.1 10.2 L-17.8 9.8 L-18.9 8.6 Z" fill="#cbd0d1" />
-    <path d="M-15.9 5.3 L-18.7 3.3 L-16.6 7.4 Z" fill="#48505a" />
-    <ellipse cx="-18.2" cy="6.5" rx="1.3" ry="1.1" fill="#b86261" />
-    <circle cx="-18.2" cy="6.5" r="0.5" fill="#3e464c" />
-    <g id="near-wing" transform="translate(-15 10) rotate(158) scale(0.41 -0.23)">
+    <path class="stork-flight-neck" d="M-18.815 0.2 C-16.9 1.3 -17.1 3.1 -16.0 4.1 Q-15.1 4.9 -13.3 4.9 L-12.5 8.0 Q-15.9 8.6 -17.8 6.8 C-19.5 5.2 -19.0 2.9 -20.285 1.6 Z" fill="#cbd0d1" />
+    <g class="stork-flight-head" transform="translate(-19.55 0.9) scale(0.7) translate(19.55 -0.9)">
+      <path d="M-20.2 -1.6 L-21.0 -7.3 L-17.8 -2.8 Z" fill="#48505a" />
+      <path d="M-20.0 2.7 C-21.5 2.2 -22.0 0.8 -21.7 -0.7 C-21.4 -2.4 -20.3 -3.4 -18.9 -3.2 C-17.0 -3.0 -16.2 -0.7 -16.6 1.0 C-17.0 2.5 -18.4 3.2 -20.0 2.7 Z" fill="#d0d5d4" />
+      <ellipse cx="-20.5" cy="-1.4" rx="0.86" ry="0.76" fill="#b86261" />
+      <circle cx="-20.6" cy="-1.6" r="0.37" fill="#3e464c" />
+    </g>
+    <g id="near-wing" transform="translate(-15 6) rotate(-168) scale(0.41 -0.23)">
       <g transform="translate(44 0) rotate(-8)">
         <g class="flight-primaries">
           <path d="M35.00 -8.50 C41.00 -9.00 49.99 0.21 41.37 24.08 Q40.02 26.86 40.37 26.38 L44.85 17.42 L38.52 30.62 Q36.39 35.25 37.53 32.92 Q36.18 35.69 36.64 34.46 L41.21 24.79 L34.99 37.30 Q32.97 41.17 34.10 38.83 Q32.75 41.61 33.77 39.50 L38.86 29.02 L33.15 40.72 Q31.68 43.71 32.81 41.38 Q31.46 44.15 32.59 41.28 L37.78 30.10 L32.17 41.10 Q30.81 43.33 31.95 41.00 Q30.60 43.77 31.46 40.90 L36.41 29.73 L30.56 40.72 Q28.94 42.96 30.08 40.63 C29.50 39.71 25.89 31.58 27 17 Q29 6 35 -8.5 Z" fill="#414852" />

@@ -26,7 +26,7 @@ function scene(frame = 0) {
   for(const [x0,x1,base,seed,h] of [[0,65,284,31,12],[346,480,276,47,15]]) s += `<g transform="translate(0 ${base}) skewX(${(12+5*Math.sin(phase+seed)).toFixed(2)}) translate(0 ${-base})">${grass(x0,x1,base,'#6c765a',seed,h)}</g>`;
   s += `<ellipse cx="242" cy="338" rx="139" ry="11" fill="#ac9a78" opacity=".45"/>`;
 
-  const father = skeleton(MALE,{pelvis:[114,182],chest:[104,120],ankleL:[96,334],ankleR:[136,334],kneeL:-1,kneeR:-1,wristL:[76,247],wristR:[90,244],elbowL:1,elbowR:-1,headDx:-12,headTilt:-28,downcast:true});
+  const father = skeleton(MALE,{pelvis:[114,182],chest:[104,120],ankleL:[96,334],ankleR:[136,334],kneeL:1,kneeR:1,wristL:[76,247],wristR:[90,244],elbowL:1,elbowR:-1,headDx:-12,headTilt:-28,downcast:true});
   const grief=placeHead(father.head,-1,father.headTilt,`<path d="M-13 -10 Q-7 -10 -1 -15 M8 -15 Q13 -10 18 -9" stroke="#797974" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M2 -15 q2 -4 4 -1 M-6 4 Q-8 10 -6 18" stroke="#bcd2d9" stroke-width="1.4" fill="none" stroke-linecap="round"/>`);
   s += place(satoFigure(father,'pained',grief,{faceType:'kokufu',hairStyle:'lowBun',stubble:false,mustache:true,beard:true,skin:'#cfa17d',skinDark:'#a77a59',hair:'#b6b2a8',cloth:'#c0b19a',clothDark:'#a6967c',hakama:'#8d806a',hakamaDark:'#736854',cord:'#635640'}),124,336,.61,-1);
 

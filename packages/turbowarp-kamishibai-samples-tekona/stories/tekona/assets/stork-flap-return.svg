@@ -1,24 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="256" viewBox="-80 -56 320 256">
   <title>Stork in flight, flap-return</title>
-  <path d="M78.4 87.3 L106 92 L132 100" stroke="#b83a32" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M132 100 L140.9 98.1 Q138.2 101.3 142.6 102.2 Q138.2 101.3 138.8 104.9 Z" fill="#d9837a" />
-  <path d="M132 100 L144.7 97.3" stroke="#b83a32" stroke-width="1.5" stroke-linecap="round" />
-  <path d="M132 100 L146.7 103.1" stroke="#b83a32" stroke-width="1.5" stroke-linecap="round" />
-  <path d="M132 100 L141.7 107.1" stroke="#b83a32" stroke-width="1.5" stroke-linecap="round" />
-  <path d="M132 100 L127 100.7" stroke="#b83a32" stroke-width="1.5" stroke-linecap="round" />
-  <circle cx="144.7" cy="97.3" r=".9" fill="#3a2a28" />
-  <circle cx="146.7" cy="103.1" r=".9" fill="#3a2a28" />
-  <circle cx="141.7" cy="107.1" r=".9" fill="#3a2a28" />
-  <ellipse cx="80.7" cy="87.7" rx="9.4" ry="5.5" transform="rotate(9.7 80.7 87.7)" fill="#dcd6c6" />
-  <path d="M74.9 91.7 L104 100 L130 108" stroke="#d8473c" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M130 108 L138.9 106.1 Q136.2 109.3 140.6 110.2 Q136.2 109.3 136.8 112.9 Z" fill="#f4ada4" />
-  <path d="M130 108 L142.7 105.3" stroke="#d8473c" stroke-width="1.5" stroke-linecap="round" />
-  <path d="M130 108 L144.7 111.1" stroke="#d8473c" stroke-width="1.5" stroke-linecap="round" />
-  <path d="M130 108 L139.7 115.1" stroke="#d8473c" stroke-width="1.5" stroke-linecap="round" />
-  <path d="M130 108 L125 108.7" stroke="#d8473c" stroke-width="1.5" stroke-linecap="round" />
-  <circle cx="142.7" cy="105.3" r=".9" fill="#3a2a28" />
-  <circle cx="144.7" cy="111.1" r=".9" fill="#3a2a28" />
-  <circle cx="139.7" cy="115.1" r=".9" fill="#3a2a28" />
+  <g class="stork-flight-legs" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78.4 87.3 L105.8 95.3 Q107.6 96.0 109.7 96.0 L131.4 100.0" stroke="#b83a32" stroke-width="3.1" fill="none" />
+    <path d="M131.0 100 Q136.4 102.4 139.2 100.0 Q140.6 98.8 139.4 97.3 M134.0 100.8 Q139.2 102.9 141.7 99.9 Q142.5 99.0 141.8 97.7" stroke="#b83a32" stroke-width="1.35" fill="none" />
+    <ellipse cx="80.7" cy="87.7" rx="9.4" ry="5.5" transform="rotate(9.7 80.7 87.7)" fill="#dcd6c6" />
+    <path d="M74.9 91.7 L102.0 103.4 Q104.0 104.2 106.1 104.4 L129.4 108.0" stroke="#d8473c" stroke-width="3.25" fill="none" />
+    <path d="M129 108 Q134.5 110.7 137.7 108.0 Q138.7 107.0 137.6 105.2 M131.7 108.9 Q137.9 111.4 140.6 108.2 Q141.5 106.8 140.3 105.5 M135.8 109.6 Q140.5 110.0 142.2 107.6" stroke="#d8473c" stroke-width="1.45" fill="none" />
+    <path d="M140.6 106.5 Q140.6 106.0 140.3 105.5 M142.0 108.0 L142.2 107.6" stroke="#82413a" stroke-width="0.72" fill="none" />
+  </g>
   <g id="far-wing" transform="translate(57 72) rotate(-21) scale(.84 .89)">
     <g class="flight-primaries">
       <path d="M5 -25 C14 -30 22 -30 31 -24 C39 -20 46 -12 47 -7 Q47 -4 44 -4 Q41 -4 38 -6 L34 -10 L40 -3 Q40 -1 37 -1 Q34 -1 30 -5 L27 -9 L34 -1 Q33 1 30 0 Q26 -1 23 -5 L20 -9 L25 -2 Q24 0 21 -1 Q16 -3 12 -9 L8 -16 Q4 -22 5 -25 Z" fill="#393d46" />

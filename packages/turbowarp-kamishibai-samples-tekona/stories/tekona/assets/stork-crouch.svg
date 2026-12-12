@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="256" viewBox="-80 -56 320 256">
   <title>Stork crouching with raised wings before takeoff</title>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M80.7 87.7 L105 108 L110.5 125.3 L121.8 125.8" stroke="#b83a32" stroke-width="3.3" />
+    <path d="M80.7 92.7 L105 110 L110.5 125.3 L121.8 125.8" stroke="#b83a32" stroke-width="3.3" />
     <path d="M113 125.4 L126.5 123.7 M114.3 125.6 L126.7 126.6 M112.6 125.5 L124.5 129.1" stroke="#b83a32" stroke-width="1.5" />
-    <path d="M77.4 92.4 L98.6 111.9 L103.1 128.5 L115.4 129.5" stroke="#d8473c" stroke-width="3.3" />
+    <path d="M77.4 97.4 L98.6 113.9 L103.1 128.5 L115.4 129.5" stroke="#d8473c" stroke-width="3.3" />
     <path d="M107.1 128.9 L120.5 127.4 M108.5 129 L120.1 130.5 M106.7 129 L117.3 132.1" stroke="#d8473c" stroke-width="1.5" />
   </g>
-  <g id="far-wing" transform="translate(53 74) rotate(-131) scale(0.84 0.76)">
+  <g id="far-wing" transform="translate(53 79) rotate(-131) scale(0.84 0.76)">
     <g transform="translate(44 0) rotate(-17)">
       <g class="flight-primaries">
         <path d="M40.55 -5.54 C51.60 -8.18 64.40 -12.98 71.37 -16.78 Q73.72 -19.29 70.20 -19.91 C61.15 -17.76 49.17 -12.73 39.54 -8.22 Z" fill="#393d46" />
@@ -43,9 +43,9 @@
       <path d="M-5 1 Q1 -4 11 -6 M0 5 Q8 0 16 -2" fill="none" stroke="#c9cbc2" stroke-width=".94" stroke-linecap="round" opacity=".72" />
     </g>
   </g>
-  <path class="stork-flight-neck" d="M5.5 79.3 C13.6 79.3 20.5 85.1 29.2 87.5 C38.8 90.2 45.7 88.0 53.6 83.6 Q60.2 79.4 65.9 80.1 L68.7 94.2 Q61.6 95.8 54.0 99.2 C45.1 103.2 36.0 102.9 27.6 100.1 C18.3 97.0 11.8 91.6 5.5 90.1 Z" fill="#f6f3ea" />
-  <path d="M8.2 88.1 C16.2 90.2 22.2 95.9 30.8 98.4 Q43.6 102 54.3 96.5" fill="none" stroke="#dedacf" stroke-width="1.1" stroke-linecap="round" opacity=".68" />
-  <g transform="translate(4 84) rotate(0) scale(-1 1)">
+  <path class="stork-flight-neck" transform="translate(0 5)" d="M5.5 79.3 C13.6 79.3 20.5 85.1 29.2 87.5 C38.8 90.2 45.7 88.0 53.6 83.6 Q60.2 79.4 65.9 80.1 L68.7 94.2 Q61.6 95.8 54.0 99.2 C45.1 103.2 36.0 102.9 27.6 100.1 C18.3 97.0 11.8 91.6 5.5 90.1 Z" fill="#f6f3ea" />
+  <path transform="translate(0 5)" d="M8.2 88.1 C16.2 90.2 22.2 95.9 30.8 98.4 Q43.6 102 54.3 96.5" fill="none" stroke="#dedacf" stroke-width="1.1" stroke-linecap="round" opacity=".68" />
+  <g transform="translate(4 89) rotate(0) scale(-1 1)">
     <ellipse cx="0" cy="0" rx="9" ry="7.5" fill="#f6f3ea" />
     <path d="M5 -3 L40 1 L5 3 Z" fill="#2a2a30" />
     <path d="M8 0 L38 1" stroke="#55545c" stroke-width=".8" />
@@ -53,7 +53,7 @@
     <circle cx="3" cy="-3.5" r="1.5" fill="#f2e6b0" />
     <circle cx="3.2" cy="-3.5" r=".8" fill="#1a1a1a" />
   </g>
-  <g transform="translate(62 84) rotate(-6)">
+  <g transform="translate(62 89) rotate(-6)">
     <g transform="rotate(23 24 1)">
       <defs>
         <clipPath id="tail">
@@ -78,8 +78,8 @@
     <ellipse cx="0" cy="0" rx="32" ry="15" fill="#f6f3ea" />
     <path d="M-26 6 Q0 18 28 6 Q0 12 -26 6 Z" fill="#dcd6c6" />
   </g>
-  <ellipse cx="77.4" cy="92.4" rx="10.1" ry="5.5" transform="rotate(15.9 77.4 92.4)" fill="#f6f3ea" />
-  <g id="near-wing" transform="translate(45 77) rotate(-107) scale(0.928 0.95)">
+  <ellipse cx="77.4" cy="97.4" rx="10.1" ry="5.5" transform="rotate(15.9 77.4 97.4)" fill="#f6f3ea" />
+  <g id="near-wing" transform="translate(45 82) rotate(-107) scale(0.928 0.95)">
     <g transform="translate(44 0) rotate(-17)">
       <g class="flight-primaries">
         <path d="M40.55 -5.54 C51.60 -8.18 64.40 -12.98 71.37 -16.78 Q73.72 -19.29 70.20 -19.91 C61.15 -17.76 49.17 -12.73 39.54 -8.22 Z" fill="#292c35" />
