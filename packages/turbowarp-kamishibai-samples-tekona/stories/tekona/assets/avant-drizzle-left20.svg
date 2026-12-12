@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="520" viewBox="-192 -144 704 520">
+  <defs>
+    <path id="drizzle" d="M8 19l-2.839 7.799 M31 71l-4.412 12.122 M49 121l-3.147 8.645
+       M76 46l-3.591 9.867 M92 7l-2.326 6.390 M105 102l-3.933 10.806
+       M128 29l-2.463 6.766 M150 77l-3.352 9.209 M174 128l-3.249 8.927"
+          fill="none" stroke="#e7edf4" stroke-linecap="round" stroke-width="1.03" opacity="0.65"/>
+    <g id="rain-field">
+      <use href="#drizzle" transform="translate(-368 -144)"/>
+      <use href="#drizzle" transform="translate(-184 -144)"/>
+      <use href="#drizzle" transform="translate(0 -144)"/>
+      <use href="#drizzle" transform="translate(184 -144)"/>
+      <use href="#drizzle" transform="translate(368 -144)"/>
+      <use href="#drizzle" transform="translate(-368 0)"/>
+      <use href="#drizzle" transform="translate(-184 0)"/>
+      <use href="#drizzle" transform="translate(0 0)"/>
+      <use href="#drizzle" transform="translate(184 0)"/>
+      <use href="#drizzle" transform="translate(368 0)"/>
+      <use href="#drizzle" transform="translate(-368 144)"/>
+      <use href="#drizzle" transform="translate(-184 144)"/>
+      <use href="#drizzle" transform="translate(0 144)"/>
+      <use href="#drizzle" transform="translate(184 144)"/>
+      <use href="#drizzle" transform="translate(368 144)"/>
+      <use href="#drizzle" transform="translate(-368 288)"/>
+      <use href="#drizzle" transform="translate(-184 288)"/>
+      <use href="#drizzle" transform="translate(0 288)"/>
+      <use href="#drizzle" transform="translate(184 288)"/>
+      <use href="#drizzle" transform="translate(368 288)"/>
+    </g>
+    <radialGradient id="rain-focus" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+      gradientTransform="translate(148 108) scale(116 91)">
+      <stop offset="0.25" stop-color="#fff"/>
+      <stop offset="0.6" stop-color="#fff" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="sharp-rain-mask" maskUnits="userSpaceOnUse" x="-192" y="-144" width="704" height="520">
+      <rect x="-192" y="-144" width="704" height="520" fill="url(#rain-focus)"/>
+    </mask>
+    <filter id="soft-rain" filterUnits="userSpaceOnUse" x="-192" y="-144" width="704" height="520">
+      <feGaussianBlur stdDeviation="1.65"/>
+    </filter>
+  </defs>
+  <use href="#rain-field" filter="url(#soft-rain)" opacity="0.62"/>
+  <use href="#rain-field" mask="url(#sharp-rain-mask)"/>
+</svg>

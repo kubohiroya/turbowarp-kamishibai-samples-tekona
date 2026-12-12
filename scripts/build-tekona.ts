@@ -47,6 +47,81 @@ export async function renderComposePage(): Promise<string> {
   assert.equal(template.split('/*COMPOSE_PARTICIPANTS*/').length, 2);
   return template.replace('/*COMPOSE_PARTICIPANTS*/', () => classic.trimEnd());
 }
+/** Keep brightness on the actor so Scratch carries it across costume crossfades. */
+function installActorDimmer(
+  project: {targets: {name: string; blocks: Record<string, unknown>}[]},
+  stage: {broadcasts: Record<string, string>},
+  actorName: string,
+  amount: number,
+) {
+  const actor = project.targets.find(({name}) => name === actorName);
+  assert(actor, `Missing dimmer actor: ${actorName}`);
+
+  const trigger = `tekona${actorName}DimmerMessage`;
+  const message = `tekona.${actorName.toLowerCase()}.setDimmer`;
+  const parameter = `tekona${actorName}DimmerAmount`;
+  const signature = {
+    tagName: 'mutation', children: [], proccode: 'setDimmer %s',
+    argumentids: JSON.stringify([parameter]), warp: 'true',
+  };
+  assert(!Object.hasOwn(stage.broadcasts, trigger));
+  stage.broadcasts[trigger] = message;
+
+  const blocks = {
+    [`tekona${actorName}DimmerReceive`]: {
+      opcode: 'event_whenbroadcastreceived', next: `tekona${actorName}DimmerCall`, parent: null,
+      inputs: {}, fields: {BROADCAST_OPTION: [message, trigger]},
+      shadow: false, topLevel: true, x: 40, y: 40,
+    },
+    [`tekona${actorName}DimmerCall`]: {
+      opcode: 'procedures_call', next: null, parent: `tekona${actorName}DimmerReceive`,
+      inputs: {[parameter]: [1, [4, String(amount)]]}, fields: {}, mutation: signature, shadow: false, topLevel: false,
+    },
+    [`tekona${actorName}DimmerDefine`]: {
+      opcode: 'procedures_definition', next: `tekona${actorName}DimmerSet`, parent: null,
+      inputs: {custom_block: [1, `tekona${actorName}DimmerPrototype`]}, fields: {},
+      shadow: false, topLevel: true, x: 40, y: 145,
+    },
+    [`tekona${actorName}DimmerPrototype`]: {
+      opcode: 'procedures_prototype', next: null, parent: `tekona${actorName}DimmerDefine`,
+      inputs: {[parameter]: [1, `tekona${actorName}DimmerLabel`]}, fields: {},
+      mutation: {...signature, argumentnames: '["amount"]', argumentdefaults: '["0"]'},
+      shadow: true, topLevel: false,
+    },
+    [`tekona${actorName}DimmerLabel`]: {
+      opcode: 'argument_reporter_string_number', next: null, parent: `tekona${actorName}DimmerPrototype`,
+      inputs: {}, fields: {VALUE: ['amount', null]}, shadow: true, topLevel: false,
+    },
+    [`tekona${actorName}DimmerSet`]: {
+      opcode: 'looks_seteffectto', next: null, parent: `tekona${actorName}DimmerDefine`,
+      inputs: {VALUE: [3, `tekona${actorName}DimmerNegate`, [4, '0']]},
+      fields: {EFFECT: ['BRIGHTNESS', null]}, shadow: false, topLevel: false,
+    },
+    [`tekona${actorName}DimmerNegate`]: {
+      opcode: 'operator_subtract', next: null, parent: `tekona${actorName}DimmerSet`,
+      inputs: {NUM1: [1, [4, '0']], NUM2: [3, `tekona${actorName}DimmerArgument`, [4, '0']]},
+      fields: {}, shadow: false, topLevel: false,
+    },
+    [`tekona${actorName}DimmerArgument`]: {
+      opcode: 'argument_reporter_string_number', next: null, parent: `tekona${actorName}DimmerNegate`,
+      inputs: {}, fields: {VALUE: ['amount', null]}, shadow: false, topLevel: false,
+    },
+  };
+  if (actorName === 'Tekona') {
+    const restore = 'tekona.tekona.restoreLight';
+    const id = 'tekonaRestoreLightMessage';
+    stage.broadcasts[id] = restore;
+    Object.assign(blocks, {
+      tekonaRestoreReceive: {...blocks[`tekona${actorName}DimmerReceive`], next: 'tekonaRestoreCall',
+        fields: {BROADCAST_OPTION: [restore, id]}, y: 260},
+      tekonaRestoreCall: {...blocks[`tekona${actorName}DimmerCall`], parent: 'tekonaRestoreReceive',
+        inputs: {[parameter]: [1, [4, '0']]}},
+    });
+  }
+  for (const id of Object.keys(blocks)) assert(!Object.hasOwn(actor.blocks, id));
+  Object.assign(actor.blocks, blocks);
+}
+
 const sourceName = 'tekona.k4.yml';
 const projectAssetsName = 'project-assets-dsl4.yml';
 /** Workshop SB3: story sprites, costumes and sounds only; the YAML is opened from the menu. */
@@ -186,6 +261,8 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       const project = JSON.parse(strFromU8(archive['project.json']!));
       const stage = project.targets.find((target: {isStage: boolean}) => target.isStage);
       assert(stage, 'The App base must have a stage for its BGM assets.');
+      installActorDimmer(project, stage, 'Stork', 36);
+      installActorDimmer(project, stage, 'Tekona', 24);
       for (const [index, track] of musicCredit.tracks.entries()) {
         const bytes = musicBytes[index]!;
         const assetId = createHash('md5').update(bytes).digest('hex');
@@ -377,6 +454,16 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
             '[data-bubble-layer="body"][data-bubble-style="NORMAL"] { opacity: 0.8; }',
             '[data-bubble-layer="body"][data-bubble-style="NARRATION"] path { fill: #404040; fill-opacity: 0.75; stroke: none; }',
             '[data-bubble-layer="body"][data-bubble-style="NARRATION"] ~ [data-bubble-layer="text"] :is(text, tspan) { fill: #e6e6e6; }',
+            // Keep the opening quotation above the ridge without changing its fade or line layout.
+            '[data-bubble-surface]:has(> [data-bubble-style="NO_BUBBLE"]) { translate: 0 -60px; }',
+            // The rich-text bubble uses its own SVG text, including the ruby annotations.
+            `[data-bubble-layer="body"][data-bubble-style="NO_BUBBLE"] ~ [data-bubble-layer="text"] :is(text, tspan) {
+              fill: ${story.textStyles.openingCaption.color};
+              stroke: #1d2b43;
+              stroke-width: 0.85px;
+              stroke-linejoin: round;
+              paint-order: stroke fill;
+            }`,
           ].join('\n'),
           app: {windowTitle: '市川市国府台の伝承物語　真間の手児奈 | TurboWarp紙芝居'},
           cloudVariables: {mode: 'disabled'},

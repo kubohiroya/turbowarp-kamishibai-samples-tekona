@@ -37,10 +37,14 @@ ending:
   returnToTitle: true
 # The Sakimori scene plays by default. Enable its pose checks only after registering a trained model.
 constants:
-  useRyoshi: false
-  useUtabito: false
-  useHataori: false
-  useGunji: false
+  useRyoshi: true
+  useRyoshiPose: false
+  useUtabito: true
+  useUtabitoPose: false
+  useHataori: true
+  useHataoriPose: false
+  useGunji: true
+  useGunjiPose: false
   useSakimori: true
   useSakimoriPose: false
 controls:
@@ -59,14 +63,14 @@ controls:
       ArrowUp: history.previousScene
 # 画像と音はSB3に登録済みの背景・コスチューム・音を名前で参照します（project-assets-dsl4.yml で登録）。
 assets:
-  TekonaNatureBgm: {kind: sound, name: Nature}
-  TekonaSoundscapeBgm: {kind: sound, name: Soundscape}
   DialogueNextA:
     kind: image
     file: assets/dialogue/next-a.svg
   DialogueNextB:
     kind: image
     file: assets/dialogue/next-b.svg
+  TekonaNatureBgm: {kind: sound, name: Nature}
+  TekonaSoundscapeBgm: {kind: sound, name: Soundscape}
   WellBaySunrise: backdrop
   WellMorning: backdrop
   well-bay-dawn: costume:WellBayDawn
@@ -102,7 +106,6 @@ assets:
   aki-dragonfly-near-4: costume:AutumnDragonflyNear
   aki-dragonfly-near-5: costume:AutumnDragonflyNear
   # 背景
-  TitleCard: backdrop
   MamaWell: backdrop
   HataoriHouse: backdrop
   MamaWellDusk: backdrop
@@ -118,6 +121,7 @@ assets:
   IdoBata: backdrop
   AvantBlank: backdrop
   AvantDusk: backdrop
+  AvantDawnEast: backdrop
   # 点景（考証メモ 2.6・6章）：人物の出ない短いカット
   Yoake: backdrop
   IdoMizu: backdrop
@@ -284,6 +288,22 @@ assets:
   natsu-reeds-14: costume:Reeds1
   natsu-reeds-15: costume:Reeds1
   natsu-reeds-16: costume:Reeds1
+  avant-bank-reeds-01: costume:Reeds1
+  avant-bank-reeds-02: costume:Reeds1
+  avant-bank-reeds-03: costume:Reeds1
+  avant-bank-reeds-04: costume:Reeds1
+  avant-bank-reeds-05: costume:Reeds1
+  avant-bank-reeds-06: costume:Reeds1
+  avant-bank-reeds-07: costume:Reeds1
+  avant-bank-reeds-08: costume:Reeds1
+  avant-bank-reeds-right-01: costume:AvantReedsRight
+  avant-bank-reeds-right-02: costume:AvantReedsRight
+  avant-bank-reeds-right-03: costume:AvantReedsRight
+  avant-bank-reeds-right-04: costume:AvantReedsRight
+  avant-bank-reeds-right-05: costume:AvantReedsRight
+  avant-bank-reeds-right-06: costume:AvantReedsRight
+  avant-bank-reeds-right-07: costume:AvantReedsRight
+  avant-bank-reeds-right-08: costume:AvantReedsRight
   title-card-reeds-01: costume:Reeds1
   title-card-reeds-02: costume:Reeds1
   title-card-reeds-03: costume:Reeds1
@@ -408,11 +428,14 @@ assets:
   stork-3: costume:Stork
   stork-4: costume:Stork
   stork-crouch: costume:Stork
+  stork-crouch-aligned: costume:Stork
+  stork-kick-extend: costume:Stork
   stork-kick: costume:Stork
   stork-glide: costume:Stork
   stork-glide-recover: costume:Stork
   stork-flap-reach: costume:Stork
   stork-flap-drive: costume:Stork
+  stork-takeoff-low: costume:Stork
   stork-flap-low: costume:Stork
   stork-flap-return: costume:Stork
   stork-bank-entry: costume:Stork
@@ -431,21 +454,72 @@ assets:
   kari-2: costume:Kari
   # ナレーション用の透明な下地
   AvantBackgroundSkin: costume:AvantBackground
+  AvantMidwaterSkin: costume:AvantMidwater
   AvantBackgroundRightSkin: costume:AvantBackgroundRight
+  AvantRipplesWideSkin: costume:AvantRipplesWide
+  AvantRipplesWideBlur: costume:AvantRipplesWide
+  AvantRipplesRightSkin: costume:AvantRipplesRight
+  AvantRipplesRightBlur: costume:AvantRipplesRight
   AvantDrizzleSkin: costume:AvantDrizzle
-  AvantDrizzleSkinLeft100: costume:AvantDrizzle
-  AvantDrizzleSkinLeft50: costume:AvantDrizzle
-  AvantDrizzleSkinRight100: costume:AvantDrizzle
-  AvantDrizzleSkinRight75: costume:AvantDrizzle
-  AvantDrizzleSkinRight50: costume:AvantDrizzle
-  AvantDrizzleSkinRight25: costume:AvantDrizzle
+  AvantDrizzleSkinRight04: costume:AvantDrizzle
+  AvantDrizzleSkinRight08: costume:AvantDrizzle
+  AvantDrizzleSkinRight12: costume:AvantDrizzle
+  AvantDrizzleSkinRight16: costume:AvantDrizzle
+  AvantDrizzleSkinRight20: costume:AvantDrizzle
+  AvantDrizzleSkinRight24: costume:AvantDrizzle
+  AvantDrizzleSkinRight28: costume:AvantDrizzle
+  AvantDrizzleSkinRight32: costume:AvantDrizzle
+  AvantDrizzleSkinRight36: costume:AvantDrizzle
+  AvantDrizzleSkinRight40: costume:AvantDrizzle
+  AvantDrizzleSkinRight44: costume:AvantDrizzle
+  AvantDrizzleSkinRight48: costume:AvantDrizzle
+  AvantDrizzleSkinRight52: costume:AvantDrizzle
+  AvantDrizzleSkinRight56: costume:AvantDrizzle
+  AvantDrizzleSkinRight60: costume:AvantDrizzle
+  AvantDrizzleSkinRight64: costume:AvantDrizzle
+  AvantDrizzleSkinRight68: costume:AvantDrizzle
+  AvantDrizzleSkinRight72: costume:AvantDrizzle
+  AvantDrizzleSkinRight76: costume:AvantDrizzle
+  AvantDrizzleSkinLeft04: costume:AvantDrizzle
+  AvantDrizzleSkinLeft08: costume:AvantDrizzle
+  AvantDrizzleSkinLeft12: costume:AvantDrizzle
+  AvantDrizzleSkinLeft16: costume:AvantDrizzle
+  AvantDrizzleSkinLeft20: costume:AvantDrizzle
+  AvantDrizzleSkinLeft24: costume:AvantDrizzle
+  AvantDrizzleSkinLeft28: costume:AvantDrizzle
+  AvantDrizzleSkinLeft32: costume:AvantDrizzle
+  AvantDrizzleSkinLeft36: costume:AvantDrizzle
+  AvantDrizzleSkinLeft40: costume:AvantDrizzle
   AvantDrizzleFarSkin: costume:AvantDrizzleFar
-  AvantDrizzleFarSkinLeft100: costume:AvantDrizzleFar
-  AvantDrizzleFarSkinLeft50: costume:AvantDrizzleFar
-  AvantDrizzleFarSkinRight100: costume:AvantDrizzleFar
-  AvantDrizzleFarSkinRight75: costume:AvantDrizzleFar
-  AvantDrizzleFarSkinRight50: costume:AvantDrizzleFar
-  AvantDrizzleFarSkinRight25: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight04: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight08: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight12: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight16: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight20: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight24: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight28: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight32: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight36: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight40: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight44: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight48: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight52: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight56: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight60: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight64: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight68: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight72: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinRight76: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft04: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft08: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft12: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft16: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft20: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft24: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft28: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft32: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft36: costume:AvantDrizzleFar
+  AvantDrizzleFarSkinLeft40: costume:AvantDrizzleFar
   stork-4-splash: costume:StorkSplash
   stork-4-splash-02: costume:StorkSplash
   stork-4-splash-03: costume:StorkSplash
@@ -556,7 +630,10 @@ actors:
   Nio: nio-1
   Kari: kari-1
   AvantBackground: AvantBackgroundSkin
+  AvantMidwater: AvantMidwaterSkin
   AvantBackgroundRight: AvantBackgroundRightSkin
+  AvantRipplesWide: AvantRipplesWideSkin
+  AvantRipplesRight: AvantRipplesRightSkin
   AvantDrizzle: AvantDrizzleSkin
   AvantDrizzleFar: AvantDrizzleFarSkin
   StorkSplash: stork-4-splash
@@ -564,6 +641,7 @@ actors:
   TitleHeading: TitleHeadingPlaceholder
   Farewell: FarewellBlank
   Reeds1: WindBlank
+  AvantReedsRight: avant-bank-reeds-right-01
   AmbientBirds: hama-birds
   Storm: storm-01
   DawnFar: yoake-far
@@ -571,8 +649,16 @@ actors:
   DawnNear: yoake-near
   FadeCurtain: FadeBlack
 cover:
-  backdrop: TitleCard
+  backdrop: AvantDawnEast
 bubbleStyles:
+  OpeningCaption:
+    placement: CENTER
+    visualStyle: NO_BUBBLE
+    textStyle: openingCaption
+    textLocale: ja
+    maxWidth: 338
+    showAnimation: {name: fadeIn, durationSeconds: 0.35}
+    hideAnimation: {name: fadeOut, durationSeconds: 0.6}
   NarrationAtTop:
     placement: HEADER_LIKE
     visualStyle: NARRATION
@@ -610,6 +696,12 @@ textStyles:
     font: Noto Sans JP
     size: 110
     align: center
+  openingCaption:
+    background: "#00000000"
+    color: "#ededed"
+    font: Noto Sans JP
+    size: 115
+    align: left
   title:
     background: "#00000000"
     color: "#f3e3a3"
@@ -628,7 +720,7 @@ recognition:
   navigation:
     allowSkip: true
 scenes:
-  # アバンタイトル：再生直後、夕暮れの入江を背景に、水辺からコウノトリが飛び立ち、旋回しながら奥へ遠ざかる
+  # アバンタイトル：再生直後、明け方、満月の沈む入江を背景に、水辺からコウノトリが飛び立ち、旋回しながら奥へ遠ざかる
   avant:
     - bgm: {sound: TekonaNatureBgm, loop: true, volume: 30}
     - AmbientBirds.animate:
@@ -657,229 +749,393 @@ scenes:
         scale: 100
     - Farewell.hide: {}
     - stage: AvantDusk
-    - AvantBackground.show: {skin: AvantBackgroundSkin, x: 0, y: 0, scale: 100}
-    - AvantBackground.setLayer: back
-    - AvantBackgroundRight.show: {skin: AvantBackgroundRightSkin, x: 0, y: 0, scale: 100}
+    - AvantBackgroundRight.show: {skin: AvantBackgroundRightSkin, x: -249, y: 0, scale: 100}
     - AvantBackgroundRight.setLayer: back
-    - AvantDrizzleFar.setTransparency: 32
+    - AvantBackground.show: {skin: AvantBackgroundSkin, x: -249, y: 0, scale: 100}
+    - AvantBackground.setLayer: back
+    # Keep fenced sprites out of the first shot until their matching tiles enter the frame.
+    - AvantMidwater.setTransparency: 100
+    - AvantRipplesWide.setTransparency: 100
+    - Reeds1.setTransparency: 100
+    - AvantMidwater.show: {skin: AvantMidwaterSkin, x: -249, y: 0, scale: 100}
+    - AvantRipplesWide.show: {skin: AvantRipplesWideSkin, x: -249, y: 0, scale: 100}
+    - AvantRipplesRight.show: {skin: AvantRipplesRightSkin, x: -249, y: 0, scale: 100}
+    - AvantDrizzleFar.setTransparency: 48
     - AvantDrizzleFar.show: {skin: AvantDrizzleFarSkin, x: 0, y: 0, scale: 100}
     - AvantDrizzleFar.setLayer: front
-    - AvantDrizzle.setTransparency: 36
+    - AvantDrizzle.setTransparency: 55
     - AvantDrizzle.show: {skin: AvantDrizzleSkin, x: 0, y: 0, scale: 100}
-    - Stork.show: {skin: stork-1, x: 120, y: -120, scale: 100}
+    - broadcastMessageAndWait: tekona.stork.setDimmer
+    - Stork.setTransparency: 100
+    - Stork.show: {skin: stork-1, x: -207, y: -100, scale: 50}
     - Stork.setLayer: front
+    - Reeds1.show: {skin: avant-bank-reeds-01, x: -249, y: 0, scale: 100, direction: 90}
+    - Reeds1.setLayer: front
+    - Reeds1.loop:
+        steps:
+          - {skin: avant-bank-reeds-01, seconds: 0.18}
+          - {skin: avant-bank-reeds-02, seconds: 0.18}
+          - {skin: avant-bank-reeds-03, seconds: 0.18}
+          - {skin: avant-bank-reeds-04, seconds: 0.18}
+          - {skin: avant-bank-reeds-05, seconds: 0.18}
+          - {skin: avant-bank-reeds-06, seconds: 0.18}
+          - {skin: avant-bank-reeds-07, seconds: 0.18}
+          - {skin: avant-bank-reeds-08, seconds: 0.18}
+    - AvantReedsRight.show: {skin: avant-bank-reeds-right-01, x: -249, y: 0, scale: 100, direction: 90}
+    - AvantReedsRight.setLayer: front
+    - AvantReedsRight.loop:
+        steps:
+          - {skin: avant-bank-reeds-right-01, seconds: 0.18}
+          - {skin: avant-bank-reeds-right-02, seconds: 0.18}
+          - {skin: avant-bank-reeds-right-03, seconds: 0.18}
+          - {skin: avant-bank-reeds-right-04, seconds: 0.18}
+          - {skin: avant-bank-reeds-right-05, seconds: 0.18}
+          - {skin: avant-bank-reeds-right-06, seconds: 0.18}
+          - {skin: avant-bank-reeds-right-07, seconds: 0.18}
+          - {skin: avant-bank-reeds-right-08, seconds: 0.18}
     - AvantDrizzle.setLayer: front
-    - AvantDrizzleFar.animate: {to: {x: 12, y: -144}, seconds: 2.7, easing: linear, repeat: 4, background: true}
-    - AvantDrizzleFar.animate: {to: {transparency: 84}, seconds: 10.5, easing: easeInOut, background: true}
-    - AvantDrizzle.animate: {to: {y: -288}, seconds: 1.1, easing: linear, repeat: 11, background: true}
-    - AvantDrizzle.animate: {to: {transparency: 86}, seconds: 10.5, easing: easeInOut, background: true}
-    - wait: 1.6
-    - Stork.setSkin: {skin: stork-2}
-    - wait: 0.6
-    - Stork.setSkin: {skin: stork-3}
-    - wait: 0.3
-    # The crouch, kick, and glide share the same head and body registration.
-    - Stork.show: {skin: stork-crouch, x: 96, y: -75, scale: 100, rotation: allAround, direction: 90}
-    - StorkSplash.show: {skin: stork-4-splash-clear, x: 172, y: -120, scale: 100}
+    - AvantDrizzleFar.animate: {to: {y: -96}, seconds: 1.8, easing: linear, repeat: 9, background: true}
+    - AvantDrizzleFar.animate: {to: {transparency: 65}, seconds: 10, easing: linear, background: true}
+    - AvantDrizzle.animate: {to: {y: -144}, seconds: 0.8, easing: linear, repeat: 20, background: true}
+    - AvantDrizzle.animate: {to: {transparency: 80}, seconds: 10, easing: linear, background: true}
+    # Hold the western moon before a level pan brings the shallow into frame.
+    - wait: 1.05
+    - AvantBackground.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
+    - AvantBackgroundRight.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
+    - AvantMidwater.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
+    - AvantRipplesWide.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
+    - AvantRipplesRight.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
+    - Reeds1.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
+    - AvantReedsRight.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
+    - AvantMidwater.animate: {to: {transparency: 0}, seconds: 0.55, delaySeconds: 1.1, easing: easeInOut, background: true}
+    - AvantRipplesWide.animate: {to: {transparency: 0}, seconds: 0.55, delaySeconds: 1.1, easing: easeInOut, background: true}
+    - Reeds1.animate: {to: {transparency: 0}, seconds: 0.55, delaySeconds: 1.1, easing: easeInOut, background: true}
+    - Stork.animate: {to: {transparency: 0}, seconds: 0.2, delaySeconds: 0.23, easing: easeInOut, background: true}
+    - Stork.animate: {to: {x: 42}, seconds: 1.65, easing: easeInOut}
+    - AvantBackgroundRight.setLayer: back
+    - wait: 0.8
+    - Stork.setSkin: {skin: stork-2, transition: 0.1}
+    - wait: 0.5
+    - Stork.setSkin: {skin: stork-3, transition: 0.1}
+    - wait: 0.2
+    - Stork.setSkin: {skin: stork-crouch-aligned, transition: 0.3625}
+    # Restore the takeoff anchor without shifting the picture on screen.
+    - Stork.show: {skin: stork-crouch, x: 30, y: -77.5, scale: 50, rotation: allAround, direction: 90}
+    - StorkSplash.show: {skin: stork-4-splash-clear, x: 57.55, y: -92.75, scale: 50}
     - StorkSplash.setLayer: front
     - Stork.setLayer: front
     - AvantDrizzle.setLayer: front
-    - wait: 0.16
-    # The legs push off the shallows as the first downstroke starts and the spray fans backward.
-    - Stork.setSkin: stork-kick
+    - wait: 0.06
+    # Track the water at the planted toe as the half-size bird pushes off.
+    # Keep the spray with the midwater as the skyline pans at three-quarters speed.
+    - AvantBackground.animate: {to: {x: 9.225}, seconds: 0.3875, easing: linear, background: true}
+    - AvantMidwater.animate: {to: {x: 12.3}, seconds: 0.3875, easing: linear, background: true}
+    - AvantBackgroundRight.animate: {to: {x: 9.225}, seconds: 0.3875, easing: linear, background: true}
+    - StorkSplash.animate: {to: {x: 69.85}, seconds: 0.3875, easing: linear, background: true}
+    - Reeds1.animate: {to: {x: 17.2}, seconds: 0.3875, easing: linear, background: true}
+    - AvantReedsRight.animate: {to: {x: 17.2}, seconds: 0.3875, easing: linear, background: true}
+    - AvantRipplesWide.animate: {to: {x: 12.3}, seconds: 0.3875, easing: linear, background: true}
+    - AvantRipplesRight.animate: {to: {x: 12.3}, seconds: 0.3875, easing: linear, background: true}
+    # Blur the foreground ripples as tracking begins.
+    - AvantRipplesWide.setSkin: AvantRipplesWideBlur
+    - AvantRipplesRight.setSkin: AvantRipplesRightBlur
+    - AvantDrizzleFar.animate: {to: {x: 120}, seconds: 0.669375, easing: linear, repeat: 7, background: true}
+    - AvantDrizzle.animate: {to: {x: 184}, seconds: 0.255, easing: linear, repeat: 20, background: true}
+    # The rain falls at its own speed and sweeps sideways while the near water pans.
+    - AvantDrizzle.loop:
+        steps:
+          - {skin: AvantDrizzleSkin, seconds: 0.050}
+          - {skin: AvantDrizzleSkinRight04, seconds: 0.039}
+          - {skin: AvantDrizzleSkinRight08, seconds: 0.029}
+          - {skin: AvantDrizzleSkinRight12, seconds: 0.024}
+          - {skin: AvantDrizzleSkinRight16, seconds: 0.022}
+          - {skin: AvantDrizzleSkinRight20, seconds: 0.020}
+          - {skin: AvantDrizzleSkinRight24, seconds: 0.019}
+          - {skin: AvantDrizzleSkinRight28, seconds: 0.019}
+          - {skin: AvantDrizzleSkinRight32, seconds: 0.018}
+          - {skin: AvantDrizzleSkinRight36, seconds: 0.018}
+          - {skin: AvantDrizzleSkinRight40, seconds: 0.018}
+          - {skin: AvantDrizzleSkinRight44, seconds: 0.018}
+          - {skin: AvantDrizzleSkinRight48, seconds: 0.019}
+          - {skin: AvantDrizzleSkinRight52, seconds: 0.019}
+          - {skin: AvantDrizzleSkinRight56, seconds: 0.020}
+          - {skin: AvantDrizzleSkinRight60, seconds: 0.022}
+          - {skin: AvantDrizzleSkinRight64, seconds: 0.024}
+          - {skin: AvantDrizzleSkinRight68, seconds: 0.029}
+          - {skin: AvantDrizzleSkinRight72, seconds: 0.039}
+          - {skin: AvantDrizzleSkinRight76, seconds: 4.932}
+          - {skin: AvantDrizzleSkinRight72, seconds: 0.036}
+          - {skin: AvantDrizzleSkinRight68, seconds: 0.026}
+          - {skin: AvantDrizzleSkinRight64, seconds: 0.022}
+          - {skin: AvantDrizzleSkinRight60, seconds: 0.020}
+          - {skin: AvantDrizzleSkinRight56, seconds: 0.019}
+          - {skin: AvantDrizzleSkinRight52, seconds: 0.018}
+          - {skin: AvantDrizzleSkinRight48, seconds: 0.017}
+          - {skin: AvantDrizzleSkinRight44, seconds: 0.017}
+          - {skin: AvantDrizzleSkinRight40, seconds: 0.017}
+          - {skin: AvantDrizzleSkinRight36, seconds: 0.017}
+          - {skin: AvantDrizzleSkinRight32, seconds: 0.017}
+          - {skin: AvantDrizzleSkinRight28, seconds: 0.017}
+          - {skin: AvantDrizzleSkinRight24, seconds: 0.018}
+          - {skin: AvantDrizzleSkinRight20, seconds: 0.019}
+          - {skin: AvantDrizzleSkinRight16, seconds: 0.020}
+          - {skin: AvantDrizzleSkinRight12, seconds: 0.022}
+          - {skin: AvantDrizzleSkinRight08, seconds: 0.026}
+          - {skin: AvantDrizzleSkinRight04, seconds: 0.036}
+          - {skin: AvantDrizzleSkin, seconds: 19.200}
+    - AvantDrizzleFar.loop:
+        steps:
+          - {skin: AvantDrizzleFarSkin, seconds: 0.050}
+          - {skin: AvantDrizzleFarSkinRight04, seconds: 0.039}
+          - {skin: AvantDrizzleFarSkinRight08, seconds: 0.029}
+          - {skin: AvantDrizzleFarSkinRight12, seconds: 0.024}
+          - {skin: AvantDrizzleFarSkinRight16, seconds: 0.022}
+          - {skin: AvantDrizzleFarSkinRight20, seconds: 0.020}
+          - {skin: AvantDrizzleFarSkinRight24, seconds: 0.019}
+          - {skin: AvantDrizzleFarSkinRight28, seconds: 0.019}
+          - {skin: AvantDrizzleFarSkinRight32, seconds: 0.018}
+          - {skin: AvantDrizzleFarSkinRight36, seconds: 0.018}
+          - {skin: AvantDrizzleFarSkinRight40, seconds: 0.018}
+          - {skin: AvantDrizzleFarSkinRight44, seconds: 0.018}
+          - {skin: AvantDrizzleFarSkinRight48, seconds: 0.019}
+          - {skin: AvantDrizzleFarSkinRight52, seconds: 0.019}
+          - {skin: AvantDrizzleFarSkinRight56, seconds: 0.020}
+          - {skin: AvantDrizzleFarSkinRight60, seconds: 0.022}
+          - {skin: AvantDrizzleFarSkinRight64, seconds: 0.024}
+          - {skin: AvantDrizzleFarSkinRight68, seconds: 0.029}
+          - {skin: AvantDrizzleFarSkinRight72, seconds: 0.039}
+          - {skin: AvantDrizzleFarSkinRight76, seconds: 4.932}
+          - {skin: AvantDrizzleFarSkinRight72, seconds: 0.036}
+          - {skin: AvantDrizzleFarSkinRight68, seconds: 0.026}
+          - {skin: AvantDrizzleFarSkinRight64, seconds: 0.022}
+          - {skin: AvantDrizzleFarSkinRight60, seconds: 0.020}
+          - {skin: AvantDrizzleFarSkinRight56, seconds: 0.019}
+          - {skin: AvantDrizzleFarSkinRight52, seconds: 0.018}
+          - {skin: AvantDrizzleFarSkinRight48, seconds: 0.017}
+          - {skin: AvantDrizzleFarSkinRight44, seconds: 0.017}
+          - {skin: AvantDrizzleFarSkinRight40, seconds: 0.017}
+          - {skin: AvantDrizzleFarSkinRight36, seconds: 0.017}
+          - {skin: AvantDrizzleFarSkinRight32, seconds: 0.017}
+          - {skin: AvantDrizzleFarSkinRight28, seconds: 0.017}
+          - {skin: AvantDrizzleFarSkinRight24, seconds: 0.018}
+          - {skin: AvantDrizzleFarSkinRight20, seconds: 0.019}
+          - {skin: AvantDrizzleFarSkinRight16, seconds: 0.020}
+          - {skin: AvantDrizzleFarSkinRight12, seconds: 0.022}
+          - {skin: AvantDrizzleFarSkinRight08, seconds: 0.026}
+          - {skin: AvantDrizzleFarSkinRight04, seconds: 0.036}
+          - {skin: AvantDrizzleFarSkin, seconds: 19.200}
     - StorkSplash.loop:
         steps:
-          - {skin: stork-4-splash, seconds: 0.06}
-          - {skin: stork-4-splash-02, seconds: 0.06}
-          - {skin: stork-4-splash-03, seconds: 0.06}
-          - {skin: stork-4-splash-04, seconds: 0.06}
-          - {skin: stork-4-splash-05, seconds: 0.06}
-          - {skin: stork-4-splash-06, seconds: 0.06}
-          - {skin: stork-4-splash-07, seconds: 0.06}
-          - {skin: stork-4-splash-08, seconds: 0.06}
-          - {skin: stork-4-splash-09, seconds: 0.06}
-          - {skin: stork-4-splash-10, seconds: 0.06}
-          - {skin: stork-4-splash-11, seconds: 0.06}
-          - {skin: stork-4-splash-12, seconds: 0.06}
-          - {skin: stork-4-splash-13, seconds: 0.06}
-          - {skin: stork-4-splash-clear, seconds: 4.1}
-    # Move the emitter with the water while the droplets travel relative to it.
-    - StorkSplash.animate: {to: {x: 732}, seconds: 4.98, easing: easeInOut, background: true}
-    - AvantBackgroundRight.animate: {to: {x: 560}, seconds: 4.98, easing: easeInOut, background: true}
-    - AvantBackground.animate: {to: {x: 560}, seconds: 4.98, easing: easeInOut, background: true}
+          - {skin: stork-4-splash, seconds: 0.075}
+          - {skin: stork-4-splash-02, seconds: 0.075}
+          - {skin: stork-4-splash-03, seconds: 0.075}
+          - {skin: stork-4-splash-04, seconds: 0.075}
+          - {skin: stork-4-splash-05, seconds: 0.075}
+          - {skin: stork-4-splash-06, seconds: 0.075}
+          - {skin: stork-4-splash-07, seconds: 0.075}
+          - {skin: stork-4-splash-08, seconds: 0.075}
+          - {skin: stork-4-splash-09, seconds: 0.075}
+          - {skin: stork-4-splash-10, seconds: 0.075}
+          - {skin: stork-4-splash-11, seconds: 0.075}
+          - {skin: stork-4-splash-12, seconds: 0.075}
+          - {skin: stork-4-splash-13, seconds: 0.075}
+          - {skin: stork-4-splash-clear, seconds: 4.38}
+    # Keep the extending foot on the water through both push-off poses.
+    - Stork.animate: {to: {x: 36.15, y: -79.1}, seconds: 0.3875, easing: linear, background: true}
+    - Stork.setSkin: {skin: stork-kick-extend, transition: {effect: crossfade, seconds: 0.3875, easing: linear}}
+    - AvantBackground.animate: {to: {x: 18.45}, seconds: 0.3875, easing: linear, background: true}
+    - AvantMidwater.animate: {to: {x: 24.6}, seconds: 0.3875, easing: linear, background: true}
+    - AvantBackgroundRight.animate: {to: {x: 18.45}, seconds: 0.3875, easing: linear, background: true}
+    - StorkSplash.animate: {to: {x: 82.15}, seconds: 0.3875, easing: linear, background: true}
+    - Reeds1.animate: {to: {x: 34.4}, seconds: 0.3875, easing: linear, background: true}
+    - AvantReedsRight.animate: {to: {x: 34.4}, seconds: 0.3875, easing: linear, background: true}
+    - AvantRipplesWide.animate: {to: {x: 24.6}, seconds: 0.3875, easing: linear, background: true}
+    - AvantRipplesRight.animate: {to: {x: 24.6}, seconds: 0.3875, easing: linear, background: true}
+    - Stork.animate: {to: {x: 42.3, y: -80.7}, seconds: 0.3875, easing: linear, background: true}
+    - Stork.setSkin: {skin: stork-kick, transition: {effect: crossfade, seconds: 0.3875, easing: linear}}
+    # Pick up speed as the legs leave the water and the wings finish the downstroke.
+    - AvantBackground.animate: {to: {x: 37.35}, seconds: 0.5125, easing: linear, background: true}
+    - AvantMidwater.animate: {to: {x: 49.8}, seconds: 0.5125, easing: linear, background: true}
+    - AvantBackgroundRight.animate: {to: {x: 37.35}, seconds: 0.5125, easing: linear, background: true}
+    - StorkSplash.animate: {to: {x: 107.35}, seconds: 0.5125, easing: linear, background: true}
+    - Reeds1.animate: {to: {x: 69.7}, seconds: 0.5125, easing: linear, background: true}
+    - AvantReedsRight.animate: {to: {x: 69.7}, seconds: 0.5125, easing: linear, background: true}
+    - AvantRipplesWide.animate: {to: {x: 49.8}, seconds: 0.5125, easing: linear, background: true}
+    - AvantRipplesRight.animate: {to: {x: 49.8}, seconds: 0.5125, easing: linear, background: true}
+    - Stork.animate: {to: {x: 53.8, y: -77.5}, seconds: 0.5125, easing: easeOut, background: true}
+    - Stork.setSkin: {skin: stork-takeoff-low, transition: 0.5125}
+    - AvantBackground.animate: {to: {x: 176}, seconds: 3.75, easing: linear, background: true}
+    - AvantMidwater.animate: {to: {x: 312}, seconds: 3.75, easing: linear, background: true}
+    - AvantBackgroundRight.animate: {to: {x: 176}, seconds: 3.75, easing: linear, background: true}
+    - StorkSplash.animate: {to: {x: 369.55}, seconds: 3.75, easing: linear, background: true}
+    - Reeds1.animate: {to: {x: 421}, seconds: 3.75, easing: linear, background: true}
+    - AvantReedsRight.animate: {to: {x: 421}, seconds: 3.75, easing: linear, background: true}
+    - AvantRipplesWide.animate: {to: {x: 319}, seconds: 3.75, easing: linear, background: true}
+    - AvantRipplesRight.animate: {to: {x: 319}, seconds: 3.75, easing: linear, background: true}
+    # Switch to the torso anchor at the same visible position as the end of takeoff.
+    - Stork.show: {skin: stork-flap-low, x: 12.3, y: -49.5, scale: 50, rotation: allAround, direction: 90}
+    # Settle into a low, near-level glide after the small takeoff lift.
+    - Stork.animate: {to: {x: -0.98}, seconds: 2.075, easing: linear, background: true}
+    - Stork.animate: {to: {y: -50.5}, seconds: 1.875, easing: easeInOut, background: true}
+    - Stork.setSkin: {skin: stork-glide, transition: 0.40625}
+    - wait: 0.45625
+    - Stork.setSkin: {skin: stork-glide-recover, transition: 0.1}
+    - wait: 0.26875
+    - Stork.setSkin: {skin: stork-glide, transition: 0.1}
+    - wait: 0.54375
+    - Stork.animate: {to: {scale: 44}, seconds: 1.76, easing: easeInOut, background: true}
+    - Stork.setSkin: {skin: stork-flap-reach, transition: 0.08125}
+    - wait: 0.11875
+    # The first powered stroke takes the bird from 8 to 20 units per second.
+    - Stork.animate: {to: {x: -15.06}, seconds: 0.88, easing: linear, background: true}
+    - Stork.animate: {to: {y: -48.75}, seconds: 0.3125, easing: easeOut, background: true}
+    - Stork.setSkin: {skin: stork-flap-drive, transition: 0.08125}
+    - wait: 0.10875
+    - Stork.setSkin: {skin: stork-flap-low, transition: 0.08125}
+    - wait: 0.13875
+    - Stork.setSkin: {skin: stork-flap-return, transition: 0.0875}
+    - wait: 0.1825
+    - Stork.setSkin: {skin: stork-flap-reach, transition: 0.08125}
+    - wait: 0.11875
+    # The second downstroke raises the forward speed to 32 units per second.
+    - Stork.animate: {to: {x: -32.468}, seconds: 0.68, easing: linear, background: true}
+    - Stork.animate: {to: {y: -46.75}, seconds: 0.3125, easing: easeOut, background: true}
+    - Stork.setSkin: {skin: stork-flap-drive, transition: 0.08125}
+    - wait: 0.10875
+    - Stork.setSkin: {skin: stork-flap-low, transition: 0.08125}
+    - wait: 0.13875
+    # Carry the wingbeat into the turn as the tracking speed begins to fall.
+    - Reeds1.animate: {to: {x: 477}, seconds: 1.153, easing: linear, background: true}
+    - AvantReedsRight.animate: {to: {x: 477}, seconds: 1.153, easing: linear, background: true}
+    - AvantRipplesWide.animate: {to: {x: 386}, seconds: 1.153, easing: linear, background: true}
+    - AvantRipplesRight.animate: {to: {x: 386}, seconds: 1.153, easing: linear, background: true}
+    - AvantMidwater.animate: {to: {x: 386}, seconds: 1.22, easing: linear, background: true}
+    - AvantBackground.animate: {to: {x: 240}, seconds: 1.22, easing: linear, background: true}
+    - AvantBackgroundRight.animate: {to: {x: 240}, seconds: 1.22, easing: linear, background: true}
     - AvantDrizzle.loop:
         steps:
-          - {skin: AvantDrizzleSkin, seconds: 0.311}
-          - {skin: AvantDrizzleSkinRight25, seconds: 0.622}
-          - {skin: AvantDrizzleSkinRight50, seconds: 0.623}
-          - {skin: AvantDrizzleSkinRight75, seconds: 0.623}
-          - {skin: AvantDrizzleSkinRight100, seconds: 0.622}
-          - {skin: AvantDrizzleSkinRight75, seconds: 0.623}
-          - {skin: AvantDrizzleSkinRight50, seconds: 0.623}
-          - {skin: AvantDrizzleSkinRight25, seconds: 0.622}
-          - {skin: AvantDrizzleSkin, seconds: 12}
+          - {skin: AvantDrizzleSkinRight76, seconds: 0.14}
+          - {skin: AvantDrizzleSkinRight72, seconds: 0.21}
+          - {skin: AvantDrizzleSkinRight68, seconds: 0.16}
+          - {skin: AvantDrizzleSkinRight64, seconds: 0.11}
+          - {skin: AvantDrizzleSkinRight60, seconds: 0.085}
+          - {skin: AvantDrizzleSkinRight56, seconds: 0.066}
+          - {skin: AvantDrizzleSkinRight52, seconds: 0.054}
+          - {skin: AvantDrizzleSkinRight48, seconds: 0.046}
+          - {skin: AvantDrizzleSkinRight44, seconds: 0.04}
+          - {skin: AvantDrizzleSkinRight40, seconds: 0.036}
+          - {skin: AvantDrizzleSkinRight36, seconds: 0.033}
+          - {skin: AvantDrizzleSkinRight32, seconds: 0.03}
+          - {skin: AvantDrizzleSkinRight28, seconds: 0.028}
+          - {skin: AvantDrizzleSkinRight24, seconds: 0.026}
+          - {skin: AvantDrizzleSkinRight20, seconds: 0.024}
+          - {skin: AvantDrizzleSkinRight16, seconds: 0.022}
+          - {skin: AvantDrizzleSkinRight12, seconds: 8}
     - AvantDrizzleFar.loop:
         steps:
-          - {skin: AvantDrizzleFarSkin, seconds: 0.311}
-          - {skin: AvantDrizzleFarSkinRight25, seconds: 0.622}
-          - {skin: AvantDrizzleFarSkinRight50, seconds: 0.623}
-          - {skin: AvantDrizzleFarSkinRight75, seconds: 0.623}
-          - {skin: AvantDrizzleFarSkinRight100, seconds: 0.622}
-          - {skin: AvantDrizzleFarSkinRight75, seconds: 0.623}
-          - {skin: AvantDrizzleFarSkinRight50, seconds: 0.623}
-          - {skin: AvantDrizzleFarSkinRight25, seconds: 0.622}
-          - {skin: AvantDrizzleFarSkin, seconds: 12}
-    # Finish the launch downstroke during the initial lift, then settle into the low glide.
-    - Stork.animate: {to: {x: 93.8}, seconds: 0.24, easing: easeIn, background: true}
-    - Stork.animate: {to: {y: -62}, seconds: 0.24, easing: easeOut, background: true}
-    - wait: 0.10
-    - Stork.setSkin: stork-flap-low
-    - wait: 0.14
-    - Stork.setSkin: stork-glide
-    - Stork.animate: {to: {x: 61.6}, seconds: 1.76, easing: linear, background: true}
-    - Stork.animate: {to: {y: -67, direction: 88}, seconds: 0.28, easing: easeIn}
-    - Stork.animate: {to: {y: -81, direction: 86}, seconds: 0.49, easing: easeInOut}
-    - Stork.setSkin: stork-glide-recover
-    - Stork.animate: {to: {y: -79.6, direction: 92}, seconds: 0.28, easing: easeInOut}
-    - Stork.setSkin: stork-glide
-    - Stork.animate: {to: {y: -84.2, direction: 90}, seconds: 0.71, easing: easeInOut}
-    # Two more four-pose strokes lift the body while it continues forward.
-    - Stork.setSkin: stork-flap-reach
-    - Stork.animate: {to: {x: 40.6, scale: 94}, seconds: 0.88, easing: linear, background: true}
-    - wait: 0.20
-    - Stork.setSkin: stork-flap-drive
-    - Stork.animate: {to: {y: -79.3}, seconds: 0.41, easing: easeOut, background: true}
-    - wait: 0.19
-    - Stork.setSkin: stork-flap-low
-    - wait: 0.22
-    - Stork.setSkin: stork-flap-return
-    - wait: 0.27
-    - Stork.setSkin: stork-flap-reach
-    - Stork.animate: {to: {x: 7.7, scale: 88}, seconds: 0.88, easing: linear, background: true}
-    - wait: 0.20
-    - Stork.setSkin: stork-flap-drive
-    - Stork.animate: {to: {y: -74.7}, seconds: 0.41, easing: easeOut, background: true}
-    - wait: 0.19
-    - Stork.setSkin: stork-flap-low
-    - wait: 0.22
-    - Stork.setSkin: stork-flap-return
-    - wait: 0.27
+          - {skin: AvantDrizzleFarSkinRight76, seconds: 0.14}
+          - {skin: AvantDrizzleFarSkinRight72, seconds: 0.21}
+          - {skin: AvantDrizzleFarSkinRight68, seconds: 0.16}
+          - {skin: AvantDrizzleFarSkinRight64, seconds: 0.11}
+          - {skin: AvantDrizzleFarSkinRight60, seconds: 0.085}
+          - {skin: AvantDrizzleFarSkinRight56, seconds: 0.066}
+          - {skin: AvantDrizzleFarSkinRight52, seconds: 0.054}
+          - {skin: AvantDrizzleFarSkinRight48, seconds: 0.046}
+          - {skin: AvantDrizzleFarSkinRight44, seconds: 0.04}
+          - {skin: AvantDrizzleFarSkinRight40, seconds: 0.036}
+          - {skin: AvantDrizzleFarSkinRight36, seconds: 0.033}
+          - {skin: AvantDrizzleFarSkinRight32, seconds: 0.03}
+          - {skin: AvantDrizzleFarSkinRight28, seconds: 0.028}
+          - {skin: AvantDrizzleFarSkinRight24, seconds: 0.026}
+          - {skin: AvantDrizzleFarSkinRight20, seconds: 0.024}
+          - {skin: AvantDrizzleFarSkinRight16, seconds: 0.022}
+          - {skin: AvantDrizzleFarSkinRight12, seconds: 8}
+    - Stork.setSkin: {skin: stork-flap-return, transition: 0.0875}
+    - wait: 0.1825
     - StorkSplash.hide: {}
     - StorkSplash.setSkin: stork-4-splash-clear
-    # Extend both wings for the straight glide before lowering the inside wing.
-    - Stork.setSkin: stork-glide
-    - Stork.animate: {to: {x: -11}, seconds: 0.5, easing: linear}
-    - Stork.setSkin: stork-bank-entry
-    - Stork.animate: {to: {direction: 107}, seconds: 1.995, easing: easeInOut, background: true}
-    - Stork.animate: {to: {x: -18.5, y: -73.1}, seconds: 0.20, easing: linear}
-    # Start shrinking once the bank is visible and the bird begins to recede.
-    - Stork.setSkin: stork-5
-    - Stork.animate: {to: {scale: 17}, seconds: 3.835, easing: linear, background: true}
-    - Stork.animate: {to: {x: -36, y: -69.3}, seconds: 0.465, easing: linear}
-    - Stork.animate: {to: {x: -54.3, y: -51}, seconds: 0.665, easing: linear}
-    - AvantBackgroundRight.animate: {to: {x: 486}, seconds: 3, easing: easeInOut, background: true}
-    - AvantBackground.animate: {to: {x: 486}, seconds: 3, easing: easeInOut, background: true}
+    # Hand off the deceleration at the bank speed while the bird is still moving.
+    - Stork.animate: {to: {x: -41.372}, seconds: 0.695625, easing: easeOut, background: true}
+    - Stork.setSkin: {skin: stork-glide, transition: 0.0875}
+    - wait: 0.4125
+    # Lift the left wing on the straight glide for half a second before climbing.
+    - Stork.animate: {to: {x: -42.975}, seconds: 0.3125, easing: linear, background: true}
+    - Stork.setSkin: {skin: stork-bank-entry, transition: 0.2375}
+    - wait: 0.075
+    - Stork.animate: {to: {scale: 37.190537}, seconds: 0.9375, delaySeconds: 0.28125, easing: linear, background: true}
+    - Stork.animate: {to: {x: -50.6690215}, seconds: 1.21875, easing: linear, background: true}
+    - Stork.animate: {to: {y: -42.239473}, seconds: 1.21875, easing: easeIn, background: true}
+    # Turn toward the eastern inlet with nearly the same remaining travel on each layer.
+    - Reeds1.animate: {to: {x: 672}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantReedsRight.animate: {to: {x: 672}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantRipplesWide.animate: {to: {x: 588}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantRipplesRight.animate: {to: {x: 588}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantMidwater.animate: {to: {x: 588}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantBackground.animate: {to: {x: 441}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantBackgroundRight.animate: {to: {x: 441}, seconds: 5.4, easing: easeOut, background: true}
     - AvantDrizzle.loop:
         steps:
-          - {skin: AvantDrizzleSkin, seconds: 0.375}
-          - {skin: AvantDrizzleSkinLeft50, seconds: 0.75}
-          - {skin: AvantDrizzleSkinLeft100, seconds: 0.75}
-          - {skin: AvantDrizzleSkinLeft50, seconds: 0.75}
-          - {skin: AvantDrizzleSkin, seconds: 12}
+          - {skin: AvantDrizzleSkinRight12, seconds: 0.8}
+          - {skin: AvantDrizzleSkinRight08, seconds: 1.9}
+          - {skin: AvantDrizzleSkinRight04, seconds: 1.8}
+          - {skin: AvantDrizzleSkin, seconds: 19.2}
     - AvantDrizzleFar.loop:
         steps:
-          - {skin: AvantDrizzleFarSkin, seconds: 0.375}
-          - {skin: AvantDrizzleFarSkinLeft50, seconds: 0.75}
-          - {skin: AvantDrizzleFarSkinLeft100, seconds: 0.75}
-          - {skin: AvantDrizzleFarSkinLeft50, seconds: 0.75}
-          - {skin: AvantDrizzleFarSkin, seconds: 12}
-    - Stork.setSkin: stork-6
-    - Stork.animate: {to: {x: -61, y: -26}, seconds: 0.665, easing: linear}
-    - Stork.animate: {to: {direction: 90}, seconds: 2.04, easing: easeInOut, background: true}
-    - Stork.setSkin: stork-7
-    - Stork.animate: {to: {x: -54.3, y: -1}, seconds: 0.665, easing: linear}
-    - Stork.setSkin: stork-8
-    - Stork.animate: {to: {x: -36, y: 17.3}, seconds: 0.665, easing: linear}
-    - Stork.setSkin: stork-9
-    - Stork.setTransparency: {from: 0, to: 100, seconds: 0.71, background: true}
-    - Stork.animate: {to: {x: -14.3, y: 33.5}, seconds: 0.71, easing: linear}
+          - {skin: AvantDrizzleFarSkinRight12, seconds: 0.8}
+          - {skin: AvantDrizzleFarSkinRight08, seconds: 1.9}
+          - {skin: AvantDrizzleFarSkinRight04, seconds: 1.8}
+          - {skin: AvantDrizzleFarSkin, seconds: 19.2}
+    - Stork.setSkin: {skin: stork-5, transition: 0.1875}
+    - wait: 1.03125
+    # Resume the existing slow motion at the old 16-second point.
+    - Stork.animate: {to: {scale: 8.5}, seconds: 6.32, easing: linear, background: true}
+    - Stork.animate: {to: {x: -52.05, y: -40.475}, seconds: 0.35, easing: linear, background: true}
+    - AvantDrizzle.animate: {to: {transparency: 99.5}, seconds: 1.4, easing: easeInOut, background: true}
+    - AvantDrizzleFar.animate: {to: {transparency: 95}, seconds: 1.6, easing: easeInOut, background: true}
+    - wait: 0.35
+    # The bird banks into the inlet and keeps heading east, away from the setting moon.
+    - Stork.animate: {to: {y: -31.85}, seconds: 1.58, easing: linear, background: true}
+    - Stork.animate: {to: {x: -57.4}, seconds: 1.58, easing: easeOut, background: true}
+    - Stork.setSkin: {skin: stork-6, transition: 0.25}
+    - AvantDrizzle.animate: {to: {x: 191.84}, seconds: 4.84, easing: easeInOut, background: true}
+    - AvantDrizzleFar.animate: {to: {x: 124.2}, seconds: 4.84, easing: easeInOut, background: true}
+    - AvantRipplesWide.setSkin: {skin: AvantRipplesWideSkin, transition: 0.18}
+    - AvantRipplesRight.setSkin: {skin: AvantRipplesRightSkin, transition: 0.18}
+    - wait: 0.97
+    # Let the receding bird gain height before the last pose.
+    - Stork.animate: {to: {y: -19.8}, seconds: 1.58, easing: linear, background: true}
+    - Stork.animate: {to: {x: -61.2}, seconds: 1.58, easing: linear, background: true}
+    - Stork.setSkin: {skin: stork-7, transition: 0.25}
+    - wait: 1.33
+    - Stork.animate: {to: {x: -63.8, y: -7.6}, seconds: 1.58, easing: linear, background: true}
+    - Stork.setSkin: {skin: stork-8, transition: 0.25}
+    - wait: 1.33
+    - Stork.animate: {to: {x: -65.65}, seconds: 1.6, easing: linear, background: true}
+    - Stork.animate: {to: {y: 0}, seconds: 1.6, easing: easeOut, background: true}
+    - Stork.setSkin: {skin: stork-9, transition: 0.15}
+    - wait: 0.32
+    - Stork.setTransparency: {from: 0, to: 100, seconds: 0.76}
     - Stork.hide: {}
-    - Stork.setTransparency: 0
-    - AvantDrizzle.hide: {}
-    - AvantDrizzleFar.hide: {}
-    - AvantDrizzle.setSkin: AvantDrizzleSkin
-    - AvantDrizzleFar.setSkin: AvantDrizzleFarSkin
-    - AvantBackground.hide: {}
-    - AvantBackgroundRight.hide: {}
+    - narration:
+        text:
+          - |-
+            これは、奈良時代の人々が、その当時よりも
+            昔にあった出来事として伝えてきた物語です。
 
-  opening:
-    - AmbientBirds.animate:
-        to:
-          x: 0
-          y: 0
-          direction: 90
-        seconds: 0
-    - AmbientBirds.hide: {}
-    - Reeds1.show:
-        skin: WindBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Reeds1.hide: {}
-    - Storm.show:
-        skin: StormBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Storm.hide: {}
-    - Farewell.show:
-        skin: FarewellBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Farewell.hide: {}
-    - stage: TitleCardWind
-    - Reeds1.show:
-        skin: title-card-reeds-01
-        x: 0
-        y: 0
-        scale: 100
-        direction: 90
-    - Reeds1.setLayer: back
-    - Reeds1.loop:
-        steps:
-          - skin: title-card-reeds-01
-            seconds: 0.2
-          - skin: title-card-reeds-02
-            seconds: 0.2
-          - skin: title-card-reeds-03
-            seconds: 0.2
-          - skin: title-card-reeds-04
-            seconds: 0.2
-          - skin: title-card-reeds-05
-            seconds: 0.2
-          - skin: title-card-reeds-06
-            seconds: 0.2
-          - skin: title-card-reeds-07
-            seconds: 0.2
-          - skin: title-card-reeds-08
-            seconds: 0.2
-          - skin: title-card-reeds-09
-            seconds: 0.2
-          - skin: title-card-reeds-10
-            seconds: 0.2
-          - skin: title-card-reeds-11
-            seconds: 0.2
-          - skin: title-card-reeds-12
-            seconds: 0.2
-          - skin: title-card-reeds-13
-            seconds: 0.2
-          - skin: title-card-reeds-14
-            seconds: 0.2
-          - skin: title-card-reeds-15
-            seconds: 0.2
-          - skin: title-card-reeds-16
-            seconds: 0.2
+            歌人、高橋虫麻呂は、
+            『万葉集』巻九（1807番歌）において、
+            「鶏が鳴く　東の国に　古に　ありけることと
+            　今までに　絶えず言ひける」と詠み起こして、
+            「
+          - ruby: {base: 真間, reading: まま}
+          - の手児奈」への思いを馳せています。⁠▼
+        styles: [OpeningCaption]
+        seconds: 10
+        waitFor: advance
+    - wait: 0.12
+    # Keep the panorama live as the opening title fades in.
+    - TitleHeading.setTransparency: 100
+    - Narration.setTransparency: 100
     - TitleHeading.show: {skin: TitleHeadingPlaceholder, x: 0, y: 58, scale: 100}
     - TitleHeading.setText:
         text: 市川市国府台の伝承物語
@@ -888,6 +1144,8 @@ scenes:
     - Narration.setText:
         text: 真間の手児奈
         style: title
+    - TitleHeading.setTransparency: {from: 100, to: 0, seconds: 0.85, background: true}
+    - Narration.setTransparency: {from: 100, to: 0, seconds: 0.85}
     - wait: 4.5
     - FadeCurtain.setLayer: front
     - FadeCurtain.setTransparency: 100
@@ -895,6 +1153,15 @@ scenes:
     - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.6}
     # Keep the screen black while the runtime hides actors at the scene boundary.
     - stage: FadeBlackBackdrop
+    - AvantReedsRight.hide: {}
+    - AvantDrizzle.hide: {}
+    - AvantDrizzleFar.hide: {}
+    - AvantBackground.hide: {}
+    - AvantBackgroundRight.hide: {}
+    - AvantMidwater.hide: {}
+    - AvantRipplesWide.hide: {}
+    - AvantRipplesRight.hide: {}
+    - Reeds1.hide: {}
     - Narration.hide: {}
     - TitleHeading.hide: {}
 
@@ -1546,7 +1813,7 @@ scenes:
       - narration: {text: "入江の漁師⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Ryoshi.think: {text: "両うでを斜め上へ！ 網を投げるぞ！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useRyoshi}
+          condition: {constant: useRyoshiPose}
           then:
             - Ryoshi.pose:
                 steps:
@@ -1560,7 +1827,7 @@ scenes:
       - Tekona.setSkin: tekona-stand
       - Ryoshi.think: {text: "両手で頭をかかえて、うなだれる……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useRyoshi}
+          condition: {constant: useRyoshiPose}
           then:
             - Ryoshi.pose:
                 steps:
@@ -1954,7 +2221,7 @@ scenes:
       - narration: {text: "歌の上手な若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Utabito.think: {text: "片手を耳に当てて、片手は高く！ 歌うぞ！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useUtabito}
+          condition: {constant: useUtabitoPose}
           then:
             - Utabito.pose:
                 steps:
@@ -1968,7 +2235,7 @@ scenes:
       - Tekona.setSkin: tekona-stand
       - Utabito.think: {text: "片手を額に当てて、天をあおぐ……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useUtabito}
+          condition: {constant: useUtabitoPose}
           then:
             - Utabito.pose:
                 steps:
@@ -2111,7 +2378,7 @@ scenes:
       - narration: {text: "機織りの名人の若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Hataori.think: {text: "両手を胸の前で、左右へひらいて！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useHataori}
+          condition: {constant: useHataoriPose}
           then:
             - Hataori.pose:
                 steps:
@@ -2125,7 +2392,7 @@ scenes:
       - Tekona.setSkin: tekona-stand
       - Hataori.think: {text: "布を胸に抱きしめて、うつむく……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useHataori}
+          condition: {constant: useHataoriPose}
           then:
             - Hataori.pose:
                 steps:
@@ -2571,7 +2838,7 @@ scenes:
       - narration: {text: "郡司の息子⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - Gunji.think: {text: "両手を腰に当てて、胸を張って！⁠▼", seconds: 2.5, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useGunji}
+          condition: {constant: useGunjiPose}
           then:
             - Gunji.pose:
                 steps:
@@ -2585,7 +2852,7 @@ scenes:
       - Tekona.setSkin: tekona-stand
       - Gunji.think: {text: "むちを取り落として、腕を組む……。⁠▼", seconds: 2, styles: [Thought], waitFor: advance}
       - invalidate:
-          condition: {constant: useGunji}
+          condition: {constant: useGunjiPose}
           then:
             - Gunji.pose:
                 steps:
@@ -3353,6 +3620,7 @@ scenes:
         alternate: true
         background: true
     - Tekona.show: {skin: tekona-stand, x: 0, y: -75, scale: 60}
+    - broadcastMessageAndWait: tekona.tekona.setDimmer
     - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.5}
     - FadeCurtain.hide: {}
     - bgm: {sound: TekonaSoundscapeBgm, loop: true, volume: 26, transition: 1.6}
@@ -3370,6 +3638,7 @@ scenes:
     - Tekona.say: {text: "だれかひとりのものには、なりません。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
 
   tsugihashi:
+    - broadcastMessageAndWait: tekona.tekona.restoreLight
     - AmbientBirds.animate:
         to:
           x: 0

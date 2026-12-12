@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="62" viewBox="-112 274 592 62">
+  <defs>
+    <linearGradient id="streak"><stop offset="0" stop-color="#d4bcc0" stop-opacity="0"/><stop offset=".22" stop-color="#d4bcc0" stop-opacity=".23"/><stop offset=".46" stop-color="#d4bcc0" stop-opacity=".41"/><stop offset=".69" stop-color="#d4bcc0" stop-opacity=".30"/><stop offset="1" stop-color="#d4bcc0" stop-opacity="0"/></linearGradient>
+    <clipPath id="ripple-crop"><rect x="96" y="274" width="384" height="62"/></clipPath>
+    <g id="ripples">
+      <rect x="298" y="279.25" width="148" height="1.5" fill="url(#streak)"/>
+      <rect x="241" y="293.25" width="114" height="1.5" fill="url(#streak)"/>
+      <rect x="285" y="315.25" width="144" height="1.5" fill="url(#streak)"/>
+      <rect x="-16" y="323.25" width="106" height="1.5" fill="url(#streak)"/>
+      <rect x="462" y="288.25" width="95" height="1.5" fill="url(#streak)"/>
+      <rect x="472" y="306.25" width="105" height="1.5" fill="url(#streak)"/>
+      <rect x="487" y="329.25" width="90" height="1.5" fill="url(#streak)"/>
+    </g>
+  </defs>
+  <g clip-path="url(#ripple-crop)">
+    <use href="#ripples" x="-1120"/>
+    <use href="#ripples" x="-560"/>
+    <use href="#ripples"/>
+  </g>
+</svg>

@@ -428,8 +428,14 @@ function arashi(phase = 0, animated = false) {
   if (animated) s += `</g>`;
   // 左手前の岸と、打ち寄せる波
   s += `<path d="M0 290 Q80 280 150 300 Q190 314 214 360 H0 Z" fill="${grad([[0, '#2a2e3a'], [1, '#161a24']])}"/>`;
+  // The foam runs up the bank, spreads and thins as the water recedes.
+  if (animated) {
+    const runup = (1 - Math.cos(angle)) / 2;
+    s += `<g transform="translate(${f1(180 - 14 * runup)} ${f1(300 - 7 * runup)}) scale(${(0.88 + 0.22 * runup).toFixed(3)} ${(1.05 - 0.35 * runup).toFixed(3)}) translate(-180 -300)" opacity="${(0.64 + 0.28 * Math.sin(angle)).toFixed(3)}">`;
+  }
   s += `<path d="M150 300 q30 -16 56 -4 q-10 8 -2 18 q20 -10 34 4" stroke="#dfe8f4" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`;
   s += `<path d="M120 296 q24 -12 40 -2" stroke="#dfe8f4" stroke-width="2" fill="none" opacity=".5"/>`;
+  if (animated) s += '</g>';
   // 右手前の、風に倒れる葦
   s += bentReeds(360, 480, 360, '#141a24', 149, 130, -46 - (animated ? gust * 16 : 0));
   s += bentReeds(0, 40, 360, '#141a24', 151, 80, -30 - (animated ? gust * 10 : 0));
