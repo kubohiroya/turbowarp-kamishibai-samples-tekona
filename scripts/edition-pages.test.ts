@@ -5,6 +5,7 @@ import path from 'node:path';
 import {test} from 'node:test';
 
 import {publishEditionPages, renderEditionHistory} from './edition-pages.ts';
+import {publishLatestPages} from './latest-pages.ts';
 import {readPreviousEditions} from './previous-pages.ts';
 
 test('keeps active and archived edition URLs, with archived downloads taken from the release record', async () => {
@@ -64,6 +65,47 @@ test('keeps active and archived edition URLs, with archived downloads taken from
         assert.equal(metadata.onlineWorkPage, siteUrl + legacyPath);
       } else {
         await assert.rejects(access(path.join(pages, legacyPath, webEntryPoint)), {code: 'ENOENT'});
+      }
+    }
+  } finally {
+    await rm(pages, {recursive: true, force: true});
+  }
+});
+
+test('moves the Tekona latest routes together when the published edition changes', async () => {
+  const pages = await mkdtemp(path.join(os.tmpdir(), 'tekona-latest-pages-'));
+  const read = (relative: string) => readFile(path.join(pages, relative), 'utf8');
+  const write = async (relative: string, body: string) => {
+    const file = path.join(pages, relative);
+    await mkdir(path.dirname(file), {recursive: true});
+    await writeFile(file, body);
+  };
+  try {
+    await write('index.html', 'work details');
+    for (const versionId of ['app-4.0.86-aaaaaaa', 'app-4.0.87-bbbbbbb']) {
+      const publication = {edition: 'editions/' + versionId, story: 'tekona'};
+      const story = publication.edition + '/stories/tekona/';
+      const galleryPath = 'media/' + versionId + '/';
+      const metadata = JSON.stringify({status: 'published', versionId});
+      await Promise.all([
+        write(story + 'web-4.0/index.html', versionId),
+        write(story + 'tekona-blocks-4.0.sb3', versionId),
+        write(story + 'tekona-4.0.sb3', versionId),
+        write(story + 'tekona.k4.yml', versionId),
+        write(story + 'LICENSES.md', versionId),
+        write(versionId + '/metadata.json', metadata),
+        write(galleryPath + 'card-scenes.gif', versionId),
+        write(galleryPath + 'manifest.json', versionId),
+      ]);
+
+      await publishLatestPages(pages, publication, galleryPath);
+
+      assert((await read('latest/index.html')).includes('url=../'));
+      assert.equal(await read('latest/web/index.html'), versionId);
+      assert.equal(await read('latest/metadata.json'), metadata);
+      for (const filename of ['downloads/blocks.sb3', 'tekona-4.0.sb3', 'tekona.k4.yml', 'LICENSES.md',
+        'gallery/card-scenes.gif', 'gallery/manifest.json']) {
+        assert.equal(await read('latest/' + filename), versionId, filename);
       }
     }
   } finally {

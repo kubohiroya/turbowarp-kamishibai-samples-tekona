@@ -3,6 +3,7 @@ import {copyFile, cp, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promis
 import path from 'node:path';
 
 import {publishEditionPages, renderEditionHistory} from './edition-pages.ts';
+import {publishLatestPages} from './latest-pages.ts';
 import {readPreviousEditions} from './previous-pages.ts';
 import {retainPreviousPages} from './retain-pages.ts';
 import {readThumbnailGallery} from './thumbnail-gallery.ts';
@@ -75,6 +76,7 @@ await Promise.all([
 
 await retainPreviousPages(projectRoot, pages);
 await publishEditionPages(pages, publish, previousEditions, 'web-4.0/index.html');
+await publishLatestPages(pages, publish, thumbnails.href);
 
 for (const [html, directory] of [[storyHtml, story], [details, pages]] as const) {
   for (const match of html.matchAll(/(?:href|src|srcset)="([a-z0-9./-]+)"/giu)) {
