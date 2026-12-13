@@ -45,13 +45,15 @@ constants:
 controls:
   keymaps:
     production:
-      Space: rehearsal.skipPose
+      Space: playback.togglePause
+      KeyP: rehearsal.skipPose
       ArrowRight: rehearsal.skipAction
       ArrowDown: rehearsal.skipScene
       ArrowLeft: history.previousAction
       ArrowUp: history.previousScene
     rehearsal:
-      Space: rehearsal.skipPose
+      Space: playback.togglePause
+      KeyP: rehearsal.skipPose
       ArrowRight: rehearsal.skipAction
       ArrowDown: rehearsal.skipScene
       ArrowLeft: history.previousAction
