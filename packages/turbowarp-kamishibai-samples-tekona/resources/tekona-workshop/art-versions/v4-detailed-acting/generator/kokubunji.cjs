@@ -196,7 +196,7 @@ function kokubunji() {
   s += `<rect x="14" y="300" width="110" height="10" rx="5" fill="#a0703c"/><rect x="20" y="290" width="96" height="10" rx="5" fill="#b07c46"/><ellipse cx="124" cy="305" rx="4" ry="5" fill="#c99260"/>`;
   s += `<g transform="translate(40 334) rotate(-14)"><rect x="0" y="-2" width="30" height="4" rx="2" fill="#9a6a3a"/><path d="M28 -6 l10 2 l-10 6 z" fill="#7d8486"/></g>`;
   // 仏師と仏像：画面の中央よりやや右へ
-  s += `<g transform="translate(112 0)">${statue() + sculptor()}</g>`;
+  s += `<g transform="translate(214 118) scale(0.5)">${statue() + sculptor()}</g>`;
   return s;
 }
 

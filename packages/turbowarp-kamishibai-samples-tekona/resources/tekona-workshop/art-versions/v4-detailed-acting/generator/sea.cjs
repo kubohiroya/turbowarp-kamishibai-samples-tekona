@@ -1,13 +1,11 @@
 // 背景2枚（480x360、版4の絵柄：輪郭線なしの平面イラスト）。考証メモ 2.2（漁具：丸木舟、網と土錘）・2.4（漁撈）にもとづく。
 // ryo.svg ：穏やかに凪いだ近海で、丸木舟に乗って網で漁をする男たち。
-//           手前の舟（画面の中央）では舳先の男が前かがみ・中腰で網をたぐって魚を引き上げ、艫の男が櫂で舟をあやつる。
-//           奥の舟では1人が網をたぐり上げ、もう1人は舟の中にしゃがんで、うつむいて網のもつれをほどく。
 // hama.svg：遠浅の浜で、身をかがめて貝や海藻をとり、草で編んだかごに集める女と子どもたち。
 // 人物は chars.cjs（男：里の若者と同じ描き方）と village.cjs（女・子ども）の部品で描く。
 const fs = require('fs');
 const path = require('path');
 const {lerp, add, P, r1, hand, ang, MALE, FEMALE, skeleton, satoFigure, SATO} = require('./chars.cjs');
-const {person, place, CHILD, C, rnd0} = require('./village.cjs');
+const {person, place, C, rnd0} = require('./village.cjs');
 
 let defs = [], gid = 0;
 const grad = (stops, x2 = 0, y2 = 1) => {
@@ -68,94 +66,87 @@ const MAN3 = {[SATO.cloth]: '#bfa47a', [SATO.clothDark]: '#9c8258', [SATO.skin]:
 
 // ---------- 凪いだ近海の網漁 ----------
 function ryo() {
-  let s = sky();
-  const H = 172;
-  s += farShore(0, 170, H) + farShore(300, 400, H + 1);
-  s += `<rect y="${H}" width="480" height="${360 - H}" fill="${grad([[0, '#bfe1ef'], [.35, '#a3d1e6'], [1, '#7db8d6']])}"/>`;
-  s += `<path d="M20 196 h60 M140 206 h80 M300 192 h50 M380 214 h70 M40 236 h50 M250 238 h60" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>`;
-  // 遠くの舟
-  s += `<path d="M398 180 q20 3 40 0 l-4 4 h-32 z" fill="#6f8796"/><path d="M412 180 v-9 M424 180 v-11" stroke="#6f8796" stroke-width="2"/><circle cx="412" cy="169" r="2" fill="#6f8796"/><circle cx="424" cy="167" r="2" fill="#6f8796"/>`;
-  s += gulls([[220, 70, 1], [244, 60, .8], [300, 96, .7]]);
-  // ---- 奥の舟（右寄り・小さめ）：艫の男が網をたぐり上げ、もう1人は舟の中にしゃがんで、うつむいて手元の網のもつれをほどく
-  const bbx = 382, bby = 240, bblen = 140, bs = .34, bfy = bby + 40;
-  s += reflection(bbx, bby, bblen);
-  // 舟の上では腰を低く落とし、足を開いてふんばる（重心を低くしないと舟から落ちる）
-  const haul1 = skeleton(MALE, {pelvis: [132, 256], chest: [150, 168], ankleL: [96, 334], ankleR: [150, 334], kneeL: 1, kneeR: 1, wristL: [74, 196], wristR: [86, 206], elbowL: -1, elbowR: -1, headDx: 4, headTilt: 8});
-  // しゃがむ男：背を丸めて前へかがみ、首は背骨の先から前へ出して、顔を手元へ向ける（左向き）
-  const untangle = skeleton(MALE, {pelvis: [130, 250], chest: [104, 180], ankleL: [92, 334], ankleR: [140, 334], kneeL: 1, kneeR: 1,
-    wristL: [30, 194], wristR: [50, 200], elbowL: -1, elbowR: -1, handL: 'grip', handR: 'grip'});
-  untangle.neckTop = [97, 162]; untangle.head = [94, 140]; untangle.headTilt = 34;
-  let un = recolor(satoFigure(untangle, 'focus'), MAN3);
-  // 手元のもつれた網のかたまり（土錘つき）
-  un += `<path d="M24 196 q10 -12 24 -6 q14 4 22 -4 M26 202 q14 6 26 -2 q10 -6 20 2 M32 192 l8 14 M46 190 l-4 16 M58 192 l4 12 M22 198 q-6 14 4 30 M70 198 q8 16 0 30" stroke="#8a7a5a" stroke-width="2" fill="none"/><ellipse cx="28" cy="204" rx="4" ry="3" fill="#9a6a44"/><ellipse cx="70" cy="198" rx="4" ry="3" fill="#9a6a44"/>`;
-  s += inBoat(place(un, bbx - 30, bfy, bs), bby + 2);
-  s += inBoat(place(satoFigure(haul1, 'eager'), bbx + 14, bfy, bs, -1), bby + 2);
-  s += canoe(bbx, bby, bblen, -1, '#9dcde3');
-  // たぐる網：手から水面へ、浮きと魚
-  const hh = [bbx + 14 - (74 - 120) * bs, bfy + (196 - 334) * bs];
-  s += `<path d="M${r1(hh[0])} ${r1(hh[1])} Q${r1(hh[0] + 18)} ${r1(hh[1] + 2)} ${r1(hh[0] + 34)} ${r1(hh[1] + 16)} M${r1(hh[0] + 4)} ${r1(hh[1] + 3)} Q${r1(hh[0] + 22)} ${r1(hh[1] + 6)} ${r1(hh[0] + 40)} ${r1(hh[1] + 20)}" stroke="#8a7a5a" stroke-width="1.3" fill="none"/>`;
-  const nx = hh[0] + 30, ny = hh[1] + 14;
-  s += `<path d="M${r1(nx)} ${r1(ny)} Q${r1(nx + 14)} ${r1(ny - 4)} ${r1(nx + 30)} ${r1(ny + 2)} L${r1(nx + 28)} ${r1(ny + 14)} Q${r1(nx + 14)} ${r1(ny + 18)} ${r1(nx + 2)} ${r1(ny + 12)} Z" fill="#b8a888" opacity=".55"/>`;
-  for (let i = 0; i < 4; i++) s += `<path d="M${r1(nx + 3 + i * 8)} ${r1(ny)} l-2 14" stroke="#8a7a5a" stroke-width=".8"/>`;
-  s += fish(nx + 14, ny - 8, -30, .7) + `<path d="M${r1(nx + 10)} ${r1(ny - 2)} q2 -6 5 -8" stroke="#ffffff" stroke-width="1.2" fill="none" opacity=".8"/>`;
-  // ---- 手前の舟（大きめ・画面の中央）：舳先の男が不安定な舟の上で前かがみ・中腰になり、網をたぐって魚を引き上げる。艫の男が櫂をこぐ（左向き）
-  const at = (q, x, y, sc) => [x + (q[0] - 120) * sc, y + (q[1] - 334) * sc];
-  const bx0 = 228, by0 = 302, blen = 236, fs = .5;
-  s += reflection(bx0, by0, blen);
-  // 中腰：足を大きく開いてひざを曲げ、腰を落としたまま上体を前へ倒す。両手は舳先の舟べりの先で網をつかむ
-  // 網の綱を力強くたぐり寄せる：太く短い腕（袖をまくった筋肉の前腕）。前の手は綱をつかみ、後ろの手は胸もとへ引き寄せる
-  const caster = skeleton({...MALE, ua: 44, fa: 38}, {pelvis: [130, 236], chest: [86, 172], ankleL: [88, 334], ankleR: [156, 334], kneeL: 1, kneeR: 1,
-    wristL: [14, 206], wristR: [54, 200], elbowL: -1, elbowR: -1, handL: 'grip', handR: 'grip', armW: 1.5, bareForearm: true});
-  // 頭は大きく前へ倒して（反時計回り）真下の網をのぞき込み、目を伏せる
-  caster.neckTop = [75, 156]; caster.head = [54, 150]; caster.headOver = true; caster.headTilt = -52; caster.downcast = true;
-  // 艫の男は片ひざをついて腰を落とし、櫂をこぐ
-  const paddler = skeleton(MALE, {pelvis: [126, 270], chest: [118, 184], ankleL: [96, 334], ankleR: [150, 334], kneeL: 1, kneeR: 1, wristL: [78, 270], wristR: [104, 210], elbowL: 1, elbowR: -1, headDx: -2, headTilt: 4});
-  const cx0 = bx0 - 66, px0 = bx0 + 76, fy = 356;
-  s += inBoat(place(recolor(satoFigure(paddler, 'stand'), MAN2), px0, fy, fs), by0 + 2);
-  s += inBoat(place(satoFigure(caster, 'focus'), cx0, fy, fs), by0 + 2);
-  s += canoe(bx0, by0, blen, 1, '#8ac2dc');
-  // 櫂：上の手から下の手を通り、舟べりの外の水の中へ
-  const u = at(paddler.wristR, px0, fy, fs), l = at(paddler.wristL, px0, fy, fs), tip = [l[0] + (l[0] - u[0]) * 1.2, l[1] + (l[1] - u[1]) * 1.2];
-  s += `<path d="M${r1(u[0])} ${r1(u[1])} L${r1(tip[0])} ${r1(tip[1])}" stroke="#b07a44" stroke-width="3.6" stroke-linecap="round"/><path d="M${r1(tip[0] + 2)} ${r1(tip[1] - 16)} q-10 14 -6 26 q8 -2 12 -22 z" fill="#b07a44"/>`;
-  s += `<path d="M${r1(tip[0] - 18)} ${r1(tip[1] + 6)} q14 -5 28 0" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".8"/>`;
-  // たぐり上げる網：束ねた綱が、両手から舳先の外の網の口までぴんと張る。網の下半分より下は、波と泡にでたらめに隠れる
-  const h1 = at(caster.wristL, cx0, fy, fs), h2 = at(caster.wristR, cx0, fy, fs);
-  const m = [h1[0] - 34, by0 + 14];
-  // 網：口（土錘のついたふち）から水の中へふくらむ袋。中に魚
-  s += `<path d="M${r1(m[0] - 24)} ${r1(m[1] + 2)} Q${r1(m[0] - 30)} ${r1(m[1] + 26)} ${r1(m[0])} ${r1(m[1] + 29)} Q${r1(m[0] + 30)} ${r1(m[1] + 26)} ${r1(m[0] + 24)} ${r1(m[1] + 2)} Q${r1(m[0])} ${r1(m[1] - 6)} ${r1(m[0] - 24)} ${r1(m[1] + 2)} Z" fill="#c9bea4" opacity=".8"/>`;
-  for (let i = 0; i < 7; i++) { const t = i / 6; s += `<path d="M${r1(m[0] - 24 + 48 * t)} ${r1(m[1] + 2 - 3 * Math.sin(Math.PI * t))} Q${r1(m[0] - 20 + 40 * t)} ${r1(m[1] + 24)} ${r1(m[0] - 4 + 8 * t)} ${r1(m[1] + 28)}" stroke="#8a7a5a" stroke-width=".8" fill="none"/>`; }
-  for (const k of [.3, .6]) s += `<path d="M${r1(m[0] - 25 - 2 * k)} ${r1(m[1] + 2 + 26 * k)} Q${r1(m[0])} ${r1(m[1] + 8 + 30 * k)} ${r1(m[0] + 25 + 2 * k)} ${r1(m[1] + 2 + 26 * k)}" stroke="#8a7a5a" stroke-width=".8" fill="none"/>`;
-  s += fish(m[0] - 8, m[1] + 12, 20, .8) + fish(m[0] + 9, m[1] + 10, -15, .75) + fish(m[0] + 2, m[1] - 4, -40, .7);
-  for (let i = 0; i < 6; i++) s += `<ellipse cx="${r1(m[0] - 22 + i * 8.8)}" cy="${r1(m[1] + 2 - 3 * Math.sin(Math.PI * i / 5))}" rx="2.4" ry="1.7" fill="#9a6a44"/>`;
-  // 波と泡：網の下半分より下を、でたらめな形の波がしらと白い泡で隠す
-  { const r = rnd0(41); let wv = '', fm = '';
-    for (let i = 0; i < 9; i++) { const x = m[0] - 40 + r() * 80, y = m[1] + 14 + r() * 12, ww = 18 + r() * 26, hh = 4 + r() * 5;
-      wv += `<path d="M${r1(x - ww / 2)} ${r1(y)} Q${r1(x - ww / 4)} ${r1(y - hh)} ${r1(x)} ${r1(y - hh * .4)} Q${r1(x + ww / 4)} ${r1(y - hh * 1.2)} ${r1(x + ww / 2)} ${r1(y)} Q${r1(x + ww / 2)} ${r1(y + 12)} ${r1(x)} ${r1(y + 14)} Q${r1(x - ww / 2)} ${r1(y + 12)} ${r1(x - ww / 2)} ${r1(y)} Z" fill="${['#84bddb', '#7cb6d4', '#8cc2de'][i % 3]}"/>`; }
-    for (let i = 0; i < 16; i++) { const x = m[0] - 38 + r() * 76, y = m[1] + 10 + r() * 14, rr = 1.6 + r() * 3.4;
-      fm += `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(rr * 1.6)}" ry="${r1(rr)}" fill="#ffffff" opacity="${r1(.6 + r() * .35)}"/>`; }
-    for (let i = 0; i < 5; i++) { const x = m[0] - 36 + r() * 70, y = m[1] + 18 + r() * 12;
-      fm += `<path d="M${r1(x)} ${r1(y)} q${r1(6 + r() * 6)} -4 ${r1(12 + r() * 10)} 0" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/>`; }
-    s += wv + fm; }
-  // 束ねた綱：網の口から前の手、後ろの手まで一直線に張る（たるみなし）
-  const end = [h2[0] + (h2[0] - h1[0]) * .25, h2[1] + (h2[1] - h1[1]) * .25];
-  // 綱：細い縄をより合わせた1本の綱。暗い芯の線に、明るい縄目がらせん状に左右へよじれて見える
-  for (const [p0, p1] of [[m, h1], [h1, end]]) {
-    const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), nx = -(p1[1] - p0[1]) / d, ny = (p1[0] - p0[0]) / d, n = Math.max(2, Math.round(d / 3));
-    s += `<path d="M${P(p0)} L${P(p1)}" stroke="#5e4a2e" stroke-width="2" stroke-linecap="round"/>`;
-    let tw = '';
-    for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + .7) / n, q0 = lerp(p0, p1, t0), q1 = lerp(p0, p1, t1);
-      tw += `M${r1(q0[0] - nx * .7)} ${r1(q0[1] - ny * .7)} L${r1(q1[0] + nx * .7)} ${r1(q1[1] + ny * .7)} `; }
-    s += `<path d="${tw}" stroke="#b09a6c" stroke-width=".7" stroke-linecap="round"/>`;
+  const horizon = 184;
+  let s = `<rect width="480" height="360" fill="${grad([[0,'#414f70'],[.28,'#687594'],[.53,'#c6acac'],[1,'#929dab']])}"/>
+    <path d="M0 173 Q36 164 65 175 T138 177 Q177 180 213 183 L252 185 H0Z M330 183 Q358 179 383 180 T427 176 Q452 175 480 170 V188 H330Z" fill="#798392"/>
+    <rect y="${horizon}" width="480" height="${360-horizon}" fill="${grad([[0,'#a5a8b2'],[.26,'#8a98aa'],[1,'#5b6d89']])}"/>`;
+  const random = rnd0(431);
+  for (let i = 0; i < 95; i++) {
+    const x = random()*480, y = horizon + 2 + random()*173;
+    const w = (3+random()*17)*(y-horizon+50)/160;
+    s += `<path d="M${r1(x)} ${r1(y)} q${r1(w/2)} -1 ${r1(w)} 0" stroke="#cebec0" opacity=".30" stroke-width=".85" fill="none"/>`;
   }
-  for (const dx of [-14, 14]) s += `<path d="M${r1(m[0] + dx)} ${r1(m[1] + 1)} L${r1(m[0] + 6 * Math.sign(dx) * -0)} ${r1(m[1] - 6)}" stroke="#6e5a3a" stroke-width="1.2"/>`;
-  // 手で握った綱の上に手を描きなおす（綱を握りこむ）
-  const hd = (q, from) => hand(q, ang(from, q), SATO.skin, {kind: 'grip', size: 1.05 * Math.sqrt(1.5), side: 1});
-  s += place(hd(caster.wristL, caster.armL.mid) + hd(caster.wristR, caster.armR.mid), cx0, fy, fs);
-  return s;
+  defs.push('<pattern id="ryo-mesh" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M0 3 3.5 0 7 3 3.5 6Z" stroke="#505965" stroke-width=".65" fill="none"/></pattern>');
+  const build = {...MALE, shoulder: 41, hip: 22, neck: 9, ua: 52, fa: 48};
+  function worker({chest, pelvis, hands, knees, hair, tilt, armW = 1.48}) {
+    const pose = skeleton(build, {
+      chest, pelvis, wristL: hands[0], wristR: hands[1], ankleL: [172,327], ankleR: [191,324],
+      shoulderTilt: .08, elbowL: 1, elbowR: -1, headDx: -12, headTilt: tilt,
+      downcast: true, handL: 'grip', handR: 'grip', bareForearm: true, armW, noShadow: true
+    });
+    [pose.legL.mid, pose.legR.mid] = knees;
+    pose.head = [chest[0]-21, chest[1]-29];
+    return satoFigure(pose,'focus','',{
+      skin:'#64636b',skinDark:'#50505b',cloth:'#454953',clothDark:'#383f4b',
+      hakama:'#393f49',hakamaDark:'#303843',cord:'#41414b',hair:'#303541',
+      hairStyle:hair,strongNeck:true,hem:13,waistEase:11
+    });
+  }
+  const hauling = worker({chest:[78,242],pelvis:[143,292],hands:[[12,290],[48,264]],
+    knees:[[78,321],[104,319]],hair:'spiky',tilt:-24});
+  const picking = worker({chest:[81,257],pelvis:[141,297],hands:[[56,301],[90,294]],
+    knees:[[85,323],[110,320]],hair:'lowBun',tilt:-36});
+  const coiling = worker({chest:[102,249],pelvis:[134,298],hands:[[63,282],[91,304]],
+    knees:[[78,324],[107,317]],hair:'mage',tilt:-25});
+  const paddling = worker({chest:[103,231],pelvis:[129,294],hands:[[51,244],[111,273]],
+    knees:[[73,323],[109,322]],hair:'ponytail',tilt:-8});
+  const setting = worker({chest:[74,252],pelvis:[143,298],hands:[[9,277],[42,289]],
+    knees:[[80,323],[106,320]],hair:'mage',tilt:-22});
+  // The far boat sets a float line, viewed obliquely across its stern.
+  s += `<g transform="translate(423 196) scale(.17)" opacity=".46">
+    <path d="M-100 -6 Q-53 0 58 -1 L87 -6 77 3 -78 6Z" fill="#434959"/>
+    ${place(setting,47,2,.43,-1)}
+    <path d="M-100 -6 Q-81 -1 47 0 Q72 0 87 -6 Q77 12 42 12 L-68 8Q-90 7 -100 -6Z" fill="#393f4b"/>
+    <path d="M94 -21 Q112 -9 125 6 Q145 12 168 8" stroke="#515967" stroke-width="3" fill="none"/>
+    <path d="M124 6l6 1m17 3h6m13 -2h6" stroke="#85818a" stroke-width="5" stroke-linecap="round"/></g>`;
+  // The middle crew gathers slack line while a paddler holds the boat on station.
+  s += `<g transform="translate(384 239) scale(.55)" opacity=".71">
+    <path d="M-105 -5 Q-55 -1 52 -1 L105 -5 90 4 -91 6Z" fill="#353d48"/>
+    ${place(coiling,-54,3,.42,-1)}${place(paddling,48,2,.42,-1)}
+    <g stroke="#706b70" fill="none" stroke-width="2"><path d="M-30 -19Q-35 -5 -44 -2 M-42 -10Q-38 -4 -29 -4"/>
+    <ellipse cx="-36" cy="-3" rx="17" ry="3"/><ellipse cx="-34" cy="-6" rx="14" ry="3"/></g>
+    <path d="M-105 -5 Q-84 0 -48 0 L70 -1 105 -5 Q96 8 67 12 L-69 11 Q-94 9 -105 -5Z" fill="#414550"/>
+    <path d="M77 -36 L40 -14 5 6" stroke="#454550" stroke-width="3" stroke-linecap="round"/>
+    <path d="M12 0 Q0 2 -13 14 Q-9 19 -3 16 L13 6Z" fill="#454550"/>
+    <path d="M-22 17q9 3 17 1m2 -2q8 2 14 0" stroke="#b4adb4" fill="none"/></g>`;
+  // Foreground hands meet the taut headrope and the fish at the two workstations.
+  s += `<g transform="translate(226 302)">
+    <path d="M-120 -4 Q-105 -1 -82 0 L86 0 Q109 -1 119 -5 L107 6 H-105Z" fill="#333b49"/>
+    ${place(hauling,-51,4,.42)}${place(picking,53,3,.39)}
+    <path d="M28 -9 Q36 -15 48 -12 L65 -2 Q40 -3 25 1Z" fill="url(#ryo-mesh)"/>
+    ${fish(35,-11,-18,.58)}
+    <path d="M-121 -5 Q-106 0 -80 0 L88 0 Q111 -1 120 -6 Q114 9 93 12 Q23 16 -83 12 Q-110 10 -121 -5Z" fill="#393d48"/>
+    <path d="M-115 -2 Q-95 3 -74 3 L84 3 Q103 3 115 -2 M-91 7 Q-23 10 66 8" fill="none" stroke="#776e70" stroke-width="1.3"/>
+    <path d="M-96 -14 Q-119 -4 -147 13 Q-141 22 -129 19 Q-109 0 -81 -25Z" fill="url(#ryo-mesh)"/>
+    <path d="M-81 -25 L-96 -14 Q-121 -4 -147 13" fill="none" stroke="#474853" stroke-width="1.6"/>
+    <path d="M-140 16 q-9 1 -13 0 m23 5 q8 1 14 0 M-90 15 q58 5 155 0" stroke="#b5adb3" opacity=".62" stroke-width="1.2" fill="none"/></g>`;
+  return s + gulls([[220,70,1],[244,60,.8],[300,96,.7]]);
 }
 
 // ---------- 遠浅の浜の貝・海藻とり ----------
 // people=false：人物を描かない浜（漁師の求婚の場面用）。干潟・貝・海藻・かご・かもめは同じ
+function beachWoman(pose, options) {
+  // Bake the cool dawn shade into the figure, including face and hair details.
+  const figure = person(pose, {...options, mood: 'neutral'});
+  return figure.replace(/#[0-9a-f]{6}\b/gi, color => {
+    const channels = color.slice(1).match(/../g);
+    const dawn = [37, 41, 60];
+    return '#' + channels.map((hex, i) =>
+      Math.round(parseInt(hex, 16) * .56 + dawn[i] * .44).toString(16).padStart(2, '0')
+    ).join('');
+  });
+}
+
 function hama({people = true} = {}) {
   let s = sky();
   const H = 176;
@@ -175,29 +166,17 @@ function hama({people = true} = {}) {
     wristL: [186, 318], wristR: [170, 312], elbowL: 1, elbowR: 1});
   W1.neckTop = [174, 150]; W1.head = [194, 156]; W1.headTilt = 50;
   s += kago(150, 322, 1, 'shell');
-  if (people) s += place(person(W1, {colors: C.indigo, hair: 'tied', mood: 'smile', skirt: 'long', handL: 'grip', handR: 'open'}), 86, 324, .5);
-  // 子1：拾った貝を高くかかげて見せる（右向き）
-  const K1 = skeleton(CHILD, {pelvis: [118, 252], chest: [120, 204], ankleL: [108, 334], ankleR: [130, 334], kneeL: -1, kneeR: -1,
-    wristL: [150, 150], wristR: [104, 270], elbowL: 1, elbowR: -1, headDx: 2, headTilt: -8});
-  let k1 = person(K1, {child: true, colors: C.childA, hair: 'bob', mood: 'laugh', handL: 'grip'});
-  k1 += `<path d="M146 142 q6 -8 12 0 q-6 4 -12 0 z" fill="#e6c2c0"/>`;
-  if (people) s += place(k1, 196, 316, .56);
-  // 子2：しゃがんで砂をほり、貝をさがす（左向き）
-  const K2 = skeleton(CHILD, {pelvis: [116, 294], chest: [128, 244], ankleL: [110, 334], ankleR: [126, 334], kneeL: -1, kneeR: -1,
-    wristL: [162, 318], wristR: [150, 310], elbowL: 1, elbowR: 1, headDx: 4, headTilt: 16});
-  let k2 = person(K2, {child: true, colors: C.childB, hair: 'tufts', mood: 'smile', handL: 'grip', handR: 'open'});
-  k2 += `<path d="M162 318 L176 336" stroke="#8a6a3a" stroke-width="2.4" stroke-linecap="round"/>`;
+  if (people) s += place(beachWoman(W1, {colors: C.indigo, hair: 'tied', skirt: 'long', handL: 'grip', handR: 'open'}), 86, 324, .5);
   s += kago(262, 336, .8, 'shell');
-  if (people) s += place(k2, 300, 346, .5, -1);
   // 女2：しゃがんで海藻をつみとる（左向き）
   const W2 = skeleton(FEMALE, {pelvis: [116, 262], chest: [138, 174], shoulderTilt: .12, ankleL: [118, 334], ankleR: [140, 334], kneeL: -1, kneeR: -1,
     wristL: [172, 318], wristR: [160, 308], elbowL: 1, elbowR: 1, headDx: 8, headTilt: 22});
   s += kago(330, 312, .9, 'weed');
-  if (people) s += place(person(W2, {colors: C.brown, hair: 'bun', mood: 'talk', skirt: 'long', handL: 'grip', handR: 'grip'}), 372, 312, .48, -1);
-  // 女3：かごを腰にかかえて立ち、子どもたちに声をかける（左向き）
+  if (people) s += place(beachWoman(W2, {colors: C.brown, hair: 'bun', skirt: 'long', handL: 'grip', handR: 'grip'}), 372, 312, .48, -1);
+  // 女3：かごを腰にかかえて立ち、手もとを見る（左向き）
   const W3 = skeleton(FEMALE, {pelvis: [118, 180], hipTilt: 4, chest: [122, 88], ankleL: [106, 334], ankleR: [134, 332], kneeL: -1, kneeR: -1,
-    wristL: [108, 176], wristR: [150, 110], elbowL: 1, elbowR: 1, headDx: 2, headTilt: -4});
-  let w3 = person(W3, {colors: C.ochre, hair: 'tied', mood: 'laugh', skirt: 'long', handR: 'open', handL: 'grip'});
+    wristL: [108, 176], wristR: [126, 173], elbowL: 1, elbowR: 1, headDx: 2, headTilt: 12});
+  let w3 = beachWoman(W3, {colors: C.ochre, hair: 'tied', skirt: 'long', handR: 'open', handL: 'grip'});
   w3 += kago(106, 190, 1.2, 'weed');
   if (people) s += place(w3, 440, 300, .44, -1);
   return s;

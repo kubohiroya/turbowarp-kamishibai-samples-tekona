@@ -230,8 +230,12 @@ function mamaWell({dusk = false} = {}) {
   if (!dusk) s += `<path d="M116 192 q-4 -8 2 -14 q6 -6 0 -12" stroke="#ffffff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>`;
   const wx = 150, wy = 266;
   s += `<ellipse cx="${wx}" cy="${wy + 26}" rx="60" ry="9" fill="#c2a46f"/>`;
-  s += `<path d="M${wx - 42} ${wy - 6} h84 l10 14 h-104 z" fill="${grad([[0, '#2c4d63'], [1, '#4f7e98']])}"/>`;
-  s += `<path d="M${wx - 36} ${wy - 2} q36 5 72 0" stroke="#9fd3ea" stroke-width="2.5" fill="none" opacity=".8"/>`;
+  // From this eye level the front timber conceals the water below ground.
+  s += `<path d="M101 252 H193 L205 268 H93 Z" fill="#30291f"/>
+    <path d="M102 255 H192 V258 H101 Z" fill="#584330"/>
+    <path d="M187 254 H193 L201 266 H189 Z" fill="#423326"/>
+    <path d="M101 251 H193 L196 255 H99 Z" fill="#967348"/>
+    <path d="M99 254 H105 L99 267 H92 Z M187 254 H194 L206 267 H198 Z" fill="#87633e"/>`;
   for (let i = 0; i < 3; i++) s += `<rect x="${wx - 52}" y="${wy + 8 + i * 9}" width="104" height="9" rx="3" fill="${i % 2 ? '#8a5a30' : '#7a4c26'}"/>`;
   s += `<rect x="${wx - 56}" y="${wy + 2}" width="9" height="33" rx="3" fill="#6a4020"/><rect x="${wx + 47}" y="${wy + 2}" width="9" height="33" rx="3" fill="#6a4020"/>`;
   s += `<rect x="${wx - 60}" y="${wy}" width="120" height="8" rx="3" fill="#9a6a3a"/>`;
@@ -303,8 +307,6 @@ function tsugihashi() {
   for (let x = 166; x < 314; x += 10) s += `<path d="M${x} ${deck - 2} v5" stroke="#7a4a24" stroke-width="1" opacity=".7"/>`;
   s += `<path d="M160 ${water + 1} h156" stroke="#2a5a7a" stroke-width="5" opacity=".15"/>`;
   s += ripples([[176, 262, 20], [226, 264, 30], [276, 262, 22]], '#ffffff', .65);
-  // 左：砂州のかご（手児奈の後ろ）／右：岸につないだ丸木舟（求婚者の後ろ）
-  s += kago(118, 246, .6) + kago(140, 250, .5, {fill: 'greens'});
   s += `<path d="M352 258 q4 10 12 18" stroke="#8a6a3a" stroke-width="1.4" fill="none"/>`;
   s += marukibune(390, 282, .72, {f: -1});
   s += `<path d="M352 290 q40 6 80 0" stroke="#ffffff" stroke-width="1.8" fill="none" opacity=".7"/>`;

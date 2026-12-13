@@ -17,18 +17,12 @@ titleScreen:
   title: 真間の手児奈
   scriptLicense: MPL-2.0
   subtitle: 市川市国府台の伝承物語
-  credits:
-    - title: Nature
-      author: BerryDeep
-      source: https://pixabay.com/music/ambient-nature-643452/
-      license: Pixabay Content License
-      licenseUrl: https://pixabay.com/service/license-summary/
-    - title: Soundscape
-      author: BerryDeep
-      source: https://pixabay.com/music/ambient-soundscape-643451/
-      license: Pixabay Content License
-      licenseUrl: https://pixabay.com/service/license-summary/
 ending:
+  card:
+    title: おしまい
+    seconds: 3.5
+    backgroundColor: "#20262c"
+    textColor: "#fff6e4"
   returnToTitle: true
 # The Sakimori scene plays by default. Enable its pose checks only after registering a trained model.
 constants:
@@ -60,19 +54,7 @@ controls:
       ArrowUp: history.previousScene
 # 画像と音はSB3に登録済みの背景・コスチューム・音を名前で参照します（project-assets-dsl4.yml で登録）。
 assets:
-  SummerBeach: backdrop
-  InletAfterStorm: backdrop
-  InletDay: backdrop
-  ryo-boats-dim: costume:RyoBoats
-  inlet-dawn-sun: costume:DawnFar
-  inlet-dawn-shore: costume:DawnMiddle
-  inlet-dawn-birds: costume:AmbientBirds
-  beach-water-1: costume:BeachWater
-  beach-water-2: costume:BeachWater
-  beach-water-3: costume:BeachWater
-  beach-run-1: costume:BeachBrothers
-  beach-run-2: costume:BeachBrothers
-  beach-run-3: costume:BeachBrothers
+  MoonApproach: {kind: video, file: assets/opening/moon-approach.mp4}
   DialogueNextA:
     kind: image
     file: assets/dialogue/next-a.svg
@@ -80,6 +62,9 @@ assets:
     kind: image
     file: assets/dialogue/next-b.svg
   TekonaNatureBgm: {kind: sound, name: Nature}
+  TekonaWinterBgm: {kind: sound, name: "Cinematic Glitch Technology"}
+  TekonaSpringBgm: {kind: sound, name: "Soft & Relax Corporate Background"}
+  TekonaChillBgm: {kind: sound, name: Downtempo Chill}
   TekonaSoundscapeBgm: {kind: sound, name: Soundscape}
   WellBaySunrise: backdrop
   WellMorning: backdrop
@@ -92,7 +77,9 @@ assets:
   well-bay-birds-6: costume:WellBayBirds
   well-bay-birds-7: costume:WellBayBirds
   well-bay-birds-8: costume:WellBayBirds
+  morning-shade: costume:WellEarlyLight
   well-early-light: costume:WellEarlyLight
+  well-voice-point: costume:WellVoice
   well-woman-a: costume:WellWomanA
   well-water-carrier: costume:WellWaterCarrier
   well-woman-b: costume:WellWomanB
@@ -120,17 +107,27 @@ assets:
   HataoriHouse: backdrop
   MamaWellDusk: backdrop
   InletSunset: backdrop
+  InletDay: backdrop
   Tsugihashi: backdrop
   Kokubunji: backdrop
   Kokuga: backdrop
   Uma: backdrop
+  SummerBeach: backdrop
+  beach-water-1: costume:BeachWater
+  beach-water-2: costume:BeachWater
+  beach-water-3: costume:BeachWater
+  beach-run-1: costume:BeachBrothers
+  beach-run-2: costume:BeachBrothers
+  beach-run-3: costume:BeachBrothers
   Kame: backdrop
   Ryo: backdrop
   Hama: backdrop
   HamaEmpty: backdrop
   IdoBata: backdrop
   AvantBlank: backdrop
+  OpeningLandingFrame: backdrop
   AvantDusk: backdrop
+  InletWinterDawn: backdrop
   AvantDawnEast: backdrop
   # 点景（考証メモ 2.6・6章）：人物の出ない短いカット
   Yoake: backdrop
@@ -219,21 +216,37 @@ assets:
   haru-reeds-15: costume:Reeds1
   haru-reeds-16: costume:Reeds1
   inlet-sunset-reeds-01: costume:Reeds1
+  inlet-day-reeds-01: costume:Reeds1
   inlet-sunset-reeds-02: costume:Reeds1
+  inlet-day-reeds-02: costume:Reeds1
   inlet-sunset-reeds-03: costume:Reeds1
+  inlet-day-reeds-03: costume:Reeds1
   inlet-sunset-reeds-04: costume:Reeds1
+  inlet-day-reeds-04: costume:Reeds1
   inlet-sunset-reeds-05: costume:Reeds1
+  inlet-day-reeds-05: costume:Reeds1
   inlet-sunset-reeds-06: costume:Reeds1
+  inlet-day-reeds-06: costume:Reeds1
   inlet-sunset-reeds-07: costume:Reeds1
+  inlet-day-reeds-07: costume:Reeds1
   inlet-sunset-reeds-08: costume:Reeds1
+  inlet-day-reeds-08: costume:Reeds1
   inlet-sunset-reeds-09: costume:Reeds1
+  inlet-day-reeds-09: costume:Reeds1
   inlet-sunset-reeds-10: costume:Reeds1
+  inlet-day-reeds-10: costume:Reeds1
   inlet-sunset-reeds-11: costume:Reeds1
+  inlet-day-reeds-11: costume:Reeds1
   inlet-sunset-reeds-12: costume:Reeds1
+  inlet-day-reeds-12: costume:Reeds1
   inlet-sunset-reeds-13: costume:Reeds1
+  inlet-day-reeds-13: costume:Reeds1
   inlet-sunset-reeds-14: costume:Reeds1
+  inlet-day-reeds-14: costume:Reeds1
   inlet-sunset-reeds-15: costume:Reeds1
+  inlet-day-reeds-15: costume:Reeds1
   inlet-sunset-reeds-16: costume:Reeds1
+  inlet-day-reeds-16: costume:Reeds1
   kame-reeds-01: costume:Reeds1
   kame-reeds-02: costume:Reeds1
   kame-reeds-03: costume:Reeds1
@@ -608,12 +621,10 @@ assets:
   #   source:
   #     url: 参加者のモデルの共有リンク
 actors:
-  BeachBrothers: beach-run-1
-  BeachWater: beach-water-1
-  RyoBoats: ryo-boats-dim
   WellBayDawn: well-bay-dawn
   WellBayBirds: well-bay-birds-1
   WellEarlyLight: well-early-light
+  WellVoice: well-voice-point
   WellWomanA: well-woman-a
   WellWaterCarrier: well-water-carrier
   WellWomanB: well-woman-b
@@ -649,6 +660,8 @@ actors:
   AvantRipplesRight: AvantRipplesRightSkin
   AvantDrizzle: AvantDrizzleSkin
   AvantDrizzleFar: AvantDrizzleFarSkin
+  BeachWater: beach-water-1
+  BeachBrothers: beach-run-1
   StorkSplash: stork-4-splash
   Narration: TextPlaceholder
   TitleHeading: TitleHeadingPlaceholder
@@ -665,6 +678,7 @@ cover:
   backdrop: AvantDawnEast
 bubbleStyles:
   OpeningCaption:
+    continueIndicator: {frames: [DialogueNextA, DialogueNextB], periodSeconds: 2, mode: blink}
     placement: CENTER
     visualStyle: NO_BUBBLE
     textStyle: openingCaption
@@ -673,6 +687,7 @@ bubbleStyles:
     showAnimation: {name: fadeIn, durationSeconds: 0.35}
     hideAnimation: {name: fadeOut, durationSeconds: 0.6}
   NarrationAtTop:
+    continueIndicator: {frames: [DialogueNextA, DialogueNextB], periodSeconds: 2, mode: blink}
     placement: HEADER_LIKE
     visualStyle: NARRATION
     textStyle: narrationBubble
@@ -685,6 +700,7 @@ bubbleStyles:
     styles: [NarrationAtTop]
     placement: FOOTER_LIKE
   Dialogue:
+    continueIndicator: {frames: [DialogueNextA, DialogueNextB], periodSeconds: 2, mode: blink}
     textStyle: speechBubble
     visualStyle: NORMAL
     textLocale: ja
@@ -693,6 +709,12 @@ bubbleStyles:
       layout: RESERVED
       intervalSeconds: 0.035
     maxWidth: 312
+  WellSpeech:
+    styles: [Dialogue]
+    placement: up
+    maxWidth: 285
+    distance: 4
+    tailLength: 24
   Thought:
     styles: [Dialogue]
     visualStyle: THINKING
@@ -734,8 +756,14 @@ recognition:
     allowSkip: true
 scenes:
   # アバンタイトル：再生直後、明け方、満月の沈む入江を背景に、水辺からコウノトリが飛び立ち、旋回しながら奥へ遠ざかる
-  avant:
+  moon-approach:
+    # Prime the backdrop before the decoder releases its overlay.
+    - stage: OpeningLandingFrame
     - bgm: {sound: TekonaNatureBgm, loop: true, volume: 30}
+    - video: {id: moonApproach, asset: MoonApproach, x: 0, y: 0, width: 480, height: 360, plane: front, muted: true}
+    - videoControl: {id: moonApproach, operation: playUntilDone}
+  avant:
+    - stage: OpeningLandingFrame
     - AmbientBirds.animate:
         to:
           x: 0
@@ -761,29 +789,31 @@ scenes:
         y: 0
         scale: 100
     - Farewell.hide: {}
-    - stage: AvantDusk
-    - AvantBackgroundRight.show: {skin: AvantBackgroundRightSkin, x: -249, y: 0, scale: 100}
+    - AvantBackgroundRight.show: {skin: AvantBackgroundRightSkin, x: 0, y: 0, scale: 100}
     - AvantBackgroundRight.setLayer: back
-    - AvantBackground.show: {skin: AvantBackgroundSkin, x: -249, y: 0, scale: 100}
+    - AvantBackground.show: {skin: AvantBackgroundSkin, x: 0, y: 0, scale: 100}
     - AvantBackground.setLayer: back
-    # Keep fenced sprites out of the first shot until their matching tiles enter the frame.
-    - AvantMidwater.setTransparency: 100
-    - AvantRipplesWide.setTransparency: 100
-    - Reeds1.setTransparency: 100
-    - AvantMidwater.show: {skin: AvantMidwaterSkin, x: -249, y: 0, scale: 100}
-    - AvantRipplesWide.show: {skin: AvantRipplesWideSkin, x: -249, y: 0, scale: 100}
-    - AvantRipplesRight.show: {skin: AvantRipplesRightSkin, x: -249, y: 0, scale: 100}
+    - AvantMidwater.setTransparency: 0
+    - AvantRipplesWide.setTransparency: 0
+    - Reeds1.setTransparency: 0
+    - AvantMidwater.show: {skin: AvantMidwaterSkin, x: 0, y: 0, scale: 100}
+    - AvantRipplesWide.show: {skin: AvantRipplesWideSkin, x: 0, y: 0, scale: 100}
+    - AvantRipplesRight.show: {skin: AvantRipplesRightSkin, x: 0, y: 0, scale: 100}
     - AvantDrizzleFar.setTransparency: 48
     - AvantDrizzleFar.show: {skin: AvantDrizzleFarSkin, x: 0, y: 0, scale: 100}
     - AvantDrizzleFar.setLayer: front
     - AvantDrizzle.setTransparency: 55
     - AvantDrizzle.show: {skin: AvantDrizzleSkin, x: 0, y: 0, scale: 100}
     - broadcastMessageAndWait: tekona.stork.setDimmer
-    - Stork.setTransparency: 100
-    - Stork.show: {skin: stork-1, x: -207, y: -100, scale: 50}
+    - Stork.setTransparency: 0
+    - Stork.show: {skin: stork-1, x: 42, y: -100, scale: 50}
     - Stork.setLayer: front
-    - Reeds1.show: {skin: avant-bank-reeds-01, x: -249, y: 0, scale: 100, direction: 90}
+    - Reeds1.show: {skin: avant-bank-reeds-01, x: 0, y: 0, scale: 100, direction: 90}
     - Reeds1.setLayer: front
+    - AvantReedsRight.show: {skin: avant-bank-reeds-right-01, x: 0, y: 0, scale: 100, direction: 90}
+    - AvantReedsRight.setLayer: front
+    - AvantDrizzle.setLayer: front
+    - stage: AvantDusk
     - Reeds1.loop:
         steps:
           - {skin: avant-bank-reeds-01, seconds: 0.18}
@@ -794,8 +824,6 @@ scenes:
           - {skin: avant-bank-reeds-06, seconds: 0.18}
           - {skin: avant-bank-reeds-07, seconds: 0.18}
           - {skin: avant-bank-reeds-08, seconds: 0.18}
-    - AvantReedsRight.show: {skin: avant-bank-reeds-right-01, x: -249, y: 0, scale: 100, direction: 90}
-    - AvantReedsRight.setLayer: front
     - AvantReedsRight.loop:
         steps:
           - {skin: avant-bank-reeds-right-01, seconds: 0.18}
@@ -806,25 +834,10 @@ scenes:
           - {skin: avant-bank-reeds-right-06, seconds: 0.18}
           - {skin: avant-bank-reeds-right-07, seconds: 0.18}
           - {skin: avant-bank-reeds-right-08, seconds: 0.18}
-    - AvantDrizzle.setLayer: front
-    - AvantDrizzleFar.animate: {to: {y: -96}, seconds: 1.8, easing: linear, repeat: 9, background: true}
+    - AvantDrizzleFar.animate: {to: {y: -96}, seconds: 2.667, easing: linear, repeat: 9, background: true}
     - AvantDrizzleFar.animate: {to: {transparency: 65}, seconds: 10, easing: linear, background: true}
-    - AvantDrizzle.animate: {to: {y: -144}, seconds: 0.8, easing: linear, repeat: 20, background: true}
+    - AvantDrizzle.animate: {to: {y: -144}, seconds: 2.125, easing: linear, repeat: 20, background: true}
     - AvantDrizzle.animate: {to: {transparency: 80}, seconds: 10, easing: linear, background: true}
-    # Hold the western moon before a level pan brings the shallow into frame.
-    - wait: 1.05
-    - AvantBackground.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
-    - AvantBackgroundRight.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
-    - AvantMidwater.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
-    - AvantRipplesWide.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
-    - AvantRipplesRight.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
-    - Reeds1.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
-    - AvantReedsRight.animate: {to: {x: 0}, seconds: 1.65, easing: easeInOut, background: true}
-    - AvantMidwater.animate: {to: {transparency: 0}, seconds: 0.55, delaySeconds: 1.1, easing: easeInOut, background: true}
-    - AvantRipplesWide.animate: {to: {transparency: 0}, seconds: 0.55, delaySeconds: 1.1, easing: easeInOut, background: true}
-    - Reeds1.animate: {to: {transparency: 0}, seconds: 0.55, delaySeconds: 1.1, easing: easeInOut, background: true}
-    - Stork.animate: {to: {transparency: 0}, seconds: 0.2, delaySeconds: 0.23, easing: easeInOut, background: true}
-    - Stork.animate: {to: {x: 42}, seconds: 1.65, easing: easeInOut}
     - AvantBackgroundRight.setLayer: back
     - wait: 0.8
     - Stork.setSkin: {skin: stork-2, transition: 0.1}
@@ -852,91 +865,10 @@ scenes:
     # Blur the foreground ripples as tracking begins.
     - AvantRipplesWide.setSkin: AvantRipplesWideBlur
     - AvantRipplesRight.setSkin: AvantRipplesRightBlur
-    - AvantDrizzleFar.animate: {to: {x: 120}, seconds: 0.669375, easing: linear, repeat: 7, background: true}
-    - AvantDrizzle.animate: {to: {x: 184}, seconds: 0.255, easing: linear, repeat: 20, background: true}
-    # The rain falls at its own speed and sweeps sideways while the near water pans.
-    - AvantDrizzle.loop:
-        steps:
-          - {skin: AvantDrizzleSkin, seconds: 0.050}
-          - {skin: AvantDrizzleSkinRight04, seconds: 0.039}
-          - {skin: AvantDrizzleSkinRight08, seconds: 0.029}
-          - {skin: AvantDrizzleSkinRight12, seconds: 0.024}
-          - {skin: AvantDrizzleSkinRight16, seconds: 0.022}
-          - {skin: AvantDrizzleSkinRight20, seconds: 0.020}
-          - {skin: AvantDrizzleSkinRight24, seconds: 0.019}
-          - {skin: AvantDrizzleSkinRight28, seconds: 0.019}
-          - {skin: AvantDrizzleSkinRight32, seconds: 0.018}
-          - {skin: AvantDrizzleSkinRight36, seconds: 0.018}
-          - {skin: AvantDrizzleSkinRight40, seconds: 0.018}
-          - {skin: AvantDrizzleSkinRight44, seconds: 0.018}
-          - {skin: AvantDrizzleSkinRight48, seconds: 0.019}
-          - {skin: AvantDrizzleSkinRight52, seconds: 0.019}
-          - {skin: AvantDrizzleSkinRight56, seconds: 0.020}
-          - {skin: AvantDrizzleSkinRight60, seconds: 0.022}
-          - {skin: AvantDrizzleSkinRight64, seconds: 0.024}
-          - {skin: AvantDrizzleSkinRight68, seconds: 0.029}
-          - {skin: AvantDrizzleSkinRight72, seconds: 0.039}
-          - {skin: AvantDrizzleSkinRight76, seconds: 4.932}
-          - {skin: AvantDrizzleSkinRight72, seconds: 0.036}
-          - {skin: AvantDrizzleSkinRight68, seconds: 0.026}
-          - {skin: AvantDrizzleSkinRight64, seconds: 0.022}
-          - {skin: AvantDrizzleSkinRight60, seconds: 0.020}
-          - {skin: AvantDrizzleSkinRight56, seconds: 0.019}
-          - {skin: AvantDrizzleSkinRight52, seconds: 0.018}
-          - {skin: AvantDrizzleSkinRight48, seconds: 0.017}
-          - {skin: AvantDrizzleSkinRight44, seconds: 0.017}
-          - {skin: AvantDrizzleSkinRight40, seconds: 0.017}
-          - {skin: AvantDrizzleSkinRight36, seconds: 0.017}
-          - {skin: AvantDrizzleSkinRight32, seconds: 0.017}
-          - {skin: AvantDrizzleSkinRight28, seconds: 0.017}
-          - {skin: AvantDrizzleSkinRight24, seconds: 0.018}
-          - {skin: AvantDrizzleSkinRight20, seconds: 0.019}
-          - {skin: AvantDrizzleSkinRight16, seconds: 0.020}
-          - {skin: AvantDrizzleSkinRight12, seconds: 0.022}
-          - {skin: AvantDrizzleSkinRight08, seconds: 0.026}
-          - {skin: AvantDrizzleSkinRight04, seconds: 0.036}
-          - {skin: AvantDrizzleSkin, seconds: 19.200}
-    - AvantDrizzleFar.loop:
-        steps:
-          - {skin: AvantDrizzleFarSkin, seconds: 0.050}
-          - {skin: AvantDrizzleFarSkinRight04, seconds: 0.039}
-          - {skin: AvantDrizzleFarSkinRight08, seconds: 0.029}
-          - {skin: AvantDrizzleFarSkinRight12, seconds: 0.024}
-          - {skin: AvantDrizzleFarSkinRight16, seconds: 0.022}
-          - {skin: AvantDrizzleFarSkinRight20, seconds: 0.020}
-          - {skin: AvantDrizzleFarSkinRight24, seconds: 0.019}
-          - {skin: AvantDrizzleFarSkinRight28, seconds: 0.019}
-          - {skin: AvantDrizzleFarSkinRight32, seconds: 0.018}
-          - {skin: AvantDrizzleFarSkinRight36, seconds: 0.018}
-          - {skin: AvantDrizzleFarSkinRight40, seconds: 0.018}
-          - {skin: AvantDrizzleFarSkinRight44, seconds: 0.018}
-          - {skin: AvantDrizzleFarSkinRight48, seconds: 0.019}
-          - {skin: AvantDrizzleFarSkinRight52, seconds: 0.019}
-          - {skin: AvantDrizzleFarSkinRight56, seconds: 0.020}
-          - {skin: AvantDrizzleFarSkinRight60, seconds: 0.022}
-          - {skin: AvantDrizzleFarSkinRight64, seconds: 0.024}
-          - {skin: AvantDrizzleFarSkinRight68, seconds: 0.029}
-          - {skin: AvantDrizzleFarSkinRight72, seconds: 0.039}
-          - {skin: AvantDrizzleFarSkinRight76, seconds: 4.932}
-          - {skin: AvantDrizzleFarSkinRight72, seconds: 0.036}
-          - {skin: AvantDrizzleFarSkinRight68, seconds: 0.026}
-          - {skin: AvantDrizzleFarSkinRight64, seconds: 0.022}
-          - {skin: AvantDrizzleFarSkinRight60, seconds: 0.020}
-          - {skin: AvantDrizzleFarSkinRight56, seconds: 0.019}
-          - {skin: AvantDrizzleFarSkinRight52, seconds: 0.018}
-          - {skin: AvantDrizzleFarSkinRight48, seconds: 0.017}
-          - {skin: AvantDrizzleFarSkinRight44, seconds: 0.017}
-          - {skin: AvantDrizzleFarSkinRight40, seconds: 0.017}
-          - {skin: AvantDrizzleFarSkinRight36, seconds: 0.017}
-          - {skin: AvantDrizzleFarSkinRight32, seconds: 0.017}
-          - {skin: AvantDrizzleFarSkinRight28, seconds: 0.017}
-          - {skin: AvantDrizzleFarSkinRight24, seconds: 0.018}
-          - {skin: AvantDrizzleFarSkinRight20, seconds: 0.019}
-          - {skin: AvantDrizzleFarSkinRight16, seconds: 0.020}
-          - {skin: AvantDrizzleFarSkinRight12, seconds: 0.022}
-          - {skin: AvantDrizzleFarSkinRight08, seconds: 0.026}
-          - {skin: AvantDrizzleFarSkinRight04, seconds: 0.036}
-          - {skin: AvantDrizzleFarSkin, seconds: 19.200}
+    - AvantDrizzle.animate: {to: {x: 8}, seconds: 0.775, easing: linear, background: true}
+    - AvantDrizzle.setSkin: AvantDrizzleSkinRight08
+    - AvantDrizzleFar.animate: {to: {x: 4.24}, seconds: 0.775, easing: linear, background: true}
+    - AvantDrizzleFar.setSkin: AvantDrizzleFarSkinRight08
     - StorkSplash.loop:
         steps:
           - {skin: stork-4-splash, seconds: 0.075}
@@ -966,6 +898,10 @@ scenes:
     - AvantRipplesRight.animate: {to: {x: 24.6}, seconds: 0.3875, easing: linear, background: true}
     - Stork.animate: {to: {x: 42.3, y: -80.7}, seconds: 0.3875, easing: linear, background: true}
     - Stork.setSkin: {skin: stork-kick, transition: {effect: crossfade, seconds: 0.3875, easing: linear}}
+    - AvantDrizzle.animate: {to: {x: 19}, seconds: 0.5125, easing: linear, background: true}
+    - AvantDrizzle.setSkin: AvantDrizzleSkinRight16
+    - AvantDrizzleFar.animate: {to: {x: 10.07}, seconds: 0.5125, easing: linear, background: true}
+    - AvantDrizzleFar.setSkin: AvantDrizzleFarSkinRight16
     # Pick up speed as the legs leave the water and the wings finish the downstroke.
     - AvantBackground.animate: {to: {x: 37.35}, seconds: 0.5125, easing: linear, background: true}
     - AvantMidwater.animate: {to: {x: 49.8}, seconds: 0.5125, easing: linear, background: true}
@@ -977,6 +913,10 @@ scenes:
     - AvantRipplesRight.animate: {to: {x: 49.8}, seconds: 0.5125, easing: linear, background: true}
     - Stork.animate: {to: {x: 53.8, y: -77.5}, seconds: 0.5125, easing: easeOut, background: true}
     - Stork.setSkin: {skin: stork-takeoff-low, transition: 0.5125}
+    - AvantDrizzle.animate: {to: {x: 154}, seconds: 3.75, easing: linear, background: true}
+    - AvantDrizzle.setSkin: AvantDrizzleSkinRight28
+    - AvantDrizzleFar.animate: {to: {x: 81.62}, seconds: 3.75, easing: linear, background: true}
+    - AvantDrizzleFar.setSkin: AvantDrizzleFarSkinRight28
     - AvantBackground.animate: {to: {x: 176}, seconds: 3.75, easing: linear, background: true}
     - AvantMidwater.animate: {to: {x: 312}, seconds: 3.75, easing: linear, background: true}
     - AvantBackgroundRight.animate: {to: {x: 176}, seconds: 3.75, easing: linear, background: true}
@@ -1025,44 +965,10 @@ scenes:
     - AvantMidwater.animate: {to: {x: 386}, seconds: 1.22, easing: linear, background: true}
     - AvantBackground.animate: {to: {x: 240}, seconds: 1.22, easing: linear, background: true}
     - AvantBackgroundRight.animate: {to: {x: 240}, seconds: 1.22, easing: linear, background: true}
-    - AvantDrizzle.loop:
-        steps:
-          - {skin: AvantDrizzleSkinRight76, seconds: 0.14}
-          - {skin: AvantDrizzleSkinRight72, seconds: 0.21}
-          - {skin: AvantDrizzleSkinRight68, seconds: 0.16}
-          - {skin: AvantDrizzleSkinRight64, seconds: 0.11}
-          - {skin: AvantDrizzleSkinRight60, seconds: 0.085}
-          - {skin: AvantDrizzleSkinRight56, seconds: 0.066}
-          - {skin: AvantDrizzleSkinRight52, seconds: 0.054}
-          - {skin: AvantDrizzleSkinRight48, seconds: 0.046}
-          - {skin: AvantDrizzleSkinRight44, seconds: 0.04}
-          - {skin: AvantDrizzleSkinRight40, seconds: 0.036}
-          - {skin: AvantDrizzleSkinRight36, seconds: 0.033}
-          - {skin: AvantDrizzleSkinRight32, seconds: 0.03}
-          - {skin: AvantDrizzleSkinRight28, seconds: 0.028}
-          - {skin: AvantDrizzleSkinRight24, seconds: 0.026}
-          - {skin: AvantDrizzleSkinRight20, seconds: 0.024}
-          - {skin: AvantDrizzleSkinRight16, seconds: 0.022}
-          - {skin: AvantDrizzleSkinRight12, seconds: 8}
-    - AvantDrizzleFar.loop:
-        steps:
-          - {skin: AvantDrizzleFarSkinRight76, seconds: 0.14}
-          - {skin: AvantDrizzleFarSkinRight72, seconds: 0.21}
-          - {skin: AvantDrizzleFarSkinRight68, seconds: 0.16}
-          - {skin: AvantDrizzleFarSkinRight64, seconds: 0.11}
-          - {skin: AvantDrizzleFarSkinRight60, seconds: 0.085}
-          - {skin: AvantDrizzleFarSkinRight56, seconds: 0.066}
-          - {skin: AvantDrizzleFarSkinRight52, seconds: 0.054}
-          - {skin: AvantDrizzleFarSkinRight48, seconds: 0.046}
-          - {skin: AvantDrizzleFarSkinRight44, seconds: 0.04}
-          - {skin: AvantDrizzleFarSkinRight40, seconds: 0.036}
-          - {skin: AvantDrizzleFarSkinRight36, seconds: 0.033}
-          - {skin: AvantDrizzleFarSkinRight32, seconds: 0.03}
-          - {skin: AvantDrizzleFarSkinRight28, seconds: 0.028}
-          - {skin: AvantDrizzleFarSkinRight24, seconds: 0.026}
-          - {skin: AvantDrizzleFarSkinRight20, seconds: 0.024}
-          - {skin: AvantDrizzleFarSkinRight16, seconds: 0.022}
-          - {skin: AvantDrizzleFarSkinRight12, seconds: 8}
+    - AvantDrizzle.animate: {to: {x: 181}, seconds: 1.22, easing: linear, background: true}
+    - AvantDrizzle.setSkin: AvantDrizzleSkinRight16
+    - AvantDrizzleFar.animate: {to: {x: 95.93}, seconds: 1.22, easing: linear, background: true}
+    - AvantDrizzleFar.setSkin: AvantDrizzleFarSkinRight16
     - Stork.setSkin: {skin: stork-flap-return, transition: 0.0875}
     - wait: 0.1825
     - StorkSplash.hide: {}
@@ -1076,28 +982,24 @@ scenes:
     - Stork.setSkin: {skin: stork-bank-entry, transition: 0.2375}
     - wait: 0.075
     - Stork.animate: {to: {scale: 37.190537}, seconds: 0.9375, delaySeconds: 0.28125, easing: linear, background: true}
+    - AvantDrizzle.animate: {to: {x: 189}, seconds: 1.21875, easing: linear, background: true}
+    - AvantDrizzle.setSkin: AvantDrizzleSkinRight04
+    - AvantDrizzleFar.animate: {to: {x: 100.17}, seconds: 1.21875, easing: linear, background: true}
+    - AvantDrizzleFar.setSkin: AvantDrizzleFarSkinRight04
     - Stork.animate: {to: {x: -50.6690215}, seconds: 1.21875, easing: linear, background: true}
     - Stork.animate: {to: {y: -42.239473}, seconds: 1.21875, easing: easeIn, background: true}
-    # Turn toward the eastern inlet with nearly the same remaining travel on each layer.
-    - Reeds1.animate: {to: {x: 672}, seconds: 5.4, easing: easeOut, background: true}
-    - AvantReedsRight.animate: {to: {x: 672}, seconds: 5.4, easing: easeOut, background: true}
-    - AvantRipplesWide.animate: {to: {x: 588}, seconds: 5.4, easing: easeOut, background: true}
-    - AvantRipplesRight.animate: {to: {x: 588}, seconds: 5.4, easing: easeOut, background: true}
-    - AvantMidwater.animate: {to: {x: 588}, seconds: 5.4, easing: easeOut, background: true}
+    # Turn toward the eastern inlet with 201 units of pan travel on every layer.
+    - AvantDrizzle.setSkin: AvantDrizzleSkin
+    - AvantDrizzleFar.setSkin: AvantDrizzleFarSkin
     - AvantBackground.animate: {to: {x: 441}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantDrizzle.animate: {to: {x: 390}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantDrizzleFar.animate: {to: {x: 301.17}, seconds: 5.4, easing: easeOut, background: true}
+    - Reeds1.animate: {to: {x: 678}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantReedsRight.animate: {to: {x: 678}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantRipplesWide.animate: {to: {x: 587}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantRipplesRight.animate: {to: {x: 587}, seconds: 5.4, easing: easeOut, background: true}
+    - AvantMidwater.animate: {to: {x: 587}, seconds: 5.4, easing: easeOut, background: true}
     - AvantBackgroundRight.animate: {to: {x: 441}, seconds: 5.4, easing: easeOut, background: true}
-    - AvantDrizzle.loop:
-        steps:
-          - {skin: AvantDrizzleSkinRight12, seconds: 0.8}
-          - {skin: AvantDrizzleSkinRight08, seconds: 1.9}
-          - {skin: AvantDrizzleSkinRight04, seconds: 1.8}
-          - {skin: AvantDrizzleSkin, seconds: 19.2}
-    - AvantDrizzleFar.loop:
-        steps:
-          - {skin: AvantDrizzleFarSkinRight12, seconds: 0.8}
-          - {skin: AvantDrizzleFarSkinRight08, seconds: 1.9}
-          - {skin: AvantDrizzleFarSkinRight04, seconds: 1.8}
-          - {skin: AvantDrizzleFarSkin, seconds: 19.2}
     - Stork.setSkin: {skin: stork-5, transition: 0.1875}
     - wait: 1.03125
     # Resume the existing slow motion at the old 16-second point.
@@ -1110,8 +1012,6 @@ scenes:
     - Stork.animate: {to: {y: -31.85}, seconds: 1.58, easing: linear, background: true}
     - Stork.animate: {to: {x: -57.4}, seconds: 1.58, easing: easeOut, background: true}
     - Stork.setSkin: {skin: stork-6, transition: 0.25}
-    - AvantDrizzle.animate: {to: {x: 191.84}, seconds: 4.84, easing: easeInOut, background: true}
-    - AvantDrizzleFar.animate: {to: {x: 124.2}, seconds: 4.84, easing: easeInOut, background: true}
     - AvantRipplesWide.setSkin: {skin: AvantRipplesWideSkin, transition: 0.18}
     - AvantRipplesRight.setSkin: {skin: AvantRipplesRightSkin, transition: 0.18}
     - wait: 0.97
@@ -1129,23 +1029,46 @@ scenes:
     - wait: 0.32
     - Stork.setTransparency: {from: 0, to: 100, seconds: 0.76}
     - Stork.hide: {}
-    - narration:
+    - Narration.setTransparency: 100
+    - Narration.show: {skin: TextPlaceholder, x: 0, y: 72, scale: 100}
+    - Narration.setText:
+        text: |-
+          歌人、高橋虫麻呂が、
+          『万葉集』巻九（1807番歌）において、
+          「鶏が鳴く 東の国に 古に ありけることと
+          　今までに 絶えず 言ひける」
+          と詠み起こしたように、
+        style: openingCaption
+    - Narration.setLayer: front
+    - Narration.setTransparency: {from: 100, to: 0, seconds: 0.35}
+    - wait: 5
+    - TitleHeading.setTransparency: 100
+    - TitleHeading.show: {skin: TitleHeadingPlaceholder, x: 0, y: 72, scale: 100}
+    - TitleHeading.setText:
         text:
-          - |-
-            これは、奈良時代の人々が、その当時よりも
-            昔にあった出来事として伝えてきた物語です。
-
-            歌人、高橋虫麻呂は、
-            『万葉集』巻九（1807番歌）において、
-            「鶏が鳴く　東の国に　古に　ありけることと
-            　今までに　絶えず言ひける」と詠み起こして、
-            「
-          - ruby: {base: 真間, reading: まま}
-          - の手児奈」への思いを馳せています。⁠▼
-        styles: [OpeningCaption]
-        seconds: 10
-        waitFor: advance
-    - wait: 0.12
+          - ここで取り上げる
+          - ruby: {base: 手児奈, reading: てこな}
+          - "の物語は、\n遠く離れた国々にも伝わり、\n長く語り継がれてきました。"
+        style: openingCaption
+    - TitleHeading.setLayer: front
+    - Narration.setTransparency: {from: 0, to: 100, seconds: 0.6, background: true}
+    - TitleHeading.setTransparency: {from: 100, to: 0, seconds: 0.6}
+    - Narration.hide: {}
+    - wait: 5
+    - Narration.setTransparency: 100
+    - Narration.show: {skin: TextPlaceholder, x: 0, y: 72, scale: 100}
+    - Narration.setText:
+        text: |-
+          人々の心を動かした悲劇の結末に思いを致しつつも、
+          希望を込めての再話を試みるものとします。
+        style: openingCaption
+    - Narration.setLayer: front
+    - TitleHeading.setTransparency: {from: 0, to: 100, seconds: 0.6, background: true}
+    - Narration.setTransparency: {from: 100, to: 0, seconds: 0.6}
+    - TitleHeading.hide: {}
+    - wait: 5
+    - Narration.setTransparency: {from: 0, to: 100, seconds: 0.6}
+    - Narration.hide: {}
     # Keep the panorama live as the opening title fades in.
     - TitleHeading.setTransparency: 100
     - Narration.setTransparency: 100
@@ -1179,158 +1102,24 @@ scenes:
     - TitleHeading.hide: {}
 
   # 里の暮らし：夜明けの入江の大きな景色から、入江の沖の網漁、遠浅の浜の貝・海藻とり、水辺で甲羅干しをする亀、
-  # 真間の井の井戸端を経て、夕げの煙で終わる「里の一日」
+  # 真間の井の井戸端へと続く。
   kurashi:
     - FadeCurtain.setLayer: front
     - FadeCurtain.setTransparency: 0
     - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
-    - TitleHeading.hide: {}
-    - AmbientBirds.animate:
-        to:
-          x: 0
-          y: 0
-          direction: 90
-        seconds: 0
-    - AmbientBirds.hide: {}
-    - Reeds1.show:
-        skin: WindBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Reeds1.hide: {}
-    - Storm.show:
-        skin: StormBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Storm.hide: {}
-    - Farewell.show:
-        skin: FarewellBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Farewell.hide: {}
-    - stage: Yoake
-    - DawnNear.show: {skin: yoake-near, x: 54, y: 0, scale: 100}
-    - DawnNear.setLayer: back
-    - Reeds1.show:
-        skin: yoake-reeds-01
-        x: 27
-        y: 0
-        scale: 100
-        direction: 90
-    - Reeds1.setLayer: back
-    - Reeds1.loop:
-        steps:
-          - skin: yoake-reeds-01
-            seconds: 0.2
-          - skin: yoake-reeds-02
-            seconds: 0.2
-          - skin: yoake-reeds-03
-            seconds: 0.2
-          - skin: yoake-reeds-04
-            seconds: 0.2
-          - skin: yoake-reeds-05
-            seconds: 0.2
-          - skin: yoake-reeds-06
-            seconds: 0.2
-          - skin: yoake-reeds-07
-            seconds: 0.2
-          - skin: yoake-reeds-08
-            seconds: 0.2
-          - skin: yoake-reeds-09
-            seconds: 0.2
-          - skin: yoake-reeds-10
-            seconds: 0.2
-          - skin: yoake-reeds-11
-            seconds: 0.2
-          - skin: yoake-reeds-12
-            seconds: 0.2
-          - skin: yoake-reeds-13
-            seconds: 0.2
-          - skin: yoake-reeds-14
-            seconds: 0.2
-          - skin: yoake-reeds-15
-            seconds: 0.2
-          - skin: yoake-reeds-16
-            seconds: 0.2
-    - AmbientBirds.show:
-        skin: yoake-birds
-        x: -18
-        y: -4
-        scale: 100
-    - AmbientBirds.setLayer: back
-    - DawnMiddle.show: {skin: yoake-middle, x: 27, y: 0, scale: 100}
-    - DawnMiddle.setLayer: back
-    - DawnFar.show: {skin: yoake-far, x: 10, y: 0, scale: 100}
-    - DawnFar.setLayer: back
-    - wait: 0.35
-    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.8}
-    - FadeCurtain.hide: {}
-    - DawnFar.animate: {to: {x: -10}, seconds: 7.5, easing: easeInOut, background: true}
-    - DawnMiddle.animate: {to: {x: -27}, seconds: 7.5, easing: easeInOut, background: true}
-    - DawnNear.animate: {to: {x: -54}, seconds: 7.5, easing: easeInOut, background: true}
-    - Reeds1.animate: {to: {x: -27}, seconds: 7.5, easing: easeInOut, background: true}
-    - AmbientBirds.animate:
-        to:
-          x: 18
-        seconds: 8
-        easing: easeInOut
-        repeat: 20
-        alternate: true
-        background: true
-    - AmbientBirds.animate:
-        to:
-          y: 6
-        seconds: 4.5
-        easing: easeInOut
-        repeat: 20
-        alternate: true
-        background: true
-    - wait: 1
+    - stage: FadeBlackBackdrop
     - narration:
         text:
-          - むかし、下総の国の
+          - 下総国、葛飾の
           - ruby: {base: 真間, reading: まま}
-          - |-
-            は
-            山のすぐ下まで入江がせまる土地でした。⁠▼
-        styles: [NarrationAtTop]
-        seconds: 3.5
-        waitFor: advance
-    - narration:
-        text: |-
-          朝もやが晴れると、
-          入江のほとりの里の一日がはじまります。⁠▼
-        styles: [NarrationAtTop]
-        seconds: 3
-        waitFor: advance
-    - AmbientBirds.animate:
-        to:
-          x: 0
-          y: 0
-          direction: 90
-        seconds: 0
-    - AmbientBirds.hide: {}
-    - Reeds1.show:
-        skin: WindBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Reeds1.hide: {}
-    - Storm.show:
-        skin: StormBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Storm.hide: {}
-    - Farewell.show:
-        skin: FarewellBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Farewell.hide: {}
+          - は、
+          - "\n山のすぐ下にまで入江がせまる土地でした。"
+        seconds: 5
+        styles: [OpeningCaption]
     - stage: Ryo
+    - WellEarlyLight.show: {skin: morning-shade, x: 0, y: 0, scale: 100}
+    - WellEarlyLight.setLayer: front
+    - WellEarlyLight.setTransparency: {from: 34, to: 39, seconds: 3.5, background: true}
     - DawnNear.hide: {}
     - DawnMiddle.hide: {}
     - DawnFar.hide: {}
@@ -1356,12 +1145,13 @@ scenes:
         repeat: 20
         alternate: true
         background: true
-    - RyoBoats.show: {skin: ryo-boats-dim, x: 0, y: 0, scale: 100}
-    - RyoBoats.setLayer: front
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.8}
+    - FadeCurtain.hide: {}
     - narration:
         text: |-
-          入江の沖では、男たちが丸木舟に乗り、
-          網をたぐって魚をとりました。⁠▼
+          この地の男たちは、
+          遠浅の海に丸木舟を出して漁をし、
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -1390,8 +1180,10 @@ scenes:
         y: 0
         scale: 100
     - Farewell.hide: {}
-    - RyoBoats.hide: {}
     - stage: Hama
+    - WellEarlyLight.show: {skin: morning-shade, x: 0, y: 0, scale: 100}
+    - WellEarlyLight.setLayer: front
+    - WellEarlyLight.setTransparency: {from: 39, to: 44, seconds: 3.5, background: true}
     - AmbientBirds.show:
         skin: hama-birds
         x: -18
@@ -1415,9 +1207,7 @@ scenes:
         alternate: true
         background: true
     - narration:
-        text: |-
-          潮が引くと、遠浅の浜では女や子どもたちが
-          貝や海藻をひろい、かごに集めました。⁠▼
+        text: 女たちは、浜辺で貝や海藻を拾い集めて暮らしていました。
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -1446,106 +1236,58 @@ scenes:
         y: 0
         scale: 100
     - Farewell.hide: {}
-    - AmbientBirds.animate:
-        to:
-          x: 0
-          y: 0
-          direction: 90
-        seconds: 0
-    - AmbientBirds.hide: {}
-    - Reeds1.show:
-        skin: WindBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Reeds1.hide: {}
-    - Storm.show:
-        skin: StormBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Storm.hide: {}
-    - Farewell.show:
-        skin: FarewellBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Farewell.hide: {}
-    - stage: IdoBata
+    - stage: WellMorning
+    - WellTimber.show: {skin: well-timber, x: -5.5, y: -79, scale: 100}
+    - WellEarlyLight.setLayer: front
+    - WellEarlyLight.setTransparency: {from: 46, to: 58, seconds: 2.8, background: true}
     - narration:
         text: |-
-          里の人びとは毎日、真間の井に水をくみに来て、
-          おしゃべりに花をさかせました。⁠▼
+          この地では、どこに井戸を掘っても、
+          塩辛い水が出るばかりでしたが、
+          真水が湧く井戸が、ひとつだけありました。
+        seconds: 6.4
         styles: [NarrationAtTop]
-        seconds: 3.5
         waitFor: advance
-
-  # 真間の井：夜明けの入江、無人の井戸、足元の小画面、井戸端の会話
-  well:
-    - AmbientBirds.animate:
-        to:
-          x: 0
-          y: 0
-          direction: 90
-        seconds: 0
-    - AmbientBirds.hide: {}
-    - Reeds1.show:
-        skin: WindBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Reeds1.hide: {}
-    - Storm.show:
-        skin: StormBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Storm.hide: {}
-    - Farewell.show:
-        skin: FarewellBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Farewell.hide: {}
-    - stage: WellBaySunrise
-    - WellBayDawn.setTransparency: 0
-    - WellBayDawn.show: {skin: well-bay-dawn, x: 0, y: 0, scale: 100}
-    - WellBayBirds.show: {skin: well-bay-birds-1, x: -1, y: 59, scale: 100, direction: 90}
-    - WellBayDawn.setTransparency: {from: 0, to: 100, seconds: 12, background: true}
-    - WellBayBirds.loop:
-        steps:
-          - {skin: well-bay-birds-1, seconds: 0.13}
-          - {skin: well-bay-birds-2, seconds: 0.13}
-          - {skin: well-bay-birds-3, seconds: 0.13}
-          - {skin: well-bay-birds-4, seconds: 0.13}
-          - {skin: well-bay-birds-5, seconds: 0.13}
-          - {skin: well-bay-birds-6, seconds: 0.8}
-          - {skin: well-bay-birds-7, seconds: 0.8}
-          - {skin: well-bay-birds-8, seconds: 0.8}
-    - WellBayBirds.animate: {to: {x: 118, y: 73}, seconds: 15, easing: linear, background: true}
-    - narration: {text: "里で真水が湧くのは、真間の井ただ一つでした。『万葉集』には、手児奈の姿がこう詠まれています。⁠▼", seconds: 6.4, styles: [NarrationAtTop], waitFor: advance}
-    - narration: {text: "勝鹿の真間の手児名が　麻衣に青衿着け　ひたさ麻を裳には織り着て⁠▼", seconds: 4.4, styles: [NarrationAtTop], waitFor: advance}
-    - WellBayBirds.hide: {}
-    - WellBayDawn.hide: {}
-    - stage: WellMorning
-    - WellEarlyLight.setTransparency: 0
-    - WellEarlyLight.show: {skin: well-early-light, x: 0, y: 0, scale: 100}
-    - WellTimber.show: {skin: well-timber, x: -5.5, y: -79, scale: 100}
-    - WellEarlyLight.setTransparency: {from: 0, to: 100, seconds: 10.8, background: true}
-    - narration: {text: "髪だにも掻きは梳らず　沓をだにはかず行けども⁠▼", seconds: 2.1, styles: [NarrationAtTop], waitFor: advance}
+    - narration: {text: "人々は、この「真間の井」の周辺に集落を作るようになりました。", seconds: 5.2, styles: [NarrationAtTop], waitFor: advance}
+    - narration:
+        text:
+          - その中に、
+          - ruby: {base: 手児奈, reading: てこな}
+          - という名前の娘がおりました。
+        seconds: 4.8
+        styles: [NarrationAtTop]
+        waitFor: advance
     - WellFeetInset.setTransparency: 100
     - WellFeetInset.show: {skin: well-feet-inset, x: 0, y: 0, scale: 100}
-    - WellFeetInset.setTransparency: {from: 100, to: 0, seconds: 0.65}
-    - wait: 2.4
+    - WellFeetInset.setTransparency: {from: 100, to: 0, seconds: 0.65, background: true}
+    - WellEarlyLight.setLayer: front
+    - WellEarlyLight.setTransparency: {from: 58, to: 68, seconds: 2.6, background: true}
+    - narration: {text: "手児奈は、気立ての良い、自分を飾らない娘でした。", seconds: 5.5, styles: [NarrationAtTop], waitFor: advance}
+    - narration: {text: "青い衿のついた着物を着て、髪もとかさず、裸足で歩きました。", seconds: 6.5, styles: [NarrationAtTop], waitFor: advance}
+    - WellEarlyLight.setTransparency: {from: 68, to: 96, seconds: 4, background: true}
+    - narration: {text: "里の人々は「葦の茂る中を手児奈が歩くときには、葦までもが手児奈を愛おしむのだよ」とか、", seconds: 8.5, styles: [NarrationAtTop], waitFor: advance}
+    - narration: {text: "「その裸足に傷がつかないようにと、葉を片方しか出さない気づかいをするのだよ」などと言い交わすのでした。", seconds: 9.5, styles: [NarrationAtTop], waitFor: advance}
     - WellFeetInset.setTransparency: {from: 0, to: 100, seconds: 0.65}
     - WellFeetInset.hide: {}
     - WellTekona.show: {skin: well-tekona, x: -28, y: -21.5, scale: 100}
-    - narration: {text: "その朝、手児奈は、誰よりも早く真間の井へ水を汲みに来ました。⁠▼", seconds: 4.7, styles: [NarrationAtTop], waitFor: advance}
+    - WellEarlyLight.setLayer: front
+    - WellEarlyLight.setTransparency: {from: 96, to: 100, seconds: 1.8, background: true}
+    - narration: {text: "錦の衣を着て大切に育てられた貴族の娘も、手児奈の美しさには及ばなかったことでしょう。", seconds: 8.5, styles: [NarrationAtTop], waitFor: advance}
+    - narration: {text: "手児奈が笑うと、満月のような顔に、まるで花が咲いたようだったといいます。", seconds: 7.5, styles: [NarrationAtTop], waitFor: advance}
+    - narration: {text: "その朝も、手児奈は、誰より早く真間の井に水を汲みに来ていました。", seconds: 4.7, styles: [NarrationAtTop], waitFor: advance}
     - WellEarlyLight.hide: {}
+
+  # Conversation at the well after the village montage.
+  well:
+    - stage: WellMorning
+    - WellTimber.show: {skin: well-timber, x: -5.5, y: -79, scale: 100}
+    - WellTekona.show: {skin: well-tekona, x: -28, y: -21.5, scale: 100}
+    - WellEarlyLight.hide: {}
+    - bgm: {sound: TekonaChillBgm, loop: true, volume: 30, transition: 1.6}
     - wait: 1.3
     - wait: 0.5
     - WellWomanA.setTransparency: 100
-    - WellWomanA.show: {skin: well-woman-a, x: -157, y: -56.5, scale: 100}
+    - WellWomanA.show: {skin: well-woman-a, x: -159, y: 19, scale: 100}
     - WellWomanA.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
     - wait: 0.4
     - WellWaterCarrier.setTransparency: 100
@@ -1572,17 +1314,30 @@ scenes:
     - WellChildRight.show: {skin: well-child-right, x: 135.5, y: -111, scale: 100}
     - WellChildRight.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
     - wait: 1.65
-    - WellWomanA.say: {text: "ねぇ手児奈、またあなた、結婚を申し込まれたんだって？⁠▼", seconds: 3.3, styles: [Dialogue], waitFor: advance}
-    - WellWomanB.say: {text: "今度は網元の次男でしょ⁠▼", seconds: 2.45, styles: [Dialogue], waitFor: advance}
-    - WellTekona.say: {text: "そうなの…でも、もう断りました⁠▼", seconds: 3.1, styles: [Dialogue], waitFor: advance}
-    - WellWomanA.say: {text: "ついこのあいだ、あそこの長男もフラれてたんじゃなかった？⁠▼", seconds: 3.95, styles: [Dialogue], waitFor: advance}
-    - WellWomanC.say: {text: "……あれは、フラれたという感じなのかねぇ。⁠▼", seconds: 3.8, styles: [Dialogue], waitFor: advance}
-    - WellWomanB.say: {text: "あそこの兄弟、ガサツなのよね！⁠▼", seconds: 2.8, styles: [Dialogue], waitFor: advance}
-    - WellWomanA.say: {text: "ほんと、いやよね！！⁠▼", seconds: 2.2, styles: [Dialogue], waitFor: advance}
-    - WellWomanC.say: {text: "でも、手児奈は賢い子だからね。男たちのほうも、話しているうちに、身の程を知らされる、というような感じなのよね。⁠▼", seconds: 8.65, styles: [Dialogue], waitFor: advance}
-    - WellWomanC.say: {text: "手児奈は優しい、いい子よ、私たちが守らなきゃ！⁠▼", seconds: 3.55, styles: [Dialogue], waitFor: advance}
-    - WellWomanA.say: {text: "ほんと、そうよね！⁠▼", seconds: 2.3, styles: [Dialogue], waitFor: advance}
-    - WellTekona.say: {text: "…みんな、ありがとう。でも、私がしっかり考えて、きちんと自分の言葉でお返事したいの⁠▼", seconds: 6.9, styles: [Dialogue], waitFor: advance}
+    - narration: {text: "やがて里の人々も、この真間の井に集まって来て、いつものように、おしゃべりに花を咲かせました。", seconds: 6, styles: [NarrationAtTop], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: -160, y: 24, scale: 100}
+    - WellVoice.say: {text: "ねぇ手児奈、またあなた、結婚を申し込まれたんだって？", seconds: 5, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: 83, y: 43, scale: 100}
+    - WellVoice.say: {text: "今度は網元の次男でしょ", seconds: 3.7, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: -29, y: 32, scale: 100}
+    - WellVoice.say: {text: "そうなの…でも、もう断りました", seconds: 4.7, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: -160, y: 24, scale: 100}
+    - WellVoice.say: {text: "ついこのあいだ、あそこの長男もフラれてたんじゃなかった？", seconds: 5.9, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: 204, y: 25, scale: 100}
+    - WellVoice.say: {text: "……あれは、フるとかフラれたとかの以前、問題外ね。", seconds: 5.7, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: 83, y: 43, scale: 100}
+    - WellVoice.say: {text: "あそこの兄弟、ガサツなのよね！", seconds: 4.2, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: -160, y: 24, scale: 100}
+    - WellVoice.say: {text: "ほんと、いやよね！！", seconds: 3.3, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: 204, y: 25, scale: 100}
+    - WellVoice.say: {text: "手児奈は賢い子だからね。男たちも、身の程を知ってほしいわよね。", seconds: 13, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: 204, y: 25, scale: 100}
+    - WellVoice.say: {text: "手児奈は優しい、いい子よ、私たちが守らなきゃ！", seconds: 5.3, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: -160, y: 24, scale: 100}
+    - WellVoice.say: {text: "ほんと、そうよね！", seconds: 3.5, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: -29, y: 32, scale: 100}
+    - WellVoice.say: {text: "…みんな、ありがとう。でも、私がしっかり考えて、きちんと自分の言葉でお返事したいの", seconds: 10.4, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.hide: {}
     - WellWomanA.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
     - WellWaterCarrier.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
     - WellWomanB.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
@@ -1598,102 +1353,17 @@ scenes:
     - WellWomanC.hide: {}
     - WellChildRight.hide: {}
     - wait: 0.35
-    - WellTekona.hide: {transition: 0.3}
+    - narration: {text: "手児奈の美しさは、里の人々の口の端にとどまることなく、下総国はおろか、遠く都にまでも広がりました。", seconds: 8, styles: [NarrationAtTop], waitFor: advance}
+    - narration: {text: "やがて様々な男たちが、手児奈を自分の妻にしたいと、この地を訪れるようになるのでした。", seconds: 6.8, styles: [NarrationAtTop], waitFor: advance}
+    - WellTekona.hide: {}
     - WellTimber.hide: {}
-
-  # 女たちが去った井戸端から遠浅の浜へ移り、網元の三男が現れる。
-  ryoshi:
-    recognitionModel: RyoshiPose
-    actions:
-      - Tekona.hide: {}
-      - AmbientBirds.animate:
-          to:
-            x: 0
-            y: 0
-            direction: 90
-          seconds: 0
-      - AmbientBirds.hide: {}
-      - Reeds1.show:
-          skin: WindBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Reeds1.hide: {}
-      - Storm.show:
-          skin: StormBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Storm.hide: {}
-      - Farewell.show:
-          skin: FarewellBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Farewell.hide: {}
-      # 漁師の求婚では、浜で働く女や子どもを描かない浜（HamaEmpty）を使う。かごや貝、かもめは同じ
-      - stage: {backdrop: HamaEmpty, transition: 0.85}
-      - wait: 0.35
-      - AmbientBirds.show:
-          skin: hama-birds
-          x: -18
-          y: -4
-          scale: 100
-      - AmbientBirds.setLayer: back
-      - AmbientBirds.animate:
-          to:
-            x: 18
-          seconds: 8
-          easing: easeInOut
-          repeat: 20
-          alternate: true
-          background: true
-      - AmbientBirds.animate:
-          to:
-            y: 6
-          seconds: 4.5
-          easing: easeInOut
-          repeat: 20
-          alternate: true
-          background: true
-      - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-      - Ryoshi.show: {skin: ryoshi-stand, x: 277, y: -75, scale: 60}
-      - Ryoshi.animate: {to: {x: 140}, seconds: 1.5, easing: easeInOut}
-      - Ryoshi.say: {text: "なあ手児奈、この間の返事を聞かせてくれよ。兄貴たちより、俺の方がずっと本気なんだ⁠▼", seconds: 7.9, styles: [Dialogue], waitFor: advance}
-      - invalidate:
-          condition: {constant: useRyoshiPose}
-          then:
-            - Ryoshi.pose:
-                steps:
-                  - pose: kime
-                    skin: ryoshi-kime
-                    sound: Goal Cheer
-      - Ryoshi.setSkin: {skin: ryoshi-kime, transition: 0.22}
-      - Ryoshi.say: {text: "この入江でいちばんの魚を、毎朝届けよう！⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
-      - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "ありがとう。その魚は、里のみんなに分けてください。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
-      - Tekona.setSkin: tekona-stand
-      - invalidate:
-          condition: {constant: useRyoshiPose}
-          then:
-            - Ryoshi.pose:
-                steps:
-                  - pose: rejected
-                    skin: ryoshi-rejected
-                    sound: Crowd Gasp
-      - Ryoshi.setSkin: {skin: ryoshi-rejected, transition: 0.22}
-      - Ryoshi.say: {text: "……そうか。みんなに、か。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
-      - Ryoshi.hide: {}
-      - narration:
-          text: |-
-            うわさは国府にも、遠い都にも広まり、
-            つぎつぎと男たちが求婚にやってきました。⁠▼
-          styles: [NarrationAtTop]
-          seconds: 3.5
-          waitFor: advance
 
   # 季節のカット：求婚者のあいだに春・夏・秋・冬を挟み、言葉なしで「何年も求婚が続いた」ことを見せる（考証メモ 6章）
   haru:
+    - FadeCurtain.setTransparency: 100
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setLayer: front
+    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.65}
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -1784,81 +1454,109 @@ scenes:
         repeat: 20
         alternate: true
         background: true
+    - FadeCurtain.setLayer: front
+    - wait: 0.35
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.8}
+    - FadeCurtain.hide: {}
+    - bgm: {sound: TekonaSpringBgm, loop: true, volume: 30, transition: 1.6}
     - narration:
         text: |-
           春。田に水がはられ、
-          入江の葦が芽ぶくころのことです。⁠▼
+          入江の葦が芽ぶくころのことです。
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
-    - AmbientBirds.animate:
-        to:
+
+  # 入江の漁師（考証メモ4.2）。手児奈が入江で玉藻を刈る歌（巻3・433）にもとづく、
+  # 網漁は kurashi で見せているので間奏はいらない。
+  ryoshi:
+    recognitionModel: RyoshiPose
+    actions:
+      - Tekona.hide: {}
+      - AmbientBirds.animate:
+          to:
+            x: 0
+            y: 0
+            direction: 90
+          seconds: 0
+      - AmbientBirds.hide: {}
+      - Reeds1.show:
+          skin: WindBlank
           x: 0
           y: 0
-          direction: 90
-        seconds: 0
-    - AmbientBirds.hide: {}
-    - Reeds1.show:
-        skin: WindBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Reeds1.hide: {}
-    - Storm.show:
-        skin: StormBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Storm.hide: {}
-    - Farewell.show:
-        skin: FarewellBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Farewell.hide: {}
-    - stage: MamaWell
-    - Reeds1.show:
-        skin: mama-well-reeds-01
-        x: 0
-        y: 0
-        scale: 100
-        direction: 90
-    - Reeds1.setLayer: back
-    - Reeds1.loop:
-        steps:
-          - skin: mama-well-reeds-01
-            seconds: 0.2
-          - skin: mama-well-reeds-02
-            seconds: 0.2
-          - skin: mama-well-reeds-03
-            seconds: 0.2
-          - skin: mama-well-reeds-04
-            seconds: 0.2
-          - skin: mama-well-reeds-05
-            seconds: 0.2
-          - skin: mama-well-reeds-06
-            seconds: 0.2
-          - skin: mama-well-reeds-07
-            seconds: 0.2
-          - skin: mama-well-reeds-08
-            seconds: 0.2
-          - skin: mama-well-reeds-09
-            seconds: 0.2
-          - skin: mama-well-reeds-10
-            seconds: 0.2
-          - skin: mama-well-reeds-11
-            seconds: 0.2
-          - skin: mama-well-reeds-12
-            seconds: 0.2
-          - skin: mama-well-reeds-13
-            seconds: 0.2
-          - skin: mama-well-reeds-14
-            seconds: 0.2
-          - skin: mama-well-reeds-15
-            seconds: 0.2
-          - skin: mama-well-reeds-16
-            seconds: 0.2
-    - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
+          scale: 100
+      - Reeds1.hide: {}
+      - Storm.show:
+          skin: StormBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Storm.hide: {}
+      - Farewell.show:
+          skin: FarewellBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Farewell.hide: {}
+      # 漁師の求婚では、浜で働く女や子どもを描かない浜（HamaEmpty）を使う。かごや貝、かもめは同じ
+      - stage: HamaEmpty
+      - AmbientBirds.show:
+          skin: hama-birds
+          x: -18
+          y: -4
+          scale: 100
+      - AmbientBirds.setLayer: back
+      - AmbientBirds.animate:
+          to:
+            x: 18
+          seconds: 8
+          easing: easeInOut
+          repeat: 20
+          alternate: true
+          background: true
+      - AmbientBirds.animate:
+          to:
+            y: 6
+          seconds: 4.5
+          easing: easeInOut
+          repeat: 20
+          alternate: true
+          background: true
+      - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
+      - narration:
+          text: |-
+            潮の引いた朝。浜辺で玉藻を刈る手児奈に、
+            網を上げて浜へ戻った漁師が、声をかけました。
+          styles: [NarrationAtTop]
+          seconds: 3.5
+          waitFor: advance
+      - Ryoshi.show: {skin: ryoshi-stand, x: 140, y: -75, scale: 60}
+      - narration: {text: "入江の漁師", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - Ryoshi.say: {text: "なあ手児奈、この間の返事を聞かせてくれよ。兄貴たちより、俺の方がずっと本気なんだ", seconds: 11.9, styles: [Dialogue], waitFor: advance}
+      - invalidate:
+          condition: {constant: useRyoshiPose}
+          then:
+            - Ryoshi.pose:
+                steps:
+                  - pose: kime
+                    skin: ryoshi-kime
+                    sound: Goal Cheer
+      - Ryoshi.setSkin: ryoshi-kime
+      - Ryoshi.say: {text: "この入江でいちばんの魚を、毎朝とど\nけよう！", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Tekona.setSkin: tekona-refuse
+      - Tekona.say: {text: "ありがとう。その魚は、里のみんなに分けてく\nださい。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Tekona.setSkin: tekona-stand
+      - invalidate:
+          condition: {constant: useRyoshiPose}
+          then:
+            - Ryoshi.pose:
+                steps:
+                  - pose: rejected
+                    skin: ryoshi-rejected
+                    sound: Crowd Gasp
+      - Ryoshi.setSkin: ryoshi-rejected
+      - Ryoshi.say: {text: "……そうか。みんなに、か。", seconds: 3, styles: [Dialogue], waitFor: advance}
+      - Ryoshi.hide: {}
 
   # 用意済みの求婚者。どの求婚者も同じ流れ（登場 → kime で求婚 → 断られる → rejected でがっかり）です。
   sato:
@@ -1933,7 +1631,7 @@ scenes:
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
       - Sato.show: {skin: sato-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: "里の若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - narration: {text: "里の若者", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - invalidate:
           condition: false
           then:
@@ -1942,10 +1640,10 @@ scenes:
                   - pose: kime
                     skin: sato-kime
                     sound: Goal Cheer
-      - Sato.setSkin: {skin: sato-kime, transition: 0.22}
-      - Sato.say: {text: "毎日、水がめを運ぶのを手伝います！ およめさんになってください！⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Sato.setSkin: sato-kime
+      - Sato.say: {text: "毎日、水がめを運ぶのを手伝います！ およめさんになってください！", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "ありがとう。でも、水がめは自分で運\nべます。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "ありがとう。でも、水がめは自分で運\nべます。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: false
@@ -1955,8 +1653,8 @@ scenes:
                   - pose: rejected
                     skin: sato-rejected
                     sound: Crowd Gasp
-      - Sato.setSkin: {skin: sato-rejected, transition: 0.22}
-      - Sato.say: {text: "とほほ……。⁠▼", seconds: 1.5, styles: [Dialogue], waitFor: advance}
+      - Sato.setSkin: sato-rejected
+      - Sato.say: {text: "とほほ……。", seconds: 3, styles: [Dialogue], waitFor: advance}
       - Sato.hide: {}
 
   # 歌の上手な若者（考証メモ4.3）。妻問ひに歌を詠みかけること、歌垣（嬥歌）は〔確〕（2.5）。
@@ -2058,19 +1756,19 @@ scenes:
       - narration:
           text: |-
             春の夕。里の若い男女が集まって歌をかけ合う
-            「歌垣」の場がありました。⁠▼
+            「歌垣」の場がありました。
           styles: [NarrationAtTop]
           seconds: 3.5
           waitFor: advance
       - narration:
           text: |-
             水をくんで通りかかった手児奈に、
-            歌の上手な若者が歌を詠みかけます。⁠▼
+            歌の上手な若者が歌を詠みかけます。
           styles: [NarrationAtTop]
           seconds: 3.5
           waitFor: advance
       - Utabito.show: {skin: utabito-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: "歌の上手な若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - narration: {text: "歌の上手な若者", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - invalidate:
           condition: {constant: useUtabitoPose}
           then:
@@ -2079,10 +1777,10 @@ scenes:
                   - pose: kime
                     skin: utabito-kime
                     sound: Goal Cheer
-      - Utabito.setSkin: {skin: utabito-kime, transition: 0.22}
-      - Utabito.say: {text: "真間の井に　水くむ君の　手のしずく　玉かとまがう　朝のひかりに⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Utabito.setSkin: utabito-kime
+      - Utabito.say: {text: "真間の井に　水くむ君の\n手のしずく　玉かとまがう\n朝のひかりに", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "よき歌を　うれしく聞きぬ　されどわが　心は誰の　ものにもあらず⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "よき歌を　うれしく聞きぬ\nされどわが　心は誰の\nものにもあらず", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: {constant: useUtabitoPose}
@@ -2092,12 +1790,20 @@ scenes:
                   - pose: rejected
                     skin: utabito-rejected
                     sound: Crowd Gasp
-      - Utabito.setSkin: {skin: utabito-rejected, transition: 0.22}
-      - Utabito.say: {text: "……歌は、とどいたのだけれど。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Utabito.setSkin: utabito-rejected
+      - Utabito.say: {text: "……歌は、とどいたのだけれど。", seconds: 3, styles: [Dialogue], waitFor: advance}
+      - FadeCurtain.setTransparency: 100
+      - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+      - FadeCurtain.setLayer: front
+      - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.65}
+      - stage: FadeBlackBackdrop
       - Utabito.hide: {}
 
-  # 夏の入り口は浜辺の兄弟と柴犬。続いて親子の亀とにほ鳥を映す。
+  # 季節のカット（夏）：にほ鳥が入江の中ほどで潜っては浮かびながら、ゆっくり右へ進む
   natsu:
+    - FadeCurtain.setTransparency: 0
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setLayer: front
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -2124,15 +1830,13 @@ scenes:
         y: 0
         scale: 100
     - Farewell.hide: {}
-    - FadeCurtain.setTransparency: 100
-    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
-    - FadeCurtain.setLayer: front
-    - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.45}
     - stage: SummerBeach
     - BeachWater.show: {skin: beach-water-1, x: 0, y: 0, scale: 100}
     - BeachBrothers.show: {skin: beach-run-1, x: 0, y: 0, scale: 100}
     - BeachWater.setLayer: back
-    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.55}
+    - FadeCurtain.setLayer: front
+    - wait: 0.35
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.8}
     - FadeCurtain.hide: {}
     - BeachWater.loop:
         steps:
@@ -2189,7 +1893,7 @@ scenes:
             seconds: 0.2
           - skin: kame-reeds-16
             seconds: 0.2
-    - Nio.show: {skin: nio-1, x: 47, y: -24, scale: 58}
+    - Nio.show: {skin: nio-1, x: 86, y: 40, scale: 58}
     - Nio.loop:
         steps:
           - skin: nio-1
@@ -2198,16 +1902,16 @@ scenes:
             seconds: 0.35
           - skin: nio-3
             seconds: 1.2
-    - Nio.animate: {to: {x: 133, y: -34}, seconds: 4.5, easing: linear, background: true}
+    - Nio.animate: {to: {x: 151, y: 37}, seconds: 4.5, easing: linear, background: true}
     - narration:
         text: |-
-          水辺の生き物たちは、思い思いに生を謳歌しています。⁠▼
+          この水辺の地では、さまざまな生き物たちが、豊かに暮らしていました
         styles: [NarrationAtTop]
-        seconds: 4.5
+        seconds: 5.5
         waitFor: advance
     - Nio.hide: {}
 
-  # 夏の風景のあと、伏屋の戸口で機織りの若者が手児奈に求婚する。
+  # 機織りの名人の若者（考証メモ4.6）。麻を績んで織ること、倭文幡の帯は〔確〕（巻3・431、巻9・1807、2.3）。
   hataori:
     recognitionModel: HataoriPose
     actions:
@@ -2242,12 +1946,12 @@ scenes:
       - narration:
           text: |-
             伏屋の中で麻を績み、機で布を織る若者がいました。
-            国へ納める布のほかに、一反だけ自分のために。⁠▼
+            国へ納める布のほかに、一反だけ自分のために。
           styles: [NarrationAtTop]
           seconds: 4
           waitFor: advance
       - Hataori.show: {skin: hataori-stand, x: 65, y: -71, scale: 60}
-      - narration: {text: "機織りの名人の若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - narration: {text: "機織りの名人の若者", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - invalidate:
           condition: {constant: useHataoriPose}
           then:
@@ -2256,10 +1960,10 @@ scenes:
                   - pose: kime
                     skin: hataori-kime
                     sound: Goal Cheer
-      - Hataori.setSkin: {skin: hataori-kime, transition: 0.22}
-      - Hataori.say: {text: "あなたのために、いちばん美しい布を織り\nました。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Hataori.setSkin: hataori-kime
+      - Hataori.say: {text: "あなたのために、いちばん美しい布を織り\nました。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "見事な織りですね。この布は、里の娘たちみんなに織ってください。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "見事な織りですね。この布は、里の娘たちみんなに織ってください。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: {constant: useHataoriPose}
@@ -2269,255 +1973,11 @@ scenes:
                   - pose: rejected
                     skin: hataori-rejected
                     sound: Crowd Gasp
-      - Hataori.setSkin: {skin: hataori-rejected, transition: 0.22}
-      - Hataori.say: {text: "……みんなに、ですか。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Hataori.setSkin: hataori-rejected
+      - Hataori.say: {text: "……みんなに、ですか。", seconds: 3, styles: [Dialogue], waitFor: advance}
       - Hataori.hide: {}
 
   # 国府の工事場：国府の役人の求婚の前に、手児奈のうわさが国府にも届いていたことを見せる
-  aki:
-    - Tekona.hide: {}
-    - AmbientBirds.animate:
-        to:
-          x: 0
-          y: 0
-          direction: 90
-        seconds: 0
-    - AmbientBirds.hide: {}
-    - Reeds1.show:
-        skin: WindBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Reeds1.hide: {}
-    - Storm.show:
-        skin: StormBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Storm.hide: {}
-    - Farewell.show:
-        skin: FarewellBlank
-        x: 0
-        y: 0
-        scale: 100
-    - Farewell.hide: {}
-    - stage: Aki
-    - Reeds1.show:
-        skin: aki-reeds-01
-        x: 0
-        y: 0
-        scale: 100
-        direction: 90
-    - Reeds1.setLayer: back
-    - Reeds1.loop:
-        steps:
-          - skin: aki-reeds-01
-            seconds: 0.2
-          - skin: aki-reeds-02
-            seconds: 0.2
-          - skin: aki-reeds-03
-            seconds: 0.2
-          - skin: aki-reeds-04
-            seconds: 0.2
-          - skin: aki-reeds-05
-            seconds: 0.2
-          - skin: aki-reeds-06
-            seconds: 0.2
-          - skin: aki-reeds-07
-            seconds: 0.2
-          - skin: aki-reeds-08
-            seconds: 0.2
-          - skin: aki-reeds-09
-            seconds: 0.2
-          - skin: aki-reeds-10
-            seconds: 0.2
-          - skin: aki-reeds-11
-            seconds: 0.2
-          - skin: aki-reeds-12
-            seconds: 0.2
-          - skin: aki-reeds-13
-            seconds: 0.2
-          - skin: aki-reeds-14
-            seconds: 0.2
-          - skin: aki-reeds-15
-            seconds: 0.2
-          - skin: aki-reeds-16
-            seconds: 0.2
-    - AutumnDragonflyFar.show: {skin: aki-dragonfly-far-1, x: 93, y: -20, scale: 60, direction: 88}
-    - AutumnDragonflyFar.loop:
-        steps:
-          - {skin: aki-dragonfly-far-1, seconds: 0.046}
-          - {skin: aki-dragonfly-far-2, seconds: 0.046}
-          - {skin: aki-dragonfly-far-3, seconds: 0.046}
-          - {skin: aki-dragonfly-far-4, seconds: 0.046}
-          - {skin: aki-dragonfly-far-5, seconds: 0.046}
-    - AutumnDragonflyFar.animate: {to: {x: 188}, seconds: 3.85, easing: easeInOut, repeat: 1, alternate: true, background: true}
-    - AutumnDragonflyFar.animate: {to: {y: -33}, seconds: 1.91, easing: easeInOut, repeat: 3, alternate: true, background: true}
-    - AutumnDragonflyFar.animate: {to: {direction: -88}, seconds: 7.7, easing: linear, background: true}
-    - AutumnDragonflyNear.show: {skin: aki-dragonfly-near-clear, x: 145, y: -66, scale: 108, direction: 90}
-    - AutumnDragonflyNear.loop:
-        steps:
-          - {skin: aki-dragonfly-near-clear, seconds: 3.2}
-          - {skin: aki-dragonfly-near-1, seconds: 0.048}
-          - {skin: aki-dragonfly-near-2, seconds: 0.048}
-          - {skin: aki-dragonfly-near-3, seconds: 0.048}
-          - {skin: aki-dragonfly-near-4, seconds: 0.048}
-          - {skin: aki-dragonfly-near-5, seconds: 0.048}
-          - {skin: aki-dragonfly-near-1, seconds: 0.048}
-          - {skin: aki-dragonfly-near-2, seconds: 0.048}
-          - {skin: aki-dragonfly-near-3, seconds: 0.048}
-          - {skin: aki-dragonfly-near-4, seconds: 0.048}
-          - {skin: aki-dragonfly-near-5, seconds: 0.048}
-          - {skin: aki-dragonfly-near-1, seconds: 0.048}
-          - {skin: aki-dragonfly-near-2, seconds: 0.048}
-          - {skin: aki-dragonfly-near-3, seconds: 0.048}
-          - {skin: aki-dragonfly-near-4, seconds: 0.048}
-          - {skin: aki-dragonfly-near-5, seconds: 0.048}
-          - {skin: aki-dragonfly-near-1, seconds: 0.048}
-          - {skin: aki-dragonfly-near-2, seconds: 0.048}
-          - {skin: aki-dragonfly-near-3, seconds: 0.048}
-          - {skin: aki-dragonfly-near-4, seconds: 0.048}
-          - {skin: aki-dragonfly-near-5, seconds: 0.048}
-          - {skin: aki-dragonfly-near-1, seconds: 0.048}
-          - {skin: aki-dragonfly-near-2, seconds: 0.048}
-          - {skin: aki-dragonfly-near-3, seconds: 0.048}
-          - {skin: aki-dragonfly-near-4, seconds: 0.048}
-          - {skin: aki-dragonfly-near-5, seconds: 0.048}
-          - {skin: aki-dragonfly-near-clear, seconds: 60}
-    - AutumnDragonflyNear.animate: {to: {x: 263, y: -59}, seconds: 1.2, delaySeconds: 3.2, easing: linear, background: true}
-    - Kari.show: {skin: kari-1, x: -260, y: 70, scale: 90}
-    - Kari.loop:
-        steps:
-          - skin: kari-1
-            seconds: 0.3
-          - skin: kari-2
-            seconds: 0.3
-    - Kari.animate: {to: {y: 100}, seconds: 2.5, easing: easeInOut, repeat: 2, alternate: true, background: true}
-    - Kari.animate: {to: {x: 270}, seconds: 8, easing: easeInOut, background: true}
-    - narration:
-        text: |-
-          秋。葛飾早稲が実り、
-          北から雁がわたってきました。⁠▼
-        styles: [NarrationAtBottom]
-        seconds: 8
-        waitFor: advance
-    - Kari.hide: {}
-    - AutumnDragonflyNear.hide: {}
-    - AutumnDragonflyFar.hide: {}
-
-  # 郡司の息子（考証メモ4.4）。秋の田の風景に続き、実った稲を前に求婚する。
-  # 身分の差があって断りにくい相手として、断る自由という主題を強める。
-  gunji:
-    recognitionModel: GunjiPose
-    actions:
-      - AmbientBirds.animate:
-          to:
-            x: 0
-            y: 0
-            direction: 90
-          seconds: 0
-      - AmbientBirds.hide: {}
-      - Reeds1.show:
-          skin: WindBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Reeds1.hide: {}
-      - Storm.show:
-          skin: StormBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Storm.hide: {}
-      - Farewell.show:
-          skin: FarewellBlank
-          x: 0
-          y: 0
-          scale: 100
-      - Farewell.hide: {}
-      - stage: Aki
-      - Reeds1.show:
-          skin: aki-reeds-01
-          x: 0
-          y: 0
-          scale: 100
-          direction: 90
-      - Reeds1.setLayer: back
-      - Reeds1.loop:
-          steps:
-            - skin: aki-reeds-01
-              seconds: 0.2
-            - skin: aki-reeds-02
-              seconds: 0.2
-            - skin: aki-reeds-03
-              seconds: 0.2
-            - skin: aki-reeds-04
-              seconds: 0.2
-            - skin: aki-reeds-05
-              seconds: 0.2
-            - skin: aki-reeds-06
-              seconds: 0.2
-            - skin: aki-reeds-07
-              seconds: 0.2
-            - skin: aki-reeds-08
-              seconds: 0.2
-            - skin: aki-reeds-09
-              seconds: 0.2
-            - skin: aki-reeds-10
-              seconds: 0.2
-            - skin: aki-reeds-11
-              seconds: 0.2
-            - skin: aki-reeds-12
-              seconds: 0.2
-            - skin: aki-reeds-13
-              seconds: 0.2
-            - skin: aki-reeds-14
-              seconds: 0.2
-            - skin: aki-reeds-15
-              seconds: 0.2
-            - skin: aki-reeds-16
-              seconds: 0.2
-      - Gunji.show: {skin: gunji-stand, x: 140, y: -75, scale: 60}
-      - narration:
-          text: |-
-            実った田を見渡し、郡司の息子は満足げです。⁠▼
-          styles: [NarrationAtTop]
-          seconds: 2.7
-          waitFor: advance
-      - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60, transition: 0.35}
-      - narration:
-          text: |-
-            そこへ通りかかった手児奈に気づき、息子は声をかけました。⁠▼
-          styles: [NarrationAtTop]
-          seconds: 3
-          waitFor: advance
-      - invalidate:
-          condition: {constant: useGunjiPose}
-          then:
-            - Gunji.pose:
-                steps:
-                  - pose: kime
-                    skin: gunji-kime
-                    sound: Goal Cheer
-      - Gunji.setSkin: {skin: gunji-kime, transition: 0.22}
-      - Gunji.say: {text: "わが家の田は、この葛飾でいちばん広いぞ。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
-      - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "稲がよく実りましたね。\nでも、わたしは、あなたのことを知りません。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
-      - Tekona.setSkin: tekona-stand
-      - invalidate:
-          condition: {constant: useGunjiPose}
-          then:
-            - Gunji.pose:
-                steps:
-                  - pose: rejected
-                    skin: gunji-rejected
-                    sound: Crowd Gasp
-      - Gunji.setSkin: {skin: gunji-rejected, transition: 0.22}
-      - Gunji.say: {text: "……ぐっ。この、おれが。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
-      - Gunji.hide: {}
-
-  # 都からの旅：都の貴族の求婚の前に、従者に馬を引かせて入江の板橋をわたり、真間へやって来るところを見せる
-  # （継橋は物語の終わりに男たちがかけるので、ここでは「継橋」と呼ばない）
   kokuga:
     - Tekona.hide: {}
     - AmbientBirds.animate:
@@ -2549,14 +2009,14 @@ scenes:
     - narration:
         text: |-
           そのころ国府では、新しい役所の建物を建てていました。
-          役人たちは木簡を広げ、大工の棟梁と工事の進み具合を話し合います。⁠▼
+          役人たちは木簡を広げ、大工の棟梁と工事の進み具合を話し合います。
         styles: [NarrationAtTop]
         seconds: 4
         waitFor: advance
     - narration:
         text: |-
           けれども若い役人の心は、
-          真間の井の手児奈のことでいっぱいでした。⁠▼
+          真間の井の手児奈のことでいっぱいでした。
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -2701,7 +2161,7 @@ scenes:
               seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
       - Kokufu.show: {skin: kokufu-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: "国府の役人⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - narration: {text: "国府の役人", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - invalidate:
           condition: false
           then:
@@ -2710,10 +2170,10 @@ scenes:
                   - pose: kime
                     skin: kokufu-kime
                     sound: Goal Cheer
-      - Kokufu.setSkin: {skin: kokufu-kime, transition: 0.22}
-      - Kokufu.say: {text: "国府の役人として、あなたを一生守ってみせましょう。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Kokufu.setSkin: kokufu-kime
+      - Kokufu.say: {text: "国府の役人として、あなたを一生守ってみせましょう。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "お役目、ごくろうさまです。でも、お受けでき\nません。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "お役目、ごくろうさまです。でも、お受けでき\nません。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: false
@@ -2723,11 +2183,270 @@ scenes:
                   - pose: rejected
                     skin: kokufu-rejected
                     sound: Crowd Gasp
-      - Kokufu.setSkin: {skin: kokufu-rejected, transition: 0.22}
-      - Kokufu.say: {text: "……役目にもどります。⁠▼", seconds: 1.5, styles: [Dialogue], waitFor: advance}
+      - Kokufu.setSkin: kokufu-rejected
+      - Kokufu.say: {text: "……役目にもどります。", seconds: 3, styles: [Dialogue], waitFor: advance}
+      - FadeCurtain.setTransparency: 100
+      - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+      - FadeCurtain.setLayer: front
+      - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.65}
+      - stage: FadeBlackBackdrop
       - Kokufu.hide: {}
 
   # 季節のカット（秋）：雁の列が空を左から右へ渡る。字幕は空をあけて画面の下に出す
+  aki:
+    - FadeCurtain.setTransparency: 0
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setLayer: front
+    - Tekona.hide: {}
+    - AmbientBirds.animate:
+        to:
+          x: 0
+          y: 0
+          direction: 90
+        seconds: 0
+    - AmbientBirds.hide: {}
+    - Reeds1.show:
+        skin: WindBlank
+        x: 0
+        y: 0
+        scale: 100
+    - Reeds1.hide: {}
+    - Storm.show:
+        skin: StormBlank
+        x: 0
+        y: 0
+        scale: 100
+    - Storm.hide: {}
+    - Farewell.show:
+        skin: FarewellBlank
+        x: 0
+        y: 0
+        scale: 100
+    - Farewell.hide: {}
+    - stage: Aki
+    - Reeds1.show:
+        skin: aki-reeds-01
+        x: 0
+        y: 0
+        scale: 100
+        direction: 90
+    - Reeds1.setLayer: back
+    - Reeds1.loop:
+        steps:
+          - skin: aki-reeds-01
+            seconds: 0.2
+          - skin: aki-reeds-02
+            seconds: 0.2
+          - skin: aki-reeds-03
+            seconds: 0.2
+          - skin: aki-reeds-04
+            seconds: 0.2
+          - skin: aki-reeds-05
+            seconds: 0.2
+          - skin: aki-reeds-06
+            seconds: 0.2
+          - skin: aki-reeds-07
+            seconds: 0.2
+          - skin: aki-reeds-08
+            seconds: 0.2
+          - skin: aki-reeds-09
+            seconds: 0.2
+          - skin: aki-reeds-10
+            seconds: 0.2
+          - skin: aki-reeds-11
+            seconds: 0.2
+          - skin: aki-reeds-12
+            seconds: 0.2
+          - skin: aki-reeds-13
+            seconds: 0.2
+          - skin: aki-reeds-14
+            seconds: 0.2
+          - skin: aki-reeds-15
+            seconds: 0.2
+          - skin: aki-reeds-16
+            seconds: 0.2
+    - AutumnDragonflyFar.show: {skin: aki-dragonfly-far-1, x: 93, y: -20, scale: 60, direction: 88}
+    - AutumnDragonflyFar.loop:
+        steps:
+          - {skin: aki-dragonfly-far-1, seconds: 0.046}
+          - {skin: aki-dragonfly-far-2, seconds: 0.046}
+          - {skin: aki-dragonfly-far-3, seconds: 0.046}
+          - {skin: aki-dragonfly-far-4, seconds: 0.046}
+          - {skin: aki-dragonfly-far-5, seconds: 0.046}
+    - AutumnDragonflyFar.animate: {to: {x: 188}, seconds: 3.85, easing: easeInOut, repeat: 1, alternate: true, background: true}
+    - AutumnDragonflyFar.animate: {to: {y: -33}, seconds: 1.91, easing: easeInOut, repeat: 3, alternate: true, background: true}
+    - AutumnDragonflyFar.animate: {to: {direction: -88}, seconds: 7.7, easing: linear, background: true}
+    - AutumnDragonflyNear.show: {skin: aki-dragonfly-near-clear, x: 145, y: -66, scale: 108, direction: 90}
+    - AutumnDragonflyNear.loop:
+        steps:
+          - {skin: aki-dragonfly-near-clear, seconds: 3.2}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-1, seconds: 0.048}
+          - {skin: aki-dragonfly-near-2, seconds: 0.048}
+          - {skin: aki-dragonfly-near-3, seconds: 0.048}
+          - {skin: aki-dragonfly-near-4, seconds: 0.048}
+          - {skin: aki-dragonfly-near-5, seconds: 0.048}
+          - {skin: aki-dragonfly-near-clear, seconds: 60}
+    - AutumnDragonflyNear.animate: {to: {x: 263, y: -59}, seconds: 1.2, delaySeconds: 3.2, easing: linear, background: true}
+    - Kari.show: {skin: kari-1, x: -260, y: 70, scale: 90}
+    - Kari.loop:
+        steps:
+          - skin: kari-1
+            seconds: 0.3
+          - skin: kari-2
+            seconds: 0.3
+    - Kari.animate: {to: {y: 100}, seconds: 2.5, easing: easeInOut, repeat: 2, alternate: true, background: true}
+    - Kari.animate: {to: {x: 270}, seconds: 8, easing: easeInOut, background: true}
+    - FadeCurtain.setLayer: front
+    - wait: 0.35
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.8}
+    - FadeCurtain.hide: {}
+    - narration:
+        text: |-
+          秋。葛飾早稲が実り、
+          北から雁がわたってきました。
+        styles: [NarrationAtBottom]
+        seconds: 8
+        waitFor: advance
+    - Kari.hide: {}
+    - AutumnDragonflyNear.hide: {}
+    - AutumnDragonflyFar.hide: {}
+
+  # 郡司の息子（考証メモ4.4）。秋の田の風景に続き、実った稲を前に求婚する。
+  # 身分の差があって断りにくい相手として、断る自由という主題を強める。
+  gunji:
+    recognitionModel: GunjiPose
+    actions:
+      - AmbientBirds.animate:
+          to:
+            x: 0
+            y: 0
+            direction: 90
+          seconds: 0
+      - AmbientBirds.hide: {}
+      - Reeds1.show:
+          skin: WindBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Reeds1.hide: {}
+      - Storm.show:
+          skin: StormBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Storm.hide: {}
+      - Farewell.show:
+          skin: FarewellBlank
+          x: 0
+          y: 0
+          scale: 100
+      - Farewell.hide: {}
+      - stage: Aki
+      - Reeds1.show:
+          skin: aki-reeds-01
+          x: 0
+          y: 0
+          scale: 100
+          direction: 90
+      - Reeds1.setLayer: back
+      - Reeds1.loop:
+          steps:
+            - skin: aki-reeds-01
+              seconds: 0.2
+            - skin: aki-reeds-02
+              seconds: 0.2
+            - skin: aki-reeds-03
+              seconds: 0.2
+            - skin: aki-reeds-04
+              seconds: 0.2
+            - skin: aki-reeds-05
+              seconds: 0.2
+            - skin: aki-reeds-06
+              seconds: 0.2
+            - skin: aki-reeds-07
+              seconds: 0.2
+            - skin: aki-reeds-08
+              seconds: 0.2
+            - skin: aki-reeds-09
+              seconds: 0.2
+            - skin: aki-reeds-10
+              seconds: 0.2
+            - skin: aki-reeds-11
+              seconds: 0.2
+            - skin: aki-reeds-12
+              seconds: 0.2
+            - skin: aki-reeds-13
+              seconds: 0.2
+            - skin: aki-reeds-14
+              seconds: 0.2
+            - skin: aki-reeds-15
+              seconds: 0.2
+            - skin: aki-reeds-16
+              seconds: 0.2
+      - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
+      - narration:
+          text: |-
+            このあたりの田を持つ郡司の家は、
+            収穫した稲と、織った麻布を国府へ納めていました。
+          styles: [NarrationAtTop]
+          seconds: 3.5
+          waitFor: advance
+      - narration:
+          text: |-
+            田のそばを通りかかった手児奈を、
+            郡司の息子が呼び止めました。
+          styles: [NarrationAtTop]
+          seconds: 3.5
+          waitFor: advance
+      - Gunji.show: {skin: gunji-stand, x: 140, y: -75, scale: 60}
+      - narration: {text: "郡司の息子", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - invalidate:
+          condition: {constant: useGunjiPose}
+          then:
+            - Gunji.pose:
+                steps:
+                  - pose: kime
+                    skin: gunji-kime
+                    sound: Goal Cheer
+      - Gunji.setSkin: gunji-kime
+      - Gunji.say: {text: "見ろ、今年もよく実ったぞ。\nこの葛飾でいちばん広い、わが家の田だ。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Tekona.setSkin: tekona-refuse
+      - Tekona.say: {text: "稲がよく実りましたね。\nでも、わたしは、あなたのことを知りません。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Tekona.setSkin: tekona-stand
+      - invalidate:
+          condition: {constant: useGunjiPose}
+          then:
+            - Gunji.pose:
+                steps:
+                  - pose: rejected
+                    skin: gunji-rejected
+                    sound: Crowd Gasp
+      - Gunji.setSkin: gunji-rejected
+      - Gunji.say: {text: "……ぐっ。この、おれが。", seconds: 3, styles: [Dialogue], waitFor: advance}
+      - Gunji.hide: {}
+
+  # 都からの旅：都の貴族の求婚の前に、従者に馬を引かせて入江の板橋をわたり、真間へやって来るところを見せる
+  # （継橋は物語の終わりに男たちがかけるので、ここでは「継橋」と呼ばない）
   uma:
     - Tekona.hide: {}
     - AmbientBirds.animate:
@@ -2800,14 +2519,14 @@ scenes:
     - narration:
         text: |-
           手児奈のうわさは、遠い都にまで届いていました。
-          都の貴族が、従者に馬を引かせて真間へやって来ます。⁠▼
+          都の貴族が、従者に馬を引かせて真間へやって来ます。
         styles: [NarrationAtTop]
         seconds: 4
         waitFor: advance
     - narration:
         text: |-
           入江の板橋をわたる馬の上から、浜で働く女たちをながめ、
-          貴族は「手児奈はどこにいるのだろう」と思いました。⁠▼
+          貴族は「手児奈はどこにいるのだろう」と思いました。
         styles: [NarrationAtTop]
         seconds: 4
         waitFor: advance
@@ -2836,6 +2555,49 @@ scenes:
         y: 0
         scale: 100
     - Farewell.hide: {}
+    - stage: InletDay
+    - Reeds1.show:
+        skin: inlet-day-reeds-01
+        x: 0
+        y: 0
+        scale: 100
+        direction: 90
+    - Reeds1.setLayer: back
+    - Reeds1.loop:
+        steps:
+          - skin: inlet-day-reeds-01
+            seconds: 0.2
+          - skin: inlet-day-reeds-02
+            seconds: 0.2
+          - skin: inlet-day-reeds-03
+            seconds: 0.2
+          - skin: inlet-day-reeds-04
+            seconds: 0.2
+          - skin: inlet-day-reeds-05
+            seconds: 0.2
+          - skin: inlet-day-reeds-06
+            seconds: 0.2
+          - skin: inlet-day-reeds-07
+            seconds: 0.2
+          - skin: inlet-day-reeds-08
+            seconds: 0.2
+          - skin: inlet-day-reeds-09
+            seconds: 0.2
+          - skin: inlet-day-reeds-10
+            seconds: 0.2
+          - skin: inlet-day-reeds-11
+            seconds: 0.2
+          - skin: inlet-day-reeds-12
+            seconds: 0.2
+          - skin: inlet-day-reeds-13
+            seconds: 0.2
+          - skin: inlet-day-reeds-14
+            seconds: 0.2
+          - skin: inlet-day-reeds-15
+            seconds: 0.2
+          - skin: inlet-day-reeds-16
+            seconds: 0.2
+    - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
 
   miyako:
     recognitionModel: MiyakoPose
@@ -2865,10 +2627,51 @@ scenes:
           y: 0
           scale: 100
       - Farewell.hide: {}
-      - stage: {backdrop: InletDay, transition: 0.55}
+      - stage: InletDay
+      - Reeds1.show:
+          skin: inlet-day-reeds-01
+          x: 0
+          y: 0
+          scale: 100
+          direction: 90
+      - Reeds1.setLayer: back
+      - Reeds1.loop:
+          steps:
+            - skin: inlet-day-reeds-01
+              seconds: 0.2
+            - skin: inlet-day-reeds-02
+              seconds: 0.2
+            - skin: inlet-day-reeds-03
+              seconds: 0.2
+            - skin: inlet-day-reeds-04
+              seconds: 0.2
+            - skin: inlet-day-reeds-05
+              seconds: 0.2
+            - skin: inlet-day-reeds-06
+              seconds: 0.2
+            - skin: inlet-day-reeds-07
+              seconds: 0.2
+            - skin: inlet-day-reeds-08
+              seconds: 0.2
+            - skin: inlet-day-reeds-09
+              seconds: 0.2
+            - skin: inlet-day-reeds-10
+              seconds: 0.2
+            - skin: inlet-day-reeds-11
+              seconds: 0.2
+            - skin: inlet-day-reeds-12
+              seconds: 0.2
+            - skin: inlet-day-reeds-13
+              seconds: 0.2
+            - skin: inlet-day-reeds-14
+              seconds: 0.2
+            - skin: inlet-day-reeds-15
+              seconds: 0.2
+            - skin: inlet-day-reeds-16
+              seconds: 0.2
       - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
       - Miyako.show: {skin: miyako-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: "都の貴族⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - narration: {text: "都の貴族", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - invalidate:
           condition: false
           then:
@@ -2877,10 +2680,10 @@ scenes:
                   - pose: kime
                     skin: miyako-kime
                     sound: Goal Cheer
-      - Miyako.setSkin: {skin: miyako-kime, transition: 0.22}
-      - Miyako.say: {text: "都の屋敷も、絹の着物も、ぜんぶあなたのも\nのです！⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Miyako.setSkin: miyako-kime
+      - Miyako.say: {text: "都の屋敷も、絹の着物も、ぜんぶあなたのも\nのです！", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "私は、自分が生まれ育ったこの真間の自然と人々\nが好き。私はここを離れるつもりはあり\nません⁠▼", seconds: 7, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "私は、自分が生まれ育ったこの真間の自然と人々\nが好き。私はここを離れるつもりはあり\nません", seconds: 10.5, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: false
@@ -2890,8 +2693,8 @@ scenes:
                   - pose: rejected
                     skin: miyako-rejected
                     sound: Crowd Gasp
-      - Miyako.setSkin: {skin: miyako-rejected, transition: 0.22}
-      - Miyako.say: {text: "都に帰るとするか……。⁠▼", seconds: 1.5, styles: [Dialogue], waitFor: advance}
+      - Miyako.setSkin: miyako-rejected
+      - Miyako.say: {text: "都に帰るとするか……。", seconds: 3, styles: [Dialogue], waitFor: advance}
       - Miyako.hide: {}
 
   # 防人に出る若者（考証メモ4.5）。東国から防人が出たことは〔確〕（2.4）。
@@ -2968,18 +2771,9 @@ scenes:
             - skin: departure-16
               seconds: 0.25
       - narration:
-          text: |-
-            下総の若者も、遠い九州の海辺を守る
-            防人として旅立ちました。⁠▼
+          text: 防人は、九州北部の海辺を守る兵士です。
           styles: [NarrationAtTop]
-          seconds: 3.5
-          waitFor: advance
-      - narration:
-          text: |-
-            『万葉集』には、父母や妻子との
-            別れを惜しむ防人の歌が残されています。⁠▼
-          styles: [NarrationAtTop]
-          seconds: 3.5
+          seconds: 3
           waitFor: advance
       - AmbientBirds.animate:
           to:
@@ -3053,12 +2847,12 @@ scenes:
       - narration:
           text: |-
             旅立ちを前に、青年は真間の井へ
-            水を飲みに寄りました。⁠▼
+            水を飲みに寄りました。
           styles: [NarrationAtTop]
           seconds: 3
           waitFor: advance
       - Sakimori.show: {skin: sakimori-stand, x: 140, y: -75, scale: 60}
-      - narration: {text: "防人に出る若者⁠▼", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
+      - narration: {text: "防人に出る若者", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
       - invalidate:
           condition: {constant: useSakimoriPose}
           then:
@@ -3067,10 +2861,10 @@ scenes:
                   - pose: kime
                     skin: sakimori-kime
                     sound: Goal Cheer
-      - Sakimori.setSkin: {skin: sakimori-kime, transition: 0.22}
-      - Sakimori.say: {text: "遠い九州から帰ったら、妻になってくれ\nないか。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+      - Sakimori.setSkin: sakimori-kime
+      - Sakimori.say: {text: "遠い九州から帰ったら、妻になってくれ\nないか。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "......あなたが無事に戻ることを、心からお祈りしています。⁠▼", seconds: 4.5, styles: [Dialogue], waitFor: advance}
+      - Tekona.say: {text: "......あなたが無事に戻ることを、心からお祈りしています。", seconds: 6.8, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: {constant: useSakimoriPose}
@@ -3080,8 +2874,13 @@ scenes:
                   - pose: rejected
                     skin: sakimori-rejected
                     sound: Crowd Gasp
-      - Sakimori.setSkin: {skin: sakimori-rejected, transition: 0.22}
-      - Sakimori.say: {text: "……その言葉を、持っていく。⁠▼", seconds: 2, styles: [Dialogue], waitFor: advance}
+      - Sakimori.setSkin: sakimori-rejected
+      - Sakimori.say: {text: "……その言葉を、持っていく。", seconds: 3, styles: [Dialogue], waitFor: advance}
+      - FadeCurtain.setTransparency: 100
+      - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+      - FadeCurtain.setLayer: front
+      - FadeCurtain.setTransparency: {from: 100, to: 0, seconds: 0.65}
+      - stage: FadeBlackBackdrop
       - Sakimori.hide: {}
 
 
@@ -3156,7 +2955,6 @@ scenes:
   #     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
   #     - SuitorNN.show: {skin: sNN-stand, x: 140, y: -75, scale: 65}
   #     - narration: {text: 〔作者の名前〕さんの求婚者「〔求婚者の名前〕」, styles: [NarrationAtTop], seconds: 2}
-  #     - SuitorNN.think: {text: 〔決めポーズの説明〕, seconds: 2.5, styles: [Thought], waitFor: advance}
   #     - SuitorNN.pose:
   #         steps:
   #           - pose: kime
@@ -3167,7 +2965,6 @@ scenes:
   #     - Tekona.setSkin: tekona-refuse
   #     - Tekona.say: {text: 〔手児奈の断りの言葉〕, seconds: 3.5, styles: [Dialogue], waitFor: advance}
   #     - Tekona.setSkin: tekona-stand
-  #     - SuitorNN.think: {text: 〔落胆のポーズの説明〕, seconds: 2, styles: [Thought], waitFor: advance}
   #     - SuitorNN.pose:
   #         steps:
   #           - pose: rejected
@@ -3180,6 +2977,9 @@ scenes:
   # 争い（冬の嵐の夜）：「真間のおすひに波もとどろに」（巻14・3385）、「波の音の騒く」（巻9・1807）を下敷きに、
   # 波のとどろく夜の入江で争いの重さを見せ、手児奈を岸に立たせて伝承の結末を暗示する
   quarrel:
+    - FadeCurtain.setTransparency: 0
+    - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
+    - FadeCurtain.setLayer: front
     - Tekona.hide: {}
     - AmbientBirds.animate:
         to:
@@ -3247,30 +3047,35 @@ scenes:
             seconds: 0.15
           - skin: storm-16
             seconds: 0.15
+    - FadeCurtain.setLayer: front
+    - wait: 0.35
+    - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.8}
+    - FadeCurtain.hide: {}
+    - bgm: {sound: TekonaWinterBgm, loop: true, volume: 30, transition: 1.6}
     - narration:
         text: |-
           冬。断られても、男たちはあきらめません。
-          「手児奈にふさわしいのは、このわたしだ！」⁠▼
+          「手児奈にふさわしいのは、このわたしだ！」
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
     - narration:
         text: |-
-          手児奈に求婚した男たちは、次第に
-          お互いを憎み、争うようになりました。⁠▼
+          手児奈に求婚する男たちは、互いに憎しみ、
+          やがて激しく争うようになりました。
         styles: [NarrationAtTop]
         seconds: 4
         waitFor: advance
     - narration:
         text: |-
           そのさわぎは、真間の磯辺の波が
-          とどろくほどだったといいます。⁠▼
+          とどろくほどだったといいます。
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
     - Tekona.show: {skin: tekona-stand, x: -150, y: -75, scale: 60}
-    - Tekona.think: {text: "わたしの心はひとつ。からだもひとつ。⁠▼", seconds: 3, styles: [Thought], waitFor: advance}
-    - Tekona.think: {text: "わたしのせいで、みんながあらそう\nなんて……。⁠▼", seconds: 3, styles: [Thought], waitFor: advance}
+    - Tekona.think: {text: "わたしの心はひとつ。からだもひとつ。", seconds: 4.5, styles: [Thought], waitFor: advance}
+    - Tekona.think: {text: "わたしのせいで、みんながあらそう\nなんて……。", seconds: 4.5, styles: [Thought], waitFor: advance}
     - FadeCurtain.setLayer: front
     - FadeCurtain.setTransparency: 100
     - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
@@ -3306,53 +3111,24 @@ scenes:
         y: 0
         scale: 100
     - Farewell.hide: {}
-    - stage: InletAfterStorm
-    - DawnMiddle.show: {skin: inlet-dawn-shore, x: 0, y: 0, scale: 100}
-    - DawnMiddle.setLayer: back
-    - DawnFar.show: {skin: inlet-dawn-sun, x: 103, y: -27, scale: 100}
-    - DawnFar.setLayer: back
-    - AmbientBirds.show:
-        skin: inlet-dawn-birds
-        x: 18
-        y: -4
-        scale: 100
-    - AmbientBirds.setLayer: back
-    - AmbientBirds.animate:
-        to:
-          x: -18
-        seconds: 8
-        easing: easeInOut
-        repeat: 20
-        alternate: true
-        background: true
-    - AmbientBirds.animate:
-        to:
-          y: 6
-        seconds: 4.5
-        easing: easeInOut
-        repeat: 20
-        alternate: true
-        background: true
+    - stage: InletWinterDawn
     - Tekona.show: {skin: tekona-stand, x: 0, y: -75, scale: 60}
     - broadcastMessageAndWait: tekona.tekona.setDimmer
     - FadeCurtain.setTransparency: {from: 0, to: 100, seconds: 0.5}
     - FadeCurtain.hide: {}
-    - DawnFar.animate: {to: {y: 17}, seconds: 4.6, easing: easeInOut, background: true}
     - bgm: {sound: TekonaSoundscapeBgm, loop: true, volume: 26, transition: 1.6}
     - narration:
         text: |-
-          嵐がすぎたあと、手児奈は小川にそって歩き、
-          朝日に染まる真間の入江にやってきました。⁠▼
+          嵐がすぎた朝、手児奈は小川にそって歩き、
+          東の丘から朝日が昇る、真間の入江にやってきました。
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
-    - Tekona.think: {text: "だれかを選ばなければ、いけないのかしら。⁠▼", seconds: 3, styles: [Thought], waitFor: advance}
+    - Tekona.think: {text: "だれかを選ばなければ、いけないのかしら。", seconds: 4.5, waitFor: advance}
     - wait: 1
     - Tekona.setSkin: tekona-resolve
-    - Tekona.say: {text: "いいえ。わたしの心は、わたしのもの。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
-    - Tekona.say: {text: "だれかひとりのものには、なりません。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
-    - DawnFar.hide: {}
-    - DawnMiddle.hide: {}
+    - Tekona.think: {text: "いいえ。わたしの心は、わたしのもの。", seconds: 4.5, waitFor: advance}
+    - Tekona.think: {text: "だれかひとりのものには、なりません。", seconds: 4.5, waitFor: advance}
 
   tsugihashi:
     - broadcastMessageAndWait: tekona.tekona.restoreLight
@@ -3427,20 +3203,20 @@ scenes:
     - narration:
         text: |-
           里にもどった手児奈は、
-          男たちの前で、はっきりと言いました。⁠▼
+          男たちの前で、はっきりと言いました。
         styles: [NarrationAtTop]
         seconds: 3
         waitFor: advance
-    - Tekona.say: {text: "あらそうのは、もうやめてください。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
-    - Tekona.say: {text: "その力を、みんなのために使ってほしい\nのです。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
-    - Tekona.say: {text: "入江をこえて、だれもが真間の井に来られる\nように。⁠▼", seconds: 3.5, styles: [Dialogue], waitFor: advance}
+    - Tekona.say: {text: "あらそうのは、もうやめてください。", seconds: 4.5, styles: [Dialogue], waitFor: advance}
+    - Tekona.say: {text: "その力を、みんなのために使ってほしい\nのです。", seconds: 4.5, styles: [Dialogue], waitFor: advance}
+    - Tekona.say: {text: "入江をこえて、だれもが真間の井に来られる\nように。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
     - Sato.show: {skin: sato-stand, x: 140, y: -75, scale: 60}
-    - Sato.say: {text: "……おれたち、はずかしいことをして\nいたな。⁠▼", seconds: 3, styles: [Dialogue], waitFor: advance}
+    - Sato.say: {text: "……おれたち、はずかしいことをして\nいたな。", seconds: 4.5, styles: [Dialogue], waitFor: advance}
     - Sato.hide: {}
     - narration:
         text: |-
           男たちは力をあわせ、入江に板をつないで
-          橋をかけました。⁠▼
+          橋をかけました。
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -3452,23 +3228,23 @@ scenes:
           - shown: {constant: useRyoshi}
             text: |-
               入江の漁師は丸木舟を出し、
-              橋の杭を運びました。⁠▼
+              橋の杭を運びました。
           - shown: {constant: useHataori}
             text: |-
               機織りの名人は、橋板を結ぶ綱を
-              より合わせました。⁠▼
+              より合わせました。
           - shown: {constant: useUtabito}
             text: |-
               歌の上手な若者は、みんなの手が
-              そろうように歌で音頭をとりました。⁠▼
+              そろうように歌で音頭をとりました。
           - shown: {constant: useGunji}
             text: |-
-              郡司の息子は、橋をかけるための
-              木材を出しました。⁠▼
+              郡司の息子は、わが家の人手と
+              木材を出しました。
           - shown: {constant: useSakimori}
             text: |-
               九州の守りに出た若者は、できた橋を
-              わたって旅立っていきました。⁠▼
+              わたって旅立っていきました。
         do:
           - if:
               condition: {ref: man.shown}
@@ -3477,7 +3253,7 @@ scenes:
     - narration:
         text: |-
           そして手児奈は、今日も真間の井で
-          みんなといっしょに水をくんでいます。⁠▼
+          みんなといっしょに水をくんでいます。
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
@@ -3529,23 +3305,16 @@ scenes:
           - ruby: {base: 国府台, reading: こうのだい}
           - |-
             の丘の上に
-            下総の国分寺が建てられることになりました。⁠▼
+            下総の国分寺が建てられることになりました。
         styles: [NarrationAtTop]
         seconds: 3.5
         waitFor: advance
     - narration:
         text: |-
-          男たちは力をあわせて大きなお堂の屋根を上げ、
-          仏師は木を彫って、仏さまをつくりました。⁠▼
+          里の者たちは、皆で協力して、
+          国府台の丘につながる道を整えました。
         styles: [NarrationAtTop]
         seconds: 4
-        waitFor: advance
-    - narration:
-        text: |-
-          里の人びとは、真間の入江から
-          国府台の丘へ続く道も整えました。⁠▼
-        styles: [NarrationAtTop]
-        seconds: 3.5
         waitFor: advance
     - wait: 1.5
 
@@ -3620,27 +3389,25 @@ scenes:
     - narration:
         text: |-
           この紙芝居は、市川市真間に伝わる
-          「真間の手児奈」をもとにした再話です。⁠▼
+          「真間の手児奈」をもとにした再話です。
         styles: [NarrationCentered]
         seconds: 3.5
         waitFor: advance
     - narration:
         text: |-
           言い伝えでは、手児奈は夕日の入江に姿を消し、
-          里の人びとが真間の井のそばにまつったといいます。⁠▼
+          里の人びとが真間の井のそばにまつったといいます。
         styles: [NarrationCentered]
         seconds: 4.5
         waitFor: advance
     - narration:
         text: |-
           いまも真間には手児奈霊堂があり、
-          真間の井や継橋のあとも残っています。⁠▼
+          真間の井や継橋のあとも残っています。
         styles: [NarrationCentered]
         seconds: 4
         waitFor: advance
     - Narration.show: {skin: TextPlaceholder, x: 0, y: 0, scale: 100}
-    - Narration.setText: {text: おしまい, style: title}
-    - wait: 3.5
     - Narration.setText:
         text: |-
           参考資料
@@ -3669,8 +3436,13 @@ scenes:
         text: |-
           音楽
 
-          「Nature」「Soundscape」
-          BerryDeep / Pixabay
+          「Nature」「Downtempo Chill」
+          「Soft & Relax Corporate Background」
+          「Cinematic Glitch Technology」
+          「Soundscape」
+          BerryDeep
+
+          Pixabay Content License
         style: narration
     - wait: 3.5
     - Narration.hide: {}

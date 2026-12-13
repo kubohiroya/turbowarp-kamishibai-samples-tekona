@@ -21,6 +21,35 @@
       "start": 0.56,
       "seconds": 119.48,
       "encodedSha256": "fc44192d2f764fedff6f78372701e0034fff85969e77cf12ae360e320de3e714"
+    },
+    {
+      "title": "Downtempo Chill",
+      "url": "https://pixabay.com/music/lofi-downtempo-chill-643461/",
+      "sourceSha256": "ccedd93fb00a8d80d4307f9859a9a77e441ea54fdeaf082d8ebf05ff79d7b97f",
+      "file": "assets/music/downtempo-chill.mp3",
+      "start": 0,
+      "seconds": 132.9,
+      "encodedSha256": "6a948912fce5706f08cb3351decf86110bf948e05ce703c186dfca72017b6aa3"
+    },
+    {
+      "title": "Soft & Relax Corporate Background",
+      "url": "https://pixabay.com/music/corporate-soft-amp-relax-corporate-background-643428/",
+      "sourceSha256": "2ba322da22d1a5832441b71e519ed6682839120b29b005abf3522406cf55dae5",
+      "file": "assets/music/spring-corporate.mp3",
+      "start": 0,
+      "seconds": 148.5,
+      "encodedSha256": "bd79060d38da29c27ed80da168197a3868a3ad303792422b40e17ad3f0275275",
+      "licenseCertificateUrl": "https://pixabay.com/music/643428/license/"
+    },
+    {
+      "title": "Cinematic Glitch Technology",
+      "url": "https://pixabay.com/music/abstract-cinematic-glitch-technology-643418/",
+      "sourceSha256": "64559707099f4a8b9a21c7113118030c3ea64bd42dee902a999e31b800771001",
+      "file": "assets/music/winter-glitch.mp3",
+      "start": 0,
+      "seconds": 134.3,
+      "encodedSha256": "58a92c817f803dc475b913c901a8ab84f5f9c097c817a64629b72515a303907b",
+      "licenseCertificateUrl": "https://pixabay.com/music/643418/license/"
     }
   ]
 }

@@ -5,18 +5,8 @@
 # 画像はすべて assets/ のSVG仮素材です（MPL-2.0: LICENSES.md）。
 formatVersion: 1
 sprites:
-  BeachWater:
-    layerOrder: 45
-    visible: false
-    x: 0
-    y: 0
-    size: 100
-    direction: 90
-    draggable: false
-    rotationStyle: don't rotate
-    volume: 100
   BeachBrothers:
-    layerOrder: 46
+    layerOrder: 86
     visible: false
     x: 0
     y: 0
@@ -25,8 +15,8 @@ sprites:
     draggable: false
     rotationStyle: don't rotate
     volume: 100
-  RyoBoats:
-    layerOrder: 47
+  BeachWater:
+    layerOrder: 85
     visible: false
     x: 0
     y: 0
@@ -57,6 +47,16 @@ sprites:
     volume: 100
   WellEarlyLight:
     layerOrder: 32
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  WellVoice:
+    layerOrder: 42
     visible: false
     x: 0
     y: 0
@@ -521,65 +521,10 @@ sprites:
     rotationStyle: don't rotate
     volume: 100
 assets:
-  SummerBeach:
-    kind: backdrop
-    file: assets/summer-shore.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
-    license: "MPL-2.0: LICENSES.md"
-  InletAfterStorm:
-    kind: backdrop
-    file: assets/inlet-after-storm.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
-    license: "MPL-2.0: LICENSES.md"
-  InletDay:
-    kind: backdrop
-    file: assets/inlet-day.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
-    license: "MPL-2.0: LICENSES.md"
-  ryo-boats-dim:
-    kind: costume
-    target: RyoBoats
-    file: assets/ambient/ryo-boats-dim.png
-    bitmapResolution: 2
-    rotationCenterX: 480
-    rotationCenterY: 360
-    license: "MPL-2.0: LICENSES.md"
-  inlet-dawn-sun:
-    kind: costume
-    target: DawnFar
-    file: assets/ambient/inlet-dawn-sun.svg
-    rotationCenterX: 20
-    rotationCenterY: 20
-    license: "MPL-2.0: LICENSES.md"
-  inlet-dawn-shore:
-    kind: costume
-    target: DawnMiddle
-    file: assets/ambient/inlet-dawn-shore.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
-    license: "MPL-2.0: LICENSES.md"
-  inlet-dawn-birds:
-    kind: costume
-    target: AmbientBirds
-    file: assets/ambient/inlet-dawn-birds.svg
-    rotationCenterX: 240
-    rotationCenterY: 180
-    license: "MPL-2.0: LICENSES.md"
-  beach-run-1:
+  beach-run-3:
     kind: costume
     target: BeachBrothers
-    file: assets/ambient/beach-run-1.png
-    bitmapResolution: 2
-    rotationCenterX: 480
-    rotationCenterY: 360
-    license: "MPL-2.0: LICENSES.md"
-  beach-water-1:
-    kind: costume
-    target: BeachWater
-    file: assets/ambient/beach-water-1.png
+    file: assets/ambient/beach-run-3.png
     bitmapResolution: 2
     rotationCenterX: 480
     rotationCenterY: 360
@@ -592,18 +537,10 @@ assets:
     rotationCenterX: 480
     rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
-  beach-water-2:
-    kind: costume
-    target: BeachWater
-    file: assets/ambient/beach-water-2.png
-    bitmapResolution: 2
-    rotationCenterX: 480
-    rotationCenterY: 360
-    license: "MPL-2.0: LICENSES.md"
-  beach-run-3:
+  beach-run-1:
     kind: costume
     target: BeachBrothers
-    file: assets/ambient/beach-run-3.png
+    file: assets/ambient/beach-run-1.png
     bitmapResolution: 2
     rotationCenterX: 480
     rotationCenterY: 360
@@ -615,6 +552,28 @@ assets:
     bitmapResolution: 2
     rotationCenterX: 480
     rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  beach-water-2:
+    kind: costume
+    target: BeachWater
+    file: assets/ambient/beach-water-2.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  beach-water-1:
+    kind: costume
+    target: BeachWater
+    file: assets/ambient/beach-water-1.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  SummerBeach:
+    kind: backdrop
+    file: assets/summer-shore.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
   WellBaySunrise:
     kind: backdrop
@@ -694,6 +653,13 @@ assets:
     rotationCenterX: 55
     rotationCenterY: 31
     license: "MPL-2.0: LICENSES.md"
+  morning-shade:
+    kind: costume
+    target: WellEarlyLight
+    file: assets/ambient/morning-shade.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   well-early-light:
     kind: costume
     target: WellEarlyLight
@@ -702,12 +668,19 @@ assets:
     rotationCenterX: 480
     rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
+  well-voice-point:
+    kind: costume
+    target: WellVoice
+    file: assets/well-autumn/voice-point.svg
+    rotationCenterX: 1
+    rotationCenterY: 1
+    license: "MPL-2.0: LICENSES.md"
   well-woman-a:
     kind: costume
     target: WellWomanA
     file: assets/well-autumn/well-woman-a.svg
-    rotationCenterX: 57
-    rotationCenterY: 109.5
+    rotationCenterX: 55
+    rotationCenterY: 34
     license: "MPL-2.0: LICENSES.md"
   well-water-carrier:
     kind: costume
@@ -911,14 +884,14 @@ assets:
     kind: costume
     target: AvantDrizzle
     file: assets/avant-drizzle.svg
-    rotationCenterX: 240
+    rotationCenterX: 640
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
   AvantDrizzleFarSkin:
     kind: costume
     target: AvantDrizzleFar
     file: assets/avant-drizzle-far.svg
-    rotationCenterX: 240
+    rotationCenterX: 640
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
   stork-4-splash:
@@ -1363,6 +1336,12 @@ assets:
   InletSunset:
     kind: backdrop
     file: assets/ambient/inlet-sunset-still.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  InletDay:
+    kind: backdrop
+    file: assets/ambient/inlet-day-still.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
@@ -2368,10 +2347,24 @@ assets:
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-01:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-01.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   inlet-sunset-reeds-02:
     kind: costume
     target: Reeds1
     file: assets/ambient/inlet-sunset-reeds-02.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-02:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-02.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
@@ -2382,10 +2375,24 @@ assets:
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-03:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-03.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   inlet-sunset-reeds-04:
     kind: costume
     target: Reeds1
     file: assets/ambient/inlet-sunset-reeds-04.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-04:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-04.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
@@ -2396,10 +2403,24 @@ assets:
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-05:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-05.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   inlet-sunset-reeds-06:
     kind: costume
     target: Reeds1
     file: assets/ambient/inlet-sunset-reeds-06.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-06:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-06.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
@@ -2410,10 +2431,24 @@ assets:
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-07:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-07.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   inlet-sunset-reeds-08:
     kind: costume
     target: Reeds1
     file: assets/ambient/inlet-sunset-reeds-08.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-08:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-08.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
@@ -2424,10 +2459,24 @@ assets:
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-09:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-09.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   inlet-sunset-reeds-10:
     kind: costume
     target: Reeds1
     file: assets/ambient/inlet-sunset-reeds-10.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-10:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-10.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
@@ -2438,10 +2487,24 @@ assets:
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-11:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-11.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   inlet-sunset-reeds-12:
     kind: costume
     target: Reeds1
     file: assets/ambient/inlet-sunset-reeds-12.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-12:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-12.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
@@ -2452,10 +2515,24 @@ assets:
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-13:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-13.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   inlet-sunset-reeds-14:
     kind: costume
     target: Reeds1
     file: assets/ambient/inlet-sunset-reeds-14.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-14:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-14.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
@@ -2466,10 +2543,24 @@ assets:
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-15:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-15.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   inlet-sunset-reeds-16:
     kind: costume
     target: Reeds1
     file: assets/ambient/inlet-sunset-reeds-16.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  inlet-day-reeds-16:
+    kind: costume
+    target: Reeds1
+    file: assets/ambient/inlet-day-reeds-16.svg
     rotationCenterX: 240
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
@@ -3738,11 +3829,24 @@ assets:
     rotationCenterY: 180
     license: "MPL-2.0: LICENSES.md"
 
+  InletWinterDawn:
+    kind: backdrop
+    file: assets/inlet-winter-dawn.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
   AvantDawnEast:
     kind: backdrop
     file: assets/avant-dawn-east.svg
     rotationCenterX: 240
     rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  OpeningLandingFrame:
+    kind: backdrop
+    file: assets/opening/moon-approach-end.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
     license: "MPL-2.0: LICENSES.md"
   AvantDusk:
     kind: backdrop

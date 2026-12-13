@@ -207,6 +207,6 @@ node scripts/build-tekona.ts --write-lock \
 
 ### BGMを含めて再生成する
 
-開始ボタンを押すと「Nature」をループ再生し、嵐のあとの入江で「Soundscape」にクロスフェードして終演まで流します。入手先と曲の前後の無音を短くする設定は `music-credit.json` にあります。Pixabayから原曲を取得し、FFmpegが使える環境で `node prepare-music.mjs /path/to/nature.mp3 /path/to/soundscape.mp3` を実行すると、入力を照合し、上演用の音源を `assets/music/` に生成します。
+開始ボタンを押すと「Nature」をループ再生し、井戸端に人々が集まる直前に「Downtempo Chill」へ、春の始まりに「Soft & Relax Corporate Background」へ、冬の嵐で「Cinematic Glitch Technology」へ、嵐のあとの入江で「Soundscape」にクロスフェードして終演まで流します。入手先と曲の前後の無音を短くする設定は `music-credit.json` にあります。Pixabayから原曲を取得し、FFmpegが使える環境で `node prepare-music.mjs /path/to/nature.mp3 /path/to/soundscape.mp3 /path/to/downtempo-chill.mp3 /path/to/spring-corporate.mp3 /path/to/winter-glitch.mp3` を実行すると、入力を照合し、上演用の音源を `assets/music/` に生成します。
 
-BGMは上演中もAppの音量設定に従い、入江の場面で曲をクロスフェードします。素材クレジットはタイトルと終演カードに表示され、終演後はタイトルに戻ります。
+BGMは上演中もAppの音量設定に従い、井戸端、春の始まり、冬の嵐、嵐のあとの入江の場面で曲をクロスフェードします。音楽クレジットは参考資料に続いて表示され、終演後はタイトルに戻ります。

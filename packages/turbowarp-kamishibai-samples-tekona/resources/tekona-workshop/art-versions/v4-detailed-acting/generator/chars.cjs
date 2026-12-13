@@ -136,7 +136,7 @@ function femaleFace(o) {
   } else {
     const b = mood === 'cry' ? ['M-10 -9 Q-4 -14 1 -14', 'M8.5 -14 Q13 -14 17 -9'] : mood === 'gentle' ? ['M-9 -10 Q-4 -13 1 -11', 'M8.5 -11 Q12 -12.5 15.5 -10'] : ['M-9 -11 Q-4 -13.5 1 -11', 'M8.5 -11 Q12 -12.5 15.5 -11'];
     s += b.map(d => `<path d="${d}" stroke="${brow}" stroke-width="${child ? 1.6 : narrow ? 2 : 1.8}" fill="none" stroke-linecap="round"/>`).join('');
-    const mouth = {cry: '<path d="M0 17 Q2 12 5 15 Q8 12 11 17 Q6 20 0 17 Z" fill="#8a3a32"/>', smile: '<path d="M1 14 Q5 17 9 13" stroke="#a0453a" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    const mouth = {neutral: '<path d="M1 15 h8" stroke="#905c53" stroke-width="1.65" fill="none" stroke-linecap="round"/>', cry: '<path d="M0 17 Q2 12 5 15 Q8 12 11 17 Q6 20 0 17 Z" fill="#8a3a32"/>', smile: '<path d="M1 14 Q5 17 9 13" stroke="#a0453a" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
       gentle: '<path d="M2 14 Q5 16 8 14" stroke="#a0453a" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
       resolve: '<path d="M2 14.5 L8 14" stroke="#a0453a" stroke-width="1.8" stroke-linecap="round"/>',
       laugh: '<path d="M0 12.6 Q5 12 10 12 Q9 19 5 19 Q1 18.6 0 12.6 Z" fill="#8a3a32"/><path d="M.6 12.8 L9.6 12.2 L9.2 14 L1 14.4 Z" fill="#fff"/>',
@@ -151,6 +151,8 @@ function femaleFace(o) {
   if (mood === 'cry') s += '<path d="M-5 3 Q-7 9 -5 15 M13 3 Q15 9 13 15" stroke="#bdd9e2" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-4 16 q-2 3 0 4 q2 -1 0 -4 M13 16 q-2 3 0 4 q2 -1 0 -4" fill="#bdd9e2"/>';
   return s;
 }
+// Eye contours from the current Gunji standing portrait, mirrored into face coordinates.
+const GUNJI_PORTRAIT_EYES = `<g transform="translate(75.5 -46.5) scale(-.42 .41)"><path d="M204.75,110.73c2.58,1.45,3.24,2.54,4.25,5.27c-2.55,.93-3.74,1.09-6.36,.22c-.79-.38-1.58-.76-2.39-1.16c-.8-.38-1.6-.76-2.42-1.15c-.61-.3-1.21-.6-1.83-.91c-.14,.8-.29,1.61-.44,2.44C195,118,195,118,194,119c-2.34-.29-4.67-.62-7-1c0-1.65,0-3.3,0-5c-2.31,.33-4.62,.66-7,1c0-.99,0-1.98,0-3c8.25-5.21,16.05-3.38,24.75-.27Z" fill="#36261C"/><path d="M151,108c3.17,1.42,6.09,3.11,9,5c0,1.32,0,2.64,0,4c-2.93-.63-5.36-1.59-8-3c-.66,1.65-1.32,3.3-2,5c-2.87,.13-2.87,.13-6,0c-.66-.66-1.32-1.32-2-2c0-.99,0-1.98,0-3c-1.65,0-3.3,0-5,0c0-.99,0-1.98,0-3c4.59-2.76,8.7-4.07,14-3Z" fill="#37261D"/></g>`;
 function face(o) {
   const {kind, mood, skin, skinDark, brow = '#2b2118', eye = '#2a1d16', beard = false, mustache = false, stubble = false} = o;
   let s = '';
@@ -171,29 +173,29 @@ function face(o) {
       if (mood === 'pained') return `<path d="M${x - w} -1 q${w} 3 ${w * 2} 0" stroke="${eye}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M${x - w} -4 l${w * 2} 2" stroke="${eye}" stroke-width="1.2" opacity=".6"/>`;
       if (mood === 'proud') return `<path d="M${x - w} 0 q${w} -4 ${w * 2} 0" stroke="${eye}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
       // stunned：言葉を失って見開いた目。白目を大きく、瞳を小さく縮める
-      if (mood === 'stunned') return `<path d="M${x - w} .6 Q${x} ${r1(-h * 2.8)} ${x + w} -1.6 Q${x} ${r1(h * 1.6)} ${x - w} .6 Z" fill="#fbf6ee"/>` +
+      if (mood === 'stunned') return `<path d="M${x - w} .6 Q${x} ${r1(-h * 2.8)} ${x + w} -1.6 Q${x} ${r1(h * 1.6)} ${x - w} .6 Z" fill="${o.type === 'gunji' ? skin : '#fbf6ee'}"/>` +
         `<ellipse cx="${r1(x + (near ? 1 : .6))}" cy="${r1(-h * .2)}" rx="${r1(F.iris * .62)}" ry="${r1(F.iris * .68)}" fill="${eye}"/>` +
         `<path d="M${r1(x - w - .5)} .2 Q${x} ${r1(-h * 2.9)} ${r1(x + w + .5)} ${r1(-2.2)}" stroke="${eye}" stroke-width="${F.lid}" fill="none" stroke-linecap="round"/>`;
       // downcast：目を伏せる。まぶたを下ろして白目を細く残し、下に寄せた瞳を暗く沈ませる（手元を見つめてうつむく顔）
       if (o.downcast) {
-        let d = `<path d="M${x - w} 0 Q${x} ${-h * 2} ${x + w} -1 Q${x} ${h * 1.1} ${x - w} 0 Z" fill="#e6ddd0"/>` +
+        let d = `<path d="M${x - w} 0 Q${x} ${-h * 2} ${x + w} -1 Q${x} ${h * 1.1} ${x - w} 0 Z" fill="${o.type === 'gunji' ? skin : '#e6ddd0'}"/>` +
           `<ellipse cx="${r1(x + (near ? .6 : .3))}" cy="${r1(h * .45)}" rx="${F.iris}" ry="${r1(F.iris * .9)}" fill="#0e0907"/>`;
         d += `<path d="M${x - w - 1} .6 Q${x} ${r1(-h * .2)} ${x + w + 1} -.4 L${x + w + 1} ${r1(-h * 2.4)} L${x - w - 1} ${r1(-h * 2.4)} Z" fill="${skin}"/>`;
         d += `<path d="M${x - w - .5} .6 Q${x} ${r1(-h * .2)} ${x + w + .5} -.4" stroke="${eye}" stroke-width="${r1(F.lid + .6)}" fill="none" stroke-linecap="round"/>`;
         d += `<path d="M${x - w * .8} ${r1(-h * 1.1)} Q${x} ${r1(-h * 1.7)} ${x + w * .8} ${r1(-h * 1.3)}" stroke="${skinDark}" stroke-width="1.2" fill="none" opacity=".8"/>`;
         return d;
       }
-      let e = `<path d="M${x - w} 0 Q${x} ${-h * 2} ${x + w} -1 Q${x} ${h} ${x - w} 0 Z" fill="#fbf6ee"/>` +
+      let e = `<path d="M${x - w} 0 Q${x} ${-h * 2} ${x + w} -1 Q${x} ${h} ${x - w} 0 Z" fill="${o.type === 'gunji' ? skin : '#fbf6ee'}"/>` +
         `<ellipse cx="${r1(x + (near ? 1.2 : .7))}" cy="${r1(-h * .25)}" rx="${F.iris}" ry="${r1(Math.min(F.iris * 1.1, h * 1.3))}" fill="${eye}"/>`;
       if (F.heavyLid) e += `<path d="M${x - w - .5} -.3 Q${x} ${-h * 1.9} ${x + w + .5} -1.4 L${x + w} ${-h * .6} Q${x} ${-h * 1.1} ${x - w} -.6 Z" fill="${skinDark}"/>`;
       e += `<path d="M${x - w - .5} -.4 Q${x} ${-h * 2.1} ${x + w + .5} -1.6" stroke="${eye}" stroke-width="${F.lid}" fill="none" stroke-linecap="round"/>`;
       if (F.bags) e += `<path d="M${x - w * .7} ${h + 1.6} q${w * .7} 1.6 ${w * 1.4} 0" stroke="${skinDark}" stroke-width="1.1" fill="none"/>`;
       return e;
     };
-    s += eyeAt(-6, true) + eyeAt(13, false);
+    s += o.youthPortrait ? GUNJI_PORTRAIT_EYES : eyeAt(-6, true) + eyeAt(13, false);
     // 眉
     const t = {stand: 0, eager: -2, serious: 0, proud: -3, pained: 0, stunned: -4}[mood] || 0;
-    const tilt = {serious: 3, focus: 1.5, pained: -4}[mood] || 0;
+    const tilt = o.youthPortrait ? -6 : {serious: 3, focus: 1.5, pained: -4}[mood] || 0;
     const browN = `M-13 ${F.browY + t + (tilt < 0 ? 0 : 0)} Q-6 ${F.browY + t - F.browArch} 0 ${F.browY + t + tilt}`;
     const browF = `M8 ${F.browY + t + tilt} Q13 ${F.browY + t - F.browArch} 18 ${F.browY + t}`;
     s += [browN, browF].map(d => `<path d="${d}" stroke="${brow}" stroke-width="${F.browW}" fill="none" stroke-linecap="round"/>`).join('');
@@ -316,13 +318,36 @@ function satoFigure(k, mood, extra = '', o = {}) {
     const q = lerp(add(waist, [6 - beltHalf, 1]), add(waist, [beltHalf - 6, 1]), (i + .5) / 5);
     s += `<rect x="${r1(q[0] - 2.6)}" y="${r1(q[1] - 2.4)}" width="5.2" height="4.8" rx="1" fill="${c.fitting}"/>`;
   }
+  if (o.strongNeck) {
+    const n = k.neckTop;
+    // The trapezius rises under the collar and merges into the nape on each side.
+    s += `<path d="M${P(shoulderL)} Q${P(add(k.sl,[13,-13]))} ${P(add(n,[-12,-7]))}
+      Q${P(add(n,[0,-14]))} ${P(add(n,[12,-6]))}
+      Q${P(add(k.sr,[-16,-12]))} ${P(shoulderR)}
+      Q${P(add(k.sr,[-10,0]))} ${P(add(neckBase,[6,5]))}
+      Q${P(add(k.sl,[12,-2]))} ${P(shoulderL)}Z" fill="${c.cloth}"/>
+      <path d="M${P(add(n,[-13,-6]))} Q${P(add(n,[-13,3]))} ${P(add(neckBase,[-19,0]))}
+      Q${P(add(neckBase,[-5,12]))} ${P(add(neckBase,[6,6]))}
+      L${P(add(neckBase,[21,-3]))} Q${P(add(n,[13,4]))} ${P(add(n,[12,-7]))}Z" fill="${c.skinDark}"/>`;
+  }
   // 首（太く短く）
-  s += `<path d="M${P(add(neckBase, [-9, 4]))} L${P(add(k.neckTop, [-9, 0]))} L${P(add(k.neckTop, [9, 0]))} L${P(add(neckBase, [9, 4]))} Z" fill="${c.skin}"/>`;
-  s += `<path d="M${P(add(k.neckTop, [-9, 0]))} L${P(add(k.neckTop, [9, 0]))} L${P(add(k.neckTop, [9, 7]))} Z" fill="${c.skinDark}" opacity=".6"/>`;
+  if (o.youthPortrait) {
+    // Anchor the top of the neck inside the rotated jaw and the base at the collar.
+    const angle = (k.headTilt || 0) * Math.PI / 180;
+    const jaw = x => add(k.head, [x * Math.cos(angle) - 14 * Math.sin(angle),
+      x * Math.sin(angle) + 14 * Math.cos(angle)]);
+    const front = jaw(-8), nape = jaw(11);
+    s += `<path d="M${P(front)} L${P(nape)} Q${P(add(nape, [0, 12]))} ${P(add(neckBase, [9, 1]))}
+      Q${P(add(neckBase, [2, 9]))} ${P(add(neckBase, [-8, 4]))}
+      Q${P(add(front, [2, 13]))} ${P(front)} Z" fill="${c.skin}"/>`;
+  } else {
+    s += `<path d="M${P(add(neckBase, [-9, 4]))} L${P(add(k.neckTop, [-9, 0]))} L${P(add(k.neckTop, [9, 0]))} L${P(add(neckBase, [9, 4]))} Z" fill="${c.skin}"/>`;
+    s += `<path d="M${P(add(k.neckTop, [-9, 0]))} L${P(add(k.neckTop, [9, 0]))} L${P(add(k.neckTop, [9, 7]))} Z" fill="${c.skinDark}" opacity=".6"/>`;
+  }
   // 頭：短い髪と、人物ごとの結い方（省略すると頭の上でまとめた髻）
   const hair = (COMMON_HAIR[o.hairStyle] || COMMON_HAIR.mage)(c.hair);
   // headOver：前へ深くかがんで頭が肩より前に出るときは、頭を腕より後に描く
-  const headSvg = placeHead(k.head, f, k.headTilt || 0, face({kind: 'male', type: o.faceType || 'sato', mood, skin: c.skin, skinDark: c.skinDark, brow: c.hair, stubble: o.stubble !== false, mustache: o.mustache, beard: o.beard, downcast: k.downcast}) + hair);
+  const headSvg = placeHead(k.head, f, k.headTilt || 0, face({kind: 'male', type: o.faceType || 'sato', mood, skin: c.skin, skinDark: c.skinDark, brow: c.hair, youthPortrait: o.youthPortrait, stubble: o.stubble !== false, mustache: o.mustache, beard: o.beard, downcast: k.downcast}) + hair);
   if (!k.headOver) s += headSvg;
   // 腕（筒袖）と手
   // armW：腕の太さの倍率。bareForearm：袖をまくった前腕（ひじ寄りに盛り上がる筋肉）。力仕事の男に使う
@@ -413,20 +438,23 @@ const malePoses = {
 
 // 断られたときの姿勢は人物ごとに変える（malePoses.rejected は基本形で、参加者の枠の「？」がそのまま使う）
 const SATO_REJECTED = {...malePoses.rejected, pelvis: [132, 196], hipTilt: 2, chest: [118, 112], shoulderTilt: .08,
-  ankleL: [110, 334], ankleR: [152, 334], wristL: [90, 232], wristR: [142, 244], headDx: -12, headTilt: 10, liftL: 0};
+  ankleL: [110, 334], ankleR: [152, 334], wristL: [90, 232], wristR: [142, 244], headDx: -2, headTilt: 10, liftL: 0};
 const SATO_KIME = {...malePoses.kime, chest: [118, 94], headTilt: -2, wristL: [104, -2], wristR: [124, -2], elbowL: -1, elbowR: 1, handKind: 'open'};
 // rejectedPose：断られた姿勢。参加者の枠の「？」は、ポーズ認識モデルの手本どおりの基本形（malePoses.rejected）を使う
 function sato(pose, rejectedPose = SATO_REJECTED) {
-  if (pose === 'stand') return satoFigure(skeleton(MALE, malePoses.stand), 'stand');
+  const own = rejectedPose === SATO_REJECTED;
+  const body = own ? {...MALE, neck: 2} : MALE;
+  const portrait = own ? {youthPortrait: true, stubble: false} : {};
+  if (pose === 'stand') return satoFigure(skeleton(body, malePoses.stand), 'stand', '', portrait);
   if (pose === 'kime') {
     // 両うでで頭の上に大きなハート
-    const k = skeleton(MALE, SATO_KIME);
-    return satoFigure(k, 'eager', `<path d="M36 110 q-8 -10 0 -15 q4 -2 7 2 q3 -4 7 -2 q8 5 0 15 l-7 7 z" fill="#e8667a"/><path d="M200 70 q-6 -8 0 -12 q3 -2 6 1 q3 -3 6 -1 q6 4 0 12 l-6 6 z" fill="#e8667a" opacity=".85"/>` + motion([[180, 300, 22], [176, 312, 14]]));
+    const k = skeleton(body, SATO_KIME);
+    return satoFigure(k, 'eager', `<path d="M36 110 q-8 -10 0 -15 q4 -2 7 2 q3 -4 7 -2 q8 5 0 15 l-7 7 z" fill="#e8667a"/><path d="M200 70 q-6 -8 0 -12 q3 -2 6 1 q3 -3 6 -1 q6 4 0 12 l-6 6 z" fill="#e8667a" opacity=".85"/>` + motion([[180, 300, 22], [176, 312, 14]]), portrait);
   }
   // 前かがみのまま、ひざは折れずに立ちつくす。目を見開いて呆然とする
-  const k = skeleton(MALE, rejectedPose), own = rejectedPose === SATO_REJECTED;
+  const k = skeleton(body, rejectedPose);
   return satoFigure(k, own ? 'stunned' : 'pained',
-    gloom(add(k.head, [0, own ? -32 : -30])) + sweat(r1(k.head[0] + 26), r1(k.head[1] - (own ? 12 : 14))));
+    gloom(add(k.head, [0, own ? -32 : -30])) + sweat(r1(k.head[0] + 26), r1(k.head[1] - (own ? 12 : 14))), portrait);
 }
 
 const KOKUFU = {type: 'kokufu', robe: '#2f6644', robeDark: '#1f4a30', fitting: '#9a8a62', skin: '#efc7a2', skinDark: '#d6a27a'};
