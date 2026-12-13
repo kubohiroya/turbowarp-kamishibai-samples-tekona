@@ -4,46 +4,46 @@
   "files": [
     {
       "path": "stories/tekona/tekona-4.0.sb3",
-      "size": 16262070,
-      "sha256": "6e173c18a9edeb64dfd04a94ee0f21ad41e09a521bd43d27989aabee69f76ce8",
-      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261213-21d9a8e0/tekona-4.0.sb3",
+      "size": 16261218,
+      "sha256": "3e78d08ad3c50ed1bbbe1d7f915bb8b7254b8a0519f67067b9f89e8911708135",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261213-ee9ea00e/tekona-4.0.sb3",
       "runtime": {
         "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
-        "version": "4.0.92",
-        "commit": "af2618f09eead3a6609ee8c57f89856606600616"
+        "version": "4.0.93",
+        "commit": "874a7e805d46cefdd0b7fbec3f97c0c427e65e03"
       }
     },
     {
       "path": "stories/tekona/tekona-blocks-4.0.sb3",
-      "size": 16500294,
-      "sha256": "be3fb62724493ce24b06f76440e7a3406c85611dbf4d862d287ebed942f996c3",
-      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261213-21d9a8e0/tekona-blocks-4.0.sb3",
+      "size": 16499428,
+      "sha256": "db0bf3c910884b730a66f9ba44717710429f687d4fec7d75e339b76015e4df10",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261213-ee9ea00e/tekona-blocks-4.0.sb3",
       "runtime": {
         "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
-        "version": "4.0.92",
-        "commit": "af2618f09eead3a6609ee8c57f89856606600616"
+        "version": "4.0.93",
+        "commit": "874a7e805d46cefdd0b7fbec3f97c0c427e65e03"
       }
     },
     {
       "path": "stories/tekona/tekona-workshop-4.0.sb3",
-      "size": 15969501,
-      "sha256": "4f4640d6a005739e12786d2e0e6a9245921947b5dcb1898a9a6624206c1303d5",
-      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261213-21d9a8e0/tekona-workshop-4.0.sb3",
+      "size": 15968623,
+      "sha256": "652d6e65d0361cef23b1edb506d28c35ea29942f9e79c3239e18e9fcea494e69",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261213-ee9ea00e/tekona-workshop-4.0.sb3",
       "runtime": {
         "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
-        "version": "4.0.92",
-        "commit": "af2618f09eead3a6609ee8c57f89856606600616"
+        "version": "4.0.93",
+        "commit": "874a7e805d46cefdd0b7fbec3f97c0c427e65e03"
       }
     },
     {
       "path": "stories/tekona/tekona-workshop-blocks-4.0.sb3",
-      "size": 16500294,
-      "sha256": "be3fb62724493ce24b06f76440e7a3406c85611dbf4d862d287ebed942f996c3",
-      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261213-21d9a8e0/tekona-workshop-blocks-4.0.sb3",
+      "size": 16499428,
+      "sha256": "db0bf3c910884b730a66f9ba44717710429f687d4fec7d75e339b76015e4df10",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261213-ee9ea00e/tekona-workshop-blocks-4.0.sb3",
       "runtime": {
         "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
-        "version": "4.0.92",
-        "commit": "af2618f09eead3a6609ee8c57f89856606600616"
+        "version": "4.0.93",
+        "commit": "874a7e805d46cefdd0b7fbec3f97c0c427e65e03"
       }
     }
   ]
