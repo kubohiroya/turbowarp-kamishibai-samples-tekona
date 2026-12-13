@@ -6,7 +6,7 @@ import musicCredit from './music-credit.json' with {type: 'json'};
 
 const inputs = process.argv.slice(2);
 if (inputs.length !== musicCredit.tracks.length) {
-  throw new Error('Usage: node prepare-music.mjs NATURE.mp3 SOUNDSCAPE.mp3');
+  throw new Error('Usage: node prepare-music.mjs NATURE.mp3 SOUNDSCAPE.mp3 DOWNTEMPO-CHILL.mp3 SPRING-CORPORATE.mp3 WINTER-GLITCH.mp3');
 }
 for (const [index, track] of musicCredit.tracks.entries()) {
   const input = inputs[index];

@@ -103,7 +103,7 @@ function foregroundReeds(frame, {left, right, clipLeft, clipRight}) {
 `;
 }
 
-function scene({panoramic = false, viewport, stillReeds = false, settledForeground = false} = {}) {
+function scene({panoramic = false, viewport, stillReeds = false, settledForeground = false, winterSunrise = false} = {}) {
   const margin = panoramic ? 600 : 0;
   const left = -margin;
   const right = 480 + margin;
@@ -140,6 +140,9 @@ function scene({panoramic = false, viewport, stillReeds = false, settledForegrou
   body += `<path d="M-304 39 Q-220 54 -152 44 Q-95 34 -30 49 Q50 35 118 44 T270 46 Q340 33 510 41${highCloud} Q350 46 267 60 Q191 53 118 56 Q49 48 -30 60 Q-134 52 -170 59 Q-240 63 -304 51 Z" fill="#546580" opacity=".38"/>`;
   body += `<path d="M-304 93 Q-218 97 -143 100 Q-69 103 -10 105 Q66 95 144 101 Q206 90 278 101 Q359 88 490 100${lowCloud} Q358 100 278 111 Q201 101 144 113 Q63 104 -10 117 Q-107 114 -160 110 Q-222 107 -304 105 Z" fill="#75839a" opacity=".32"/>`;
   // Draw the inlet past the original frame so the left edge stays filled during the pan.
+  if (winterSunrise) {
+    body += '<circle cx="600" cy="218" r="26" fill="url(#moon-halo)" opacity=".62"/><circle cx="600" cy="218" r="10" fill="#ffe4b0"/>';
+  }
   const hillsStart = panoramic ? `M${left} 218 Q-302 224 -216 221 Q-152 210 -96 223 Q-48 222 0 220` : 'M0 220';
   const hillsEnd = panoramic ? ` Q531 226 575 218 Q613 214 640 220 Q720 234 800 217 Q864 207 919 220 Q986 231 ${right} 218` : '';
   const waterStart = panoramic ? `M${left} 234 Q-250 239 -191 235 Q-92 228 0 233` : 'M0 233';
@@ -167,12 +170,18 @@ function scene({panoramic = false, viewport, stillReeds = false, settledForegrou
     // Composite the same settled foreground position used by the two moving crops.
     const foregroundOffset = settledForegroundX - settledFarX;
     const midwaterOffset = settledWaterX - settledFarX;
+    const shore = winterSunrise
+      ? `<g transform="translate(${viewLeft} 0)"><path d="M0 319 Q64 313 128 320 T258 324 Q337 318 411 322 T480 318 V360 H0 Z" fill="#444c5d"/></g>`
+      : '';
     foreground = `<g transform="translate(${midwaterOffset} 0)">${midwater()}</g>
-      <g transform="translate(${foregroundOffset} 0)">${foregroundTiles(0)}</g>`;
+      ${shore}<g transform="translate(${foregroundOffset} 0)">${foregroundTiles(0)}</g>`;
   } else if (stillReeds) {
     foreground = midwater() + `<g transform="translate(${-titleCameraX} 0)">${bankForeground()}${bankReeds(0)}</g>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${viewWidth}" height="360" viewBox="${viewLeft} 0 ${viewWidth} 360"><title>${stillReeds ? 'The inlet from the title camera' : 'Western moonset before dawn'}</title><g transform="translate(480 0) scale(-1 1)">${body}</g>${panoramic ? leftInlet() : ''}${foreground}</svg>\n`;
+  const layers = `<g transform="translate(480 0) scale(-1 1)">${body}</g>${panoramic ? leftInlet() : ''}${foreground}`;
+  // Scratch renders a stage costume relative to a zero-origin viewport.
+  const content = winterSunrise ? `<g transform="translate(${-viewLeft} 0)">${layers}</g>` : layers;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${viewWidth}" height="360" viewBox="${winterSunrise ? 0 : viewLeft} 0 ${viewWidth} 360"><title>${winterSunrise ? 'Sunrise over the eastern inlet' : stillReeds ? 'The inlet from the title camera' : 'Western moonset before dawn'}</title>${content}</svg>\n`;
 }
 // The ripple pattern repeats every 560 stage units, so four pan passes join continuously.
 function foregroundRipples({left, width, clipLeft, blurred}) {
@@ -210,6 +219,9 @@ if (require.main === module) {
   fs.writeFileSync(path.join(out, 'avant-inlet-title.svg'), scene({panoramic: true, viewport: titleViewport, stillReeds: true}));
   fs.writeFileSync(path.join(out, 'avant-dawn-east.svg'), scene({
     panoramic: true, viewport: [-settledFarX, 480], settledForeground: true,
+  }));
+  fs.writeFileSync(path.join(out, 'inlet-winter-dawn.svg'), scene({
+    panoramic: true, viewport: [-settledFarX, 480], settledForeground: true, winterSunrise: true,
   }));
   fs.writeFileSync(path.join(out, 'avant-midwater.svg'),
     `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="-600 0 720 360"><title>Mid-distance inlet water</title>${midwater()}</svg>\n`);

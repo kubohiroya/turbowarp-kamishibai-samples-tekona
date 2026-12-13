@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <defs>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#17233e"/><stop offset=".43" stop-color="#354762"/>
+      <stop offset=".63" stop-color="#59617b" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#263d51" stop-opacity=".83"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#dawn)"/>
+</svg>

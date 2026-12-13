@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -33,7 +33,7 @@ import {
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const artifactRoot = path.join(projectRoot, 'stories/tekona');
-const dialogueAssets = ['assets/dialogue/next-a.svg', 'assets/dialogue/next-b.svg'];
+const storyFileAssets = ['assets/dialogue/next-a.svg', 'assets/dialogue/next-b.svg', 'assets/opening/moon-approach.mp4'];
 const composeModule = 'resources/tekona-workshop/assistant/compose-participants.js';
 const composeTemplate = 'resources/tekona-workshop/assistant/compose.template.html';
 /** The assistant page, opened directly from a folder, so the module is inlined as a classic script. */
@@ -261,7 +261,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       const project = JSON.parse(strFromU8(archive['project.json']!));
       const stage = project.targets.find((target: {isStage: boolean}) => target.isStage);
       assert(stage, 'The App base must have a stage for its BGM assets.');
-      installActorDimmer(project, stage, 'Stork', 36);
+      installActorDimmer(project, stage, 'Stork', 54);
       installActorDimmer(project, stage, 'Tekona', 24);
       for (const [index, track] of musicCredit.tracks.entries()) {
         const bytes = musicBytes[index]!;
@@ -330,11 +330,11 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
     const authoringRoot = path.join(temporary, 'authoring');
     const switches = config.sceneSwitches ?? {};
     await writeTekonaSourceModules(authoringRoot, source, switches);
-    await cp(
-      path.join(storyRoot, 'assets/dialogue'),
-      path.join(authoringRoot, 'assets/dialogue'),
-      {recursive: true},
-    );
+    for (const asset of storyFileAssets) {
+      const destination = path.join(authoringRoot, asset);
+      await mkdir(path.dirname(destination), {recursive: true});
+      await copyFile(path.join(storyRoot, asset), destination);
+    }
     const yamlPath = path.join(temporary, tekonaYamlOutput);
     build(authoringRoot, storyBasePath, yamlPath);
     await arrangeSb3File(yamlPath);
@@ -419,7 +419,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
         ].map((name) => record(builder.root, name)))} : {}),
       },
       sources: [
-        ...(await Promise.all([sourceName, projectAssetsName, 'app-release.json', 'music-credit.json', ...dialogueAssets]
+        ...(await Promise.all([sourceName, projectAssetsName, 'app-release.json', 'music-credit.json', ...storyFileAssets]
           .map((name) => record(storyRoot, name)))),
         await record(tekonaPackageRoot, composeModule),
         await record(tekonaPackageRoot, composeTemplate),
@@ -542,7 +542,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
         workshopConfigName,
         'dsl4-artifacts.lock.json',
         'assets/title-card.svg',
-        ...dialogueAssets,
+        ...storyFileAssets,
         'card-scenes.gif',
         'card-scenes/01.webp',
         'card-scenes/02.webp',
