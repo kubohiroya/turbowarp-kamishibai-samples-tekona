@@ -164,25 +164,26 @@ function idoMizu() {
     return { at, arc, front, ring, wall };
   };
   const opening = plane(-82, -78, 82, 76, 17);
-  const waterHeight = -19;
+  const waterHeight = -60;
+  const bucketDrop = waterHeight + 19;
   const waterSurface = plane(-79, -75, 79, 75, waterHeight);
   defs.push(`<clipPath id="well-opening"><polygon points="${opening}"/></clipPath>`);
   defs.push(`<clipPath id="well-water"><polygon points="${waterSurface}"/></clipPath>`);
   s += `<polygon points="${plane(-114, -103, 125, 114, -2)}" fill="#9b8154" opacity=".34"/>`;
   s += `<polygon points="${opening}" fill="${grad([[0, '#4b392d'], [1, '#2f241d']])}"/>`;
-  s += `<g clip-path="url(#well-opening)"><polygon points="${waterSurface}" fill="${grad([[0, '#8ec8e6'], [.6, '#5fa2c8'], [1, '#3f7fa8']])}"/>`;
-  s += `<path d="M${158 + wellShiftX} ${149 + wellShiftY} q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z M${269 + wellShiftX} ${172 + wellShiftY} q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#fff" opacity=".52" clip-path="url(#well-water)"/>`;
-  const bucket = roundProfile(20, -19, wellPoint);
+  s += `<g clip-path="url(#well-opening)"><polygon points="${waterSurface}" fill="${grad([[0, '#568ead'], [.6, '#3e7191'], [1, '#2e576f']])}"/>`;
+  s += `<path d="M${158 + wellShiftX} ${149 + wellShiftY - bucketDrop} q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z M${269 + wellShiftX} ${172 + wellShiftY - bucketDrop} q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#fff" opacity=".52" clip-path="url(#well-water)"/>`;
+  const bucket = roundProfile(20, -19, (x, y, height) => wellPoint(x, y, height + bucketDrop));
   const bucketRim = 18, bucketTop = 4, bucketWaterline = 15, handleTop = 29;
   const bucketKnot = bucket.at(0, 0, handleTop);
-  s += `<path d="${bucket.wall(bucketWaterline, waterHeight, 14, -25)}" fill="#436b79" opacity=".36"/>`;
+  s += `<path d="${bucket.wall(bucketWaterline, -19, 14, -25)}" fill="#436b79" opacity=".36"/>`;
   for (const [radius, opacity] of [[17, .8], [25, .46], [34, .3]]) {
-    s += `<path d="${bucket.ring(radius, waterHeight)}" fill="none" stroke="#e8f6ff" stroke-width="1.3" opacity="${opacity}"/>`;
+    s += `<path d="${bucket.ring(radius, -19)}" fill="none" stroke="#e8f6ff" stroke-width="1.3" opacity="${opacity}"/>`;
   }
-  s += `<path d="${bucket.wall(bucketRim, bucketTop, bucketWaterline, waterHeight)}" fill="${grad([[0, '#d8b47a'], [1, '#a57b45']], 1, 0)}"/>`;
+  s += `<path d="${bucket.wall(bucketRim, bucketTop, bucketWaterline, -19)}" fill="${grad([[0, '#d8b47a'], [1, '#a57b45']], 1, 0)}"/>`;
   for (const angle of [.26, .47, .69].map(turn => turn * Math.PI)) {
     const x = Math.cos(angle), y = Math.sin(angle);
-    s += `<path d="M${bucket.at(bucketRim * x, bucketRim * y, bucketTop)} L${bucket.at(bucketWaterline * x, bucketWaterline * y, waterHeight)}" stroke="#8d683f" stroke-width="1" opacity=".7"/>`;
+    s += `<path d="M${bucket.at(bucketRim * x, bucketRim * y, bucketTop)} L${bucket.at(bucketWaterline * x, bucketWaterline * y, -19)}" stroke="#8d683f" stroke-width="1" opacity=".7"/>`;
   }
   s += `<path d="${bucket.front(17, -5)} ${bucket.front(16, -15)}" fill="none" stroke="#85603b" stroke-width="2"/>`;
   s += `<path d="${bucket.ring(bucketRim, bucketTop)}" fill="${grad([[0, '#674b34'], [.65, '#503b2a'], [1, '#8f714e']])}" stroke="#967248" stroke-width="2.5"/>`;
@@ -282,7 +283,7 @@ function haru() {
   let s = `<rect width="480" height="360" fill="${grad([[0, '#a8d4f0'], [.6, '#d8eef8'], [1, '#f2f9fc']])}"/>`;
   s += cloud(60, 70, 90, 22, '#ffffff', '#e6eef4', 3) + cloud(330, 54, 70, 18, '#ffffff', '#e6eef4', 5);
   // 遠くの海と砂州
-  s += `<rect x="250" y="${H - 50}" width="230" height="12" fill="#a8d4ea"/>`;
+  s += `<rect y="${H - 50}" width="480" height="12" fill="#a8d4ea"/>`;
   s += `<path d="M260 ${H - 38} Q370 ${H - 46} 480 ${H - 42} V${H - 32} H260 Z" fill="#ecdcae"/>`;
   s += pineRow([290, 312, 336, 360, 386, 412, 436, 460], H - 39, .3, ['#5f8a5e', '#78a272'], 61);
   // 国府台：若葉の雑木林と、花の咲く木
@@ -356,7 +357,7 @@ function aki() {
     s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(8 + rnd() * 6)}" ry="${f1(3 + rnd() * 2)}" fill="#ffffff" opacity="${f1(.55 + rnd() * .35)}"/>`;
   }
   // 遠くの海と砂州
-  s += `<rect x="260" y="${H - 50}" width="220" height="12" fill="#9ccbe4"/>`;
+  s += `<rect y="${H - 50}" width="480" height="12" fill="#9ccbe4"/>`;
   s += `<path d="M270 ${H - 38} Q380 ${H - 46} 480 ${H - 42} V${H - 32} H270 Z" fill="#e8d6a4"/>`;
   s += pineRow([298, 322, 348, 374, 400, 426, 452, 474], H - 39, .3, ['#4f7650', '#6a8e62'], 89);
   // 国府台：色づいた雑木林

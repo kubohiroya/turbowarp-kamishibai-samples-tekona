@@ -140,8 +140,8 @@ function scene() {
   const wx = 236, wy = 262;
   const well = () => {
     let w = `<ellipse cx="${wx}" cy="${wy + 32}" rx="68" ry="10" fill="#c2a46f"/>`;
-    w += `<path d="M${wx - 44} ${wy - 6} h88 l10 14 h-108 z" fill="${grad([[0, '#2c4d63'], [1, '#4f7e98']])}"/>`;
-    w += `<path d="M${wx - 38} ${wy - 2} q38 5 76 0" stroke="#9fd3ea" stroke-width="2.5" fill="none" opacity=".8"/>`;
+    w += `<path d="M${wx - 44} ${wy - 6} h88 l10 14 h-108 z" fill="#30291f"/>`;
+    // The front timber conceals the lowered water from this eye level.
     for (let i = 0; i < 3; i++) w += `<rect x="${wx - 54}" y="${wy + 8 + i * 9}" width="108" height="9" rx="3" fill="${i % 2 ? '#8a5a30' : '#7a4c26'}"/>`;
     w += `<rect x="${wx - 58}" y="${wy + 2}" width="9" height="34" rx="3" fill="#6a4020"/><rect x="${wx + 49}" y="${wy + 2}" width="9" height="34" rx="3" fill="#6a4020"/>`;
     return w + `<rect x="${wx - 62}" y="${wy}" width="124" height="8" rx="3" fill="#9a6a3a"/>`;
