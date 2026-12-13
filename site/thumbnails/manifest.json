@@ -50,7 +50,6 @@
     "gif": "480x360, 1600ms/frame, 64 colors, no dithering, loop"
   },
   "sourceFiles": {
-    "app-release.json": "c2c052de83e16ac912235d6cbab9525249ce3e3eba483d377624de0c647ee315",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/aki.svg": "f04dfb56605d883a08e33dc002aff512e8886b955715c9f236b41e17999f1ed1",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-01.svg": "db429283844b5f5bba5fc4c1ab9ad8fed736b86b7dbcbff00cb530f4caaefff1",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-02.svg": "224b328f9ce598e0a68412630dad60c87365ef1306f0c345b845cd31ac8fe647",
@@ -472,10 +471,11 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/well-autumn/well-woman-c.svg": "33e3cf9000b57a9ca53939ed35ba38c7cb20125ff06ced73fbff70a1a4dbbf5a",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "32d34fd9000ea15b7f9fb6525f250e019a6d87e7dd79117e30df7f53a5c64b05",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "84808e6c5b26ee5f15a5029324941f59889e79700ad0ad34c839d450542ee503",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "536657d317faa1111a53b3ed05f70236654d281da52af71da7c1752d5ad18227",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/workshop.config.json": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/workshop.config.json": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004",
+    "site/thumbnails/capture-inputs/app-release.json": "c2c052de83e16ac912235d6cbab9525249ce3e3eba483d377624de0c647ee315",
+    "site/thumbnails/capture-inputs/packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "536657d317faa1111a53b3ed05f70236654d281da52af71da7c1752d5ad18227",
+    "site/thumbnails/capture-inputs/packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "32d34fd9000ea15b7f9fb6525f250e019a6d87e7dd79117e30df7f53a5c64b05"
   },
   "files": {
     "card-scenes.gif": "89cffa0420f46179e6704852f26ca7995d8ccf3e34e2a1d2a1a0d2029641b317",
