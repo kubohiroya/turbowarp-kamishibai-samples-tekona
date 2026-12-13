@@ -5,6 +5,36 @@
 # 画像はすべて assets/ のSVG仮素材です（MPL-2.0: LICENSES.md）。
 formatVersion: 1
 sprites:
+  BeachWater:
+    layerOrder: 45
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  BeachBrothers:
+    layerOrder: 46
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
+  RyoBoats:
+    layerOrder: 47
+    visible: false
+    x: 0
+    y: 0
+    size: 100
+    direction: 90
+    draggable: false
+    rotationStyle: don't rotate
+    volume: 100
   WellBayDawn:
     layerOrder: 32
     visible: false
@@ -491,6 +521,101 @@ sprites:
     rotationStyle: don't rotate
     volume: 100
 assets:
+  SummerBeach:
+    kind: backdrop
+    file: assets/summer-shore.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  InletAfterStorm:
+    kind: backdrop
+    file: assets/inlet-after-storm.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  InletDay:
+    kind: backdrop
+    file: assets/inlet-day.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  ryo-boats-dim:
+    kind: costume
+    target: RyoBoats
+    file: assets/ambient/ryo-boats-dim.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  inlet-dawn-sun:
+    kind: costume
+    target: DawnFar
+    file: assets/ambient/inlet-dawn-sun.svg
+    rotationCenterX: 20
+    rotationCenterY: 20
+    license: "MPL-2.0: LICENSES.md"
+  inlet-dawn-shore:
+    kind: costume
+    target: DawnMiddle
+    file: assets/ambient/inlet-dawn-shore.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  inlet-dawn-birds:
+    kind: costume
+    target: AmbientBirds
+    file: assets/ambient/inlet-dawn-birds.svg
+    rotationCenterX: 240
+    rotationCenterY: 180
+    license: "MPL-2.0: LICENSES.md"
+  beach-run-1:
+    kind: costume
+    target: BeachBrothers
+    file: assets/ambient/beach-run-1.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  beach-water-1:
+    kind: costume
+    target: BeachWater
+    file: assets/ambient/beach-water-1.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  beach-run-2:
+    kind: costume
+    target: BeachBrothers
+    file: assets/ambient/beach-run-2.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  beach-water-2:
+    kind: costume
+    target: BeachWater
+    file: assets/ambient/beach-water-2.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  beach-run-3:
+    kind: costume
+    target: BeachBrothers
+    file: assets/ambient/beach-run-3.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
+  beach-water-3:
+    kind: costume
+    target: BeachWater
+    file: assets/ambient/beach-water-3.png
+    bitmapResolution: 2
+    rotationCenterX: 480
+    rotationCenterY: 360
+    license: "MPL-2.0: LICENSES.md"
   WellBaySunrise:
     kind: backdrop
     file: assets/well-autumn/well-bay-sunrise.png

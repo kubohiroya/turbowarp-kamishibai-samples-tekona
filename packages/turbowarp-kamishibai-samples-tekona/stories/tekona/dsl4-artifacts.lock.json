@@ -17,13 +17,13 @@
   "sources": [
     {
       "path": "tekona.k4.yml",
-      "size": 144981,
-      "sha256": "d98c24ae48fdd1d09fe74398116a5d7bf39f4c21a06f6f87c9da1ff3269b6359"
+      "size": 135430,
+      "sha256": "536657d317faa1111a53b3ed05f70236654d281da52af71da7c1752d5ad18227"
     },
     {
       "path": "project-assets-dsl4.yml",
-      "size": 96856,
-      "sha256": "d46b070ec089e689cb5268dc85d58adf41fd47fe85b0fc5b4b34749fae348809"
+      "size": 99879,
+      "sha256": "84808e6c5b26ee5f15a5029324941f59889e79700ad0ad34c839d450542ee503"
     },
     {
       "path": "app-release.json",
@@ -69,23 +69,23 @@
   "outputs": {
     "workshop": {
       "path": "tekona-workshop-4.0.sb3",
-      "size": 8334021,
-      "sha256": "027a9d5b30d79324d28a508583e99fd341419ebd23942ff236c3129d2dc7730c"
+      "size": 8545668,
+      "sha256": "f2ed15cf5fc4eb9cceb0f427c746eede43c23d1316086a42b882af7bb5ec3150"
     },
     "yaml": {
       "path": "tekona-4.0.sb3",
-      "size": 8228973,
-      "sha256": "9f3fb4f95181b5a1aef757dc0d1e53d62798ebd9805d17f054365af0f7232dee"
+      "size": 8437472,
+      "sha256": "d19fb5d91db5bb854a76173016dab93c484ed18029185de01468ee91c73b9f78"
     },
     "blocks": {
       "path": "tekona-blocks-4.0.sb3",
-      "size": 8466007,
-      "sha256": "a933542606fba28889aecb131d39ac59bdf430e144587de20176c814de90e0da"
+      "size": 8673790,
+      "sha256": "4e24f7eb124bbb4095450d39b3a48297a359b720fb6c7ac909cd5f525c628857"
     },
     "blockWorkshop": {
       "path": "tekona-workshop-blocks-4.0.sb3",
-      "size": 8466007,
-      "sha256": "a933542606fba28889aecb131d39ac59bdf430e144587de20176c814de90e0da"
+      "size": 8673790,
+      "sha256": "4e24f7eb124bbb4095450d39b3a48297a359b720fb6c7ac909cd5f525c628857"
     }
   },
   "web": {
@@ -94,14 +94,14 @@
     "input": {
       "profile": "dsl4-offline",
       "path": "tekona-4.0.sb3",
-      "size": 8228973,
-      "sha256": "9f3fb4f95181b5a1aef757dc0d1e53d62798ebd9805d17f054365af0f7232dee"
+      "size": 8437472,
+      "sha256": "d19fb5d91db5bb854a76173016dab93c484ed18029185de01468ee91c73b9f78"
     },
     "output": {
       "path": "web-4.0/index.html",
       "contentType": "text/html",
-      "size": 16892319,
-      "sha256": "6ac38c04a487daee0a9b82e4adba89dce1be4e4e2da5ed42df2dfb37a799570f"
+      "size": 17153491,
+      "sha256": "fb3df55537eb1bb6f27703d55787124246813e8ee8fdf2ec9bc4a255fced26cb"
     },
     "packager": {
       "package": "@turbowarp/packager",
