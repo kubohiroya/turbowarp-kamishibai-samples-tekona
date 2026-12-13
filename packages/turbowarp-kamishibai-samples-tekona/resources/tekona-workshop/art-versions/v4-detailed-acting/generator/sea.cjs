@@ -50,7 +50,7 @@ const fish = (x, y, a, s = 1) => `<g transform="translate(${x} ${y}) rotate(${a}
 const kago = (x, y, s = 1, fill = 'shell') => {
   let g = `<g transform="translate(${x} ${y}) scale(${s})">`;
   if (fill === 'shell') g += `<path d="M-9 -9 q4 -6 9 -2 q-4 4 -9 2 z M0 -11 q5 -5 9 0 q-4 4 -9 0 z" fill="#efe2d0"/><path d="M-4 -12 q3 -4 6 0 z" fill="#d9a0a0"/>`;
-  else g += `<path d="M-10 -10 q-4 -12 4 -14 q2 8 -4 14 z M-2 -11 q2 -12 10 -10 q-2 8 -10 10 z" fill="#4f7a3a"/>`;
+  else if (fill === 'weed') g += `<path d="M-10 -10 q-4 -12 4 -14 q2 8 -4 14 z M-2 -11 q2 -12 10 -10 q-2 8 -10 10 z" fill="#4f7a3a"/>`;
   g += `<path d="M-15 -9 Q-14 6 -8 8 L8 8 Q14 6 15 -9 Z" fill="#c9a865"/>`;
   for (const yy of [-5, -1, 3]) g += `<path d="M-14 ${yy} Q0 ${yy + 2} 14 ${yy}" stroke="#9a7a3e" stroke-width="1.2" fill="none"/>`;
   for (const xx of [-9, -3, 3, 9]) g += `<path d="M${xx} -9 L${xx * .85} 8" stroke="#a8884a" stroke-width="1" opacity=".8"/>`;
@@ -165,13 +165,13 @@ function hama({people = true} = {}) {
   const W1 = skeleton(FEMALE, {pelvis: [112, 190], chest: [160, 160], shoulderTilt: .35, ankleL: [100, 334], ankleR: [128, 332], kneeL: -1, kneeR: -1,
     wristL: [186, 318], wristR: [170, 312], elbowL: 1, elbowR: 1});
   W1.neckTop = [174, 150]; W1.head = [194, 156]; W1.headTilt = 50;
-  s += kago(150, 322, 1, 'shell');
+  s += kago(150, 322, 1, people ? 'shell' : 'empty');
   if (people) s += place(beachWoman(W1, {colors: C.indigo, hair: 'tied', skirt: 'long', handL: 'grip', handR: 'open'}), 86, 324, .5);
-  s += kago(262, 336, .8, 'shell');
+  s += kago(262, 336, .8, people ? 'shell' : 'empty');
   // 女2：しゃがんで海藻をつみとる（左向き）
   const W2 = skeleton(FEMALE, {pelvis: [116, 262], chest: [138, 174], shoulderTilt: .12, ankleL: [118, 334], ankleR: [140, 334], kneeL: -1, kneeR: -1,
     wristL: [172, 318], wristR: [160, 308], elbowL: 1, elbowR: 1, headDx: 8, headTilt: 22});
-  s += kago(330, 312, .9, 'weed');
+  s += kago(330, 312, .9, people ? 'weed' : 'empty');
   if (people) s += place(beachWoman(W2, {colors: C.brown, hair: 'bun', skirt: 'long', handL: 'grip', handR: 'grip'}), 372, 312, .48, -1);
   // 女3：かごを腰にかかえて立ち、手もとを見る（左向き）
   const W3 = skeleton(FEMALE, {pelvis: [118, 180], hipTilt: 4, chest: [122, 88], ankleL: [106, 334], ankleR: [134, 332], kneeL: -1, kneeR: -1,

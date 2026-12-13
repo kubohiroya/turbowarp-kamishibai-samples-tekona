@@ -155,7 +155,7 @@ const marukibune = (x, y, s = 1, {f = 1, dark = false, paddle = true} = {}) => {
 const kago = (x, y, s = 1, {fill = 'fish'} = {}) => {
   let g = `<g transform="translate(${x} ${y}) scale(${s})">`;
   if (fill === 'fish') g += `<path d="M-10 -12 q8 -8 18 -2 l4 -4 l0 9 l-4 -3 q-10 6 -18 0 z" fill="#8fa6b4"/><path d="M-4 -16 q8 -6 14 0 l3 -3 l0 7 l-3 -2 q-8 4 -14 -2 z" fill="#a9bcc6"/>`;
-  else g += `<path d="M-10 -10 q-4 -12 4 -14 q2 8 -4 14 z M-2 -11 q2 -12 10 -10 q-2 8 -10 10 z M6 -10 q8 -8 12 -2 q-6 4 -12 2 z" fill="#6f9a4a"/>`;
+  else if (fill === 'greens') g += `<path d="M-10 -10 q-4 -12 4 -14 q2 8 -4 14 z M-2 -11 q2 -12 10 -10 q-2 8 -10 10 z M6 -10 q8 -8 12 -2 q-6 4 -12 2 z" fill="#6f9a4a"/>`;
   g += `<path d="M-15 -9 Q-14 6 -8 8 L8 8 Q14 6 15 -9 Z" fill="#c9a865"/>`;
   for (const yy of [-5, -1, 3]) g += `<path d="M-14 ${yy} Q0 ${yy + 2} 14 ${yy}" stroke="#9a7a3e" stroke-width="1.2" fill="none"/>`;
   for (const xx of [-9, -3, 3, 9]) g += `<path d="M${xx} -9 L${xx * .85} 8" stroke="#a8884a" stroke-width="1" opacity=".8"/>`;
@@ -207,9 +207,10 @@ function mamaWell({dusk = false} = {}) {
   const d0 = defs.length;
   let s = dusk ? '' : `<rect width="480" height="360" fill="${grad([[0, '#b4dcf2'], [.55, '#d6edf8'], [1, '#f1f9fc']])}"/>`;
   if (!dusk) s += `<path d="M40 52 q10 -10 24 -4 q12 -8 22 2 q10 0 8 8 h-56 q-6 -4 2 -6 z M330 40 q8 -8 18 -2 q10 -6 18 2 q8 0 6 6 h-46 q-4 -4 4 -6z" fill="#ffffff" opacity=".85"/>`;
+  // Extend the horizon behind the headland so no vertical water edge meets the sky.
   // 遠くの海と砂州・松（右）
   // 夕暮れ（dusk）の海は、暗い空を映した青暗い色にする。グラデーションは soften の対象外なので、そのまま暗い色で塗る
-  s += `<rect x="220" y="${H - 8}" width="260" height="12" fill="${grad(dusk ? [[0, '#46506c'], [1, '#36425e']] : [[0, '#a6d4ea'], [1, '#8cc4de']])}"/>`;
+  s += `<rect y="${H - 8}" width="480" height="12" fill="${grad(dusk ? [[0, '#46506c'], [1, '#36425e']] : [[0, '#a6d4ea'], [1, '#8cc4de']])}"/>`;
   s += `<path d="M230 ${H + 2} Q350 ${H - 6} 480 ${H} V${H + 8} H230 Z" fill="${grad([[0, '#ecdcae'], [1, '#d9c38e']])}"/>`;
   s += pineRow([300, 318, 340, 362, 384, 408, 432, 454, 474], H + 1, .34, ['#4f7a52', '#6a9466'], 21);
   // 国府台：左手に低くのびる台地のすそ（上は y≈190、木の頭でも 182 まで。人物の顔より下）
@@ -241,7 +242,7 @@ function mamaWell({dusk = false} = {}) {
   s += `<rect x="${wx - 60}" y="${wy}" width="120" height="8" rx="3" fill="#9a6a3a"/>`;
   s += `<path d="M${wx + 30} ${wy - 2} q18 -4 24 10" stroke="#a88a5a" stroke-width="2" fill="none"/><rect x="${wx + 48}" y="${wy + 6}" width="18" height="14" rx="2" fill="#c8a46a"/><path d="M${wx + 48} ${wy + 10} h18" stroke="#9a7a48" stroke-width="2"/>`;
   s += `<path d="M30 ${wy + 12} q-12 16 -4 30 q14 10 28 0 q8 -14 -4 -30 z" fill="#b5703c"/><ellipse cx="40" cy="${wy + 12}" rx="10" ry="3.5" fill="#7a4a24"/>`;
-  s += kago(wx + 2, wy + 54, .85) + kago(wx - 40, wy + 50, .7, {fill: 'greens'});
+  s += kago(wx + 2, wy + 54, .85, {fill: 'empty'}) + kago(wx - 40, wy + 50, .7, {fill: 'empty'});
   // The dugout floats off the bank, beside the drying net.
   s += net(404, H + 6, 36, 26);
   s += marukibune(372, 243, .7, {f: -1});
