@@ -165,6 +165,11 @@ test('前提の欠けた工程を開くと日本語の案内とともに戻る',
     assert.equal(await page.locator(`input[value="${id}"]`).isEnabled(), true, id);
   }
   assert.equal(await page.locator('#step-suitor small').count(), 0, '制作者向けのメモは表示しない');
+  // 8人は4列×2行に並ぶ
+  const boxes = await page.locator('#suitor-list .ws40-suitor').evaluateAll((elements) =>
+    elements.map((element) => { const r = element.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
+  assert.equal(new Set(boxes.map(([left]) => left)).size, 4, '4列');
+  assert.equal(new Set(boxes.map(([, top]) => top)).size, 2, '2行');
   await context.close();
 });
 
