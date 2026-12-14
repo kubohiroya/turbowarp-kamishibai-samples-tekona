@@ -67,8 +67,13 @@
     },
     {
       "path": "source-modules.js",
-      "size": 4224,
-      "sha256": "f662dbfe20f6decc196a251966a3f45f360c0c1c004d11ef53ed14d68256a2c7"
+      "size": 1071,
+      "sha256": "d536fb4dfe47ada8d68010307c6b6b226081ae7276dc2af74bfd08d2296ad2a7"
+    },
+    {
+      "path": "source-modules-core.js",
+      "size": 3626,
+      "sha256": "d7b09a439aa4567444a4e323859e7ec84319f426fbd47211ecc721a57d7a2784"
     }
   ],
   "outputs": {
