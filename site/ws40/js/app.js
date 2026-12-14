@@ -560,9 +560,12 @@ async function confirmKime() {
 }
 
 // ---- Teachable Machine ----
+function openTeachableMachine() {
+  stopAllMedia();
+  window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
+}
 function enterTm() {
   stopAllMedia();
-  $('#tm-open').href = TEACHABLE_MACHINE_POSE_URL;
   $('#tm-classes').textContent = REQUIRED_MODEL_CLASSES.join('・');
   $('#model-url').value = state.modelUrl;
   if (state.modelVerifiedUrl) setModelStatus(`確認できました（クラス：${state.modelLabels.join('、')}）。`, true);
@@ -808,11 +811,8 @@ function bind() {
     if (png) download(png, 'kime.png');
   });
   $('#kime-confirm').addEventListener('click', confirmKime);
-  $('#tm-early').addEventListener('click', () => {
-    stopAllMedia();
-    window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
-  });
-  $('#tm-open').addEventListener('click', stopAllMedia);
+  $('#tm-early').addEventListener('click', openTeachableMachine);
+  $('#tm-open').addEventListener('click', openTeachableMachine);
   $('#model-form').addEventListener('submit', verifyModel);
   $('#model-skip').addEventListener('click', skipModel);
   $('#model-url').addEventListener('input', (event) => {

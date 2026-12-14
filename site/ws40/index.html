@@ -204,7 +204,12 @@
     <p>学校での撮影・モデル公開の許可を先に確認してください。リンクを知る人は誰でもモデルを利用できます。許可がないときは「モデルなしで進む」を選びます。</p>
     <p>絵を待つ間に学習を終えた人は、先ほどのTeachable Machineのタブで、手順3の「モデルをエクスポートする」から続けます。</p>
     <ol class="ws40-howto">
-      <li><a id="tm-open" href="https://teachablemachine.withgoogle.com/train/pose" target="_blank" rel="noopener noreferrer">Teachable Machine（ポーズ）を別のタブで開く</a>（このページのカメラは止めます）</li>
+      <li>
+        下のボタンを押すと、このページのカメラが止まり、ポーズを学習させる画面が開きます。
+        <div class="ws40-actions">
+          <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
+        </div>
+      </li>
       <li>クラス名を半角小文字の <code id="tm-classes">stand・kime</code> にし、それぞれのポーズを撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
       <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
       <li>表示されたリンクをコピーし、下に貼り付けて「確認」を押します。</li>

@@ -295,18 +295,21 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   const download = page.waitForEvent('download');
   await page.click('[data-save="stick"]');
   assert.equal((await download).suggestedFilename(), 'bouningen.png');
+  async function checkTeachableMachineButton(container: ReturnType<typeof page.locator>) {
+    const [tmTab] = await Promise.all([
+      page.waitForEvent('popup'),
+      container.getByRole('button', {name: 'Teachable Machineを別のタブで開く', exact: true}).click(),
+    ]);
+    assert.equal(tmTab.url(), 'https://teachablemachine.withgoogle.com/train/pose');
+    assert.equal(await tmTab.evaluate(() => window.opener === null), true);
+    await tmTab.close();
+  }
   const step5 = page.locator('#step-copilot ol > li:nth-child(5)');
   const instructions = await step5.innerText();
   assert.match(instructions, /stand（気をつけ）/u);
   assert.match(instructions, /kime（決めポーズ）.*棒人間/u);
   assert.match(instructions, /モデルをトレーニングする/u);
-  const [tmTab] = await Promise.all([
-    page.waitForEvent('popup'),
-    step5.getByRole('button', {name: 'Teachable Machineを別のタブで開く', exact: true}).click(),
-  ]);
-  assert.equal(tmTab.url(), 'https://teachablemachine.withgoogle.com/train/pose');
-  assert.equal(await tmTab.evaluate(() => window.opener === null), true);
-  await tmTab.close();
+  await checkTeachableMachineButton(step5);
   await next(page, 'copilot');
 
   // 取り込み：不正なファイル→日本語エラー、D&DでJPEG、ファイル選択でPNG
@@ -361,6 +364,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(await page.inputValue('[data-adjust="pivotY"]'), '400');
   assert.equal(await page.locator('#step-nav a[data-done="true"]').count(), 4);
   await next(page, 'import');
+  await checkTeachableMachineButton(page.locator('#step-tm ol > li:first-child'));
 
   // TM：不正入力は日本語エラー
   for (const [input, pattern] of [
