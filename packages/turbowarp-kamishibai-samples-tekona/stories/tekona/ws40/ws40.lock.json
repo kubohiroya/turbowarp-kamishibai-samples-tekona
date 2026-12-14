@@ -12,7 +12,9 @@
   "browserEntry": {
     "package": "@kubohiroya/turbowarp-kamishibai-app",
     "export": "./browser",
-    "publishedVersion": null
+    "publishedVersion": "4.0.97",
+    "commit": "87efce2998d6b35b3dec03491adaefb569942c09",
+    "tarballSha256": "728240e71424bdb09c099d12eb45f9632cec72ef4dad5aaa7f356063cb05c523"
   },
   "base": {
     "path": "stories/tekona/tekona-workshop-4.0.sb3",

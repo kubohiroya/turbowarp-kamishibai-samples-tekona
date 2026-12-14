@@ -303,6 +303,19 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(cornerAlpha, 0, '緑の背景が透明になる');
   await page.click('#kime-confirm');
   await page.waitForSelector('text=この絵で決定しました');
+  // 決めポーズの絵は suitors.json の kimeImage どおり 720×720 で保存される（調整は480単位の画面で行う）
+  const kimeSize = await page.evaluate(() => new Promise<number[]>((resolve, reject) => {
+    const request = indexedDB.open('tekona-ws40');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const get = request.result.transaction('kv').objectStore('kv').get('kimePng');
+      get.onsuccess = async () => {
+        const bitmap = await createImageBitmap(get.result as Blob);
+        resolve([bitmap.width, bitmap.height]);
+      };
+    };
+  }));
+  assert.deepEqual(kimeSize, [720, 720]);
 
   // 再読み込みで復元
   await page.reload();
