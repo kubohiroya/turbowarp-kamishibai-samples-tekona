@@ -29,11 +29,12 @@
     "fflate": "0.8.3"
   },
   "devDependencies": {
-    "@kubohiroya/turbowarp-kamishibai-site-navigation": "^0.4.0",
     "@kubohiroya/sb3-toolchain": "^0.28.0",
+    "@kubohiroya/turbowarp-kamishibai-site-navigation": "^0.4.0",
     "@kubohiroya/turbowarp-sb3-save-format": "0.4.0",
     "@turbowarp/packager": "3.13.0",
     "@types/node": "26.6.11",
+    "marked": "18.4.1",
     "playwright": "1.65.1",
     "prettier": "3.10.1",
     "turbowarp-kamishibai-samples-tekona": "workspace:*",
