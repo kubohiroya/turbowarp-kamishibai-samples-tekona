@@ -1,7 +1,7 @@
 // 40分WSポータルの画面制御。工程ごとの処理は純粋なモジュールとアダプターへ分け、ここでは配線だけを行う。
 import {
   ALLOWED_MODEL_HOSTS, COPILOT_URL, EXPERIENCE_LINKS, KIME_CANVAS_SIZE, MAX_IMAGE_BYTES,
-  REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_FIXTURE_URL, SUITORS_URL,
+  MODEL_RECHECK_TIMEOUT_MS, REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_FIXTURE_URL, SUITORS_URL,
   TEACHABLE_MACHINE_POSE_URL, TEKONA_VIEWING_HREF, WORKSHOP_ID,
 } from './config.js';
 import {buildCopilotPrompt} from './copilot.js';
@@ -541,6 +541,15 @@ function enterTm() {
   $('#tm-classes').textContent = REQUIRED_MODEL_CLASSES.join('・');
   $('#model-url').value = state.modelUrl;
   if (state.modelVerifiedUrl) setModelStatus(`確認できました（クラス：${state.modelLabels.join('、')}）。`, true);
+  else if (state.modelSkipped) setModelStatus('モデルなしで進みます（決めポーズの認識はしません）。URLを確認すれば、いつでもモデルありに戻せます。', true);
+}
+async function skipModel() {
+  verifyController?.abort();
+  if (state.modelVerifiedUrl || !state.modelSkipped) invalidateBuild();
+  updateState({modelVerifiedUrl: '', modelLabels: [], modelSkipped: true});
+  await persistNow();
+  setModelStatus('モデルなしで進みます（決めポーズの認識はしません）。URLを確認すれば、いつでもモデルありに戻せます。', true);
+  location.hash = '#/build';
 }
 /**
  * @param {boolean|'pending'} ok
@@ -574,7 +583,8 @@ async function verifyModel(event) {
   try {
     const result = await verifyTeachableMachineModel(baseUrl, {fetch: fetch.bind(globalThis), requiredClasses: REQUIRED_MODEL_CLASSES, signal: controller.signal});
     if (state.modelVerifiedUrl !== baseUrl) invalidateBuild();
-    updateState({modelUrl: baseUrl, modelVerifiedUrl: baseUrl, modelLabels: result.labels});
+    if (state.modelSkipped) invalidateBuild();
+    updateState({modelUrl: baseUrl, modelVerifiedUrl: baseUrl, modelLabels: result.labels, modelSkipped: false});
     $('#model-url').value = baseUrl;
     await persistNow();
     setModelStatus(`確認できました（クラス：${result.labels.join('、')}）。`, true);
@@ -603,7 +613,7 @@ function enterBuild() {
   const rows = [
     ['求婚者', suitor?.displayName ?? ''],
     ['決めポーズの絵', blobs.has('kimePng') ? '取り込み済み' : '未'],
-    ['ポーズのモデル', state.modelVerifiedUrl],
+    ['ポーズのモデル', state.modelVerifiedUrl || 'なし（決めポーズの認識はしない）'],
   ];
   $('#build-summary').replaceChildren(...rows.flatMap(([term, value]) => {
     const dt = document.createElement('dt');
@@ -623,17 +633,37 @@ async function ensureSb3(mode) {
   buildController = controller;
   const started = performance.now();
   $('#build-status').textContent = mode === 'scene' ? '選んだ求婚者の場面をつくっています…' : '作品全体をつくっています…';
+  const modelUrl = await reachableModelUrl(controller.signal);
   const bytes = await buildWorkSb3({
     suitorId: state.suitorId,
     kimePng: blobs.get('kimePng'),
-    modelUrl: state.modelVerifiedUrl,
+    modelUrl,
     mode,
     signal: controller.signal,
   });
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   sb3Cache = {revision: state.inputsRevision, mode, bytes};
-  $('#build-status').textContent = `できました（${seconds}秒）。${SB3_ADAPTER_IS_STUB ? '※統合前の仮ファイルです。' : ''}`;
+  const noModel = state.modelVerifiedUrl && !modelUrl
+    ? 'モデルを読み込めなかったので、決めポーズの認識はしない作品にしました（回線が戻ったら「作り直す」）。'
+    : '';
+  $('#build-status').textContent = `できました（${seconds}秒）。${noModel}${SB3_ADAPTER_IS_STUB ? '※統合前の仮ファイルです。' : ''}`;
   return bytes;
+}
+/**
+ * 作品をつくる直前に、確認済みのモデルがいまも読めるか確かめる（別の日に再開したとき、公開が消えたとき、回線が止まったとき）。
+ * 読めなければ空文字（モデルなし）にして、認識しない作品をつくる。
+ */
+async function reachableModelUrl(signal) {
+  if (!state.modelVerifiedUrl) return '';
+  try {
+    await verifyTeachableMachineModel(state.modelVerifiedUrl, {
+      fetch: fetch.bind(globalThis), requiredClasses: REQUIRED_MODEL_CLASSES, signal, timeoutMs: MODEL_RECHECK_TIMEOUT_MS,
+    });
+    return state.modelVerifiedUrl;
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return '';
+  }
 }
 async function runBuildAction(action) {
   lastAction = action;
@@ -732,6 +762,7 @@ function bind() {
   $('#kime-confirm').addEventListener('click', confirmKime);
   $('#tm-open').addEventListener('click', stopAllMedia);
   $('#model-form').addEventListener('submit', verifyModel);
+  $('#model-skip').addEventListener('click', skipModel);
   $('#model-url').addEventListener('input', (event) => {
     if (state.modelVerifiedUrl) setModelStatus('URLが変わりました。もう一度「確認」を押してください。', false, 'changed');
     updateState({modelUrl: event.target.value, modelVerifiedUrl: '', modelLabels: []});

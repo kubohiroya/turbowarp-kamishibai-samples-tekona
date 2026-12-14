@@ -6,6 +6,7 @@
 export const SB3_ADAPTER_IS_STUB = true;
 
 /**
+ * modelUrl が空文字ならモデルなし（決めポーズの認識をしない作品）。
  * @typedef {{suitorId: string, kimePng: Blob, modelUrl: string, mode: 'full'|'scene', signal?: AbortSignal}} BuildWorkSb3Request
  */
 
@@ -13,7 +14,10 @@ export const SB3_ADAPTER_IS_STUB = true;
 export function validateBuildRequest(request) {
   if (!request || typeof request.suitorId !== 'string' || !request.suitorId) throw new TypeError('suitorId が必要です。');
   if (!(request.kimePng instanceof Blob) || request.kimePng.type !== 'image/png') throw new TypeError('kimePng はPNGのBlobにしてください。');
-  if (typeof request.modelUrl !== 'string' || !request.modelUrl.startsWith('https://')) throw new TypeError('modelUrl はhttpsのURLにしてください。');
+  // 空文字はモデルなし（決めポーズの認識をしない。#61 ws40.js の fallback）。
+  if (typeof request.modelUrl !== 'string' || (request.modelUrl !== '' && !request.modelUrl.startsWith('https://'))) {
+    throw new TypeError('modelUrl はhttpsのURLか、モデルなしの空文字にしてください。');
+  }
   if (request.mode !== 'full' && request.mode !== 'scene') throw new TypeError('mode は full か scene にしてください。');
 }
 

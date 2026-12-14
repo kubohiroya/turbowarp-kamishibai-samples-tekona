@@ -29,6 +29,8 @@ export const ALLOWED_MODEL_HOSTS = Object.freeze([
 ]);
 /** TODO(#1394/#61): stand/kime の2クラス案はPoCで確定する。 */
 export const REQUIRED_MODEL_CLASSES = Object.freeze(['stand', 'kime']);
+// 作品をつくる直前にモデルを確かめ直すときの待ち時間。超えたらモデルなしでつくる。
+export const MODEL_RECHECK_TIMEOUT_MS = 5000;
 
 /** 取り込む生成画像の上限。 */
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;

@@ -286,6 +286,28 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.click('#build-retry');
   await page.waitForSelector('#build-status:has-text("できました")');
   assert.equal(await page.locator('#build-error').isHidden(), true);
+
+  // 確認済みのモデルが作る直前に読めない（公開が消えた・回線が止まった）→ 認識なしでつくる
+  await context.route(MODEL + 'metadata.json', (route: any) => route.fulfill({status: 503, body: 'unavailable'}));
+  await page.click('#rebuild');
+  await page.waitForSelector('#build-status:has-text("決めポーズの認識はしない作品にしました")');
+  await context.unroute(MODEL + 'metadata.json');
+
+  // 「モデルなしで進む」：確認済みURLを外して試演へ。URLを確認し直せばモデルありに戻る
+  await page.goto(`${origin}/ws40/#/tm`);
+  await page.click('#model-skip');
+  await page.waitForSelector('#step-build:not([hidden])');
+  assert.match(await page.textContent('#build-summary'), /なし（決めポーズの認識はしない）/u);
+  await page.click('#play-scene');
+  await page.waitForSelector('#build-status:has-text("できました")');
+  assert.doesNotMatch(await page.textContent('#build-status'), /読み込めなかった/u);
+  await page.reload();
+  await page.waitForSelector('#step-build:not([hidden])');
+  await page.goto(`${origin}/ws40/#/tm`);
+  await page.click('#model-verify');
+  await page.waitForSelector('#model-status[data-ok="true"]:has-text("確認できました")');
+  await next(page, 'tm');
+  assert.match(await page.textContent('#build-summary'), /Good123/u);
   assert.deepEqual(errors, []);
   await context.close();
 });

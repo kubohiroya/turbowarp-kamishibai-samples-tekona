@@ -127,6 +127,9 @@ test('保存状態を正規化し、壊れた値でも既定値で起動でき�
   assert.equal(restored.description.length, 1000);
   assert.deepEqual(restored.adjust, {...DEFAULT_ADJUST, offsetX: 480, pivotX: 100});
   assert.equal(restored.modelVerifiedUrl, '', '確認済みURLが入力と食い違う場合は未確認に戻す');
+  assert.equal(normalizeState({...defaultState(), modelSkipped: true}).modelSkipped, true);
+  const url = 'https://teachablemachine.withgoogle.com/models/A/';
+  assert.equal(normalizeState({...defaultState(), modelUrl: url, modelVerifiedUrl: url, modelSkipped: true}).modelSkipped, false, '確認済みのモデルがあればモデルなしにはしない');
   assert.deepEqual(restored.modelLabels, []);
   assert.equal(restored.inputsRevision, 0);
   assert.equal('unknown' in restored, false);
@@ -142,6 +145,7 @@ test('工程の前提が欠けていれば戻る工程を返す', () => {
   assert.equal((checkStepRequirements('build', chosen, {stickPng: true}) as {redirect: string}).redirect, 'import');
   assert.equal((checkStepRequirements('build', chosen, {kimePng: true}) as {redirect: string}).redirect, 'tm');
   assert.deepEqual(checkStepRequirements('build', {...chosen, modelVerifiedUrl: 'https://x/'}, {kimePng: true}), {ok: true});
+  assert.deepEqual(checkStepRequirements('build', {...chosen, modelSkipped: true}, {kimePng: true}), {ok: true}, 'モデルなしで進むを選べば試演へ進める');
   assert.equal(stepFromHash('#/tm'), 'tm');
   assert.equal(stepFromHash('#/unknown'), 'portal');
   assert.equal(stepFromHash(''), 'portal');
@@ -252,6 +256,7 @@ test('契約2: SB3生成アダプターへの入力を検証する', () => {
   assert.doesNotThrow(() => validateBuildRequest(request));
   assert.throws(() => validateBuildRequest({...request, mode: 'all' as 'full'}));
   assert.throws(() => validateBuildRequest({...request, modelUrl: 'http://x/'}));
+  assert.doesNotThrow(() => validateBuildRequest({...request, modelUrl: ''}), '空文字はモデルなし');
   assert.throws(() => validateBuildRequest({...request, kimePng: new Blob(['x'], {type: 'image/jpeg'})}));
 });
 

@@ -37,6 +37,8 @@ export function defaultState() {
     modelUrl: '',
     modelLabels: [],
     modelVerifiedUrl: '',
+    // モデルなしで進む（決めポーズの認識をしない作品にする）。TMがうまくいかないときの逃げ道。
+    modelSkipped: false,
     inputsRevision: 0,
   };
 }
@@ -80,6 +82,7 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
       ? input.modelLabels.filter((label) => typeof label === 'string')
       : [],
     modelVerifiedUrl,
+    modelSkipped: !modelVerifiedUrl && input.modelSkipped === true,
     inputsRevision: Number.isInteger(input.inputsRevision) && input.inputsRevision >= 0 ? input.inputsRevision : 0,
   };
 }
@@ -107,7 +110,7 @@ export function checkStepRequirements(stepId, state, blobs) {
     case 'build':
       if (!state.suitorId) return needSuitor;
       if (!blobs.kimePng) return {ok: false, message: '先にCopilotで作った絵を取り込み、「この絵で決定」を押してください。', redirect: 'import'};
-      if (!state.modelVerifiedUrl) return {ok: false, message: '先にポーズのモデルのURLを確認してください。', redirect: 'tm'};
+      if (!state.modelVerifiedUrl && !state.modelSkipped) return {ok: false, message: '先にポーズのモデルのURLを確認するか、「モデルなしで進む」を選んでください。', redirect: 'tm'};
       return {ok: true};
     default:
       return {ok: false, message: 'その画面はありません。', redirect: 'portal'};
