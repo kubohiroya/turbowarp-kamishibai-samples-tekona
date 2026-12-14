@@ -276,7 +276,10 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.click('[data-save="stick"]');
   assert.equal((await download).suggestedFilename(), 'bouningen.png');
   const step5 = page.locator('#step-copilot ol > li:nth-child(5)');
-  assert.match(await step5.innerText(), /工程6.*stand と kime/u);
+  const instructions = await step5.innerText();
+  assert.match(instructions, /stand（気をつけ）/u);
+  assert.match(instructions, /kime（決めポーズ）.*棒人間/u);
+  assert.match(instructions, /モデルをトレーニングする/u);
   const [tmTab] = await Promise.all([
     page.waitForEvent('popup'),
     step5.getByRole('button', {name: 'Teachable Machineを別のタブで開く', exact: true}).click(),

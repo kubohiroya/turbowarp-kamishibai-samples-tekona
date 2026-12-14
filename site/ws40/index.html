@@ -139,10 +139,19 @@
         <button type="button" id="copy-prompt" data-testid="copilot-copy-prompt">依頼文をコピー</button>
       </li>
       <li>
-        絵を待つ間に、工程6の手順で <code>stand</code> と <code>kime</code> を学習させます。
+        <strong>Copilotが絵を描いている間に、パソコンに自分の決めポーズを覚えてもらいましょう。</strong>
+        <p>紙芝居を演じるときに、パソコンが「気をつけ」と「決めポーズ」を見分けられるように、自分で両方のポーズをしてカメラで撮ります。</p>
+        <p>学校で撮影の許可を得た人だけ、下のボタンを押してください。撮影しない人は、絵ができたら「次へ：絵を取り込む」に進みます。</p>
         <div class="ws40-actions">
           <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
         </div>
+        <p>開いた画面で、写真を分ける2つのグループ（クラス）に、次の名前を半角の小文字で入力します。</p>
+        <ul>
+          <li><code>stand</code>（気をつけ）では、両腕を体の横に下ろした姿を撮ります。</li>
+          <li><code>kime</code>（決めポーズ）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
+        </ul>
+        <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度両方のポーズを試してみましょう。</p>
+        <p>Teachable Machineのタブは開いたままにします。Copilotの絵ができたら保存し、このページに戻って「次へ：絵を取り込む」を押します。学習した結果は、絵を取り込んだ後の工程6で使います。</p>
       </li>
     </ol>
     <p class="ws40-note">学校で利用を許可された場合だけ、絵と依頼文を送ります。顔写真や名前は入れないでください。利用できないときは次の画面の予備の絵を使います。</p>
@@ -187,6 +196,7 @@
   <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
     <h2 id="tm-heading">Teachable Machineでポーズを学習させる</h2>
     <p>学校での撮影・モデル公開の許可を先に確認してください。リンクを知る人は誰でもモデルを利用できます。許可がないときは「モデルなしで進む」を選びます。</p>
+    <p>絵を待つ間に学習を終えた人は、先ほどのTeachable Machineのタブで、手順3の「モデルをエクスポートする」から続けます。</p>
     <ol class="ws40-howto">
       <li><a id="tm-open" href="https://teachablemachine.withgoogle.com/train/pose" target="_blank" rel="noopener noreferrer">Teachable Machine（ポーズ）を別のタブで開く</a>（このページのカメラは止めます）</li>
       <li>クラス名を半角小文字の <code id="tm-classes">stand・kime</code> にし、それぞれのポーズを撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
