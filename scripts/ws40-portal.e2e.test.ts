@@ -303,6 +303,12 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   const frame = page.frameLocator('[data-testid="stick-figure-frame"]');
   await frame.locator('#canvas').waitFor();
   await frame.locator('#confirm').waitFor({state: 'visible'});
+  // iframe の高さが中身に合い、中でスクロールしない（キャンバス上端＝棒人間の頭が切れない）
+  await page.waitForFunction(() => {
+    const element = document.querySelector('[data-testid="stick-figure-frame"]') as HTMLIFrameElement;
+    const inner = element.contentDocument!.documentElement;
+    return inner.scrollHeight <= inner.clientHeight + 1 && element.contentDocument!.querySelector('canvas')!.getBoundingClientRect().top >= 0;
+  });
 
   // export 要求への応答（exported）
   await page.click('#stick-export');
@@ -316,6 +322,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
 
   // ポーズを動かしてから「このポーズでけってい」（confirm）
   const before = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state'));
+  await frame.locator('#canvas').scrollIntoViewIfNeeded();
   const box = await frame.locator('#canvas').boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.55);
   await page.mouse.down();

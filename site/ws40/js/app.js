@@ -290,6 +290,7 @@ async function enterDraw() {
   iframe.allow = 'clipboard-write';
   iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: WORKSHOP_ID});
   $('#stick-editor-host').replaceChildren(iframe);
+  iframe.addEventListener('load', () => fitFrameToContent(iframe));
   bridge = new StickFigureBridge(iframe, {
     onConfirm: ({png}) => acceptStick(png),
     onError: (error) => showGlobal(error.message),
@@ -298,6 +299,31 @@ async function enterDraw() {
     $('#stick-editor-fallback').hidden = false;
     showGlobal(error.message);
   });
+}
+/**
+ * 同じオリジンに置いたエディタなら、iframe の高さを中身に合わせる。
+ * 中でスクロールすると、キャンバスの上（棒人間の頭）が見えなくなるため。
+ * 別オリジンで中身を読めないときは CSS の高さのまま使う。
+ */
+function fitFrameToContent(iframe) {
+  let body;
+  try {
+    body = iframe.contentDocument?.body;
+  } catch {
+    return;
+  }
+  if (!body) return;
+  const fit = () => {
+    // エディタは html/body/main を高さ100%に固定し main の中でスクロールするので、
+    // main の子の「本来の下端」（スクロール量と子の scrollHeight を足したもの）で測る。
+    const main = body.querySelector('main') ?? body;
+    const bottoms = [...main.children].map((child) =>
+      child.getBoundingClientRect().top + main.scrollTop + child.scrollHeight);
+    const height = Math.ceil(Math.max(0, ...bottoms) + parseFloat(getComputedStyle(main).paddingBottom || '0') + 2);
+    if (height > 2) iframe.style.height = `${height}px`;
+  };
+  new ResizeObserver(fit).observe(body);
+  fit();
 }
 async function exportStick() {
   if (!bridge) return;
