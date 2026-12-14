@@ -78,19 +78,20 @@ async function fakeSb3Backend(context: any) {
   await context.route('**/ws40/js/sb3-worker.js', (route: any) => route.fulfill({
     contentType: 'text/javascript',
     headers: {'cache-control': 'no-store'},
-    body: `self.onmessage = async () => {
+    body: `self.onmessage = async ({data}) => {
       const control = await (await fetch('/ws40/__test/control', {cache: 'no-store'})).json();
       await new Promise((resolve) => setTimeout(resolve, 300));
       if (control.fail) return self.postMessage({ok: false, error: {name: 'Error', message: 'テスト用の失敗', code: null, stage: null, diagnostics: null}});
       const bytes = new Uint8Array(22);
       bytes.set([0x50, 0x4b, 0x05, 0x06]);
+      bytes[21] = Number(data.request.modelUrl === '');
       self.postMessage({ok: true, bytes, summary: {}, milliseconds: 300}, [bytes.buffer]);
     };`,
   }));
   await context.route('**/ws40/player/index.html', (route: any) => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     body: `<!DOCTYPE html><div id="loading" hidden></div><div id="error" hidden></div><script>
-      window.vm = {loadProject: async (buffer) => { document.body.dataset.loaded = String(buffer.byteLength); },
+      window.vm = {loadProject: async (buffer) => { document.body.dataset.loaded = String(buffer.byteLength); document.body.dataset.noModel = String(new Uint8Array(buffer)[21]); },
         greenFlag() { document.body.dataset.playing = 'true'; }, stopAll() {}, runtime: {}};
       window.Scratch = {vm: window.vm};
     </script>`,
@@ -214,6 +215,29 @@ test('棒人間エディタが同梱されていなければPNGの選択に切�
   await page.setInputFiles('#stick-file', {name: 'stick.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
   await context.close();
+});
+
+test('画像生成や学習ができないとき、予備の絵を720pxで保存し模擬Workerにモデルなしで試演を依頼する', async (t) => {
+  const {context, page, errors} = await newPage();
+  t.after(() => context.close());
+  await open(page, '#/suitor');
+  await page.getByTestId('suitor-option-sato').check();
+  await page.goto(`${origin}/ws40/#/import`);
+  assert(await page.locator('#save-kime').isDisabled());
+  await page.getByTestId('fallback-image').click();
+  await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-kime')]);
+  assert.equal(download.suggestedFilename(), 'kime.png');
+  const bytes = await readFile(await download.path());
+  assert.equal(bytes.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.deepEqual([bytes.readUint32BE(16), bytes.readUint32BE(20)], [720, 720]);
+  await next(page, 'import');
+  await page.getByTestId('model-skip').click();
+  await page.getByTestId('play-scene').click();
+  await page.waitForSelector('#player[data-state="playing"]');
+  assert.equal(await page.frameLocator('#player iframe').locator('body').getAttribute('data-no-model'), '1');
+  await page.getByTestId('play-stop').click();
+  assert.deepEqual(errors, []);
 });
 
 test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・保存、再読み込みで復元', async () => {
