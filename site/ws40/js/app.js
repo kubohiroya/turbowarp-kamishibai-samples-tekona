@@ -534,13 +534,23 @@ function onAdjust(event) {
   const input = event.target;
   const key = input.dataset.adjust;
   const value = input.type === 'checkbox' ? input.checked : Number(input.value);
-  updateState({adjust: {...state.adjust, [key]: value}});
+  changeAdjustment({...state.adjust, [key]: value});
+}
+function changeAdjustment(adjust) {
+  if (Object.keys(adjust).every((key) => adjust[key] === state.adjust[key])) return;
+  if (blobs.has('kimePng')) {
+    void setBlob('kimePng', null);
+    invalidateBuild();
+    showGlobal('配置を変更しました。「この絵で決定」を押してください。');
+  }
+  updateState({adjust});
   renderKimePreview();
 }
 async function confirmKime() {
   const source = keyedSource();
   if (!source) return;
-  const layout = computeKimeLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust: state.adjust});
+  const adjust = state.adjust;
+  const layout = computeKimeLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust});
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = exportSize;
   const {dx, dy, dw, dh} = layout.export;
@@ -549,14 +559,16 @@ async function confirmKime() {
   context.scale(exportSize / KIME_CANVAS_SIZE, exportSize / KIME_CANVAS_SIZE);
   context.drawImage(source, dx, dy, dw, dh);
   const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (adjust !== state.adjust) return;
   if (!png) {
     showImportError('絵を書き出せませんでした。もう一度押してください。');
     return;
   }
   await setBlob('kimePng', png);
+  if (adjust !== state.adjust) return;
   invalidateBuild();
   await persistNow();
-  showGlobal('この絵で決定しました。次はポーズを学習させます。');
+  showGlobal('この絵で決定しました。次は紙芝居の進め方を選びます。');
   return png;
 }
 
@@ -803,9 +815,8 @@ function bind() {
   $('#generated-file').addEventListener('change', (event) => event.target.files[0] && importFile(event.target.files[0]));
   for (const input of $$('[data-adjust]')) input.addEventListener('input', onAdjust);
   $('#adjust-reset').addEventListener('click', () => {
-    updateState({adjust: {...DEFAULT_ADJUST}});
+    changeAdjustment({...DEFAULT_ADJUST});
     syncAdjustInputs();
-    renderKimePreview();
   });
   $('#save-kime').addEventListener('click', async () => {
     const png = await confirmKime();

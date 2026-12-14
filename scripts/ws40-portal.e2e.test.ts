@@ -240,6 +240,12 @@ test('画像生成や学習ができないとき、予備の絵を720pxで保存
   await page.reload();
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
   assert.equal(await done.count(), 1);
+  await page.locator('[data-adjust="offsetX"]').fill('20');
+  assert.equal(await done.count(), 0);
+  await page.click('#kime-confirm');
+  await done.waitFor();
+  await page.click('#adjust-reset');
+  assert.equal(await done.count(), 0);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-kime')]);
   assert.equal(download.suggestedFilename(), 'kime.png');
   const bytes = await readFile(await download.path());
