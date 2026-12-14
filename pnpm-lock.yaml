@@ -24,6 +24,9 @@ importers:
       '@kubohiroya/turbowarp-sb3-save-format':
         specifier: 0.4.0
         version: 0.4.0
+      '@kubohiroya/turbowarp-teachable-machine':
+        specifier: 4.5.1
+        version: 4.5.1
       '@turbowarp/packager':
         specifier: 3.13.0
         version: 3.13.0
@@ -148,6 +151,10 @@ packages:
   '@kubohiroya/turbowarp-svg-text@0.17.0':
     resolution: {integrity: sha512-oUBoYwz/lG+mLJOpYi9hJZ6xOn+Gy/wBrzUgzgnc8jSXNjmX03DljwJwSfueFUZpNt29e3NC7vBWL80gkhhJRw==}
     engines: {node: '>=24'}
+
+  '@kubohiroya/turbowarp-teachable-machine@4.5.1':
+    resolution: {integrity: sha512-InKGl5bMnk7soaicI4aKxiCYO1DWLmgjhEun2Gxqf2FZYB6upXGikK89gH/tu8acpa+qLBry7O6LiDLbDl5dqg==}
+    engines: {node: ^22.18.0 || >=24}
 
   '@napi-rs/wasm-runtime@1.2.6':
     resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
@@ -1021,6 +1028,8 @@ snapshots:
       '@turbowarp/jszip': 3.12.0
 
   '@kubohiroya/turbowarp-svg-text@0.17.0': {}
+
+  '@kubohiroya/turbowarp-teachable-machine@4.5.1': {}
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:

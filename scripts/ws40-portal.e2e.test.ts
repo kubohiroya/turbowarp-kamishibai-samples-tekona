@@ -216,6 +216,28 @@ test('棒人間エディタが同梱されていなければPNGの選択に切�
   await context.close();
 });
 
+test('画像生成や学習ができないとき、予備の絵を720pxで保存し認識なしで試演できる', async (t) => {
+  const {context, page, errors} = await newPage();
+  t.after(() => context.close());
+  await open(page, '#/suitor');
+  await page.getByTestId('suitor-option-sato').check();
+  await page.goto(`${origin}/ws40/#/import`);
+  assert(await page.locator('#save-kime').isDisabled());
+  await page.getByTestId('fallback-image').click();
+  await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-kime')]);
+  assert.equal(download.suggestedFilename(), 'kime.png');
+  const bytes = await readFile(await download.path());
+  assert.equal(bytes.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.deepEqual([bytes.readUint32BE(16), bytes.readUint32BE(20)], [720, 720]);
+  await next(page, 'import');
+  await page.getByTestId('model-skip').click();
+  await page.getByTestId('play-scene').click();
+  await page.waitForSelector('#player[data-state="playing"]');
+  await page.getByTestId('play-stop').click();
+  assert.deepEqual(errors, []);
+});
+
 test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・保存、再読み込みで復元', async () => {
   const {context, page, errors} = await newPage();
   await open(page, '#/suitor');
