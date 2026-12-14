@@ -168,13 +168,25 @@
   </section>
 
   <section id="step-import" class="ws40-step" data-step="import" aria-labelledby="import-heading" hidden>
-    <h2 id="import-heading">できた絵を取り込む</h2>
-    <p>Copilotの絵を「画像として保存」し、ここへドラッグするか、ファイルを選びます（PNG・JPEG・WebP）。</p>
-    <div id="dropzone" data-testid="kime-drop-zone" class="ws40-dropzone" tabindex="0">
-      <p>ここに画像をドロップ</p>
-      <input type="file" id="generated-file" data-testid="kime-file-input" accept="image/png,image/jpeg,image/webp">
+    <h2 id="import-heading">紙芝居に使う絵を選ぶ</h2>
+    <p>次の2つの方法から、<strong>どちらか一方だけ</strong>を選んでください。</p>
+    <div class="ws40-image-options">
+      <section class="ws40-card" aria-labelledby="import-file-heading">
+        <h3 id="import-file-heading">選択肢1：できた絵を取り込む</h3>
+        <p>Copilotで作った絵を「画像として保存」し、下の枠にドラッグするか、ファイルを選びます。</p>
+        <div id="dropzone" data-testid="kime-drop-zone" class="ws40-dropzone" tabindex="0">
+          <p><label for="generated-file">ここに画像をドロップ（PNG・JPEG・WebP）</label></p>
+          <input type="file" id="generated-file" data-testid="kime-file-input" accept="image/png,image/jpeg,image/webp">
+        </div>
+        <p>位置や大きさを確認し、「この絵で決定」を押します。</p>
+      </section>
+      <section class="ws40-card" aria-labelledby="import-fallback-heading">
+        <h3 id="import-fallback-heading">選択肢2：予備の絵を使う</h3>
+        <p>Copilotを使わないときや、絵が間に合わないときは、選んだ求婚者の元の決めポーズを使えます。</p>
+        <button type="button" id="fallback-image" data-testid="fallback-image">予備の絵を使う</button>
+        <p>ボタンを押すと、この絵で決定します。位置や大きさを変えた場合だけ、「この絵で決定」を押してください。</p>
+      </section>
     </div>
-    <p>「予備の絵を使う」を押すと、選んだ求婚者の元の決めポーズで決定します。位置や大きさを調整したら「この絵で決定」を押してください。<button type="button" id="fallback-image" data-testid="fallback-image">予備の絵を使う</button></p>
     <p id="import-error" data-testid="kime-error" class="ws40-error" role="alert" hidden></p>
     <div id="adjust-panel" class="ws40-columns" hidden>
       <canvas id="kime-preview" data-testid="kime-preview" class="ws40-canvas" width="480" height="480" aria-label="配置のプレビュー（十字が回転の中心）"></canvas>

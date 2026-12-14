@@ -226,6 +226,11 @@ test('画像生成や学習ができないとき、予備の絵を720pxで保存
   await open(page, '#/suitor');
   await page.getByTestId('suitor-option-sato').check();
   await page.goto(`${origin}/ws40/#/import`);
+  const choices = page.locator('#step-import');
+  assert(await page.locator('#adjust-panel').isHidden());
+  assert.match(await choices.innerText(), /どちらか一方だけ/u);
+  assert(await choices.getByRole('region', {name: '選択肢1：できた絵を取り込む'}).getByTestId('kime-file-input').isVisible());
+  assert(await choices.getByRole('region', {name: '選択肢2：予備の絵を使う'}).getByTestId('fallback-image').isVisible());
   assert(await page.locator('#save-kime').isDisabled());
   const done = page.locator('#step-nav a[href="#/import"][data-done="true"]');
   assert.equal(await done.count(), 0);
