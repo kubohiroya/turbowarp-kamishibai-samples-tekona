@@ -499,6 +499,12 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   const frame = page.frameLocator('[data-testid="stick-figure-frame"]');
   await frame.locator('#canvas').waitFor();
   await frame.locator('#confirm').waitFor({state: 'visible'});
+  const language = frame.locator('#lang');
+  assert.deepEqual(await language.locator('option').allTextContents(), ['日本語', 'English']);
+  await language.selectOption('en');
+  assert.equal(await frame.locator('#confirm').innerText(), 'Confirm this pose');
+  await language.selectOption('ja');
+  assert.equal(await frame.locator('#confirm').innerText(), 'このポーズで決定');
   // iframe の高さが中身に合い、中でスクロールしない（キャンバス上端＝棒人間の頭が切れない）
   await page.waitForFunction(() => {
     const element = document.querySelector('[data-testid="stick-figure-frame"]') as HTMLIFrameElement;
@@ -528,7 +534,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   });
   assert.deepEqual(size, [720, 720]);
 
-  // ポーズを動かしてから「このポーズでけってい」（confirm）
+  // Move the figure and confirm the pose in the embedded editor.
   const before = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state'));
   await frame.locator('#canvas').scrollIntoViewIfNeeded();
   const box = await frame.locator('#canvas').boundingBox();
@@ -549,6 +555,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.waitForSelector('html[data-ready="true"]');
   await page.waitForSelector('#stick-preview:not([hidden])');
   await page.frameLocator('[data-testid="stick-figure-frame"]').locator('#canvas').waitFor();
+  assert.equal(await frame.locator('#lang').inputValue(), 'ja');
   assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state')), saved);
   await next(page, 'draw');
 
