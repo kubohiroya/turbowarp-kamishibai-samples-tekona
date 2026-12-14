@@ -175,7 +175,6 @@ function enterPortal() {
       return item;
     }));
   }
-  $('#tm-early').href = TEACHABLE_MACHINE_POSE_URL;
 }
 async function checkCamera() {
   stopCameraCheck();
@@ -794,7 +793,10 @@ function bind() {
     if (png) download(png, 'kime.png');
   });
   $('#kime-confirm').addEventListener('click', confirmKime);
-  $('#tm-early').addEventListener('click', stopAllMedia);
+  $('#tm-early').addEventListener('click', () => {
+    stopAllMedia();
+    window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
+  });
   $('#tm-open').addEventListener('click', stopAllMedia);
   $('#model-form').addEventListener('submit', verifyModel);
   $('#model-skip').addEventListener('click', skipModel);

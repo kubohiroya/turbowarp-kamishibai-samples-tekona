@@ -275,6 +275,15 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   const download = page.waitForEvent('download');
   await page.click('[data-save="stick"]');
   assert.equal((await download).suggestedFilename(), 'bouningen.png');
+  const step5 = page.locator('#step-copilot ol > li:nth-child(5)');
+  assert.match(await step5.innerText(), /工程6.*stand と kime/u);
+  const [tmTab] = await Promise.all([
+    page.waitForEvent('popup'),
+    step5.getByRole('button', {name: 'Teachable Machineを別のタブで開く', exact: true}).click(),
+  ]);
+  assert.equal(tmTab.url(), 'https://teachablemachine.withgoogle.com/train/pose');
+  assert.equal(await tmTab.evaluate(() => window.opener === null), true);
+  await tmTab.close();
   await next(page, 'copilot');
 
   // 取り込み：不正なファイル→日本語エラー、D&DでJPEG、ファイル選択でPNG
