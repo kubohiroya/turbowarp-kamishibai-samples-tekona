@@ -94,7 +94,7 @@ function fakeFetch(routes: Record<string, unknown>) {
 
 test('model.json / metadata.json を取得して検証する', async () => {
   const base = 'https://teachablemachine.withgoogle.com/models/AbC/';
-  const model = {modelTopology: {}, weightsManifest: [{paths: ['weights.bin']}]};
+  const model = {modelTopology: {}, weightsManifest: [{paths: ['./weights.bin']}]};
   const ok = await verifyTeachableMachineModel(base, {
     fetch: fakeFetch({[base + 'model.json']: model, [base + 'metadata.json']: poseMetadata, [base + 'weights.bin']: 'weight'}),
     requiredClasses: REQUIRED_MODEL_CLASSES,

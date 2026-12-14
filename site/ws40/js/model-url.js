@@ -92,7 +92,8 @@ export async function verifyTeachableMachineModel(baseUrl, {fetch: fetchImpl, re
     if (!Array.isArray(group?.paths) || !group.paths.length) {
       throw new ModelUrlError('model', 'モデルの重みファイルの一覧を確認できません。');
     }
-    for (const name of group.paths) {
+    for (const path of group.paths) {
+      const name = typeof path === 'string' ? path.replace(/^\.\//u, '') : null;
       if (typeof name !== 'string' || !/^[a-z0-9_-][a-z0-9_.-]*$/iu.test(name)) {
         throw new ModelUrlError('model', 'モデルの重みファイルの場所が正しくありません。');
       }

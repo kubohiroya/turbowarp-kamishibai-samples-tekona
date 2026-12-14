@@ -470,6 +470,7 @@ async function loadGenerated(blob, reportErrors) {
     $('#adjust-panel').hidden = false;
     $('#adjust-panel').dataset.sourceType = blob.type;
     $('#kime-confirm').disabled = false;
+    $('#save-kime').disabled = false;
     return true;
   } catch {
     if (reportErrors) showImportError('画像を読み込めませんでした。ファイルが壊れている可能性があります。保存し直してから選んでください。');
@@ -543,6 +544,7 @@ async function confirmKime() {
   invalidateBuild();
   await persistNow();
   showGlobal('この絵で決定しました。次はポーズを学習させます。');
+  return png;
 }
 
 // ---- Teachable Machine ----
@@ -788,8 +790,8 @@ function bind() {
     renderKimePreview();
   });
   $('#save-kime').addEventListener('click', async () => {
-    await confirmKime();
-    if (blobs.has('kimePng')) download(blobs.get('kimePng'), 'kime.png');
+    const png = await confirmKime();
+    if (png) download(png, 'kime.png');
   });
   $('#kime-confirm').addEventListener('click', confirmKime);
   $('#tm-early').addEventListener('click', stopAllMedia);
