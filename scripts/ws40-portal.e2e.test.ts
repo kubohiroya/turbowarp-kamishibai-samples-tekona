@@ -142,7 +142,10 @@ async function open(page: any, hash = '') {
 test('入口：環境確認のカメラは確認後と画面移動時に必ず止まる', async () => {
   const {context, page, errors} = await newPage();
   await open(page);
-  assert.equal(await page.locator('#experience-links a').count(), 2);
+  for (const [title, slug] of [['浦島太郎', 'urashima'], ['まんじゅうこわい', 'manju-kowai']]) {
+    const link = page.locator('#experience-links').getByRole('link', {name: title + 'を体験する', exact: true});
+    assert.equal(await link.getAttribute('href'), 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-' + slug + '/latest/web-4.0/');
+  }
   await page.click('#check-camera');
   await page.waitForSelector('li[data-check="カメラ"][data-ok="true"]');
   assert.equal(await page.locator('#camera-preview').isVisible(), true);
