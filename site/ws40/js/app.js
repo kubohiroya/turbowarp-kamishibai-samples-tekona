@@ -1,0 +1,749 @@
+// 40分WSポータルの画面制御。工程ごとの処理は純粋なモジュールとアダプターへ分け、ここでは配線だけを行う。
+import {
+  ALLOWED_MODEL_HOSTS, COPILOT_URL, EXPERIENCE_LINKS, KIME_CANVAS_SIZE, MAX_IMAGE_BYTES,
+  REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STORY_ASSETS_BASE, SUITORS_FIXTURE_URL, SUITORS_URL,
+  TEACHABLE_MACHINE_POSE_URL, TEKONA_VIEWING_HREF, WORKSHOP_ID,
+} from './config.js';
+import {buildCopilotPrompt} from './copilot.js';
+import {validateImageFile} from './image-format.js';
+import {applyChromaKey, computeKimeLayout} from './image-layout.js';
+import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from './media.js';
+import {normalizeModelUrl, verifyTeachableMachineModel} from './model-url.js';
+import {SB3_ADAPTER_IS_STUB, buildWorkSb3, playSb3} from './sb3-adapter.js';
+import {DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, normalizeState, stepFromHash} from './state.js';
+import {StickFigureBridge, buildEmbedUrl} from './stick-figure-bridge.js';
+import {store} from './store.js';
+import {loadSuitors} from './suitors.js';
+
+const $ = (selector) => /** @type {any} */ (document.querySelector(selector));
+const $$ = (selector) => /** @type {any[]} */ ([...document.querySelectorAll(selector)]);
+
+let state = defaultState();
+/** @type {Map<string, Blob>} */
+const blobs = new Map();
+/** @type {Array<Record<string, any>>} */
+let suitors = [];
+let assetsBase = new URL(STORY_ASSETS_BASE, location.href);
+
+// ---- 保存 ----
+let saveTimer;
+/** スライダー操作などの連続した変更はまとめて保存する。 */
+function persist() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persistNow, 150);
+}
+/** 工程の区切り（決定・確認・ページを離れるとき）はすぐに保存する。 */
+function persistNow() {
+  clearTimeout(saveTimer);
+  return store.set('state', state).catch(() => showGlobal('このPCに入力を保存できませんでした。ページを閉じると入力が消えます。'));
+}
+function updateState(patch) {
+  state = {...state, ...patch};
+  persist();
+  renderStepNav();
+}
+async function setBlob(key, blob) {
+  if (blob) blobs.set(key, blob); else blobs.delete(key);
+  try {
+    if (blob) await store.set(key, blob); else await store.delete(key);
+  } catch {
+    showGlobal('このPCに画像を保存できませんでした。ページを閉じると画像が消えます。');
+  }
+  renderStepNav();
+}
+function invalidateBuild() {
+  sb3Cache = null;
+  updateState({inputsRevision: state.inputsRevision + 1});
+}
+
+// ---- 共通表示 ----
+function showGlobal(message) {
+  const element = $('#global-message');
+  element.textContent = message;
+  element.hidden = !message;
+}
+function selectedSuitor() {
+  return suitors.find((suitor) => suitor.id === state.suitorId) ?? null;
+}
+function assetUrl(relative) {
+  return new URL(relative, assetsBase).href;
+}
+const objectUrls = new Map();
+function blobUrl(key) {
+  const blob = blobs.get(key);
+  if (!blob) return '';
+  const cached = objectUrls.get(key);
+  if (cached?.blob === blob) return cached.url;
+  if (cached) URL.revokeObjectURL(cached.url);
+  const url = URL.createObjectURL(blob);
+  objectUrls.set(key, {blob, url});
+  return url;
+}
+function download(blob, filename) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+function renderStepNav() {
+  const current = stepFromHash(location.hash);
+  const done = {
+    portal: true,
+    suitor: Boolean(state.suitorId),
+    draw: blobs.has('stickPng'),
+    copilot: blobs.has('generatedImage'),
+    import: blobs.has('kimePng'),
+    tm: Boolean(state.modelVerifiedUrl),
+    build: false,
+  };
+  $('#step-nav').replaceChildren(...STEPS.map((step, index) => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = `#/${step.id}`;
+    link.textContent = `${index + 1}. ${step.title}`;
+    if (step.id === current) link.setAttribute('aria-current', 'step');
+    if (done[step.id] && step.id !== 'portal') link.dataset.done = 'true';
+    item.append(link);
+    return item;
+  }));
+}
+
+// ---- 画面遷移 ----
+let currentStep = '';
+function route() {
+  const step = stepFromHash(location.hash);
+  const check = checkStepRequirements(step, state, {stickPng: blobs.has('stickPng'), kimePng: blobs.has('kimePng')});
+  if (!check.ok) {
+    showGlobal(check.message);
+    location.replace(`#/${check.redirect}`);
+    return;
+  }
+  if (currentStep && currentStep !== step) showGlobal('');
+  if (currentStep === 'portal' && step !== 'portal') stopCameraCheck();
+  if (currentStep === 'build' && step !== 'build') stopPlayer();
+  currentStep = step;
+  for (const section of $$('.ws40-step')) section.hidden = section.dataset.step !== step;
+  updateState({step});
+  ({portal: enterPortal, suitor: enterSuitor, draw: enterDraw, copilot: enterCopilot, import: enterImport, tm: enterTm, build: enterBuild})[step]?.();
+  $(`#step-${step} h2`)?.focus?.();
+}
+
+// ---- 入口・環境確認 ----
+/** 確認項目ごとに1行を更新する。kind（camera/audio/network）はE2Eの data-testid に使う。 */
+function addCheck(label, ok, detail, kind) {
+  let item = $$('#check-results li').find((element) => element.dataset.check === label);
+  if (!item) {
+    item = document.createElement('li');
+    item.dataset.check = label;
+    if (kind) item.dataset.testid = `env-${kind}-status`;
+    $('#check-results').append(item);
+  }
+  item.dataset.ok = String(ok);
+  item.textContent = `${label}：${detail}`;
+}
+let cameraStream = null;
+let cameraTimer;
+function stopCameraCheck() {
+  clearTimeout(cameraTimer);
+  if (cameraStream) stopMedia(cameraStream);
+  cameraStream = null;
+  const video = $('#camera-preview');
+  video.srcObject = null;
+  video.hidden = true;
+}
+function enterPortal() {
+  const list = $('#experience-links');
+  if (!list.childElementCount) {
+    list.append(...EXPERIENCE_LINKS.map((link) => {
+      const item = document.createElement('li');
+      const anchor = document.createElement('a');
+      anchor.href = link.href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener';
+      anchor.textContent = `${link.title}を体験する`;
+      item.append(anchor);
+      return item;
+    }));
+  }
+  $('#tekona-viewing').href = TEKONA_VIEWING_HREF;
+}
+async function checkCamera() {
+  stopCameraCheck();
+  try {
+    cameraStream = await openMedia({video: true, audio: false});
+    const video = $('#camera-preview');
+    video.srcObject = cameraStream;
+    video.hidden = false;
+    await video.play().catch(() => {});
+    addCheck('カメラ', true, '映りました。3秒後に止めます（映像は保存・送信しません）。', 'camera');
+    cameraTimer = setTimeout(() => {
+      stopCameraCheck();
+      addCheck('カメラ', true, '確認を終えてカメラを止めました。', 'camera');
+    }, 3000);
+  } catch (error) {
+    stopCameraCheck();
+    addCheck('カメラ', false, error.message, 'camera');
+  }
+}
+async function checkAudio() {
+  try {
+    const context = new AudioContext();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    gain.gain.value = 0.15;
+    oscillator.frequency.value = 660;
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.4);
+    oscillator.onended = () => context.close();
+    addCheck('音', true, '「ピッ」と鳴ったか確かめてください。鳴らないときは音量とミュートを確かめます。', 'audio');
+  } catch {
+    addCheck('音', false, '音を鳴らせませんでした。', 'audio');
+  }
+}
+async function checkNetwork() {
+  const targets = [
+    ['このページの設定', new URL(SUITORS_FIXTURE_URL, location.href).href, 'same-origin'],
+    ['Teachable Machine', 'https://teachablemachine.withgoogle.com/', 'no-cors'],
+    ['Copilot', COPILOT_URL, 'no-cors'],
+  ];
+  const results = await Promise.all(targets.map(async ([label, url, mode]) => {
+    try {
+      const response = await fetch(url, {mode, cache: 'no-store', signal: AbortSignal.timeout(8000)});
+      const ok = mode === 'no-cors' || response.ok;
+      addCheck(`通信（${label}）`, ok, ok ? 'つながりました。' : `応答 ${response.status}`);
+      return ok;
+    } catch {
+      addCheck(`通信（${label}）`, false, 'つながりません。Wi-Fiやフィルタリングの設定をスタッフに確かめてもらってください。');
+      return false;
+    }
+  }));
+  const all = results.every(Boolean);
+  addCheck('通信', all, all ? 'すべてつながりました。' : 'つながらない相手があります。', 'network');
+}
+
+// ---- 求婚者選択 ----
+function enterSuitor() {
+  const list = $('#suitor-list');
+  list.replaceChildren(...suitors.map((suitor) => {
+    const label = document.createElement('label');
+    label.className = 'ws40-suitor';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'suitor';
+    input.value = suitor.id;
+    input.disabled = !suitor.selectable;
+    input.checked = suitor.id === state.suitorId;
+    input.dataset.testid = `suitor-option-${suitor.id}`;
+    input.addEventListener('change', () => {
+      if (state.suitorId !== suitor.id) {
+        updateState({suitorId: suitor.id});
+        invalidateBuild();
+      }
+      updateNext();
+    });
+    const image = document.createElement('img');
+    image.src = assetUrl(suitor.sourceImage);
+    image.alt = '';
+    const name = document.createElement('strong');
+    name.textContent = suitor.displayName;
+    label.append(input, ' ', name, image);
+    if (suitor.notes) {
+      const notes = document.createElement('small');
+      notes.textContent = suitor.notes;
+      label.append(notes);
+    }
+    return label;
+  }));
+  updateNext();
+  function updateNext() {
+    $('#step-suitor [data-next]').setAttribute('aria-disabled', String(!state.suitorId));
+  }
+}
+
+// ---- 棒人間 ----
+/** @type {StickFigureBridge | null} */
+let bridge = null;
+async function enterDraw() {
+  const suitor = selectedSuitor();
+  if (suitor) $('#draw-source').src = assetUrl(suitor.sourceImage);
+  renderStickPreview();
+  if (bridge) return;
+  const editorUrl = new URL(STICK_FIGURE_DRAW_URL, location.href).href;
+  let available = false;
+  try {
+    available = (await fetch(editorUrl, {method: 'HEAD', cache: 'no-cache'})).ok;
+  } catch {
+    available = false;
+  }
+  if (!available) {
+    $('#stick-editor-fallback').hidden = false;
+    $('#stick-export').disabled = true;
+    return;
+  }
+  const iframe = document.createElement('iframe');
+  iframe.title = '棒人間エディタ';
+  iframe.dataset.testid = 'stick-figure-frame';
+  iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: WORKSHOP_ID});
+  $('#stick-editor-host').replaceChildren(iframe);
+  bridge = new StickFigureBridge(iframe, {
+    onConfirm: ({png}) => acceptStick(png),
+    onError: (error) => showGlobal(`棒人間エディタ：${error.message ?? error.code}`),
+  });
+  bridge.ready.catch((error) => {
+    $('#stick-editor-fallback').hidden = false;
+    showGlobal(error.message);
+  });
+}
+async function exportStick() {
+  if (!bridge) return;
+  const button = $('#stick-export');
+  button.disabled = true;
+  try {
+    const result = await bridge.exportPng(1);
+    await acceptStick(result.png);
+  } catch (error) {
+    showGlobal(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+async function acceptStick(png) {
+  await setBlob('stickPng', png);
+  renderStickPreview();
+  showGlobal('');
+  $('#stick-preview').dataset.accepted = 'true';
+}
+function renderStickPreview() {
+  const preview = $('#stick-preview');
+  const url = blobUrl('stickPng');
+  preview.hidden = !url;
+  if (url) preview.src = url;
+}
+async function chooseStickFile(file) {
+  const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
+  if (!result.ok || result.mime !== 'image/png') {
+    showGlobal(result.ok ? '棒人間はPNG画像を選んでください。' : result.message);
+    return;
+  }
+  await acceptStick(new Blob([file], {type: 'image/png'}));
+}
+
+// ---- Copilot ----
+function enterCopilot() {
+  const suitor = selectedSuitor();
+  $('#copilot-open').href = COPILOT_URL;
+  if (suitor) $('#copilot-source').src = assetUrl(suitor.sourceImage);
+  $('#copilot-stick').src = blobUrl('stickPng');
+  $('#description').value = state.description;
+  renderPrompt();
+}
+function renderPrompt() {
+  const suitor = selectedSuitor();
+  if (suitor) $('#copilot-prompt').textContent = buildCopilotPrompt({suitor, description: state.description});
+}
+/** 元の絵（SVG）をCopilotへ渡せるPNGにする。 */
+async function rasterize(url, size = 720) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = url;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, size, size);
+  const scale = Math.min(size / (image.naturalWidth || size), size / (image.naturalHeight || size));
+  const width = (image.naturalWidth || size) * scale;
+  const height = (image.naturalHeight || size) * scale;
+  context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('画像を作れませんでした。')), 'image/png'));
+}
+async function imageFor(kind) {
+  if (kind === 'stick') return blobs.get('stickPng');
+  const suitor = selectedSuitor();
+  return suitor ? rasterize(assetUrl(suitor.sourceImage)) : undefined;
+}
+async function saveImage(kind) {
+  try {
+    const blob = await imageFor(kind);
+    if (blob) download(blob, kind === 'stick' ? 'bouningen.png' : `motono-e-${state.suitorId}.png`);
+  } catch {
+    showGlobal('画像を保存できませんでした。画像を右クリックして保存してください。');
+  }
+}
+async function copyImage(kind) {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png': imageFor(kind)})]);
+    showGlobal('画像をコピーしました。Copilotの入力欄に貼り付けられます。');
+  } catch {
+    showGlobal('このブラウザでは画像をコピーできません。「保存」してからアップロードしてください。');
+  }
+}
+async function copyPrompt() {
+  try {
+    await navigator.clipboard.writeText($('#copilot-prompt').textContent);
+    showGlobal('依頼文をコピーしました。');
+  } catch {
+    showGlobal('コピーできませんでした。依頼文を選んでコピーしてください。');
+  }
+}
+
+// ---- 取り込み・調整 ----
+/** @type {ImageBitmap | null} */
+let sourceBitmap = null;
+let keyedCanvas = null;
+let keyedFor = '';
+async function enterImport() {
+  syncAdjustInputs();
+  const blob = blobs.get('generatedImage');
+  if (blob && !sourceBitmap) await loadGenerated(blob, false);
+  renderKimePreview();
+}
+function showImportError(message) {
+  const element = $('#import-error');
+  element.textContent = message;
+  element.hidden = !message;
+}
+async function importFile(file) {
+  showImportError('');
+  const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
+  if (!result.ok) {
+    showImportError(result.message);
+    return;
+  }
+  const blob = new Blob([file], {type: result.mime});
+  if (await loadGenerated(blob, true)) {
+    await setBlob('generatedImage', blob);
+    await setBlob('kimePng', null);
+    invalidateBuild();
+    updateState({adjust: {...DEFAULT_ADJUST, pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
+    syncAdjustInputs();
+    renderKimePreview();
+  }
+}
+async function loadGenerated(blob, reportErrors) {
+  try {
+    sourceBitmap = await createImageBitmap(blob);
+    keyedFor = '';
+    $('#adjust-panel').hidden = false;
+    $('#adjust-panel').dataset.sourceType = blob.type;
+    $('#kime-confirm').disabled = false;
+    return true;
+  } catch {
+    sourceBitmap = null;
+    if (reportErrors) showImportError('画像を読み込めませんでした。ファイルが壊れている可能性があります。保存し直してから選んでください。');
+    return false;
+  }
+}
+function syncAdjustInputs() {
+  for (const input of $$('[data-adjust]')) {
+    const value = state.adjust[input.dataset.adjust];
+    if (input.type === 'checkbox') input.checked = Boolean(value); else input.value = String(value);
+  }
+}
+function keyedSource() {
+  if (!sourceBitmap) return null;
+  if (!state.adjust.chromaKey) return sourceBitmap;
+  const key = `${state.adjust.tolerance}`;
+  if (keyedCanvas && keyedFor === key) return keyedCanvas;
+  keyedCanvas = document.createElement('canvas');
+  keyedCanvas.width = sourceBitmap.width;
+  keyedCanvas.height = sourceBitmap.height;
+  const context = keyedCanvas.getContext('2d', {willReadFrequently: true});
+  context.drawImage(sourceBitmap, 0, 0);
+  const pixels = context.getImageData(0, 0, keyedCanvas.width, keyedCanvas.height);
+  applyChromaKey(pixels.data, {tolerance: state.adjust.tolerance});
+  context.putImageData(pixels, 0, 0);
+  keyedFor = key;
+  return keyedCanvas;
+}
+function renderKimePreview() {
+  const canvas = $('#kime-preview');
+  const context = canvas.getContext('2d');
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  const source = keyedSource();
+  if (!source) return;
+  const layout = computeKimeLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust: state.adjust});
+  const {dx, dy, dw, dh} = layout.preview;
+  context.drawImage(source, dx, dy, dw, dh);
+  context.strokeStyle = '#d0021b';
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(state.adjust.pivotX - 12, state.adjust.pivotY);
+  context.lineTo(state.adjust.pivotX + 12, state.adjust.pivotY);
+  context.moveTo(state.adjust.pivotX, state.adjust.pivotY - 12);
+  context.lineTo(state.adjust.pivotX, state.adjust.pivotY + 12);
+  context.stroke();
+}
+function onAdjust(event) {
+  const input = event.target;
+  const key = input.dataset.adjust;
+  const value = input.type === 'checkbox' ? input.checked : Number(input.value);
+  updateState({adjust: {...state.adjust, [key]: value}});
+  renderKimePreview();
+}
+async function confirmKime() {
+  const source = keyedSource();
+  if (!source) return;
+  const layout = computeKimeLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust: state.adjust});
+  const canvas = document.createElement('canvas');
+  canvas.width = KIME_CANVAS_SIZE;
+  canvas.height = KIME_CANVAS_SIZE;
+  const {dx, dy, dw, dh} = layout.export;
+  canvas.getContext('2d').drawImage(source, dx, dy, dw, dh);
+  const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!png) {
+    showImportError('絵を書き出せませんでした。もう一度押してください。');
+    return;
+  }
+  await setBlob('kimePng', png);
+  invalidateBuild();
+  await persistNow();
+  showGlobal('この絵で決定しました。次はポーズを学習させます。');
+}
+
+// ---- Teachable Machine ----
+function enterTm() {
+  stopAllMedia();
+  $('#tm-open').href = TEACHABLE_MACHINE_POSE_URL;
+  $('#tm-classes').textContent = REQUIRED_MODEL_CLASSES.join('・');
+  $('#model-url').value = state.modelUrl;
+  if (state.modelVerifiedUrl) setModelStatus(`確認できました（クラス：${state.modelLabels.join('、')}）。`, true);
+}
+/**
+ * @param {boolean|'pending'} ok
+ * @param {string} [code] ModelUrlError.code（E2Eで照合する）
+ */
+function setModelStatus(message, ok, code) {
+  const element = $('#model-status');
+  element.textContent = message;
+  element.dataset.ok = String(ok);
+  element.dataset.testid = ok === 'pending' ? 'model-url-pending' : ok ? 'model-url-ok' : 'model-url-error';
+  element.dataset.code = code ?? '';
+  element.className = ok ? 'ws40-message' : 'ws40-error';
+}
+let verifyController = null;
+async function verifyModel(event) {
+  event.preventDefault();
+  verifyController?.abort();
+  const controller = new AbortController();
+  verifyController = controller;
+  const raw = $('#model-url').value;
+  let baseUrl;
+  try {
+    baseUrl = normalizeModelUrl(raw, {allowedHosts: ALLOWED_MODEL_HOSTS});
+  } catch (error) {
+    updateState({modelUrl: raw, modelVerifiedUrl: '', modelLabels: []});
+    setModelStatus(error.message, false, error.code);
+    return;
+  }
+  setModelStatus('モデルを確かめています…', 'pending');
+  $('#model-verify').disabled = true;
+  try {
+    const result = await verifyTeachableMachineModel(baseUrl, {fetch: fetch.bind(globalThis), requiredClasses: REQUIRED_MODEL_CLASSES, signal: controller.signal});
+    if (state.modelVerifiedUrl !== baseUrl) invalidateBuild();
+    updateState({modelUrl: baseUrl, modelVerifiedUrl: baseUrl, modelLabels: result.labels});
+    $('#model-url').value = baseUrl;
+    await persistNow();
+    setModelStatus(`確認できました（クラス：${result.labels.join('、')}）。`, true);
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    updateState({modelUrl: baseUrl, modelVerifiedUrl: '', modelLabels: []});
+    setModelStatus(error.message, false, error.code ?? 'unknown');
+  } finally {
+    if (verifyController === controller) $('#model-verify').disabled = false;
+  }
+}
+
+// ---- SB3生成・試演 ----
+/** @type {{revision: number, mode: string, bytes: Uint8Array} | null} */
+let sb3Cache = null;
+let buildController = null;
+let player = null;
+let lastAction = 'scene';
+function stopPlayer() {
+  player?.stop();
+  player = null;
+  buildController?.abort();
+}
+function enterBuild() {
+  const suitor = selectedSuitor();
+  const rows = [
+    ['求婚者', suitor?.displayName ?? ''],
+    ['決めポーズの絵', blobs.has('kimePng') ? '取り込み済み' : '未'],
+    ['ポーズのモデル', state.modelVerifiedUrl],
+  ];
+  $('#build-summary').replaceChildren(...rows.flatMap(([term, value]) => {
+    const dt = document.createElement('dt');
+    dt.textContent = term;
+    const dd = document.createElement('dd');
+    dd.textContent = value;
+    return [dt, dd];
+  }));
+}
+function setBuildBusy(busy) {
+  for (const id of ['#play-scene', '#play-full', '#download-sb3', '#rebuild']) $(id).disabled = busy;
+}
+async function ensureSb3(mode) {
+  if (sb3Cache && sb3Cache.revision === state.inputsRevision && sb3Cache.mode === mode) return sb3Cache.bytes;
+  buildController?.abort();
+  const controller = new AbortController();
+  buildController = controller;
+  const started = performance.now();
+  $('#build-status').textContent = mode === 'scene' ? '自分の場面をつくっています…' : '作品全体をつくっています…';
+  const bytes = await buildWorkSb3({
+    suitorId: state.suitorId,
+    kimePng: blobs.get('kimePng'),
+    modelUrl: state.modelVerifiedUrl,
+    mode,
+    signal: controller.signal,
+  });
+  const seconds = ((performance.now() - started) / 1000).toFixed(1);
+  sb3Cache = {revision: state.inputsRevision, mode, bytes};
+  $('#build-status').textContent = `できました（${seconds}秒）。${SB3_ADAPTER_IS_STUB ? '※統合前の仮ファイルです。' : ''}`;
+  return bytes;
+}
+async function runBuildAction(action) {
+  lastAction = action;
+  $('#build-error').hidden = true;
+  setBuildBusy(true);
+  try {
+    if (action === 'rebuild') {
+      sb3Cache = null;
+      await ensureSb3('full');
+    } else if (action === 'download') {
+      const bytes = await ensureSb3('full');
+      download(new Blob([bytes], {type: 'application/x.scratch.sb3'}), `tekona-${state.suitorId}.sb3`);
+    } else {
+      const mode = action === 'scene' ? 'scene' : 'full';
+      const bytes = await ensureSb3(mode);
+      player?.stop();
+      player = await playSb3({container: $('#player'), sb3: bytes, mode});
+    }
+  } catch (error) {
+    if (error?.name === 'AbortError') return;
+    showBuildError(error);
+  } finally {
+    setBuildBusy(false);
+  }
+}
+function showBuildError(error) {
+  $('#build-status').textContent = '';
+  const message = error instanceof Error && error.message ? error.message : '原因の分からないエラーです。';
+  $('#build-error-text').textContent = `作品をつくれませんでした：${message}`;
+  const fix = $('#build-error-fix');
+  const modelRelated = /model|モデル/iu.test(message);
+  fix.href = modelRelated ? '#/tm' : '#/import';
+  fix.textContent = modelRelated ? 'モデルのURLを見直す' : '絵を見直す';
+  $('#build-error').hidden = false;
+}
+
+// ---- 起動 ----
+async function restore() {
+  try {
+    state = normalizeState(await store.get('state'), {canvasSize: KIME_CANVAS_SIZE});
+    for (const key of ['stickPng', 'generatedImage', 'kimePng']) {
+      const value = await store.get(key);
+      if (value instanceof Blob) blobs.set(key, value);
+    }
+  } catch {
+    showGlobal('保存した入力を読み込めませんでした。最初から始めます。');
+  }
+}
+function bind() {
+  $('#check-camera').addEventListener('click', checkCamera);
+  $('#check-audio').addEventListener('click', checkAudio);
+  $('#check-network').addEventListener('click', checkNetwork);
+  $('#clear-data').addEventListener('click', async () => {
+    if (!confirm('このPCに保存した絵・入力をすべて消します。よろしいですか？')) return;
+    await store.clear().catch(() => {});
+    location.hash = '#/portal';
+    location.reload();
+  });
+  $('#stick-export').addEventListener('click', exportStick);
+  $('#stick-file').addEventListener('change', (event) => event.target.files[0] && chooseStickFile(event.target.files[0]));
+  for (const button of $$('[data-save]')) button.addEventListener('click', () => saveImage(button.dataset.save));
+  for (const button of $$('[data-copy-image]')) button.addEventListener('click', () => copyImage(button.dataset.copyImage));
+  $('#copy-prompt').addEventListener('click', copyPrompt);
+  $('#description').addEventListener('input', (event) => {
+    updateState({description: event.target.value});
+    renderPrompt();
+  });
+  const dropzone = $('#dropzone');
+  dropzone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    dropzone.dataset.over = 'true';
+  });
+  dropzone.addEventListener('dragleave', () => delete dropzone.dataset.over);
+  dropzone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    delete dropzone.dataset.over;
+    const file = event.dataTransfer?.files?.[0];
+    if (file) importFile(file); else showImportError('画像ファイルをドロップしてください。');
+  });
+  $('#generated-file').addEventListener('change', (event) => event.target.files[0] && importFile(event.target.files[0]));
+  for (const input of $$('[data-adjust]')) input.addEventListener('input', onAdjust);
+  $('#adjust-reset').addEventListener('click', () => {
+    updateState({adjust: {...DEFAULT_ADJUST}});
+    syncAdjustInputs();
+    renderKimePreview();
+  });
+  $('#kime-confirm').addEventListener('click', confirmKime);
+  $('#tm-open').addEventListener('click', stopAllMedia);
+  $('#model-form').addEventListener('submit', verifyModel);
+  $('#model-url').addEventListener('input', (event) => {
+    if (state.modelVerifiedUrl) setModelStatus('URLが変わりました。もう一度「確認」を押してください。', false, 'changed');
+    updateState({modelUrl: event.target.value, modelVerifiedUrl: '', modelLabels: []});
+  });
+  $('#play-scene').addEventListener('click', () => runBuildAction('scene'));
+  $('#play-full').addEventListener('click', () => runBuildAction('full'));
+  $('#download-sb3').addEventListener('click', () => runBuildAction('download'));
+  $('#rebuild').addEventListener('click', () => runBuildAction('rebuild'));
+  $('#play-stop').addEventListener('click', () => {
+    player?.stop();
+    player = null;
+  });
+  $('#build-retry').addEventListener('click', () => {
+    sb3Cache = null;
+    runBuildAction(lastAction);
+  });
+  for (const link of $$('[data-next]')) {
+    link.addEventListener('click', (event) => {
+      if (link.getAttribute('aria-disabled') === 'true') event.preventDefault();
+    });
+  }
+  window.addEventListener('hashchange', route);
+  window.addEventListener('pagehide', persistNow);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && persistNow());
+}
+
+async function main() {
+  installMediaGuards();
+  // カメラ解放の検査用（#63 E09）。開いているストリームの数だけを返し、映像には触れない。
+  Object.defineProperty(window, '__ws40', {value: Object.freeze({activeMediaCount})});
+  bind();
+  await restore();
+  try {
+    const loaded = await loadSuitors({fetch: fetch.bind(globalThis), url: SUITORS_URL, fixtureUrl: SUITORS_FIXTURE_URL, baseUrl: location.href});
+    suitors = loaded.suitors;
+    $('#fixture-notice').hidden = !loaded.isFixture;
+    assetsBase = new URL(STORY_ASSETS_BASE, location.href);
+  } catch (error) {
+    showGlobal(error.message);
+  }
+  if (state.suitorId && !suitors.some((suitor) => suitor.id === state.suitorId && suitor.selectable)) {
+    updateState({suitorId: null});
+  }
+  // 復元：hashが無ければ前回の工程から再開する。
+  if (!location.hash || location.hash === '#') location.replace(`#/${state.step}`);
+  route();
+  document.documentElement.dataset.ready = 'true';
+}
+
+main();

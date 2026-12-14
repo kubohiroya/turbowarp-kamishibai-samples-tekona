@@ -1,0 +1,42 @@
+// 40分WSポータルの設定。依存先（stick-figure-draw#1・App#1394・#61）の確定後に値を差し替える。
+// 差替え箇所は「TODO(依存先)」で検索できる。
+
+/** 求婚者設定。#61 が samples-tekona の stories/tekona/ws40/suitors.json として作成し、ビルドで data/suitors.json へ配置する。 */
+export const SUITORS_URL = 'data/suitors.json';
+/** TODO(#61): #61 の suitors.json 確定後、仮データへの退避を削除する。 */
+export const SUITORS_FIXTURE_URL = 'data/suitors.fixture.json';
+/** suitors.json の画像パス（stories/tekona/ からの相対）を解決する基準。ビルドで story-assets/ へ複製する。 */
+export const STORY_ASSETS_BASE = 'story-assets/';
+
+/**
+ * stick-figure-draw の固定コミットを同梱する場所（ポータルからの相対パス）。
+ * TODO(stick-figure-draw#1): 固定コミットのビルド成果物を vendor/stick-figure-draw/ に同梱し、
+ * vendor/stick-figure-draw/VERSION.json にコミットSHAとハッシュを記録する。
+ */
+export const STICK_FIGURE_DRAW_URL = 'vendor/stick-figure-draw/index.html';
+/** 埋め込み時にlocalStorageキーを分けるためのワークショップID（契約1の ws）。 */
+export const WORKSHOP_ID = 'tekona-ws40';
+
+/** TODO(#63): 当日利用するCopilotの入口（個人用/Microsoft 365）を教材改訂で確定する。 */
+export const COPILOT_URL = 'https://copilot.microsoft.com/';
+export const TEACHABLE_MACHINE_POSE_URL = 'https://teachablemachine.withgoogle.com/train/pose';
+
+/** Teachable MachineモデルURLの許可ホスト。workshop.config.json の見本モデルの配信元も含める。 */
+export const ALLOWED_MODEL_HOSTS = Object.freeze([
+  'teachablemachine.withgoogle.com',
+  'sqs.prof.cuc.ac.jp',
+]);
+/** TODO(#1394/#61): stand/kime の2クラス案はPoCで確定する。 */
+export const REQUIRED_MODEL_CLASSES = Object.freeze(['stand', 'kime']);
+
+/** 取り込む生成画像の上限。 */
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+/** kimeコスチュームとして書き出すPNGの大きさ（正方形）。TODO(#1394): App側のコスチューム寸法に合わせる。 */
+export const KIME_CANVAS_SIZE = 480;
+
+/** 体験・鑑賞リンク。TODO(#61/#63): 浦島太郎・まんじゅうこわいの当日用URLを確定する。 */
+export const EXPERIENCE_LINKS = Object.freeze([
+  {id: 'urashima', title: '浦島太郎', href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples/'},
+  {id: 'manju-kowai', title: 'まんじゅうこわい', href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples/'},
+]);
+export const TEKONA_VIEWING_HREF = '../';

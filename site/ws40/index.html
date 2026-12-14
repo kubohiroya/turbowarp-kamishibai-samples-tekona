@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真間の手児奈 40分ワークショップ | TurboWarp紙芝居</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="site-shell.css">
+<link rel="stylesheet" href="ws40.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">本文へ移動</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-brand" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/">
+      <img class="site-brand__symbol" src="favicon.png" width="40" height="40" alt="">
+      <span>TurboWarp紙芝居</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション" data-navigation-contract-version="2.0.0">
+      <a class="site-nav__link" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/">トップ</a>
+      <a class="site-nav__link" href="https://kubohiroya.github.io/turbowarp-kamishibai-docs/workshops/" aria-current="page">ワークショップ</a>
+      <a class="site-nav__link" href="https://kubohiroya.github.io/turbowarp-kamishibai-samples/">作品</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content" class="ws40">
+  <h1 class="ws40__title">真間の手児奈 ― 自分の求婚者をつくる</h1>
+  <p id="fixture-notice" class="ws40-notice" hidden>求婚者の設定は仮データです（統合前）。</p>
+  <nav class="ws40-steps" aria-label="工程">
+    <ol id="step-nav"></ol>
+  </nav>
+  <p id="global-message" class="ws40-message" role="alert" hidden></p>
+
+  <section id="step-portal" class="ws40-step" data-step="portal" aria-labelledby="portal-heading" hidden>
+    <h2 id="portal-heading">はじめに</h2>
+    <div class="ws40-card">
+      <h3>1. 環境を確認する</h3>
+      <p>このPCで、カメラ・音・通信が使えるか確かめます。カメラの映像はこのページの中で表示するだけで、保存も送信もしません。確認が終わるとカメラは自動で止まります。</p>
+      <div class="ws40-actions">
+        <button type="button" id="check-camera">カメラを確認</button>
+        <button type="button" id="check-audio">音を確認</button>
+        <button type="button" id="check-network">通信を確認</button>
+      </div>
+      <video id="camera-preview" class="ws40-camera" muted playsinline hidden></video>
+      <ul id="check-results" class="ws40-checks" aria-live="polite"></ul>
+    </div>
+    <div class="ws40-card">
+      <h3>2. 紙芝居を体験する</h3>
+      <ul id="experience-links"></ul>
+    </div>
+    <div class="ws40-card">
+      <h3>3. 「真間の手児奈」を鑑賞する</h3>
+      <p>スクリーンで、用意済みの求婚者が登場する紙芝居を見ます。自分のPCで見直すときは <a id="tekona-viewing" href="../">真間の手児奈の作品ページ</a> を開きます（鑑賞ではポーズを待たずに進みます）。</p>
+    </div>
+    <div class="ws40-actions">
+      <a class="ws40-button ws40-button--primary" href="#/suitor">自分の求婚者をつくる</a>
+    </div>
+    <details class="ws40-card" id="data-notice">
+      <summary>外部サービスに渡すデータと、このページが保存するデータ</summary>
+      <ul>
+        <li><strong>このページ</strong>：選んだ求婚者・描いた棒人間・取り込んだ絵・モデルのURLを、このPCのブラウザの中（IndexedDB）にだけ保存します。サーバーへは送りません。カメラの映像は保存も送信もしません。</li>
+        <li><strong>Copilot（Microsoft）</strong>：あなたが自分でアップロードした元の絵・棒人間の絵と、貼り付けた依頼文がMicrosoftに送られます。顔写真や名前など個人が分かる情報は入れないでください。</li>
+        <li><strong>Teachable Machine（Google）</strong>：ポーズの撮影と学習は、Teachable Machineのページの中で行います。「クラウドモデルをアップロード」を押すと、学習済みモデル（撮影した写真そのものではありません）がGoogleに保存され、リンクを知っている人が使えるようになります。</li>
+        <li><strong>このページは学習用の映像を集めません。</strong></li>
+      </ul>
+      <button type="button" id="clear-data" data-testid="reset-all">このPCに保存したデータを消す</button>
+    </details>
+  </section>
+
+  <section id="step-suitor" class="ws40-step" data-step="suitor" aria-labelledby="suitor-heading" hidden>
+    <h2 id="suitor-heading">求婚者を選ぶ</h2>
+    <p>決めポーズ（kime）の絵を、自分の考えた絵に取り替える求婚者を1人選びます。</p>
+    <div id="suitor-list" class="ws40-suitors" role="radiogroup" aria-labelledby="suitor-heading"></div>
+    <div class="ws40-actions">
+      <a class="ws40-button" href="#/portal">戻る</a>
+      <a class="ws40-button ws40-button--primary" href="#/draw" data-next>次へ：棒人間を描く</a>
+    </div>
+  </section>
+
+  <section id="step-draw" class="ws40-step" data-step="draw" aria-labelledby="draw-heading" hidden>
+    <h2 id="draw-heading">棒人間で決めポーズを描く</h2>
+    <div class="ws40-columns">
+      <figure class="ws40-figure">
+        <img id="draw-source" data-testid="suitor-source-image" alt="選んだ求婚者の元の絵">
+        <figcaption>元の絵</figcaption>
+      </figure>
+      <div class="ws40-editor">
+        <div id="stick-editor-host"></div>
+        <div id="stick-editor-fallback" class="ws40-card" hidden>
+          <p>棒人間エディタを読み込めませんでした。別の画面で描いた棒人間のPNGを選ぶこともできます。</p>
+          <input type="file" id="stick-file" accept="image/png">
+        </div>
+        <div class="ws40-actions">
+          <button type="button" id="stick-export">この棒人間を使う</button>
+        </div>
+      </div>
+      <figure class="ws40-figure">
+        <img id="stick-preview" alt="使う棒人間" hidden>
+        <figcaption>使う棒人間</figcaption>
+      </figure>
+    </div>
+    <div class="ws40-actions">
+      <a class="ws40-button" href="#/suitor">戻る</a>
+      <a class="ws40-button ws40-button--primary" href="#/copilot" data-next>次へ：Copilotで絵を作る</a>
+    </div>
+  </section>
+
+  <section id="step-copilot" class="ws40-step" data-step="copilot" aria-labelledby="copilot-heading" hidden>
+    <h2 id="copilot-heading">Copilotで決めポーズの絵を作る</h2>
+    <ol class="ws40-howto">
+      <li><a id="copilot-open" data-testid="copilot-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer">Copilotを別のタブで開く</a></li>
+      <li>
+        2枚の絵を保存またはコピーし、Copilotの入力欄の「＋」からアップロードします（1枚目：元の絵、2枚目：棒人間）。
+        <div class="ws40-columns">
+          <figure class="ws40-figure"><img id="copilot-source" alt="元の絵"><figcaption>
+            <button type="button" data-save="source" data-testid="save-source-image">元の絵を保存</button>
+            <button type="button" data-copy-image="source">コピー</button></figcaption></figure>
+          <figure class="ws40-figure"><img id="copilot-stick" alt="棒人間"><figcaption>
+            <button type="button" data-save="stick" data-testid="save-stick-png">棒人間を保存</button>
+            <button type="button" data-copy-image="stick">コピー</button></figcaption></figure>
+        </div>
+      </li>
+      <li>
+        <label for="description">人物の説明（身分・人物像・服装）</label>
+        <textarea id="description" rows="3" maxlength="1000" placeholder="例：網を肩にかけた日焼けした若者。明るく陽気。麻の短い衣と腰ひも。"></textarea>
+      </li>
+      <li>
+        依頼文をコピーしてCopilotに貼り付け、送信します。
+        <pre id="copilot-prompt" class="ws40-prompt"></pre>
+        <button type="button" id="copy-prompt" data-testid="copilot-copy-prompt">依頼文をコピー</button>
+      </li>
+    </ol>
+    <p class="ws40-note">Copilotに送られるのは、あなたがアップロードした2枚の絵と依頼文だけです。顔写真や名前は入れないでください。</p>
+    <div class="ws40-actions">
+      <a class="ws40-button" href="#/draw">戻る</a>
+      <a class="ws40-button ws40-button--primary" href="#/import" data-next>次へ：絵を取り込む</a>
+    </div>
+  </section>
+
+  <section id="step-import" class="ws40-step" data-step="import" aria-labelledby="import-heading" hidden>
+    <h2 id="import-heading">できた絵を取り込む</h2>
+    <p>Copilotの絵を「画像として保存」し、ここへドラッグするか、ファイルを選びます（PNG・JPEG・WebP）。</p>
+    <div id="dropzone" data-testid="kime-drop-zone" class="ws40-dropzone" tabindex="0">
+      <p>ここに画像をドロップ</p>
+      <input type="file" id="generated-file" data-testid="kime-file-input" accept="image/png,image/jpeg,image/webp">
+    </div>
+    <p id="import-error" data-testid="kime-error" class="ws40-error" role="alert" hidden></p>
+    <div id="adjust-panel" class="ws40-columns" hidden>
+      <canvas id="kime-preview" data-testid="kime-preview" class="ws40-canvas" width="480" height="480" aria-label="配置のプレビュー（十字が回転の中心）"></canvas>
+      <fieldset class="ws40-adjust">
+        <legend>位置・大きさ・回転の中心</legend>
+        <label>横の位置 <input type="range" data-adjust="offsetX" min="-240" max="240" step="1"></label>
+        <label>縦の位置 <input type="range" data-adjust="offsetY" min="-240" max="240" step="1"></label>
+        <label>大きさ <input type="range" data-adjust="scale" min="0.2" max="3" step="0.05"></label>
+        <label>余白 <input type="range" data-adjust="padding" min="0" max="192" step="1"></label>
+        <label>回転の中心（横） <input type="range" data-adjust="pivotX" min="0" max="480" step="1"></label>
+        <label>回転の中心（縦） <input type="range" data-adjust="pivotY" min="0" max="480" step="1"></label>
+        <label><input type="checkbox" data-adjust="chromaKey"> 緑の背景を透明にする</label>
+        <label>透明にする強さ <input type="range" data-adjust="tolerance" min="0" max="255" step="1"></label>
+        <button type="button" id="adjust-reset">配置を元に戻す</button>
+      </fieldset>
+    </div>
+    <div class="ws40-actions">
+      <a class="ws40-button" href="#/copilot">戻る</a>
+      <button type="button" id="kime-confirm" data-testid="kime-confirm" disabled>この絵で決定</button>
+      <a class="ws40-button ws40-button--primary" href="#/tm" data-next>次へ：ポーズを学習させる</a>
+    </div>
+  </section>
+
+  <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
+    <h2 id="tm-heading">Teachable Machineでポーズを学習させる</h2>
+    <ol class="ws40-howto">
+      <li><a id="tm-open" href="https://teachablemachine.withgoogle.com/train/pose" target="_blank" rel="noopener noreferrer">Teachable Machine（ポーズ）を別のタブで開く</a>（このページのカメラは止めます）</li>
+      <li>クラス名を半角小文字の <code id="tm-classes">stand・kime</code> にし、それぞれのポーズを撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
+      <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
+      <li>表示されたリンクをコピーし、下に貼り付けて「確認」を押します。</li>
+    </ol>
+    <form id="model-form" class="ws40-card" novalidate>
+      <label for="model-url">モデルのURL</label>
+      <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
+      <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
+      <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
+    </form>
+    <div class="ws40-actions">
+      <a class="ws40-button" href="#/import">戻る</a>
+      <a class="ws40-button ws40-button--primary" href="#/build" data-next>次へ：試演・保存</a>
+    </div>
+  </section>
+
+  <section id="step-build" class="ws40-step" data-step="build" aria-labelledby="build-heading" hidden>
+    <h2 id="build-heading">試演して保存する</h2>
+    <dl id="build-summary" class="ws40-summary"></dl>
+    <div class="ws40-actions">
+      <button type="button" id="play-scene" data-testid="play-scene">自分の場面を試す</button>
+      <button type="button" id="play-full" data-testid="play-full">本編を通して見る</button>
+      <button type="button" id="download-sb3" data-testid="download-sb3">SB3をダウンロード</button>
+      <button type="button" id="rebuild" data-testid="build-sb3">作品をつくる（作り直す）</button>
+      <button type="button" id="play-stop" data-testid="play-stop">再生を止める</button>
+    </div>
+    <p id="build-status" class="ws40-message" role="status" aria-live="polite"></p>
+    <div id="build-error" data-testid="build-error" class="ws40-error" role="alert" hidden>
+      <p id="build-error-text"></p>
+      <button type="button" id="build-retry">もう一度試す</button>
+      <a id="build-error-fix" class="ws40-button" href="#/import">入力を見直す</a>
+    </div>
+    <div id="player" data-testid="play-stage" class="ws40-player" aria-label="再生"></div>
+    <div class="ws40-actions">
+      <a class="ws40-button" href="#/tm">戻る</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

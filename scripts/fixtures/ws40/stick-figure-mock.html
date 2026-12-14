@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>stick-figure-draw 契約1の模擬（テスト専用）</title></head>
+<body>
+<canvas id="c" width="720" height="720" style="width:100%"></canvas>
+<button type="button" id="confirm">確定</button>
+<script>
+  // stick-figure-draw#1 の契約1 v1 を最小限に模擬する。公開物には含めない。
+  const params = new URLSearchParams(location.search);
+  const parentOrigin = params.get('parentOrigin') || location.origin;
+  const canvas = document.getElementById('c');
+  const context = canvas.getContext('2d');
+  context.lineWidth = 16;
+  context.beginPath();
+  context.arc(360, 160, 60, 0, Math.PI * 2);
+  context.moveTo(360, 220); context.lineTo(360, 450);
+  context.moveTo(360, 280); context.lineTo(220, 200);
+  context.moveTo(360, 280); context.lineTo(500, 360);
+  context.moveTo(360, 450); context.lineTo(260, 640);
+  context.moveTo(360, 450); context.lineTo(460, 640);
+  context.stroke();
+  const send = (type, payload, requestId) => window.parent.postMessage(
+    {protocol: 'stick-figure-draw', version: 1, type, ...(requestId ? {requestId} : {}), ...(payload ? {payload} : {})},
+    parentOrigin,
+  );
+  const png = () => new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  window.addEventListener('message', async (event) => {
+    if (event.origin !== parentOrigin || event.source !== window.parent) return;
+    const message = event.data;
+    if (!message || message.protocol !== 'stick-figure-draw' || message.version !== 1 || typeof message.requestId !== 'string') {
+      send('error', {code: 'invalid-message', message: 'invalid message'});
+      return;
+    }
+    window.__received = (window.__received || []).concat(message.type);
+    if (message.type === 'export') send('exported', {slot: 1, png: await png(), width: 720, height: 720}, message.requestId);
+    else if (message.type === 'get-state') send('state', {state: {}}, message.requestId);
+    else send('state', {state: {}}, message.requestId);
+  });
+  document.getElementById('confirm').addEventListener('click', async () => send('confirm', {slot: 1, png: await png(), width: 720, height: 720}));
+  send('ready', {slots: Number(params.get('slots') || 4), capabilities: ['export', 'confirm']});
+</script>
+</body>
+</html>

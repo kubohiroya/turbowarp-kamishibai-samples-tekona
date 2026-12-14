@@ -1,0 +1,80 @@
+{
+  "formatVersion": 1,
+  "suitors": [
+    {
+      "id": "sato",
+      "displayName": "里の若者",
+      "sprite": "Sato",
+      "kimeCostume": "kime",
+      "kimeAsset": "assets/sato-kime.svg",
+      "standAsset": "assets/sato-stand.svg",
+      "rejectedAsset": "assets/sato-rejected.svg",
+      "sceneIds": [
+        "sato"
+      ],
+      "sourceImage": "assets/sato-kime.svg",
+      "selectable": false,
+      "notes": "冒頭の例。参加者は選べない（仮）"
+    },
+    {
+      "id": "ryoshi",
+      "displayName": "入江の漁師",
+      "sprite": "Ryoshi",
+      "kimeCostume": "kime",
+      "kimeAsset": "assets/ryoshi-kime.svg",
+      "standAsset": "assets/ryoshi-stand.svg",
+      "rejectedAsset": "assets/ryoshi-rejected.svg",
+      "sceneIds": [
+        "ryoshi"
+      ],
+      "sourceImage": "assets/ryoshi-kime.svg",
+      "selectable": true,
+      "notes": ""
+    },
+    {
+      "id": "utabito",
+      "displayName": "歌の上手な若者",
+      "sprite": "Utabito",
+      "kimeCostume": "kime",
+      "kimeAsset": "assets/utabito-kime.svg",
+      "standAsset": "assets/utabito-stand.svg",
+      "rejectedAsset": "assets/utabito-rejected.svg",
+      "sceneIds": [
+        "utabito"
+      ],
+      "sourceImage": "assets/utabito-kime.svg",
+      "selectable": true,
+      "notes": ""
+    },
+    {
+      "id": "gunji",
+      "displayName": "郡司の息子",
+      "sprite": "Gunji",
+      "kimeCostume": "kime",
+      "kimeAsset": "assets/gunji-kime.svg",
+      "standAsset": "assets/gunji-stand.svg",
+      "rejectedAsset": "assets/gunji-rejected.svg",
+      "sceneIds": [
+        "gunji"
+      ],
+      "sourceImage": "assets/gunji-kime.svg",
+      "selectable": true,
+      "notes": ""
+    },
+    {
+      "id": "sakimori",
+      "displayName": "防人に出る若者",
+      "sprite": "Sakimori",
+      "kimeCostume": "kime",
+      "kimeAsset": "assets/sakimori-kime.svg",
+      "standAsset": "assets/sakimori-stand.svg",
+      "rejectedAsset": "assets/sakimori-rejected.svg",
+      "sceneIds": [
+        "sakimori"
+      ],
+      "sourceImage": "assets/sakimori-kime.svg",
+      "selectable": true,
+      "notes": ""
+    }
+  ]
+}
