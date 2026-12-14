@@ -4,7 +4,7 @@ import {
   MODEL_RECHECK_TIMEOUT_MS, REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_URL,
   TEACHABLE_MACHINE_POSE_URL, WORKSHOP_ID,
 } from './config.js';
-import {buildCopilotPrompt} from './copilot.js';
+import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
 import {validateImageFile} from './image-format.js';
 import {applyChromaKey, computeKimeLayout} from './image-layout.js';
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from './media.js';
@@ -376,7 +376,20 @@ function enterCopilot() {
 }
 function renderPrompt() {
   const suitor = selectedSuitor();
-  if (suitor) $('#copilot-prompt').textContent = buildCopilotPrompt({suitor, description: state.description});
+  if (!suitor) return;
+  const description = $('#description').value;
+  if (description !== state.description) updateState({description});
+  const preview = $('#copilot-prompt');
+  const prompt = buildCopilotPrompt({suitor, description});
+  const details = formatCopilotDetails(description);
+  if (!details) {
+    preview.textContent = prompt;
+    return;
+  }
+  const start = prompt.indexOf(details);
+  const mark = document.createElement('mark');
+  mark.textContent = details;
+  preview.replaceChildren(prompt.slice(0, start), mark, prompt.slice(start + details.length));
 }
 /** 元の絵（SVG）をCopilotへ渡せるPNGにする。 */
 async function rasterize(url, size = 720, transparent = false) {
@@ -418,6 +431,7 @@ async function copyImage(kind) {
   }
 }
 async function copyPrompt() {
+  renderPrompt();
   try {
     await navigator.clipboard.writeText($('#copilot-prompt').textContent);
     showGlobal('依頼文をコピーしました。');
@@ -759,10 +773,9 @@ function bind() {
     window.open(COPILOT_URL, '_blank', 'noopener,noreferrer');
   });
   $('#copy-prompt').addEventListener('click', copyPrompt);
-  $('#description').addEventListener('input', (event) => {
-    updateState({description: event.target.value});
-    renderPrompt();
-  });
+  for (const event of ['input', 'change', 'compositionend']) {
+    $('#description').addEventListener(event, renderPrompt);
+  }
   const dropzone = $('#dropzone');
   dropzone.addEventListener('dragover', (event) => {
     event.preventDefault();

@@ -266,8 +266,15 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
 
   // Copilot
   assert.doesNotMatch(await page.textContent('#copilot-prompt'), /表情や動作：|〔/u);
-  await page.getByLabel('人物の表情や動作についての補足説明', {exact: true}).fill('笑顔で手を開く。');
-  assert.match(await page.textContent('#copilot-prompt'), /表情や動作：笑顔で手を開く。/u);
+  const description = page.getByLabel('人物の表情や動作についての補足説明', {exact: true});
+  const prompt = page.locator('#copilot-prompt');
+  await description.fill('笑顔で手を開く。');
+  assert.equal(await prompt.locator('mark').innerText(), '表情や動作：笑顔で手を開く。');
+  await description.fill('');
+  assert.doesNotMatch(await prompt.innerText(), /表情や動作：|笑顔で手を開く/u);
+  const details = '照れた笑顔で、\n右手を上げる。';
+  await description.fill(details);
+  assert.equal(await prompt.locator('mark').innerText(), '表情や動作：' + details);
   const step1 = page.locator('#step-copilot ol > li:first-child');
   assert.match(await step1.innerText(), /生成AIに対して作業を指示します。ここでは、Microsoft 365のCopilotの画面を開きます。/u);
   const [copilotTab] = await Promise.all([
@@ -278,7 +285,13 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(await copilotTab.evaluate(() => window.opener === null), true);
   await copilotTab.close();
   await page.click('#copy-prompt');
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.textContent('#copilot-prompt'));
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await prompt.innerText());
+  // Simulate a restored form value without an input event.
+  await description.evaluate((field: HTMLTextAreaElement) => { field.value = '左手で<花>を持つ。'; });
+  await page.click('#copy-prompt');
+  assert.equal(await prompt.locator('mark').innerText(), '表情や動作：左手で<花>を持つ。');
+  assert.doesNotMatch(await prompt.innerText(), /右手を上げる/u);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await prompt.innerText());
   const download = page.waitForEvent('download');
   await page.click('[data-save="stick"]');
   assert.equal((await download).suggestedFilename(), 'bouningen.png');
