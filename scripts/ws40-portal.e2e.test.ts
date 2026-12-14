@@ -486,6 +486,22 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await context.close();
 });
 
+test('棒人間の確定時に保存できなければ、プレビューと保存失敗の案内を両方表示する', async (t) => {
+  const {context, page} = await newPage();
+  t.after(() => context.close());
+  await open(page, '#/suitor');
+  await page.check('input[value="ryoshi"]');
+  await next(page, 'suitor');
+  await page.evaluate(async () => {
+    const {store} = await import('./js/store.js');
+    store.set = async () => { throw new Error('Storage unavailable'); };
+  });
+  await page.frameLocator('#stick-editor-host iframe').locator('#confirm').click();
+  await page.waitForSelector('#stick-preview[data-accepted="true"]');
+  assert(await page.locator('#global-message').isVisible());
+  assert.match(await page.innerText('#global-message'), /入力を保存できませんでした/u);
+});
+
 test('実エディタで確定直後に再読み込みしても工程3の求婚者とPNGが残る', async (t) => {
   const {context, page} = await newPage({editor: 'real'});
   t.after(() => context.close());
