@@ -1,0 +1,20 @@
+// Copilotへ貼り付ける定型の依頼文。教材（tekona-workshop.md 2章）の依頼文を、kime 1枚だけを作る形にしたもの。
+
+/**
+ * @param {{suitor: {displayName: string}, description: string}} input
+ */
+export function buildCopilotPrompt({suitor, description}) {
+  const person = description.trim() || `〔${suitor.displayName}の身分・人物像・服装を書く〕`;
+  return [
+    '次の人物の全身像を1つ描いた画像を1枚作成してください。',
+    '',
+    `人物：${suitor.displayName}。${person}`,
+    '時代は奈良時代、場所は下総国（現在の千葉県市川市）です。',
+    '',
+    '絵柄：添付した1枚目の画像（元の絵）と同じ人物・同じ絵柄にしてください（太い輪郭線のない、シンプルな平面イラスト）。',
+    '姿勢：添付した2枚目の画像の棒人間と同じ姿勢にしてください。手児奈に求婚するときの決めポーズです。',
+    '',
+    '頭から足まで全身を入れ、体と顔をやや画面の左に向けてください（画面の左にいる相手に話しかける向き）。',
+    '画像に文字は入れないでください。背景は #00FF00 の緑一色にしてください。',
+  ].join('\n');
+}
