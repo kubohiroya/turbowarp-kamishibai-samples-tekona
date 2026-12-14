@@ -132,7 +132,7 @@ async function makeImage(page: any, mime: string) {
 test('入口：環境確認のカメラは確認後と画面移動時に必ず止まる', async () => {
   const {context, page, errors} = await newPage();
   await open(page);
-  assert.equal(await page.locator('#fixture-notice').isVisible(), true);
+  assert.equal(await page.locator('#fixture-notice').isVisible(), false, '#61 の suitors.json を使うので仮データの表示は出ない');
   assert.equal(await page.locator('#experience-links a').count(), 2);
   await page.click('#check-camera');
   await page.waitForSelector('li[data-check="カメラ"][data-ok="true"]');

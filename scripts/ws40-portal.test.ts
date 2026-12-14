@@ -259,10 +259,10 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
   const output = await mkdtemp(path.join(os.tmpdir(), 'ws40-'));
   try {
     const staged = await stageWs40Portal({projectRoot, packageRoot, outputDirectory: output});
-    assert.equal(staged.suitorsSource, 'fixture');
+    assert.equal(staged.suitorsSource, 'package', '#61 の suitors.json があればそれを使う');
     assert(staged.assets.includes('stories/tekona/assets/ryoshi-kime.svg'));
     assert.equal(staged.assets.length, 24, '8人 × 元の絵・stand・rejected');
-    for (const file of ['index.html', 'ws40.css', 'site-shell.css', 'favicon.png', 'js/app.js', 'data/suitors.fixture.json', 'story-assets/stories/tekona/assets/ryoshi-kime.svg', 'story-assets/stories/tekona/assets/miyako-rejected.svg']) {
+    for (const file of ['index.html', 'ws40.css', 'site-shell.css', 'favicon.png', 'js/app.js', 'data/suitors.json', 'data/suitors.fixture.json', 'story-assets/stories/tekona/assets/ryoshi-kime.svg', 'story-assets/stories/tekona/assets/miyako-rejected.svg']) {
       assert((await stat(path.join(output, file))).isFile(), file);
     }
     const html = await readFile(path.join(output, 'index.html'), 'utf8');
