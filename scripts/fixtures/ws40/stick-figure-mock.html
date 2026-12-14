@@ -33,8 +33,7 @@
     }
     window.__received = (window.__received || []).concat(message.type);
     if (message.type === 'export') send('exported', {slot: 1, png: await png(), width: 720, height: 720}, message.requestId);
-    else if (message.type === 'get-state') send('state', {state: {}}, message.requestId);
-    else send('state', {state: {}}, message.requestId);
+    else send('state', {state: {current: 1, poses: [{x: 360, y: 400}]}}, message.requestId);
   });
   document.getElementById('confirm').addEventListener('click', async () => send('confirm', {slot: 1, png: await png(), width: 720, height: 720}));
   send('ready', {slots: Number(params.get('slots') || 4), capabilities: ['export', 'confirm']});

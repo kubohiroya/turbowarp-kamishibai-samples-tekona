@@ -1,9 +1,42 @@
 // stick-figure-draw 埋め込み postMessage 契約 v1 の親側アダプター。
 // 子（iframe）の実装は stick-figure-draw#1。親はこのモジュール以外から postMessage しない。
 
+// 同梱版：site/ws40/vendor/stick-figure-draw/（取得元とハッシュは SOURCE.json、仕様は同梱の README.md）。
+
 export const PROTOCOL = 'stick-figure-draw';
 export const PROTOCOL_VERSION = 1;
 const CHILD_TYPES = new Set(['ready', 'exported', 'confirm', 'state', 'error']);
+
+/**
+ * 子が返す error.code と参加者向けの説明。
+ * @type {Readonly<Record<string, string>>}
+ */
+export const ERROR_MESSAGES = Object.freeze({
+  'invalid-message': '棒人間エディタとのやり取りに失敗しました。ページを読み直してください。',
+  'invalid-slot': 'ポーズの番号が正しくありません。ページを読み直してください。',
+  'invalid-state': '保存していたポーズを読み込めませんでした。',
+  'export-failed': '棒人間の画像を作れませんでした。もう一度押してください。',
+  'invalid-ws': 'このPCに棒人間を保存できない設定です。スタッフに知らせてください（描くことはできます）。',
+});
+
+/** @param {{code?: unknown, message?: unknown}} payload */
+export function describeChildError(payload) {
+  const code = typeof payload?.code === 'string' ? payload.code : '';
+  return ERROR_MESSAGES[code] ?? `棒人間エディタでエラーが起きました（${code || '不明'}）。`;
+}
+
+/**
+ * 契約v1の state（{current, poses[]}）か確かめる。slot・current は1はじまり。
+ * @param {unknown} state
+ * @returns {state is {current: number, poses: Array<Record<string, unknown>>}}
+ */
+export function isStickState(state) {
+  if (!state || typeof state !== 'object') return false;
+  const {current, poses} = /** @type {Record<string, any>} */ (state);
+  return Array.isArray(poses) && poses.length >= 1 && poses.length <= 4 &&
+    poses.every((pose) => pose && typeof pose === 'object' && Number.isFinite(pose.x) && Number.isFinite(pose.y)) &&
+    Number.isInteger(current) && current >= 1 && current <= poses.length;
+}
 
 /**
  * @param {string} base 同梱した stick-figure-draw の index.html（絶対URL）
@@ -34,8 +67,13 @@ export function parseChildMessage(event, {childWindow, childOrigin}) {
   if (typeof data.type !== 'string' || !CHILD_TYPES.has(data.type)) return null;
   if (data.requestId !== undefined && typeof data.requestId !== 'string') return null;
   const payload = data.payload && typeof data.payload === 'object' ? data.payload : {};
-  if ((data.type === 'exported' || data.type === 'confirm') && !isPngBlob(payload.png)) return null;
+  if ((data.type === 'exported' || data.type === 'confirm') && (!isPngBlob(payload.png) || !isSlot(payload.slot))) return null;
+  if (data.type === 'state' && !isStickState(payload.state)) return null;
   return {type: data.type, requestId: data.requestId, payload};
+}
+
+function isSlot(value) {
+  return Number.isInteger(value) && value >= 1 && value <= 4;
 }
 
 function isPngBlob(value) {
@@ -89,13 +127,15 @@ export class StickFigureBridge {
     }
     const pending = message.requestId ? this.pending.get(message.requestId) : undefined;
     if (!pending) {
-      if (message.type === 'error') this.onError?.(message.payload);
+      if (message.type === 'error') this.onError?.({code: String(message.payload.code ?? ''), message: describeChildError(message.payload)});
       return;
     }
     this.pending.delete(message.requestId);
     clearTimeout(pending.timer);
     if (message.type === 'error') {
-      pending.reject(new Error(`棒人間エディタでエラーが起きました（${message.payload.message ?? message.payload.code ?? '不明'}）。`));
+      const error = new Error(describeChildError(message.payload));
+      /** @type {any} */ (error).code = message.payload.code;
+      pending.reject(error);
     } else {
       pending.resolve(message.payload);
     }
@@ -117,7 +157,10 @@ export class StickFigureBridge {
     });
   }
 
-  /** @returns {Promise<{slot:number, png: Blob, width:number, height:number}>} */
+  /**
+   * @param {number} [slot] 1はじまり
+   * @returns {Promise<{slot:number, png: Blob, width:number, height:number}>}
+   */
   exportPng(slot = 1) {
     return this.request('export', {slot});
   }

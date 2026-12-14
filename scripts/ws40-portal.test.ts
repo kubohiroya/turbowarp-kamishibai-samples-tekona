@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdtemp, readFile, readdir, rm, stat} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 
-import {ALLOWED_MODEL_HOSTS, REQUIRED_MODEL_CLASSES} from '../site/ws40/js/config.js';
+import {ALLOWED_MODEL_HOSTS, REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, WORKSHOP_ID} from '../site/ws40/js/config.js';
 import {buildCopilotPrompt} from '../site/ws40/js/copilot.js';
 import {detectImageFormat, validateImageFile} from '../site/ws40/js/image-format.js';
 import {applyChromaKey, computeKimeLayout} from '../site/ws40/js/image-layout.js';
 import {ModelUrlError, normalizeModelUrl, validateModelMetadata, verifyTeachableMachineModel} from '../site/ws40/js/model-url.js';
 import {validateBuildRequest} from '../site/ws40/js/sb3-adapter.js';
 import {DEFAULT_ADJUST, checkStepRequirements, defaultState, normalizeState, stepFromHash} from '../site/ws40/js/state.js';
-import {buildEmbedUrl, parseChildMessage} from '../site/ws40/js/stick-figure-bridge.js';
+import {ERROR_MESSAGES, buildEmbedUrl, describeChildError, isStickState, parseChildMessage} from '../site/ws40/js/stick-figure-bridge.js';
 import {loadSuitors, parseSuitors} from '../site/ws40/js/suitors.js';
 import {stageWs40Portal} from './ws40-portal.ts';
 
@@ -203,6 +204,42 @@ test('契約1: 埋め込みURLと子からのメッセージを検証する', ()
   assert.equal(parseChildMessage({origin: 'https://example.test', source: child, data: {...envelope, version: 2}}, expected), null);
   assert.equal(parseChildMessage({origin: 'https://example.test', source: child, data: {...envelope, payload: {slot: 1, png: new Blob(['x'], {type: 'image/jpeg'})}}}, expected), null);
   assert.equal(parseChildMessage({origin: 'https://example.test', source: child, data: {...envelope, type: 'export'}}, expected), null);
+  assert.equal(parseChildMessage({origin: 'https://example.test', source: child, data: {...envelope, payload: {...envelope.payload, slot: 0}}}, expected), null, 'slot は1はじまり');
+  const state = {current: 1, poses: [{x: 360, y: 400, spine: -90, head: 0, armL: [195, 0], armR: [165, 0], legL: [97, 0], legR: [83, 0]}]};
+  assert.equal(parseChildMessage({origin: 'https://example.test', source: child, data: {protocol: 'stick-figure-draw', version: 1, type: 'state', requestId: 'r2', payload: {state}}}, expected)?.type, 'state');
+  assert.equal(parseChildMessage({origin: 'https://example.test', source: child, data: {protocol: 'stick-figure-draw', version: 1, type: 'state', requestId: 'r2', payload: {state: {}}}}, expected), null);
+});
+
+test('契約1: state の形とエラーコードの説明', () => {
+  assert.equal(isStickState({current: 1, poses: [{x: 1, y: 2}]}), true);
+  assert.equal(isStickState({current: 0, poses: [{x: 1, y: 2}]}), false);
+  assert.equal(isStickState({current: 2, poses: [{x: 1, y: 2}]}), false);
+  assert.equal(isStickState({current: 1, poses: []}), false);
+  for (const code of ['invalid-message', 'invalid-slot', 'invalid-state', 'export-failed', 'invalid-ws']) {
+    assert.equal(describeChildError({code}), ERROR_MESSAGES[code]);
+    assert.match(ERROR_MESSAGES[code]!, /[ぁ-ん]/u);
+  }
+  assert.match(describeChildError({code: 'something'}), /something/u);
+});
+
+test('同梱した stick-figure-draw が SOURCE.json の固定コミット・sha256 と一致する', async () => {
+  const vendor = path.join(projectRoot, 'site/ws40/vendor/stick-figure-draw');
+  const source = JSON.parse(await readFile(path.join(vendor, 'SOURCE.json'), 'utf8'));
+  assert.equal(source.repository, 'https://github.com/kubohiroya/stick-figure-draw');
+  assert.match(source.commit, /^[0-9a-f]{40}$/u);
+  assert.deepEqual(source.contract, {protocol: 'stick-figure-draw', version: 1});
+  assert.deepEqual((await readdir(vendor)).sort(), ['SOURCE.json', ...Object.keys(source.files)].sort(), '記録のないファイルを置かない');
+  assert(source.files['index.html']);
+  for (const [name, record] of Object.entries(source.files) as Array<[string, {size: number, sha256: string}]>) {
+    const bytes = await readFile(path.join(vendor, name));
+    assert.equal(bytes.length, record.size, name);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256, name);
+  }
+  assert.equal(STICK_FIGURE_DRAW_URL, 'vendor/stick-figure-draw/index.html');
+  assert.match(WORKSHOP_ID, /^[A-Za-z0-9_.-]{1,64}$/u, 'ws はエディタの許す形式');
+  assert.equal(STICK_FIGURE_STORAGE_KEY, `stick-figure-draw:${WORKSHOP_ID}:state`);
+  const html = await readFile(path.join(vendor, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+href="https?:/iu, '外部の資源を読み込まない');
 });
 
 test('契約2: SB3生成アダプターへの入力を検証する', () => {

@@ -1,7 +1,7 @@
 // 40分WSポータルの画面制御。工程ごとの処理は純粋なモジュールとアダプターへ分け、ここでは配線だけを行う。
 import {
   ALLOWED_MODEL_HOSTS, COPILOT_URL, EXPERIENCE_LINKS, KIME_CANVAS_SIZE, MAX_IMAGE_BYTES,
-  REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STORY_ASSETS_BASE, SUITORS_FIXTURE_URL, SUITORS_URL,
+  REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_FIXTURE_URL, SUITORS_URL,
   TEACHABLE_MACHINE_POSE_URL, TEKONA_VIEWING_HREF, WORKSHOP_ID,
 } from './config.js';
 import {buildCopilotPrompt} from './copilot.js';
@@ -33,8 +33,11 @@ function persist() {
   saveTimer = setTimeout(persistNow, 150);
 }
 /** 工程の区切り（決定・確認・ページを離れるとき）はすぐに保存する。 */
+let clearing = false;
 function persistNow() {
   clearTimeout(saveTimer);
+  // 消去後の再読込の途中（pagehide）で、消す前の状態を書き戻さない。
+  if (clearing) return Promise.resolve();
   return store.set('state', state).catch(() => showGlobal('このPCに入力を保存できませんでした。ページを閉じると入力が消えます。'));
 }
 function updateState(patch) {
@@ -288,11 +291,12 @@ async function enterDraw() {
   const iframe = document.createElement('iframe');
   iframe.title = '棒人間エディタ';
   iframe.dataset.testid = 'stick-figure-frame';
+  iframe.allow = 'clipboard-write';
   iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: WORKSHOP_ID});
   $('#stick-editor-host').replaceChildren(iframe);
   bridge = new StickFigureBridge(iframe, {
     onConfirm: ({png}) => acceptStick(png),
-    onError: (error) => showGlobal(`棒人間エディタ：${error.message ?? error.code}`),
+    onError: (error) => showGlobal(error.message),
   });
   bridge.ready.catch((error) => {
     $('#stick-editor-fallback').hidden = false;
@@ -662,7 +666,16 @@ function bind() {
   $('#check-network').addEventListener('click', checkNetwork);
   $('#clear-data').addEventListener('click', async () => {
     if (!confirm('このPCに保存した絵・入力をすべて消します。よろしいですか？')) return;
+    clearing = true;
+    clearTimeout(saveTimer);
+    state = defaultState();
+    blobs.clear();
     await store.clear().catch(() => {});
+    try {
+      localStorage.removeItem(STICK_FIGURE_STORAGE_KEY);
+    } catch {
+      // 保存領域を使えない環境では消すものもない
+    }
     location.hash = '#/portal';
     location.reload();
   });

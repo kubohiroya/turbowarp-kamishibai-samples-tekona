@@ -57,7 +57,8 @@ after(async () => {
 const MODEL = 'https://teachablemachine.withgoogle.com/models/Good123/';
 const BAD_CLASSES = 'https://teachablemachine.withgoogle.com/models/Wrong123/';
 
-async function newPage({editor = true} = {}) {
+/** editor: mock＝契約1の模擬、real＝同梱した実エディタ、none＝未同梱（404） */
+async function newPage({editor = 'mock'}: {editor?: 'mock' | 'real' | 'none'} = {}) {
   const context = await browser.newContext({permissions: ['camera', 'clipboard-read', 'clipboard-write'], acceptDownloads: true});
   await context.addInitScript(() => {
     const streams: MediaStream[] = [];
@@ -79,9 +80,11 @@ async function newPage({editor = true} = {}) {
     if (url.includes('/models/')) return route.fulfill({status: 404, body: 'not found'});
     return route.fulfill({status: 200, body: 'ok'});
   });
-  if (editor) {
+  if (editor !== 'real') {
     await context.route('**/ws40/vendor/stick-figure-draw/index.html*', (route: any) =>
-      route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: mockEditor}));
+      editor === 'mock'
+        ? route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: mockEditor})
+        : route.fulfill({status: 404, body: 'not found'}));
   }
   await context.route('**/ws40/js/sb3-adapter.js', async (route: any) => {
     const source = await (await route.fetch()).text();
@@ -163,7 +166,7 @@ test('前提の欠けた工程を開くと日本語の案内とともに戻る',
 });
 
 test('棒人間エディタが同梱されていなければPNGの選択に切り替える', async () => {
-  const {context, page} = await newPage({editor: false});
+  const {context, page} = await newPage({editor: 'none'});
   await open(page, '#/suitor');
   await page.check('input[value="ryoshi"]');
   await next(page, 'suitor');
@@ -280,6 +283,67 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.click('#build-retry');
   await page.waitForSelector('#build-status:has-text("できました")');
   assert.equal(await page.locator('#build-error').isHidden(), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受け取り、再読込後もポーズが残り、消去で消える', async () => {
+  const {context, page, errors} = await newPage({editor: 'real'});
+  await open(page, '#/suitor');
+  await page.check('[data-testid="suitor-option-ryoshi"]');
+  await next(page, 'suitor');
+  const iframe = page.locator('[data-testid="stick-figure-frame"]');
+  await iframe.waitFor();
+  assert.equal(await iframe.getAttribute('allow'), 'clipboard-write');
+  const params = new URL(await iframe.getAttribute('src')).searchParams;
+  assert.deepEqual([params.get('embed'), params.get('slots'), params.get('ws'), params.get('parentOrigin')], ['1', '1', 'tekona-ws40', origin]);
+  const frame = page.frameLocator('[data-testid="stick-figure-frame"]');
+  await frame.locator('#canvas').waitFor();
+  await frame.locator('#confirm').waitFor({state: 'visible'});
+
+  // export 要求への応答（exported）
+  await page.click('#stick-export');
+  await page.waitForSelector('#stick-preview[data-accepted="true"]');
+  const size = await page.evaluate(async () => {
+    const image = document.querySelector('#stick-preview') as HTMLImageElement;
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  });
+  assert.deepEqual(size, [720, 720]);
+
+  // ポーズを動かしてから「このポーズでけってい」（confirm）
+  const before = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state'));
+  const box = await frame.locator('#canvas').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.55);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.5, {steps: 5});
+  await page.mouse.up();
+  await page.evaluate(() => delete (document.querySelector('#stick-preview') as HTMLElement).dataset.accepted);
+  await frame.locator('#confirm').click();
+  await page.waitForSelector('#stick-preview[data-accepted="true"]');
+  const saved = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state'));
+  assert(saved, 'ws で分けたキーに保存される');
+  assert.notEqual(saved, before);
+  assert.equal(await page.evaluate(() => localStorage.getItem('stickman-pose-maker-v1')), null, '単独利用のキーは使わない');
+
+  // 再読込：棒人間PNGはポータル側、ポーズはエディタ側に残る
+  await page.reload();
+  await page.waitForSelector('html[data-ready="true"]');
+  await page.waitForSelector('#stick-preview:not([hidden])');
+  await page.frameLocator('[data-testid="stick-figure-frame"]').locator('#canvas').waitFor();
+  assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state')), saved);
+  await next(page, 'draw');
+
+  // 保存データの消去でエディタの保存も消える
+  await page.goto(`${origin}/ws40/#/portal`);
+  await page.waitForSelector('html[data-ready="true"]');
+  page.once('dialog', (dialog: any) => dialog.accept());
+  await page.click('#data-notice summary');
+  await Promise.all([page.waitForEvent('load'), page.click('[data-testid="reset-all"]')]);
+  await page.waitForSelector('html[data-ready="true"]');
+  await page.waitForFunction(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state') === null);
+  await page.goto(`${origin}/ws40/#/draw`);
+  await page.waitForFunction(() => location.hash === '#/suitor');
   assert.deepEqual(errors, []);
   await context.close();
 });

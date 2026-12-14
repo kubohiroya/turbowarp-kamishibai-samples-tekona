@@ -9,13 +9,14 @@ export const SUITORS_FIXTURE_URL = 'data/suitors.fixture.json';
 export const STORY_ASSETS_BASE = 'story-assets/';
 
 /**
- * stick-figure-draw の固定コミットを同梱する場所（ポータルからの相対パス）。
- * TODO(stick-figure-draw#1): 固定コミットのビルド成果物を vendor/stick-figure-draw/ に同梱し、
- * vendor/stick-figure-draw/VERSION.json にコミットSHAとハッシュを記録する。
+ * 同梱した stick-figure-draw（固定コミット。取得元とsha256は vendor/stick-figure-draw/SOURCE.json）。
+ * ポータルと同一オリジンで配信し、parentOrigin には location.origin を渡す。
  */
 export const STICK_FIGURE_DRAW_URL = 'vendor/stick-figure-draw/index.html';
 /** 埋め込み時にlocalStorageキーを分けるためのワークショップID（契約1の ws）。 */
 export const WORKSHOP_ID = 'tekona-ws40';
+/** 同梱エディタが ws 指定時に使う保存キー。「保存したデータを消す」で一緒に消す。 */
+export const STICK_FIGURE_STORAGE_KEY = `stick-figure-draw:${WORKSHOP_ID}:state`;
 
 /** TODO(#63): 当日利用するCopilotの入口（個人用/Microsoft 365）を教材改訂で確定する。 */
 export const COPILOT_URL = 'https://copilot.microsoft.com/';
