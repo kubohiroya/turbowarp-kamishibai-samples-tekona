@@ -369,7 +369,6 @@ async function chooseStickFile(file) {
 // ---- Copilot ----
 function enterCopilot() {
   const suitor = selectedSuitor();
-  $('#copilot-open').href = COPILOT_URL;
   if (suitor) $('#copilot-source').src = assetUrl(suitor.sourceImage);
   $('#copilot-stick').src = blobUrl('stickPng');
   $('#description').value = state.description;
@@ -756,6 +755,9 @@ function bind() {
   $('#stick-file').addEventListener('change', (event) => event.target.files[0] && chooseStickFile(event.target.files[0]));
   for (const button of $$('[data-save]')) button.addEventListener('click', () => saveImage(button.dataset.save));
   for (const button of $$('[data-copy-image]')) button.addEventListener('click', () => copyImage(button.dataset.copyImage));
+  $('#copilot-open').addEventListener('click', () => {
+    window.open(COPILOT_URL, '_blank', 'noopener,noreferrer');
+  });
   $('#copy-prompt').addEventListener('click', copyPrompt);
   $('#description').addEventListener('input', (event) => {
     updateState({description: event.target.value});

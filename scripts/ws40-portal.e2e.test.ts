@@ -268,8 +268,15 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.doesNotMatch(await page.textContent('#copilot-prompt'), /表情や動作：|〔/u);
   await page.getByLabel('人物の表情や動作についての補足説明', {exact: true}).fill('笑顔で手を開く。');
   assert.match(await page.textContent('#copilot-prompt'), /表情や動作：笑顔で手を開く。/u);
-  assert.equal(await page.getAttribute('#copilot-open', 'target'), '_blank');
-  assert.match(await page.getAttribute('#copilot-open', 'rel'), /\bnoopener\b/u);
+  const step1 = page.locator('#step-copilot ol > li:first-child');
+  assert.match(await step1.innerText(), /生成AIに対して作業を指示します。ここでは、Microsoft 365のCopilotの画面を開きます。/u);
+  const [copilotTab] = await Promise.all([
+    page.waitForEvent('popup'),
+    step1.getByRole('button', {name: 'Copilotを別のタブで開く', exact: true}).click(),
+  ]);
+  assert.equal(copilotTab.url(), 'https://copilot.microsoft.com/');
+  assert.equal(await copilotTab.evaluate(() => window.opener === null), true);
+  await copilotTab.close();
   await page.click('#copy-prompt');
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.textContent('#copilot-prompt'));
   const download = page.waitForEvent('download');
