@@ -51,6 +51,14 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:ws40:e2e
+      - run: node --test scripts/ws40-viewing.test.ts
+      - name: Verify all eight personal works when the published builder is enabled
+        run: |
+          if node -e "process.exit(require('./packages/turbowarp-kamishibai-samples-tekona/stories/tekona/ws40/ws40.lock.json').browserEntry.publishedVersion === null ? 0 : 1)"; then
+            echo "::notice::Personal SB3 generation disabled in ws40.lock.json. Eight-person E2E not run."
+          else
+            pnpm test:ws40-e2e
+          fi
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:

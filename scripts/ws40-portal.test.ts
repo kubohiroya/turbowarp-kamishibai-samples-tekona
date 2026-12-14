@@ -15,6 +15,8 @@ import {validateBuildRequest} from '../site/ws40/js/sb3-adapter.js';
 import {DEFAULT_ADJUST, checkStepRequirements, defaultState, normalizeState, stepFromHash} from '../site/ws40/js/state.js';
 import {ERROR_MESSAGES, buildEmbedUrl, describeChildError, isStickState, parseChildMessage} from '../site/ws40/js/stick-figure-bridge.js';
 import {loadSuitors, parseSuitors} from '../site/ws40/js/suitors.js';
+import {unzipSync} from 'fflate';
+import {stageWs40Handouts} from './ws40-handouts.ts';
 import {stageWs40Portal} from './ws40-portal.ts';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -274,6 +276,18 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
   const output = await mkdtemp(path.join(os.tmpdir(), 'ws40-'));
   try {
     const staged = await stageWs40Portal({projectRoot, packageRoot, outputDirectory: output});
+    await stageWs40Handouts(output);
+    const files = unzipSync(await readFile(path.join(output, 'handouts.zip')));
+    assert.equal(Object.keys(files).length, 10);
+    for (const [name, contents] of Object.entries(files)) {
+      assert(Buffer.from(contents).equals(await readFile(path.join(output, 'handouts', name))));
+      if (!name.endsWith('.html')) continue;
+      const source = Buffer.from(contents).toString();
+      assert.match(source, /<h1>/u);
+      for (const [, href] of source.matchAll(/href="([^"]+)"/gu)) {
+        assert(href!.startsWith('https://') || Object.hasOwn(files, href!), name + ' links to ' + href);
+      }
+    }
     assert.equal(staged.suitorsSource, 'package', '#61 の suitors.json があればそれを使う');
     assert(staged.assets.includes('stories/tekona/assets/ryoshi-kime.svg'));
     assert.equal(staged.assets.length, 24, '8人 × 元の絵・stand・rejected');

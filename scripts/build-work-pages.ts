@@ -8,6 +8,7 @@ import {readPreviousEditions} from './previous-pages.ts';
 import {retainPreviousPages} from './retain-pages.ts';
 import {readThumbnailGallery} from './thumbnail-gallery.ts';
 import {projectRoot, readAppRelease} from './app-dependency.ts';
+import {stageWs40Handouts} from './ws40-handouts.ts';
 import {buildWs40} from './build-tekona-ws40.ts';
 import {buildTekona} from './build-tekona.ts';
 import {tekonaPackageRoot, tekonaWorkshopRoot} from 'turbowarp-kamishibai-samples-tekona';
@@ -79,6 +80,7 @@ await Promise.all([
 
 const ws40 = {projectRoot, packageRoot: tekonaPackageRoot, outputDirectory: path.join(pages, 'ws40')};
 await stageWs40Portal(ws40);
+await stageWs40Handouts(ws40.outputDirectory);
 // The workshop audience needs a camera-free edition even without the optional browser builder.
 const viewingRoot = path.join(projectRoot, '.tmp/ws40-viewing');
 await rm(viewingRoot, {recursive: true, force: true});
