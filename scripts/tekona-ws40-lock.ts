@@ -15,6 +15,19 @@ const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 export const ws40LockPath = path.join(storyRoot, 'ws40/ws40.lock.json');
 const baseSb3 = 'stories/tekona/tekona-workshop-4.0.sb3';
 
+/** The version of the vendored App browser entry, or null while none is vendored. */
+async function vendoredBrowserVersion(): Promise<string | null> {
+  try {
+    const source = JSON.parse(await readFile(path.join(projectRoot, 'site/ws40/vendor/kamishibai-app-browser/SOURCE.json'), 'utf8'));
+    assert.equal(source.package, '@kubohiroya/turbowarp-kamishibai-app');
+    assert.match(source.version, /^\d+\.\d+\.\d+$/u);
+    return source.version;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
 async function record(root: string, name: string) {
   const bytes = await readFile(path.join(root, name));
   return {path: name, size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')};
@@ -36,12 +49,13 @@ export async function ws40Lock(tekonaLock?: {
   return {
     formatVersion: 1,
     runtime: appRuntimeIdentity(release),
-    // The browser entry is in the App's main branch but not yet in a published release. Until one
-    // is pinned here, browser builds are not published, and rehearsal builds use the pinned CLI.
+    // The browser entry the portal builds with: the published version vendored into
+    // site/ws40/vendor/kamishibai-app-browser (scripts/ws40-vendor-app-browser.ts). Until one is
+    // vendored, browser builds are not published, and rehearsal builds use the pinned CLI.
     browserEntry: {
       package: '@kubohiroya/turbowarp-kamishibai-app',
       export: './browser',
-      publishedVersion: null,
+      publishedVersion: await vendoredBrowserVersion(),
     },
     // Fetched by `pnpm fetch:inputs` from the release that sb3-assets.json records for this path.
     base: {path: baseSb3, size, sha256},
