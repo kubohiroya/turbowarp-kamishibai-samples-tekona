@@ -1,5 +1,8 @@
 // 工程と入力状態。IndexedDBへ保存する前後で必ず normalizeState を通し、壊れた保存値でも起動できるようにする。
 
+import {ALLOWED_MODEL_HOSTS} from './config.js';
+import {normalizeModelUrl} from './model-url.js';
+
 export const STATE_VERSION = 1;
 
 /** 工程の順序。hash（#/suitor など）と一致させる。 */
@@ -70,7 +73,14 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
     tolerance: clamp(adjustInput.tolerance, 0, 255, DEFAULT_ADJUST.tolerance),
   };
   const modelUrl = typeof input.modelUrl === 'string' ? input.modelUrl.slice(0, 2048) : '';
-  const modelVerifiedUrl = typeof input.modelVerifiedUrl === 'string' && input.modelVerifiedUrl === modelUrl ? modelUrl : '';
+  let modelVerifiedUrl = '';
+  if (modelUrl && input.modelVerifiedUrl === modelUrl) {
+    try {
+      modelVerifiedUrl = normalizeModelUrl(modelUrl, {allowedHosts: ALLOWED_MODEL_HOSTS});
+    } catch {
+      // Preserve editable input without trusting a stored URL.
+    }
+  }
   return {
     version: STATE_VERSION,
     step,

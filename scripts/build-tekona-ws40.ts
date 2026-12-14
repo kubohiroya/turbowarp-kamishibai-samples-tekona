@@ -23,7 +23,7 @@ import {tekonaStoryRoot as storyRoot} from 'turbowarp-kamishibai-samples-tekona'
 import {ws40StoryFiles, ws40StoryModules, checkWs40Suitors} from 'turbowarp-kamishibai-samples-tekona/ws40';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
-const outputRoot = path.join(projectRoot, '.tmp/ws40');
+const rehearsalRoot = path.join(projectRoot, '.tmp/ws40');
 const sampleModelUrl = 'https://example.invalid/ws40-rehearsal-model/';
 
 /** A plain 720x720 PNG, the size stick-figure-draw exports, standing in for a participant's kime. */
@@ -68,7 +68,8 @@ export function rehearsalKimePng(size = 720): Buffer {
   ]);
 }
 
-export async function buildWs40({suitorIds, web = () => false}: {
+export async function buildWs40({suitorIds, web = () => false, outputRoot = rehearsalRoot}: {
+  outputRoot?: string;
   suitorIds?: string[];
   /** Package these builds as the offline Web player too, for playback checks. */
   web?: (name: string) => boolean;
@@ -116,7 +117,7 @@ export async function buildWs40({suitorIds, web = () => false}: {
     );
   }
 
-  await rm(outputRoot, {recursive: true, force: true});
+  if (outputRoot === rehearsalRoot) await rm(outputRoot, {recursive: true, force: true});
   const results = [];
   for (const job of jobs) {
     const root = path.join(outputRoot, job.name);
@@ -176,6 +177,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   });
   for (const {name, size, summary, html} of results)
     console.log(`${name}: ${size} bytes, scenes ${summary.scenes.length}, recognised ${summary.recognised.join(' ') || 'none'}${html ? `, web ${path.relative(projectRoot, html)}` : ''}`);
-  await writeFile(path.join(outputRoot, 'builds.json'), JSON.stringify(
+  await writeFile(path.join(rehearsalRoot, 'builds.json'), JSON.stringify(
     results.map(({name, size, summary, html}) => ({name, size, summary, html})), null, 2) + '\n');
 }

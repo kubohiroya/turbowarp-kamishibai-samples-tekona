@@ -158,10 +158,11 @@ export async function buildWorkSb3(request) {
 }
 
 /** 再生ページの Scratch.vm が使えるようになり、ページ自身の（空の）作品を読み終えるまで待つ。 */
-function waitForPlayer(iframe, timeoutMs) {
+function waitForPlayer(iframe, timeoutMs, signal) {
   return new Promise((resolve, reject) => {
     const started = performance.now();
     const check = () => {
+      if (signal?.aborted) return reject(abortError());
       try {
         const view = /** @type {any} */ (iframe.contentWindow);
         const documentElement = iframe.contentDocument;
@@ -182,19 +183,20 @@ function waitForPlayer(iframe, timeoutMs) {
 /**
  * SB3を再生する。scene・full とも、生成した作品をそのまま再生する（scene の作品は選んだ求婚者の場面だけ）。
  * 決めポーズの認識にカメラを使うので iframe に camera を許可する。stop() で再生を止め、カメラを放す。
- * @param {{container: HTMLElement, sb3: Uint8Array, mode: 'full'|'scene'}} options
+ * @param {{container: HTMLElement, sb3: Uint8Array, mode: 'full'|'scene', signal?: AbortSignal}} options
  * @returns {Promise<{stop(): void}>}
  */
-export async function playSb3({container, sb3, mode}) {
+export async function playSb3({container, sb3, mode, signal}) {
+  if (signal?.aborted) throw abortError();
   const caption = document.createElement('p');
   caption.className = 'ws40-player__caption';
   caption.textContent = mode === 'scene'
-    ? '選んだ求婚者の場面を再生しています。決めポーズの場面では、カメラの前でポーズをしてください。'
+    ? '選んだ求婚者の場面を再生しています。モデルを使うときは、決めポーズの場面でポーズをしてください。'
     : '本編を再生しています。';
   const iframe = document.createElement('iframe');
   iframe.className = 'ws40-player__frame';
   iframe.title = mode === 'scene' ? '選んだ求婚者の場面の試演' : '本編の試演';
-  iframe.allow = 'camera; microphone; autoplay; fullscreen';
+  iframe.allow = 'camera; autoplay; fullscreen';
   iframe.dataset.testid = 'player-frame';
   iframe.src = new URL(SB3_PLAYER_URL, portalRoot).href;
   container.replaceChildren(caption, iframe);
@@ -207,6 +209,7 @@ export async function playSb3({container, sb3, mode}) {
   const stop = () => {
     if (stopped) return;
     stopped = true;
+    signal?.removeEventListener('abort', stop);
     try {
       vm?.stopAll();
       vm?.runtime?.ioDevices?.video?.disableVideo?.();
@@ -219,9 +222,9 @@ export async function playSb3({container, sb3, mode}) {
     container.replaceChildren();
     delete container.dataset.state;
   };
+  signal?.addEventListener('abort', stop, {once: true});
   try {
-    await new Promise((resolve) => iframe.addEventListener('load', resolve, {once: true}));
-    const view = await waitForPlayer(iframe, SB3_PLAYER_TIMEOUT_MS);
+    const view = await waitForPlayer(iframe, SB3_PLAYER_TIMEOUT_MS, signal);
     if (stopped) return {stop};
     // 作品がカメラを開いたら、ポータルのカメラと同じく記録し、工程を離れるとき・ページが隠れるときに止める。
     const media = view.navigator.mediaDevices;
@@ -229,7 +232,7 @@ export async function playSb3({container, sb3, mode}) {
       const open = media.getUserMedia.bind(media);
       media.getUserMedia = async (constraints) => {
         const stream = await open(constraints);
-        if (stopped) {
+        if (stopped || document.hidden) {
           for (const track of stream.getTracks()) track.stop();
         } else {
           streams.add(stream);
@@ -242,14 +245,15 @@ export async function playSb3({container, sb3, mode}) {
     // 再生ページの VM は自分の realm の ArrayBuffer しか作品として認めないので、iframe 側で作って写す。
     const buffer = new view.ArrayBuffer(sb3.byteLength);
     new view.Uint8Array(buffer).set(sb3);
-    await vm.loadProject(buffer);
+    await untilAborted(vm.loadProject(buffer), signal);
     if (stopped) return {stop};
     vm.greenFlag();
     container.dataset.state = 'playing';
     iframe.focus();
   } catch (error) {
-    console.error(error);
     stop();
+    if (signal?.aborted) throw abortError();
+    console.error(error);
     throw error instanceof Error && /[ぁ-んァ-ン]/u.test(error.message)
       ? error
       : new Error('作品を再生できませんでした。「作り直す」を押してからもう一度試してください。');

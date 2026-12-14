@@ -27,7 +27,7 @@
 
 <main id="main-content" class="ws40">
   <h1 class="ws40__title">真間の手児奈 ― 手児奈の求婚者の決めポーズを描きかえる</h1>
-  <p id="fixture-notice" class="ws40-notice" hidden>求婚者の設定は仮データです（統合前）。</p>
+  <p id="builder-notice" class="ws40-notice" hidden>個人作品の試演・SB3保存は準備中です。鑑賞版と絵の作成・保存は利用できます。</p>
   <nav class="ws40-steps" aria-label="工程">
     <ol id="step-nav"></ol>
   </nav>
@@ -52,7 +52,9 @@
     </div>
     <div class="ws40-card">
       <h3>3. 「真間の手児奈」を鑑賞する</h3>
-      <p>スクリーンで、用意済みの求婚者が登場する紙芝居を見ます。自分のPCで見直すときは <a id="tekona-viewing" href="../">真間の手児奈の作品ページ</a> を開きます（鑑賞ではポーズを待たずに進みます）。</p>
+      <p>全編は約9分20秒です。授業ではスタッフが選んだ場面を見ます。カメラは使いません。</p>
+      <p><a id="tekona-viewing" href="appreciation/web-4.0/" target="_blank" rel="noopener">ポーズ待ちなしで鑑賞する</a> ／ <a href="appreciation.sb3" download>鑑賞版SB3を保存</a> ／ <a href="../">真間の手児奈の作品ページ</a></p>
+      <p><a href="portal-qr.svg" target="_blank" rel="noopener">この教材の配布用QRコードを表示</a></p>
     </div>
     <div class="ws40-actions">
       <a class="ws40-button ws40-button--primary" href="#/suitor">求婚者を選んで始める</a>
@@ -132,7 +134,8 @@
         <button type="button" id="copy-prompt" data-testid="copilot-copy-prompt">依頼文をコピー</button>
       </li>
     </ol>
-    <p class="ws40-note">Copilotに送られるのは、あなたがアップロードした2枚の絵と依頼文だけです。顔写真や名前は入れないでください。</p>
+    <p class="ws40-note">学校で利用を許可された場合だけ、絵と依頼文を送ります。顔写真や名前は入れないでください。利用できないときは次の画面の予備の絵を使います。</p>
+    <p>絵を待つ間に、<a id="tm-early" target="_blank" rel="noopener noreferrer">Teachable Machineを別のタブで開く</a>。工程6の手順で stand と kime を学習させます。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/draw">戻る</a>
       <a class="ws40-button ws40-button--primary" href="#/import" data-next>次へ：絵を取り込む</a>
@@ -146,6 +149,7 @@
       <p>ここに画像をドロップ</p>
       <input type="file" id="generated-file" data-testid="kime-file-input" accept="image/png,image/jpeg,image/webp">
     </div>
+    <p>生成が間に合わないときは、選んだ求婚者の元の決めポーズを調整できます。<button type="button" id="fallback-image" data-testid="fallback-image">予備の絵を使う</button></p>
     <p id="import-error" data-testid="kime-error" class="ws40-error" role="alert" hidden></p>
     <div id="adjust-panel" class="ws40-columns" hidden>
       <canvas id="kime-preview" data-testid="kime-preview" class="ws40-canvas" width="480" height="480" aria-label="配置のプレビュー（十字が回転の中心）"></canvas>
@@ -165,12 +169,14 @@
     <div class="ws40-actions">
       <a class="ws40-button" href="#/copilot">戻る</a>
       <button type="button" id="kime-confirm" data-testid="kime-confirm" disabled>この絵で決定</button>
+      <button type="button" id="save-kime">調整した絵を保存</button>
       <a class="ws40-button ws40-button--primary" href="#/tm" data-next>次へ：ポーズを学習させる</a>
     </div>
   </section>
 
   <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
     <h2 id="tm-heading">Teachable Machineでポーズを学習させる</h2>
+    <p>学校での撮影・モデル公開の許可を先に確認してください。リンクを知る人は誰でもモデルを利用できます。許可がないときは「モデルなしで進む」を選びます。</p>
     <ol class="ws40-howto">
       <li><a id="tm-open" href="https://teachablemachine.withgoogle.com/train/pose" target="_blank" rel="noopener noreferrer">Teachable Machine（ポーズ）を別のタブで開く</a>（このページのカメラは止めます）</li>
       <li>クラス名を半角小文字の <code id="tm-classes">stand・kime</code> にし、それぞれのポーズを撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
@@ -209,6 +215,7 @@
       <button type="button" id="build-retry">もう一度試す</button>
       <a id="build-error-fix" class="ws40-button" href="#/import">入力を見直す</a>
     </div>
+    <p>再生画面で「Start Kamishibai」を押してください。クリックまたは Enter で進みます。カメラが使えないときは工程6で「モデルなしで進む」を選びます。</p>
     <div id="player" data-testid="play-stage" class="ws40-player" aria-label="再生"></div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/tm">戻る</a>

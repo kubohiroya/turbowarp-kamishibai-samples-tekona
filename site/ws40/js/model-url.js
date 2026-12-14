@@ -30,7 +30,7 @@ export function normalizeModelUrl(input, {allowedHosts}) {
   if (url.username || url.password) {
     throw new ModelUrlError('invalid', 'ユーザー名やパスワードを含むURLは使えません。');
   }
-  if (!allowedHosts.includes(url.hostname)) {
+  if (url.port || !allowedHosts.includes(url.hostname)) {
     throw new ModelUrlError('host', `このURLの配信元（${url.hostname}）は使えません。Teachable Machine（teachablemachine.withgoogle.com）のリンクを貼り付けてください。`);
   }
   url.hash = '';
@@ -77,24 +77,39 @@ export function validateModelMetadata(metadata, {requiredClasses}) {
  * @param {{fetch: typeof fetch, requiredClasses: readonly string[], signal?: AbortSignal, timeoutMs?: number}} options
  */
 export async function verifyTeachableMachineModel(baseUrl, {fetch: fetchImpl, requiredClasses, signal, timeoutMs = 10000}) {
-  const [model, metadata] = await Promise.all([
-    fetchJson(new URL('model.json', baseUrl).href, 'model.json', fetchImpl, signal, timeoutMs),
-    fetchJson(new URL('metadata.json', baseUrl).href, 'metadata.json', fetchImpl, signal, timeoutMs),
-  ]);
-  if (!model || typeof model !== 'object' || !('modelTopology' in model) || !('weightsManifest' in model)) {
-    throw new ModelUrlError('model', 'モデル本体（model.json）の中身が正しくありません。アップロードし直してください。');
-  }
-  return {baseUrl, ...validateModelMetadata(metadata, {requiredClasses})};
-}
-
-async function fetchJson(url, name, fetchImpl, signal, timeoutMs) {
   const timeout = AbortSignal.timeout(timeoutMs);
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const get = (name, json = true) => fetchFile(new URL(name, baseUrl).href, name, fetchImpl, combined, timeout, json);
+  const [model, metadata] = await Promise.all([
+    get('model.json'), get('metadata.json'),
+  ]);
+  if (!model || typeof model !== 'object' || !model.modelTopology || !Array.isArray(model.weightsManifest) || !model.weightsManifest.length) {
+    throw new ModelUrlError('model', 'モデル本体（model.json）の中身が正しくありません。アップロードし直してください。');
+  }
+  const {labels} = validateModelMetadata(metadata, {requiredClasses});
+  const files = new Set();
+  for (const group of model.weightsManifest) {
+    if (!Array.isArray(group?.paths) || !group.paths.length) {
+      throw new ModelUrlError('model', 'モデルの重みファイルの一覧を確認できません。');
+    }
+    for (const name of group.paths) {
+      if (typeof name !== 'string' || !/^[a-z0-9_-][a-z0-9_.-]*$/iu.test(name)) {
+        throw new ModelUrlError('model', 'モデルの重みファイルの場所が正しくありません。');
+      }
+      files.add(name);
+    }
+  }
+  // A model can have readable JSON but missing weight shards.
+  for (const name of files) await get(name, false);
+  return {baseUrl, labels};
+}
+
+async function fetchFile(url, name, fetchImpl, signal, timeout, json) {
   let response;
   try {
-    response = await fetchImpl(url, {signal: combined, credentials: 'omit', cache: 'no-store'});
+    response = await fetchImpl(url, {signal, credentials: 'omit', cache: 'no-store', redirect: 'error'});
   } catch (error) {
-    if (signal?.aborted) throw error;
+    if (signal.aborted && !timeout.aborted) throw error;
     if (timeout.aborted) {
       throw new ModelUrlError('timeout', `${name} の取得が時間切れになりました。通信の状態を確かめて、もう一度試してください。`);
     }
@@ -107,8 +122,12 @@ async function fetchJson(url, name, fetchImpl, signal, timeoutMs) {
     throw new ModelUrlError('http', `${name} を取得できませんでした（応答 ${response.status}）。少し待ってからもう一度試してください。`);
   }
   try {
-    return await response.json();
-  } catch {
+    if (json) return await response.json();
+    if (response.headers.get('content-type')?.includes('text/html') || !(await response.arrayBuffer()).byteLength) {
+      throw new ModelUrlError('weights', 'モデルの重みファイルが空か、形式が正しくありません。');
+    }
+  } catch (error) {
+    if (error instanceof ModelUrlError || signal.aborted) throw error;
     throw new ModelUrlError('json', `${name} の中身を読み取れませんでした。リンクが正しいか確かめてください。`);
   }
 }

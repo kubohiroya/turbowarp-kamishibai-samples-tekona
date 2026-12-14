@@ -32,24 +32,18 @@ export function parseSuitors(json) {
   return {formatVersion: 1, suitors};
 }
 
-/**
- * 本番の suitors.json を読み、無ければ仮データを読む。
- * @param {{fetch: typeof fetch, url: string, fixtureUrl: string, baseUrl: string}} options
- * @returns {Promise<{suitors: Array<Record<string, any>>, isFixture: boolean, baseUrl: string}>}
- */
-export async function loadSuitors({fetch: fetchImpl, url, fixtureUrl, baseUrl}) {
-  for (const [candidate, isFixture] of [[url, false], [fixtureUrl, true]]) {
-    const href = new URL(candidate, baseUrl).href;
-    let response;
-    try {
-      response = await fetchImpl(href, {cache: 'no-cache'});
-    } catch {
-      throw new Error('求婚者の設定を取得できませんでした。通信の状態を確かめてページを読み直してください。');
-    }
-    if (response.status === 404 && !isFixture) continue;
-    if (!response.ok) throw new Error(`求婚者の設定を取得できませんでした（応答 ${response.status}）。`);
-    const parsed = parseSuitors(await response.json());
-    return {suitors: parsed.suitors, isFixture, baseUrl: href};
+export async function loadSuitors({fetch: fetchImpl, url, baseUrl}) {
+  let response;
+  try {
+    response = await fetchImpl(new URL(url, baseUrl).href, {cache: 'no-cache'});
+  } catch {
+    throw new Error('求婚者の設定を取得できませんでした。通信の状態を確かめてページを読み直してください。');
   }
-  throw new Error('求婚者の設定が見つかりません。');
+  if (!response.ok) throw new Error('求婚者の設定を取得できませんでした（応答 ' + response.status + '）。');
+  const config = await response.json();
+  const {width, height, bitmapResolution} = config?.kimeImage ?? {};
+  if (width !== 720 || height !== width || bitmapResolution !== 2) {
+    throw new Error('決めポーズの画像設定を確認できません。教材を読み直してください。');
+  }
+  return {...parseSuitors(config), exportSize: width};
 }
