@@ -19,7 +19,7 @@ import {stageWs40Portal} from './ws40-portal.ts';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = path.join(projectRoot, 'packages/turbowarp-kamishibai-samples-tekona');
-const fixture = JSON.parse(await readFile(path.join(projectRoot, 'site/ws40/data/suitors.fixture.json'), 'utf8'));
+const fixture = JSON.parse(await readFile(path.join(packageRoot, 'stories/tekona/ws40/suitors.json'), 'utf8'));
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13];
 const JPEG = [0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1];
@@ -58,6 +58,7 @@ test('モデルURLを正規化し、HTTPS・許可ホスト・パスを検証す
     ['teachablemachine', 'invalid'],
     ['http://teachablemachine.withgoogle.com/models/AbC/', 'not-https'],
     ['https://example.com/models/AbC/', 'host'],
+    ['https://teachablemachine.withgoogle.com:8080/models/AbC/', 'host'],
     ['https://teachablemachine.withgoogle.com.evil.example/models/AbC/', 'host'],
     ['https://user:pw@teachablemachine.withgoogle.com/models/AbC/', 'invalid'],
     ['https://teachablemachine.withgoogle.com/train/pose', 'path'],
@@ -93,12 +94,19 @@ function fakeFetch(routes: Record<string, unknown>) {
 
 test('model.json / metadata.json を取得して検証する', async () => {
   const base = 'https://teachablemachine.withgoogle.com/models/AbC/';
-  const model = {modelTopology: {}, weightsManifest: []};
+  const model = {modelTopology: {}, weightsManifest: [{paths: ['./weights.bin']}]};
   const ok = await verifyTeachableMachineModel(base, {
-    fetch: fakeFetch({[base + 'model.json']: model, [base + 'metadata.json']: poseMetadata}),
+    fetch: fakeFetch({[base + 'model.json']: model, [base + 'metadata.json']: poseMetadata, [base + 'weights.bin']: 'weight'}),
     requiredClasses: REQUIRED_MODEL_CLASSES,
   });
   assert.deepEqual(ok.labels, ['stand', 'kime', 'rejected']);
+  for (const [paths, reason] of [[['weights.bin'], /weights\.bin/u], [['../other'], /場所/u], [['https://example.org/model'], /場所/u], [[], /一覧/u]] as const) {
+    const broken = {...model, weightsManifest: [{paths}]};
+    await assert.rejects(verifyTeachableMachineModel(base, {
+      fetch: fakeFetch({[base + 'model.json']: broken, [base + 'metadata.json']: poseMetadata}),
+      requiredClasses: REQUIRED_MODEL_CLASSES,
+    }), reason);
+  }
   await assert.rejects(
     verifyTeachableMachineModel(base, {fetch: fakeFetch({[base + 'metadata.json']: poseMetadata}), requiredClasses: ['stand']}),
     /model\.json が見つかりません/u,
@@ -123,6 +131,8 @@ test('保存状態を正規化し、壊れた値でも既定値で起動でき�
     modelVerifiedUrl: 'https://teachablemachine.withgoogle.com/models/B/',
     modelLabels: ['stand'], inputsRevision: -1, unknown: true,
   });
+  const untrusted = 'https://example.org/';
+  assert.equal(normalizeState({...defaultState(), modelUrl: untrusted, modelVerifiedUrl: untrusted}).modelVerifiedUrl, '');
   assert.equal(restored.step, 'import');
   assert.equal(restored.description.length, 1000);
   assert.deepEqual(restored.adjust, {...DEFAULT_ADJUST, offsetX: 480, pivotX: 100});
@@ -151,7 +161,7 @@ test('工程の前提が欠けていれば戻る工程を返す', () => {
   assert.equal(stepFromHash(''), 'portal');
 });
 
-test('求婚者設定（formatVersion 1）を検証し、無ければ仮データへ退避する', async () => {
+test('求婚者設定（formatVersion 1）を検証し、欠落や出力サイズの不一致を拒否する', async () => {
   assert.equal(parseSuitors(fixture).suitors.length, 8);
   assert(parseSuitors(fixture).suitors.every((suitor) => suitor.selectable), '8人とも選べる');
   assert.throws(() => parseSuitors({...fixture, formatVersion: 2}), /formatVersion 2/u);
@@ -159,10 +169,10 @@ test('求婚者設定（formatVersion 1）を検証し、無ければ仮デー�
   assert.throws(() => parseSuitors({formatVersion: 1, suitors: [{...fixture.suitors[1], selectable: false}]}), /選べる求婚者がいません/u);
   assert.throws(() => parseSuitors({formatVersion: 1, suitors: [{...fixture.suitors[1], kimeAsset: undefined}]}), /kimeAsset/u);
   const base = 'https://example.test/ws40/';
-  const fallback = await loadSuitors({fetch: fakeFetch({[base + 'data/suitors.fixture.json']: fixture}), url: 'data/suitors.json', fixtureUrl: 'data/suitors.fixture.json', baseUrl: base});
-  assert.equal(fallback.isFixture, true);
-  const real = await loadSuitors({fetch: fakeFetch({[base + 'data/suitors.json']: fixture}), url: 'data/suitors.json', fixtureUrl: 'data/suitors.fixture.json', baseUrl: base});
-  assert.equal(real.isFixture, false);
+  await assert.rejects(loadSuitors({fetch: fakeFetch({}), url: 'data/suitors.json', baseUrl: base}), /404/u);
+  await assert.rejects(loadSuitors({fetch: fakeFetch({[base + 'data/suitors.json']: {...fixture, kimeImage: {width: 480}}}), url: 'data/suitors.json', baseUrl: base}), /画像設定/u);
+  const real = await loadSuitors({fetch: fakeFetch({[base + 'data/suitors.json']: fixture}), url: 'data/suitors.json', baseUrl: base});
+  assert.equal(real.exportSize, 720);
 });
 
 test('Copilotの依頼文に人物の説明と緑背景の指定を入れる', () => {
@@ -267,13 +277,13 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     assert.equal(staged.suitorsSource, 'package', '#61 の suitors.json があればそれを使う');
     assert(staged.assets.includes('stories/tekona/assets/ryoshi-kime.svg'));
     assert.equal(staged.assets.length, 24, '8人 × 元の絵・stand・rejected');
-    for (const file of ['index.html', 'ws40.css', 'site-shell.css', 'favicon.png', 'js/app.js', 'data/suitors.json', 'data/suitors.fixture.json', 'story-assets/stories/tekona/assets/ryoshi-kime.svg', 'story-assets/stories/tekona/assets/miyako-rejected.svg']) {
+    for (const file of ['index.html', 'ws40.css', 'site-shell.css', 'favicon.png', 'js/app.js', 'data/suitors.json', 'portal-qr.svg', 'story-assets/stories/tekona/assets/ryoshi-kime.svg', 'story-assets/stories/tekona/assets/miyako-rejected.svg']) {
       assert((await stat(path.join(output, file))).isFile(), file);
     }
     const html = await readFile(path.join(output, 'index.html'), 'utf8');
     assert.doesNotMatch(html, /turbowarp-plus-(site-)?header/u, 'AGENTS.md: 共有ヘッダーを組み込まない');
     for (const match of html.matchAll(/(?:href|src)="([a-z0-9./-]+)"/giu)) {
-      if (match[1]!.startsWith('../')) continue;
+      if (['../', 'appreciation/web-4.0/', 'appreciation.sb3'].includes(match[1]!)) continue;
       assert((await stat(path.join(output, match[1]!))).isFile(), `Missing ${match[1]}`);
     }
     assert.equal((await readdir(path.join(output, 'story-assets/stories/tekona/assets'))).length, staged.assets.length);

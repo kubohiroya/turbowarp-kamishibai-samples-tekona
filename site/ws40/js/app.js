@@ -1,15 +1,15 @@
 // 40分WSポータルの画面制御。工程ごとの処理は純粋なモジュールとアダプターへ分け、ここでは配線だけを行う。
 import {
   ALLOWED_MODEL_HOSTS, COPILOT_URL, EXPERIENCE_LINKS, KIME_CANVAS_SIZE, MAX_IMAGE_BYTES,
-  MODEL_RECHECK_TIMEOUT_MS, REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_FIXTURE_URL, SUITORS_URL,
-  TEACHABLE_MACHINE_POSE_URL, TEKONA_VIEWING_HREF, WORKSHOP_ID,
+  MODEL_RECHECK_TIMEOUT_MS, REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_URL,
+  TEACHABLE_MACHINE_POSE_URL, WORKSHOP_ID,
 } from './config.js';
 import {buildCopilotPrompt} from './copilot.js';
 import {validateImageFile} from './image-format.js';
 import {applyChromaKey, computeKimeLayout} from './image-layout.js';
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from './media.js';
 import {normalizeModelUrl, verifyTeachableMachineModel} from './model-url.js';
-import {SB3_ADAPTER_IS_STUB, buildWorkSb3, playSb3} from './sb3-adapter.js';
+import {buildWorkSb3, playSb3} from './sb3-adapter.js';
 import {DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, normalizeState, stepFromHash} from './state.js';
 import {StickFigureBridge, buildEmbedUrl} from './stick-figure-bridge.js';
 import {store} from './store.js';
@@ -23,6 +23,7 @@ let state = defaultState();
 const blobs = new Map();
 /** @type {Array<Record<string, any>>} */
 let suitors = [];
+let exportSize;
 let assetsBase = new URL(STORY_ASSETS_BASE, location.href);
 
 // ---- 保存 ----
@@ -100,7 +101,7 @@ function renderStepNav() {
     draw: blobs.has('stickPng'),
     copilot: blobs.has('generatedImage'),
     import: blobs.has('kimePng'),
-    tm: Boolean(state.modelVerifiedUrl),
+    tm: Boolean(state.modelVerifiedUrl || state.modelSkipped),
     build: false,
   };
   $('#step-nav').replaceChildren(...STEPS.map((step, index) => {
@@ -150,7 +151,9 @@ function addCheck(label, ok, detail, kind) {
 }
 let cameraStream = null;
 let cameraTimer;
+let cameraRequest = 0;
 function stopCameraCheck() {
+  cameraRequest++;
   clearTimeout(cameraTimer);
   if (cameraStream) stopMedia(cameraStream);
   cameraStream = null;
@@ -172,22 +175,27 @@ function enterPortal() {
       return item;
     }));
   }
-  $('#tekona-viewing').href = TEKONA_VIEWING_HREF;
+  $('#tm-early').href = TEACHABLE_MACHINE_POSE_URL;
 }
 async function checkCamera() {
   stopCameraCheck();
+  const request = cameraRequest;
   try {
-    cameraStream = await openMedia({video: true, audio: false});
+    const stream = await openMedia({video: true, audio: false});
+    if (request !== cameraRequest || document.hidden || currentStep !== 'portal') return stopMedia(stream);
+    cameraStream = stream;
     const video = $('#camera-preview');
     video.srcObject = cameraStream;
     video.hidden = false;
     await video.play().catch(() => {});
+    if (request !== cameraRequest) return;
     addCheck('カメラ', true, '映りました。3秒後に止めます（映像は保存・送信しません）。', 'camera');
     cameraTimer = setTimeout(() => {
       stopCameraCheck();
       addCheck('カメラ', true, '確認を終えてカメラを止めました。', 'camera');
     }, 3000);
   } catch (error) {
+    if (request !== cameraRequest) return;
     stopCameraCheck();
     addCheck('カメラ', false, error.message, 'camera');
   }
@@ -210,7 +218,7 @@ async function checkAudio() {
 }
 async function checkNetwork() {
   const targets = [
-    ['このページの設定', new URL(SUITORS_FIXTURE_URL, location.href).href, 'same-origin'],
+    ['このページの設定', new URL(SUITORS_URL, location.href).href, 'same-origin'],
     ['Teachable Machine', 'https://teachablemachine.withgoogle.com/', 'no-cors'],
     ['Copilot', COPILOT_URL, 'no-cors'],
   ];
@@ -373,7 +381,7 @@ function renderPrompt() {
   if (suitor) $('#copilot-prompt').textContent = buildCopilotPrompt({suitor, description: state.description});
 }
 /** 元の絵（SVG）をCopilotへ渡せるPNGにする。 */
-async function rasterize(url, size = 720) {
+async function rasterize(url, size = 720, transparent = false) {
   const image = new Image();
   image.decoding = 'async';
   image.src = url;
@@ -383,7 +391,7 @@ async function rasterize(url, size = 720) {
   canvas.height = size;
   const context = canvas.getContext('2d');
   context.fillStyle = '#fff';
-  context.fillRect(0, 0, size, size);
+  if (!transparent) context.fillRect(0, 0, size, size);
   const scale = Math.min(size / (image.naturalWidth || size), size / (image.naturalHeight || size));
   const width = (image.naturalWidth || size) * scale;
   const height = (image.naturalHeight || size) * scale;
@@ -455,14 +463,16 @@ async function importFile(file) {
 }
 async function loadGenerated(blob, reportErrors) {
   try {
-    sourceBitmap = await createImageBitmap(blob);
+    const bitmap = await createImageBitmap(blob);
+    sourceBitmap?.close();
+    sourceBitmap = bitmap;
     keyedFor = '';
     $('#adjust-panel').hidden = false;
     $('#adjust-panel').dataset.sourceType = blob.type;
     $('#kime-confirm').disabled = false;
+    $('#save-kime').disabled = false;
     return true;
   } catch {
-    sourceBitmap = null;
     if (reportErrors) showImportError('画像を読み込めませんでした。ファイルが壊れている可能性があります。保存し直してから選んでください。');
     return false;
   }
@@ -519,10 +529,12 @@ async function confirmKime() {
   if (!source) return;
   const layout = computeKimeLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust: state.adjust});
   const canvas = document.createElement('canvas');
-  canvas.width = KIME_CANVAS_SIZE;
-  canvas.height = KIME_CANVAS_SIZE;
+  canvas.width = canvas.height = exportSize;
   const {dx, dy, dw, dh} = layout.export;
-  canvas.getContext('2d').drawImage(source, dx, dy, dw, dh);
+  // Preserve the 480-unit adjustment coordinates across saved sessions.
+  const context = canvas.getContext('2d');
+  context.scale(exportSize / KIME_CANVAS_SIZE, exportSize / KIME_CANVAS_SIZE);
+  context.drawImage(source, dx, dy, dw, dh);
   const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!png) {
     showImportError('絵を書き出せませんでした。もう一度押してください。');
@@ -532,6 +544,7 @@ async function confirmKime() {
   invalidateBuild();
   await persistNow();
   showGlobal('この絵で決定しました。次はポーズを学習させます。');
+  return png;
 }
 
 // ---- Teachable Machine ----
@@ -582,8 +595,8 @@ async function verifyModel(event) {
   $('#model-verify').disabled = true;
   try {
     const result = await verifyTeachableMachineModel(baseUrl, {fetch: fetch.bind(globalThis), requiredClasses: REQUIRED_MODEL_CLASSES, signal: controller.signal});
-    if (state.modelVerifiedUrl !== baseUrl) invalidateBuild();
-    if (state.modelSkipped) invalidateBuild();
+    if (controller.signal.aborted) return;
+    invalidateBuild();
     updateState({modelUrl: baseUrl, modelVerifiedUrl: baseUrl, modelLabels: result.labels, modelSkipped: false});
     $('#model-url').value = baseUrl;
     await persistNow();
@@ -602,8 +615,11 @@ async function verifyModel(event) {
 let sb3Cache = null;
 let buildController = null;
 let player = null;
+let playbackController = null;
 let lastAction = 'scene';
 function stopPlayer() {
+  playbackController?.abort();
+  playbackController = null;
   player?.stop();
   player = null;
   buildController?.abort();
@@ -646,7 +662,7 @@ async function ensureSb3(mode) {
   const noModel = state.modelVerifiedUrl && !modelUrl
     ? 'モデルを読み込めなかったので、決めポーズの認識はしない作品にしました（回線が戻ったら「作り直す」）。'
     : '';
-  $('#build-status').textContent = `できました（${seconds}秒）。${noModel}${SB3_ADAPTER_IS_STUB ? '※統合前の仮ファイルです。' : ''}`;
+  $('#build-status').textContent = `できました（${seconds}秒）。${noModel}`;
   return bytes;
 }
 /**
@@ -666,6 +682,7 @@ async function reachableModelUrl(signal) {
   }
 }
 async function runBuildAction(action) {
+  if (action !== 'download') stopPlayer();
   lastAction = action;
   $('#build-error').hidden = true;
   setBuildBusy(true);
@@ -679,11 +696,14 @@ async function runBuildAction(action) {
     } else {
       const mode = action === 'scene' ? 'scene' : 'full';
       const bytes = await ensureSb3(mode);
-      player?.stop();
-      player = await playSb3({container: $('#player'), sb3: bytes, mode});
+      playbackController = new AbortController();
+      player = await playSb3({container: $('#player'), sb3: bytes, mode, signal: playbackController.signal});
     }
   } catch (error) {
-    if (error?.name === 'AbortError') return;
+    if (error?.name === 'AbortError') {
+      $('#build-status').textContent = '停止しました。';
+      return;
+    }
     showBuildError(error);
   } finally {
     setBuildBusy(false);
@@ -694,6 +714,8 @@ function showBuildError(error) {
   const message = error instanceof Error && error.message ? error.message : '原因の分からないエラーです。';
   $('#build-error-text').textContent = `作品をつくれませんでした：${message}`;
   const fix = $('#build-error-fix');
+  // 作品をつくる仕組みがまだない・材料を読めないときは、入力を見直しても直らない。
+  fix.hidden = error?.code === 'WS40-BUILDER-UNAVAILABLE';
   const modelRelated = /model|モデル/iu.test(message);
   fix.href = modelRelated ? '#/tm' : '#/import';
   fix.textContent = modelRelated ? 'モデルのURLを見直す' : '絵を見直す';
@@ -752,6 +774,14 @@ function bind() {
     const file = event.dataTransfer?.files?.[0];
     if (file) importFile(file); else showImportError('画像ファイルをドロップしてください。');
   });
+  $('#fallback-image').addEventListener('click', async () => {
+    try {
+      const url = assetUrl(selectedSuitor().sourceImage);
+      await importFile(await rasterize(url, exportSize, true));
+    } catch {
+      showImportError('予備の絵を開けませんでした。もう一度試してください。');
+    }
+  });
   $('#generated-file').addEventListener('change', (event) => event.target.files[0] && importFile(event.target.files[0]));
   for (const input of $$('[data-adjust]')) input.addEventListener('input', onAdjust);
   $('#adjust-reset').addEventListener('click', () => {
@@ -759,21 +789,27 @@ function bind() {
     syncAdjustInputs();
     renderKimePreview();
   });
+  $('#save-kime').addEventListener('click', async () => {
+    const png = await confirmKime();
+    if (png) download(png, 'kime.png');
+  });
   $('#kime-confirm').addEventListener('click', confirmKime);
+  $('#tm-early').addEventListener('click', stopAllMedia);
   $('#tm-open').addEventListener('click', stopAllMedia);
   $('#model-form').addEventListener('submit', verifyModel);
   $('#model-skip').addEventListener('click', skipModel);
   $('#model-url').addEventListener('input', (event) => {
-    if (state.modelVerifiedUrl) setModelStatus('URLが変わりました。もう一度「確認」を押してください。', false, 'changed');
-    updateState({modelUrl: event.target.value, modelVerifiedUrl: '', modelLabels: []});
+    verifyController?.abort();
+    if (state.modelVerifiedUrl || state.modelSkipped || $('#model-status').dataset.ok === 'pending') setModelStatus('URLが変わりました。もう一度「確認」を押してください。', false, 'changed');
+    updateState({modelUrl: event.target.value, modelVerifiedUrl: '', modelLabels: [], modelSkipped: false});
   });
   $('#play-scene').addEventListener('click', () => runBuildAction('scene'));
   $('#play-full').addEventListener('click', () => runBuildAction('full'));
   $('#download-sb3').addEventListener('click', () => runBuildAction('download'));
   $('#rebuild').addEventListener('click', () => runBuildAction('rebuild'));
   $('#play-stop').addEventListener('click', () => {
-    player?.stop();
-    player = null;
+    stopPlayer();
+    $('#build-status').textContent = '停止しました。';
   });
   $('#build-retry').addEventListener('click', () => {
     sb3Cache = null;
@@ -785,8 +821,13 @@ function bind() {
     });
   }
   window.addEventListener('hashchange', route);
-  window.addEventListener('pagehide', persistNow);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && persistNow());
+  function leave() {
+    stopCameraCheck();
+    stopPlayer();
+    persistNow();
+  }
+  window.addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && leave());
 }
 
 async function main() {
@@ -796,9 +837,19 @@ async function main() {
   bind();
   await restore();
   try {
-    const loaded = await loadSuitors({fetch: fetch.bind(globalThis), url: SUITORS_URL, fixtureUrl: SUITORS_FIXTURE_URL, baseUrl: location.href});
+    const loaded = await loadSuitors({fetch: fetch.bind(globalThis), url: SUITORS_URL, baseUrl: location.href});
     suitors = loaded.suitors;
-    $('#fixture-notice').hidden = !loaded.isFixture;
+    exportSize = loaded.exportSize;
+    const saved = blobs.get('kimePng');
+    if (saved) {
+      const header = new DataView(await saved.slice(0, 24).arrayBuffer());
+      if (header.byteLength < 24 || header.getUint32(16) !== exportSize || header.getUint32(20) !== exportSize) {
+        await setBlob('kimePng', null);
+        state.step = 'import';
+        history.replaceState(null, '', '#/import');
+        showGlobal('絵の保存サイズが変わりました。配置を確認して「この絵で決定」を押してください。');
+      }
+    }
     assetsBase = new URL(STORY_ASSETS_BASE, location.href);
   } catch (error) {
     showGlobal(error.message);

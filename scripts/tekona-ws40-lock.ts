@@ -7,11 +7,11 @@ import {createHash} from 'node:crypto';
 import {readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {browserPin, readVendoredSource} from './ws40-vendor-app-browser.ts';
 
 import {appRuntimeIdentity, readAppRelease} from './app-dependency.ts';
 import {tekonaPackageRoot, tekonaStoryRoot as storyRoot} from 'turbowarp-kamishibai-samples-tekona';
 
-const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 export const ws40LockPath = path.join(storyRoot, 'ws40/ws40.lock.json');
 const baseSb3 = 'stories/tekona/tekona-workshop-4.0.sb3';
 
@@ -36,13 +36,7 @@ export async function ws40Lock(tekonaLock?: {
   return {
     formatVersion: 1,
     runtime: appRuntimeIdentity(release),
-    // The browser entry is in the App's main branch but not yet in a published release. Until one
-    // is pinned here, browser builds are not published, and rehearsal builds use the pinned CLI.
-    browserEntry: {
-      package: '@kubohiroya/turbowarp-kamishibai-app',
-      export: './browser',
-      publishedVersion: null,
-    },
+    browserEntry: browserPin(await readVendoredSource()),
     // Fetched by `pnpm fetch:inputs` from the release that sb3-assets.json records for this path.
     base: {path: baseSb3, size, sha256},
     sources: [

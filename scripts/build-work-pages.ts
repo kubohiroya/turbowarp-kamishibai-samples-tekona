@@ -8,9 +8,10 @@ import {readPreviousEditions} from './previous-pages.ts';
 import {retainPreviousPages} from './retain-pages.ts';
 import {readThumbnailGallery} from './thumbnail-gallery.ts';
 import {projectRoot, readAppRelease} from './app-dependency.ts';
+import {buildWs40} from './build-tekona-ws40.ts';
 import {buildTekona} from './build-tekona.ts';
 import {tekonaPackageRoot, tekonaWorkshopRoot} from 'turbowarp-kamishibai-samples-tekona';
-import {stageWs40Portal} from './ws40-portal.ts';
+import {stageWs40Builder, stageWs40Portal} from './ws40-portal.ts';
 
 const site = path.join(projectRoot, 'site');
 const publish = JSON.parse(await readFile(path.join(site, 'publication.json'), 'utf8')) as {
@@ -76,7 +77,24 @@ await Promise.all([
   writeFile(path.join(pages, 'index.html'), details),
 ]);
 
-await stageWs40Portal({projectRoot, packageRoot: tekonaPackageRoot, outputDirectory: path.join(pages, 'ws40')});
+const ws40 = {projectRoot, packageRoot: tekonaPackageRoot, outputDirectory: path.join(pages, 'ws40')};
+await stageWs40Portal(ws40);
+// The workshop audience needs a camera-free edition even without the optional browser builder.
+const viewingRoot = path.join(projectRoot, '.tmp/ws40-viewing');
+await rm(viewingRoot, {recursive: true, force: true});
+const [viewing] = await buildWs40({suitorIds: [], web: () => true, outputRoot: viewingRoot});
+assert(viewing?.html && viewing.summary.recognised.length === 0);
+await cp(path.dirname(viewing.html), path.join(ws40.outputDirectory, 'appreciation/web-4.0'), {recursive: true});
+await copyFile(path.join(viewingRoot, 'appreciation.sb3'), path.join(ws40.outputDirectory, 'appreciation.sb3'));
+const ws40Builder = await stageWs40Builder(ws40);
+console.log(ws40Builder.available
+  ? `ws40: browser builds with ${'@kubohiroya/turbowarp-kamishibai-app'}@${ws40Builder.appVersion} (${ws40Builder.bytes} bytes of materials).`
+  : 'ws40: no App browser entry is vendored yet; the portal says it cannot build works.');
+if (!ws40Builder.available) {
+  const portal = path.join(ws40.outputDirectory, 'index.html');
+  const html = await readFile(portal, 'utf8');
+  await writeFile(portal, html.replace('id="builder-notice" class="ws40-notice" hidden', 'id="builder-notice" class="ws40-notice"'));
+}
 await retainPreviousPages(projectRoot, pages);
 await publishEditionPages(pages, publish, previousEditions, 'web-4.0/index.html');
 await publishTekonaLatestPages(pages, publish, thumbnails.href);
