@@ -1,80 +1,188 @@
 {
   "formatVersion": 1,
+  "description": "40分個人改変型ワークショップで選べる求婚者。tekona.k4.yml と project-assets-dsl4.yml の対応を scripts/tekona-ws40.test.ts で検証する。sourceImage・standImage・rejectedImage・story の各パスはパッケージ（packages/turbowarp-kamishibai-samples-tekona）からの相対ファイルパス（story.baseSb3.path だけはリポジトリからの相対）。kimeAsset・standAsset・rejectedAsset・model は台本の素材ID で、ファイルパスではない。",
+  "story": {
+    "source": "stories/tekona/tekona.k4.yml",
+    "projectAssets": "stories/tekona/project-assets-dsl4.yml",
+    "baseSb3": {
+      "path": "stories/tekona/tekona-workshop-4.0.sb3",
+      "root": "repository",
+      "record": "sb3-assets.json"
+    }
+  },
+  "kimeImage": {
+    "mediaType": "image/png",
+    "width": 720,
+    "height": 720,
+    "bitmapResolution": 2,
+    "file": "ws40/kime.png"
+  },
+  "fallback": {
+    "kimeImage": "sourceImage（既存のkime絵）をそのまま使う",
+    "modelUrl": null,
+    "placeholderModelUrl": "https://sqs.prof.cuc.ac.jp/kamishibai/20260630/6and7/",
+    "policy": "モデルURLがない・取得できないときは、kimeの認識もオフにして鑑賞モードと同じく待たずに進める。代替URLのモデル（クラス open1・open2・open3・despair）は stand/kime/rejected を持たないため、認識を有効にしてはいけない。"
+  },
   "suitors": [
-    {
-      "id": "sato",
-      "displayName": "里の若者",
-      "sprite": "Sato",
-      "kimeCostume": "kime",
-      "kimeAsset": "assets/sato-kime.svg",
-      "standAsset": "assets/sato-stand.svg",
-      "rejectedAsset": "assets/sato-rejected.svg",
-      "sceneIds": [
-        "sato"
-      ],
-      "sourceImage": "assets/sato-kime.svg",
-      "selectable": false,
-      "notes": "冒頭の例。参加者は選べない（仮）"
-    },
     {
       "id": "ryoshi",
       "displayName": "入江の漁師",
       "sprite": "Ryoshi",
       "kimeCostume": "kime",
-      "kimeAsset": "assets/ryoshi-kime.svg",
-      "standAsset": "assets/ryoshi-stand.svg",
-      "rejectedAsset": "assets/ryoshi-rejected.svg",
+      "kimeAsset": "ryoshi-kime",
+      "standAsset": "ryoshi-stand",
+      "rejectedAsset": "ryoshi-rejected",
       "sceneIds": [
         "ryoshi"
       ],
-      "sourceImage": "assets/ryoshi-kime.svg",
+      "sourceImage": "stories/tekona/assets/ryoshi-kime.svg",
       "selectable": true,
-      "notes": ""
+      "notes": "場面の背景は HamaEmpty。stand/kime/rejected は描き直し版で、版4アーカイブ（art-versions/v4-detailed-acting）と生成スクリプトの出力とは異なる。",
+      "model": "RyoshiPose",
+      "sceneSwitch": "useRyoshi",
+      "poseSwitch": "useRyoshiPose",
+      "standImage": "stories/tekona/assets/ryoshi-stand.svg",
+      "rejectedImage": "stories/tekona/assets/ryoshi-rejected.svg"
+    },
+    {
+      "id": "sato",
+      "displayName": "里の若者",
+      "sprite": "Sato",
+      "kimeCostume": "kime",
+      "kimeAsset": "sato-kime",
+      "standAsset": "sato-stand",
+      "rejectedAsset": "sato-rejected",
+      "sceneIds": [
+        "sato"
+      ],
+      "sourceImage": "stories/tekona/assets/sato-kime.svg",
+      "selectable": true,
+      "notes": "場面は常に登場（台本定数なし）。継橋（tsugihashi）にも stand で登場するが kime は使わない。",
+      "model": "SatoPose",
+      "sceneSwitch": null,
+      "poseSwitch": null,
+      "standImage": "stories/tekona/assets/sato-stand.svg",
+      "rejectedImage": "stories/tekona/assets/sato-rejected.svg"
     },
     {
       "id": "utabito",
       "displayName": "歌の上手な若者",
       "sprite": "Utabito",
       "kimeCostume": "kime",
-      "kimeAsset": "assets/utabito-kime.svg",
-      "standAsset": "assets/utabito-stand.svg",
-      "rejectedAsset": "assets/utabito-rejected.svg",
+      "kimeAsset": "utabito-kime",
+      "standAsset": "utabito-stand",
+      "rejectedAsset": "utabito-rejected",
       "sceneIds": [
         "utabito"
       ],
-      "sourceImage": "assets/utabito-kime.svg",
+      "sourceImage": "stories/tekona/assets/utabito-kime.svg",
       "selectable": true,
-      "notes": ""
+      "notes": "求婚も断りも五・七・五・七・七の歌。stand/kime/rejected は描き直し版で、版4アーカイブとは異なる。",
+      "model": "UtabitoPose",
+      "sceneSwitch": "useUtabito",
+      "poseSwitch": "useUtabitoPose",
+      "standImage": "stories/tekona/assets/utabito-stand.svg",
+      "rejectedImage": "stories/tekona/assets/utabito-rejected.svg"
+    },
+    {
+      "id": "hataori",
+      "displayName": "機織りの名人の若者",
+      "sprite": "Hataori",
+      "kimeCostume": "kime",
+      "kimeAsset": "hataori-kime",
+      "standAsset": "hataori-stand",
+      "rejectedAsset": "hataori-rejected",
+      "sceneIds": [
+        "hataori"
+      ],
+      "sourceImage": "stories/tekona/assets/hataori-kime.svg",
+      "selectable": true,
+      "notes": "場面は常に登場（sceneSwitches なし、定数 useHataori は継橋の行の表示だけ）。立ち位置は x: 65, y: -71 で他の求婚者（x: 140, y: -75）と違う。stand/kime/rejected は描き直し版で、版4アーカイブとは異なる。",
+      "model": "HataoriPose",
+      "sceneSwitch": null,
+      "poseSwitch": "useHataoriPose",
+      "standImage": "stories/tekona/assets/hataori-stand.svg",
+      "rejectedImage": "stories/tekona/assets/hataori-rejected.svg"
+    },
+    {
+      "id": "kokufu",
+      "displayName": "国府の役人",
+      "sprite": "Kokufu",
+      "kimeCostume": "kime",
+      "kimeAsset": "kokufu-kime",
+      "standAsset": "kokufu-stand",
+      "rejectedAsset": "kokufu-rejected",
+      "sceneIds": [
+        "kokufu"
+      ],
+      "sourceImage": "stories/tekona/assets/kokufu-kime.svg",
+      "selectable": true,
+      "notes": "場面は常に登場（台本定数なし）。",
+      "model": "KokufuPose",
+      "sceneSwitch": null,
+      "poseSwitch": null,
+      "standImage": "stories/tekona/assets/kokufu-stand.svg",
+      "rejectedImage": "stories/tekona/assets/kokufu-rejected.svg"
     },
     {
       "id": "gunji",
       "displayName": "郡司の息子",
       "sprite": "Gunji",
       "kimeCostume": "kime",
-      "kimeAsset": "assets/gunji-kime.svg",
-      "standAsset": "assets/gunji-stand.svg",
-      "rejectedAsset": "assets/gunji-rejected.svg",
+      "kimeAsset": "gunji-kime",
+      "standAsset": "gunji-stand",
+      "rejectedAsset": "gunji-rejected",
       "sceneIds": [
         "gunji"
       ],
-      "sourceImage": "assets/gunji-kime.svg",
+      "sourceImage": "stories/tekona/assets/gunji-kime.svg",
       "selectable": true,
-      "notes": ""
+      "notes": "stand/kime/rejected は描き直し版で、版4アーカイブとは異なる。",
+      "model": "GunjiPose",
+      "sceneSwitch": "useGunji",
+      "poseSwitch": "useGunjiPose",
+      "standImage": "stories/tekona/assets/gunji-stand.svg",
+      "rejectedImage": "stories/tekona/assets/gunji-rejected.svg"
+    },
+    {
+      "id": "miyako",
+      "displayName": "都の貴族",
+      "sprite": "Miyako",
+      "kimeCostume": "kime",
+      "kimeAsset": "miyako-kime",
+      "standAsset": "miyako-stand",
+      "rejectedAsset": "miyako-rejected",
+      "sceneIds": [
+        "miyako"
+      ],
+      "sourceImage": "stories/tekona/assets/miyako-kime.svg",
+      "selectable": true,
+      "notes": "場面は常に登場（台本定数なし）。直前の uma（都からの旅）は別の場面で、試演には含めない。",
+      "model": "MiyakoPose",
+      "sceneSwitch": null,
+      "poseSwitch": null,
+      "standImage": "stories/tekona/assets/miyako-stand.svg",
+      "rejectedImage": "stories/tekona/assets/miyako-rejected.svg"
     },
     {
       "id": "sakimori",
       "displayName": "防人に出る若者",
       "sprite": "Sakimori",
       "kimeCostume": "kime",
-      "kimeAsset": "assets/sakimori-kime.svg",
-      "standAsset": "assets/sakimori-stand.svg",
-      "rejectedAsset": "assets/sakimori-rejected.svg",
+      "kimeAsset": "sakimori-kime",
+      "standAsset": "sakimori-stand",
+      "rejectedAsset": "sakimori-rejected",
       "sceneIds": [
         "sakimori"
       ],
-      "sourceImage": "assets/sakimori-kime.svg",
+      "sourceImage": "stories/tekona/assets/sakimori-kime.svg",
       "selectable": true,
-      "notes": ""
+      "notes": "歴史説明4枚を含むため場面が最も長い。物語の最後の求婚者。小学生向けの上演では外すことをすすめる（作品README）。",
+      "model": "SakimoriPose",
+      "sceneSwitch": "useSakimori",
+      "poseSwitch": "useSakimoriPose",
+      "standImage": "stories/tekona/assets/sakimori-stand.svg",
+      "rejectedImage": "stories/tekona/assets/sakimori-rejected.svg"
     }
   ]
 }

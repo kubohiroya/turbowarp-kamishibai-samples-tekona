@@ -5,7 +5,7 @@
 export const SUITORS_URL = 'data/suitors.json';
 /** TODO(#61): #61 の suitors.json 確定後、仮データへの退避を削除する。 */
 export const SUITORS_FIXTURE_URL = 'data/suitors.fixture.json';
-/** suitors.json の画像パス（stories/tekona/ からの相対）を解決する基準。ビルドで story-assets/ へ複製する。 */
+/** suitors.json の画像パス（sourceImage・standImage・rejectedImage。パッケージからの相対）を解決する基準。ビルドで story-assets/ へ複製する。 */
 export const STORY_ASSETS_BASE = 'story-assets/';
 
 /**

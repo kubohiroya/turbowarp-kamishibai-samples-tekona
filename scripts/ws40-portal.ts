@@ -42,8 +42,9 @@ export async function stageWs40Portal({projectRoot, packageRoot, outputDirectory
   const text = await readFile(suitorsFile, 'utf8');
   const {suitors} = parseSuitors(JSON.parse(text));
   if (suitorsSource === 'package') await writeFile(path.join(outputDirectory, 'data/suitors.json'), text);
-  const storyRoot = path.join(packageRoot, 'stories/tekona');
-  const assets = [...new Set(suitors.flatMap((suitor) => [suitor.sourceImage, suitor.kimeAsset, suitor.standAsset] as string[]))].sort();
+  // 画像のパスはパッケージ（packages/turbowarp-kamishibai-samples-tekona/）からの相対。kimeAsset などは台本の素材IDでパスではない。
+  const assets = [...new Set(suitors.flatMap((suitor) =>
+    [suitor.sourceImage, suitor.standImage, suitor.rejectedImage].filter((value): value is string => typeof value === 'string')))].sort();
   for (const asset of assets) {
     const normalized = path.posix.normalize(asset);
     if (path.posix.isAbsolute(normalized) || normalized.startsWith('../') || normalized !== asset) {
@@ -51,7 +52,7 @@ export async function stageWs40Portal({projectRoot, packageRoot, outputDirectory
     }
     const target = path.join(outputDirectory, 'story-assets', normalized);
     await mkdir(path.dirname(target), {recursive: true});
-    await copyFile(path.join(storyRoot, normalized), target);
+    await copyFile(path.join(packageRoot, normalized), target);
   }
   return {suitorsSource, assets};
 }

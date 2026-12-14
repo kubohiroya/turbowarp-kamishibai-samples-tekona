@@ -148,7 +148,8 @@ test('工程の前提が欠けていれば戻る工程を返す', () => {
 });
 
 test('求婚者設定（formatVersion 1）を検証し、無ければ仮データへ退避する', async () => {
-  assert.equal(parseSuitors(fixture).suitors.length, 5);
+  assert.equal(parseSuitors(fixture).suitors.length, 8);
+  assert(parseSuitors(fixture).suitors.every((suitor) => suitor.selectable), '8人とも選べる');
   assert.throws(() => parseSuitors({...fixture, formatVersion: 2}), /formatVersion 2/u);
   assert.throws(() => parseSuitors({formatVersion: 1, suitors: [fixture.suitors[1], fixture.suitors[1]]}), /重複/u);
   assert.throws(() => parseSuitors({formatVersion: 1, suitors: [{...fixture.suitors[1], selectable: false}]}), /選べる求婚者がいません/u);
@@ -259,8 +260,9 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
   try {
     const staged = await stageWs40Portal({projectRoot, packageRoot, outputDirectory: output});
     assert.equal(staged.suitorsSource, 'fixture');
-    assert(staged.assets.includes('assets/ryoshi-kime.svg'));
-    for (const file of ['index.html', 'ws40.css', 'site-shell.css', 'favicon.png', 'js/app.js', 'data/suitors.fixture.json', 'story-assets/assets/ryoshi-kime.svg']) {
+    assert(staged.assets.includes('stories/tekona/assets/ryoshi-kime.svg'));
+    assert.equal(staged.assets.length, 24, '8人 × 元の絵・stand・rejected');
+    for (const file of ['index.html', 'ws40.css', 'site-shell.css', 'favicon.png', 'js/app.js', 'data/suitors.fixture.json', 'story-assets/stories/tekona/assets/ryoshi-kime.svg', 'story-assets/stories/tekona/assets/miyako-rejected.svg']) {
       assert((await stat(path.join(output, file))).isFile(), file);
     }
     const html = await readFile(path.join(output, 'index.html'), 'utf8');
@@ -269,7 +271,7 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
       if (match[1]!.startsWith('../')) continue;
       assert((await stat(path.join(output, match[1]!))).isFile(), `Missing ${match[1]}`);
     }
-    assert.equal((await readdir(path.join(output, 'story-assets/assets'))).length, staged.assets.length);
+    assert.equal((await readdir(path.join(output, 'story-assets/stories/tekona/assets'))).length, staged.assets.length);
   } finally {
     await rm(output, {recursive: true, force: true});
   }

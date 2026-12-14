@@ -255,11 +255,7 @@ function enterSuitor() {
     const name = document.createElement('strong');
     name.textContent = suitor.displayName;
     label.append(input, ' ', name, image);
-    if (suitor.notes) {
-      const notes = document.createElement('small');
-      notes.textContent = suitor.notes;
-      label.append(notes);
-    }
+    // suitors.json の notes は台本との対応を記した制作者向けのメモなので、参加者には見せない。
     return label;
   }));
   updateNext();

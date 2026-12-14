@@ -161,7 +161,10 @@ test('前提の欠けた工程を開くと日本語の案内とともに戻る',
   await open(page, '#/build');
   await page.waitForFunction(() => location.hash === '#/suitor');
   assert.equal(await page.textContent('#global-message'), '先に求婚者を選んでください。');
-  assert.equal(await page.locator('input[value="sato"]').isDisabled(), true);
+  for (const id of ['ryoshi', 'sato', 'utabito', 'hataori', 'kokufu', 'gunji', 'miyako', 'sakimori']) {
+    assert.equal(await page.locator(`input[value="${id}"]`).isEnabled(), true, id);
+  }
+  assert.equal(await page.locator('#step-suitor small').count(), 0, '制作者向けのメモは表示しない');
   await context.close();
 });
 
