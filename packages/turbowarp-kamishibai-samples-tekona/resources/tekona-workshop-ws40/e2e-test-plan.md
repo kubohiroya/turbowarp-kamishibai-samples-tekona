@@ -11,9 +11,12 @@ pnpm fetch:inputs
 pnpm test:ws40
 pnpm test:ws40:e2e
 pnpm build
+node --test scripts/ws40-viewing.test.ts
+# 公開版のブラウザ生成を有効にした環境で実行
 pnpm test:ws40-e2e
 ```
 
+- [鑑賞版のテスト](../../../../scripts/ws40-viewing.test.ts)は、配布ページから教材と鑑賞用SB3を開き、16区間の認識がオフで、カメラの要求なしに冒頭が始まることを確認する。
 - [画面のテスト](../../../../scripts/ws40-portal.e2e.test.ts)は `pnpm test:ws40:e2e`。未提供画面、エラー、入力の境界、実エディタを含む。実物を使うテストがスキップされていないか確認する。
 - [生成から試演までのテスト](../../../../scripts/ws40-e2e.test.ts)は `pnpm test:ws40-e2e`。既定でビルドした `dist/pages/ws40/` を配信する。配信済みの環境には `WS40_BASE_URL=https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/ pnpm test:ws40-e2e` を使う。
 - 公開版Appのブラウザ向けAPIと `ws40/build/materials.json` が未提供なら、8人の実生成は未検証として扱う。未提供時の案内のテストだけで、生成や再生の合格とはしない。

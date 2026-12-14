@@ -78,19 +78,20 @@ async function fakeSb3Backend(context: any) {
   await context.route('**/ws40/js/sb3-worker.js', (route: any) => route.fulfill({
     contentType: 'text/javascript',
     headers: {'cache-control': 'no-store'},
-    body: `self.onmessage = async () => {
+    body: `self.onmessage = async ({data}) => {
       const control = await (await fetch('/ws40/__test/control', {cache: 'no-store'})).json();
       await new Promise((resolve) => setTimeout(resolve, 300));
       if (control.fail) return self.postMessage({ok: false, error: {name: 'Error', message: 'テスト用の失敗', code: null, stage: null, diagnostics: null}});
       const bytes = new Uint8Array(22);
       bytes.set([0x50, 0x4b, 0x05, 0x06]);
+      bytes[21] = Number(data.request.modelUrl === '');
       self.postMessage({ok: true, bytes, summary: {}, milliseconds: 300}, [bytes.buffer]);
     };`,
   }));
   await context.route('**/ws40/player/index.html', (route: any) => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     body: `<!DOCTYPE html><div id="loading" hidden></div><div id="error" hidden></div><script>
-      window.vm = {loadProject: async (buffer) => { document.body.dataset.loaded = String(buffer.byteLength); },
+      window.vm = {loadProject: async (buffer) => { document.body.dataset.loaded = String(buffer.byteLength); document.body.dataset.noModel = String(new Uint8Array(buffer)[21]); },
         greenFlag() { document.body.dataset.playing = 'true'; }, stopAll() {}, runtime: {}};
       window.Scratch = {vm: window.vm};
     </script>`,
@@ -216,7 +217,7 @@ test('棒人間エディタが同梱されていなければPNGの選択に切�
   await context.close();
 });
 
-test('画像生成や学習ができないとき、予備の絵を720pxで保存し認識なしで試演できる', async (t) => {
+test('画像生成や学習ができないとき、予備の絵を720pxで保存し模擬Workerにモデルなしで試演を依頼する', async (t) => {
   const {context, page, errors} = await newPage();
   t.after(() => context.close());
   await open(page, '#/suitor');
@@ -234,6 +235,7 @@ test('画像生成や学習ができないとき、予備の絵を720pxで保存
   await page.getByTestId('model-skip').click();
   await page.getByTestId('play-scene').click();
   await page.waitForSelector('#player[data-state="playing"]');
+  assert.equal(await page.frameLocator('#player iframe').locator('body').getAttribute('data-no-model'), '1');
   await page.getByTestId('play-stop').click();
   assert.deepEqual(errors, []);
 });
