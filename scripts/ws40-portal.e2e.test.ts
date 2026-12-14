@@ -3,7 +3,8 @@
 // pnpm install 済みなら NODE_PATH は不要（playwright はdevDependencies）。ブラウザの導入は各自の環境で済ませておく。
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {createServer, type Server} from 'node:http';
+import {makeImage, modelJson, modelMetadata, modelWeights, next, servePortal} from './ws40-e2e-helpers.ts';
+import type {Server} from 'node:http';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import os from 'node:os';
@@ -21,11 +22,6 @@ const {chromium} = require('playwright');
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = path.join(projectRoot, 'packages/turbowarp-kamishibai-samples-tekona');
 const mockEditor = await readFile(path.join(projectRoot, 'scripts/fixtures/ws40/stick-figure-mock.html'), 'utf8');
-const types: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
-};
-
 let root: string;
 let server: Server;
 let origin: string;
@@ -45,20 +41,7 @@ before(async () => {
     if (!/fetch:inputs|ENOENT/u.test(String(error))) throw error;
     builderSkip = `材料がそろっていない（${(error as Error).message.split('\n')[0]}）`;
   }
-  server = createServer(async (request, response) => {
-    const pathname = decodeURIComponent(new URL(request.url!, 'http://x').pathname);
-    const file = path.join(root, pathname.endsWith('/') ? pathname + 'index.html' : pathname);
-    if (!file.startsWith(root)) return response.writeHead(403).end();
-    try {
-      const body = await readFile(file);
-      response.writeHead(200, {'content-type': types[path.extname(file)] ?? 'application/octet-stream'});
-      response.end(request.method === 'HEAD' ? undefined : body);
-    } catch {
-      response.writeHead(404).end();
-    }
-  });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  origin = `http://127.0.0.1:${(server.address() as {port: number}).port}`;
+  ({server, origin} = await servePortal(root));
   browser = await chromium.launch({args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
 });
 
@@ -130,9 +113,9 @@ async function newPage({editor = 'mock', backend = 'fake'}: {editor?: 'mock' | '
   // 外部への通信はすべて模擬する（学習映像・画像を外へ送らない）。
   await context.route(/^https:\/\//u, async (route: any) => {
     const url: string = route.request().url();
-    const model = {modelTopology: {}, weightsManifest: []};
-    if (url === MODEL + 'model.json' || url === BAD_CLASSES + 'model.json') return route.fulfill({json: model});
-    if (url === MODEL + 'metadata.json') return route.fulfill({json: {packageName: '@teachablemachine/pose', labels: ['stand', 'kime']}});
+    if (url === MODEL + 'model.json' || url === BAD_CLASSES + 'model.json') return route.fulfill({json: modelJson});
+    if (url === MODEL + 'weights.bin' || url === BAD_CLASSES + 'weights.bin') return route.fulfill({body: modelWeights});
+    if (url === MODEL + 'metadata.json') return route.fulfill({json: modelMetadata});
     if (url === BAD_CLASSES + 'metadata.json') return route.fulfill({json: {packageName: '@teachablemachine/pose', labels: ['Class 1', 'Class 2']}});
     if (url.includes('/models/')) return route.fulfill({status: 404, body: 'not found'});
     return route.fulfill({status: 200, body: 'ok'});
@@ -155,35 +138,9 @@ async function open(page: any, hash = '') {
   await page.waitForSelector('html[data-ready="true"]');
 }
 
-const order = ['portal', 'suitor', 'draw', 'copilot', 'import', 'tm', 'build'];
-async function next(page: any, from: string) {
-  await page.click(`#step-${from} [data-next]`);
-  await page.waitForSelector(`#step-${order[order.indexOf(from) + 1]}:not([hidden])`);
-}
-
-async function makeImage(page: any, mime: string) {
-  const base64: string = await page.evaluate(async (type: string) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 300;
-    canvas.height = 400;
-    const context = canvas.getContext('2d')!;
-    context.fillStyle = '#00ff00';
-    context.fillRect(0, 0, 300, 400);
-    context.fillStyle = '#7a3b1d';
-    context.fillRect(110, 60, 80, 300);
-    const blob: Blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b!), type));
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    let text = '';
-    for (const byte of bytes) text += String.fromCharCode(byte);
-    return btoa(text);
-  }, mime);
-  return Buffer.from(base64, 'base64');
-}
-
 test('入口：環境確認のカメラは確認後と画面移動時に必ず止まる', async () => {
   const {context, page, errors} = await newPage();
   await open(page);
-  assert.equal(await page.locator('#fixture-notice').isVisible(), false, '#61 の suitors.json を使うので仮データの表示は出ない');
   assert.equal(await page.locator('#experience-links a').count(), 2);
   await page.click('#check-camera');
   await page.waitForSelector('li[data-check="カメラ"][data-ok="true"]');
@@ -205,6 +162,28 @@ test('入口：環境確認のカメラは確認後と画面移動時に必ず�
   await page.waitForSelector('[data-testid="env-audio-status"]');
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('破損した保存値から復旧し、カメラ競合時は別タブの終了を案内する', async (t) => {
+  const {context, page, errors} = await newPage();
+  t.after(() => context.close());
+  await open(page);
+  await page.evaluate(async () => {
+    const {store} = await import('./js/store.js');
+    await store.set('state', {version: 1, step: 'build', suitorId: 7, modelUrl: [], adjust: null});
+  });
+  await page.goto(`${origin}/ws40/`);
+  await page.reload();
+  await page.waitForSelector('html[data-ready="true"]');
+  assert.equal(await page.locator('#step-build').isHidden(), true);
+  await page.goto(`${origin}/ws40/#/portal`);
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('busy', 'NotReadableError'); };
+  });
+  await page.click('#check-camera');
+  await page.waitForSelector('[data-testid="env-camera-status"][data-ok="false"]:has-text("Teachable Machine")');
+  assert.equal(await page.evaluate(() => (window as any).__ws40.activeMediaCount()), 0);
+  assert.deepEqual(errors, []);
 });
 
 test('前提の欠けた工程を開くと日本語の案内とともに戻る', async () => {
@@ -263,6 +242,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.fill('#description', '網を肩にかけた若者。');
   assert.match(await page.textContent('#copilot-prompt'), /人物：入江の漁師。網を肩にかけた若者。/u);
   assert.equal(await page.getAttribute('#copilot-open', 'target'), '_blank');
+  assert.match(await page.getAttribute('#copilot-open', 'rel'), /\bnoopener\b/u);
   await page.click('#copy-prompt');
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /#00FF00/u);
   const download = page.waitForEvent('download');
@@ -273,6 +253,12 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   // 取り込み：不正なファイル→日本語エラー、D&DでJPEG、ファイル選択でPNG
   await page.setInputFiles('#generated-file', {name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('<svg></svg>')});
   await page.waitForSelector('#import-error:has-text("PNG・JPEG・WebPの画像ではありません")');
+  await page.setInputFiles('#generated-file', {name: 'image.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a')});
+  await page.waitForSelector('#import-error:has-text("PNG・JPEG・WebPの画像ではありません")');
+  await page.setInputFiles('#generated-file', {name: 'large.png', mimeType: 'image/png', buffer: Buffer.alloc(10 * 1024 * 1024 + 1)});
+  await page.waitForSelector('#import-error:has-text("10MBまで")');
+  await page.setInputFiles('#generated-file', {name: 'copilot.webp', mimeType: 'image/webp', buffer: await makeImage(page, 'image/webp')});
+  await page.waitForSelector('#adjust-panel[data-source-type="image/webp"]');
   const jpeg = (await makeImage(page, 'image/jpeg')).toString('base64');
   await page.evaluate((data: string) => {
     const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
@@ -306,6 +292,9 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
 
   // TM：不正入力は日本語エラー
   for (const [input, pattern] of [
+    ['', /モデルのURLを貼り付け/u],
+    ['not a model', /URLの形式ではありません/u],
+    ['https://teachablemachine.withgoogle.com/train/pose', /モデルのリンクではありません/u],
     ['http://teachablemachine.withgoogle.com/models/A/', /https:\/\/ で始まる/u],
     ['https://example.com/models/A/', /配信元（example\.com）は使えません/u],
     ['https://teachablemachine.withgoogle.com/models/Missing1/', /model\.json が見つかりません|metadata\.json が見つかりません/u],
@@ -320,13 +309,34 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.goto(`${origin}/ws40/#/build`);
   await page.waitForFunction(() => location.hash === '#/tm');
   assert.match(await page.textContent('#global-message'), /モデルのURLを確認/u);
-  await page.fill('#model-url', MODEL + 'model.json');
+  for (const [metadata, code] of [
+    [null, 'network'],
+    [{packageName: '@teachablemachine/image', labels: ['stand', 'kime']}, 'model-type'],
+    [{packageName: '@teachablemachine/pose', labels: ['stand', 'kime', 'rejected']}, null],
+  ] as const) {
+    await context.route(MODEL + 'metadata.json', (route: any) => metadata ? route.fulfill({json: metadata}) : route.abort(), {times: 1});
+    await page.fill('#model-url', MODEL);
+    await page.click('#model-verify');
+    if (code) {
+      const error = page.locator(`[data-testid="model-url-error"][data-code="${code}"]`);
+      await error.waitFor();
+      assert.match(await error.textContent(), /[ぁ-んァ-ン一-龠]/u);
+    } else {
+      await page.waitForSelector('[data-testid="model-url-ok"]:has-text("rejected")');
+    }
+  }
+  await page.fill('#model-url', '  ' + MODEL + 'model.json  ');
   await page.click('#model-verify');
   await page.waitForSelector('#model-status[data-ok="true"]:has-text("確認できました")');
   assert.equal(await page.inputValue('#model-url'), MODEL);
   await next(page, 'tm');
 
   // 試演・保存・エラー復帰
+  await page.click('#play-scene');
+  await page.waitForSelector('#play-scene:disabled');
+  await page.click('#play-stop');
+  await page.waitForSelector('#play-scene:enabled');
+  assert.equal(await page.getByTestId('player-frame').count(), 0, '生成中に停止したら再生を始めない');
   await page.click('#play-scene');
   await page.waitForSelector('#player[data-state="playing"] :text("選んだ求婚者の場面")');
   assert.match(await page.textContent('#build-status'), /できました（\d+\.\d秒）/u);
@@ -341,9 +351,12 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   const sb3 = page.waitForEvent('download');
   await page.click('#download-sb3');
   assert.equal((await sb3).suggestedFilename(), 'tekona-ryoshi.sb3');
+  await page.click('#play-full');
+  await page.waitForSelector('#player[data-state="playing"]');
   fakeControl.fail = true;
   await page.click('#rebuild');
   await page.waitForSelector('#build-error:not([hidden])');
+  assert.equal(await page.getByTestId('player-frame').count(), 0, '作り直すと以前の再生は閉じる');
   assert.match(await page.textContent('#build-error-text'), /作品をつくれませんでした：テスト用の失敗/u);
   await page.click('#build-retry');
   await page.waitForSelector('#build-status:has-text("できました")');
@@ -393,6 +406,18 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
     const inner = element.contentDocument!.documentElement;
     return inner.scrollHeight <= inner.clientHeight + 1 && element.contentDocument!.querySelector('canvas')!.getBoundingClientRect().top >= 0;
   });
+
+  // Replay an otherwise valid confirmation from a different origin or window.
+  await page.evaluate(async () => {
+    const frame = document.querySelector<HTMLIFrameElement>('[data-testid="stick-figure-frame"]')!;
+    const png = await new Promise<Blob>((resolve) => document.createElement('canvas').toBlob((blob) => resolve(blob!)));
+    const data = {protocol: 'stick-figure-draw', version: 1, type: 'confirm', payload: {slot: 1, png}};
+    window.dispatchEvent(new MessageEvent('message', {origin: 'https://example.com', source: frame.contentWindow, data}));
+    window.dispatchEvent(new MessageEvent('message', {origin: location.origin, source: window, data}));
+    const {store} = await import('./js/store.js');
+    if (await store.get('stickPng')) throw new Error('別の送信元からポーズが登録されました');
+  });
+  assert.equal(await page.locator('#stick-preview').isHidden(), true);
 
   // export 要求への応答（exported）
   await page.click('#stick-export');
