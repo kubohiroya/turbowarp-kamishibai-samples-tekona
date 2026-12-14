@@ -710,34 +710,34 @@ bubbleStyles:
       intervalSeconds: 0.035
     maxWidth: 285
     placement: up
-    offset: [-100, -32]
+    offset: [-110, -4]
   DialogueLeft:
     styles: [Dialogue]
-    offset: [115, -32]
+    offset: [115, -4]
   WellSpeech:
     styles: [Dialogue]
     placement: up
     maxWidth: 285
     distance: 4
     tailLength: 24
-    offset: [0, -24]
+    offset: [0, 6]
   WellSpeechLeft:
     styles: [WellSpeech]
-    offset: [125, -24]
+    offset: [125, 6]
   WellSpeechRight:
     styles: [WellSpeech]
-    offset: [-48, -24]
+    offset: [-48, 6]
   WellSpeechFarRight:
     styles: [WellSpeech]
-    offset: [-169, -24]
+    offset: [-169, 6]
   Thought:
     styles: [DialogueLeft]
     maxWidth: 312
-    offset: [140, -56]
+    offset: [140, 0]
     visualStyle: THINKING
   ThoughtCentered:
     styles: [Thought]
-    offset: [0, -56]
+    offset: [0, 0]
 textStyles:
   narrationBubble:
     background: "#00000000"
@@ -1335,28 +1335,28 @@ scenes:
     - WellChildRight.setTransparency: {from: 100, to: 0, seconds: 1.1, background: true}
     - wait: 1.65
     - narration: {text: "やがて里の人々も、この真間の井に集まって来て、いつものように、おしゃべりに花を咲かせました。", seconds: 6, styles: [NarrationAtTop], waitFor: advance}
-    - WellVoice.show: {skin: well-voice-point, x: -160, y: 24, scale: 100}
-    - WellVoice.say: {text: "ねぇ手児奈、またあなた、結婚を申し込まれたんだって？", seconds: 5, styles: [WellSpeechLeft], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: -160, y: 44, scale: 100}
+    - WellVoice.say: {text: "ねぇ手児奈、またあなた、\n結婚を申し込まれたんだって？", seconds: 5, styles: [WellSpeechLeft], waitFor: advance}
     - WellVoice.show: {skin: well-voice-point, x: 83, y: 43, scale: 100}
     - WellVoice.say: {text: "今度は網元の次男でしょ", seconds: 3.7, styles: [WellSpeechRight], waitFor: advance}
     - WellVoice.show: {skin: well-voice-point, x: -29, y: 32, scale: 100}
     - WellVoice.say: {text: "そうなの…でも、もう断りました", seconds: 4.7, styles: [WellSpeech], waitFor: advance}
-    - WellVoice.show: {skin: well-voice-point, x: -160, y: 24, scale: 100}
-    - WellVoice.say: {text: "ついこのあいだ、あそこの長男もフラれてたんじゃなかった？", seconds: 5.9, styles: [WellSpeechLeft], waitFor: advance}
-    - WellVoice.show: {skin: well-voice-point, x: 204, y: 25, scale: 100}
+    - WellVoice.show: {skin: well-voice-point, x: -160, y: 44, scale: 100}
+    - WellVoice.say: {text: "ついこのあいだ、あそこの長男も\nフラれてたんじゃなかった？", seconds: 5.9, styles: [WellSpeechLeft], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: 204, y: 44, scale: 100}
     - WellVoice.say: {text: "……あれは、フるとかフラれたとかの以前、問題外ね。", seconds: 5.7, styles: [WellSpeechFarRight], waitFor: advance}
     - WellVoice.show: {skin: well-voice-point, x: 83, y: 43, scale: 100}
     - WellVoice.say: {text: "あそこの兄弟、ガサツなのよね！", seconds: 4.2, styles: [WellSpeechRight], waitFor: advance}
-    - WellVoice.show: {skin: well-voice-point, x: -160, y: 24, scale: 100}
+    - WellVoice.show: {skin: well-voice-point, x: -160, y: 44, scale: 100}
     - WellVoice.say: {text: "ほんと、いやよね！！", seconds: 3.3, styles: [WellSpeechLeft], waitFor: advance}
-    - WellVoice.show: {skin: well-voice-point, x: 204, y: 25, scale: 100}
-    - WellVoice.say: {text: "手児奈は賢い子だからね。男たちも、身の程を知ってほしいわよね。", seconds: 13, styles: [WellSpeechFarRight], waitFor: advance}
-    - WellVoice.show: {skin: well-voice-point, x: 204, y: 25, scale: 100}
-    - WellVoice.say: {text: "手児奈は優しい、いい子よ、私たちが守らなきゃ！", seconds: 5.3, styles: [WellSpeechFarRight], waitFor: advance}
-    - WellVoice.show: {skin: well-voice-point, x: -160, y: 24, scale: 100}
+    - WellVoice.show: {skin: well-voice-point, x: 204, y: 44, scale: 100}
+    - WellVoice.say: {text: "手児奈は賢い子だからね。\n男たちも、身の程を知ってほしいわよね。", seconds: 13, styles: [WellSpeechFarRight], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: 204, y: 44, scale: 100}
+    - WellVoice.say: {text: "手児奈は優しい、いい子よ、\n私たちが守らなきゃ！", seconds: 5.3, styles: [WellSpeechFarRight], waitFor: advance}
+    - WellVoice.show: {skin: well-voice-point, x: -160, y: 44, scale: 100}
     - WellVoice.say: {text: "ほんと、そうよね！", seconds: 3.5, styles: [WellSpeechLeft], waitFor: advance}
     - WellVoice.show: {skin: well-voice-point, x: -29, y: 32, scale: 100}
-    - WellVoice.say: {text: "…みんな、ありがとう。でも、私がしっかり考えて、きちんと自分の言葉でお返事したいの", seconds: 10.4, styles: [WellSpeech], waitFor: advance}
+    - WellVoice.say: {text: "…みんな、ありがとう。\nでも、私がしっかり考えて、\nきちんと自分の言葉でお返事したいの", seconds: 10.4, styles: [WellSpeech], waitFor: advance}
     - WellVoice.hide: {}
     - WellWomanA.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
     - WellWaterCarrier.setTransparency: {from: 0, to: 100, seconds: 1.1, background: true}
@@ -1552,7 +1552,7 @@ scenes:
           waitFor: advance
       - Ryoshi.show: {skin: ryoshi-stand, x: 140, y: -75, scale: 60}
       - narration: {text: "入江の漁師", styles: [NarrationAtTop], seconds: 2, waitFor: advance}
-      - Ryoshi.say: {text: "なあ手児奈、この間の返事を聞かせてくれよ。兄貴たちより、俺の方がずっと本気なんだ", seconds: 11.9, styles: [Dialogue], waitFor: advance}
+      - Ryoshi.say: {text: "なあ手児奈、この間の返事を\n聞かせてくれよ。兄貴たちより、\n俺の方がずっと本気なんだ", seconds: 11.9, styles: [Dialogue], waitFor: advance}
       - invalidate:
           condition: {constant: useRyoshiPose}
           then:
@@ -1562,9 +1562,9 @@ scenes:
                     skin: ryoshi-kime
                     sound: Goal Cheer
       - Ryoshi.setSkin: ryoshi-kime
-      - Ryoshi.say: {text: "この入江でいちばんの魚を、毎朝とど\nけよう！", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Ryoshi.say: {text: "この入江でいちばんの魚を、\n毎朝とどけよう！", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "ありがとう。その魚は、里のみんなに分けてく\nださい。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
+      - Tekona.say: {text: "ありがとう。その魚は、\n里のみんなに分けてください。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: {constant: useRyoshiPose}
@@ -1661,9 +1661,9 @@ scenes:
                     skin: sato-kime
                     sound: Goal Cheer
       - Sato.setSkin: sato-kime
-      - Sato.say: {text: "毎日、水がめを運ぶのを手伝います！ およめさんになってください！", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Sato.say: {text: "毎日、水がめを運ぶのを手伝います！ \nおよめさんになってください！", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "ありがとう。でも、水がめは自分で運\nべます。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
+      - Tekona.say: {text: "ありがとう。でも、\n水がめは自分で運べます。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: false
@@ -1981,9 +1981,9 @@ scenes:
                     skin: hataori-kime
                     sound: Goal Cheer
       - Hataori.setSkin: hataori-kime
-      - Hataori.say: {text: "あなたのために、いちばん美しい布を織り\nました。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Hataori.say: {text: "あなたのために、\nいちばん美しい布を織りました。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "見事な織りですね。この布は、里の娘たちみんなに織ってください。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
+      - Tekona.say: {text: "見事な織りですね。この布は、\n里の娘たちみんなに織ってください。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: {constant: useHataoriPose}
@@ -2191,9 +2191,9 @@ scenes:
                     skin: kokufu-kime
                     sound: Goal Cheer
       - Kokufu.setSkin: kokufu-kime
-      - Kokufu.say: {text: "国府の役人として、あなたを一生守ってみせましょう。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Kokufu.say: {text: "国府の役人として、\nあなたを一生守ってみせましょう。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "お役目、ごくろうさまです。でも、お受けでき\nません。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
+      - Tekona.say: {text: "お役目、ごくろうさまです。\nでも、お受けできません。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: false
@@ -2451,7 +2451,7 @@ scenes:
       - Gunji.setSkin: gunji-kime
       - Gunji.say: {text: "見ろ、今年もよく実ったぞ。\nこの葛飾でいちばん広い、わが家の田だ。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "稲がよく実りましたね。\nでも、わたしは、あなたのことを知りません。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
+      - Tekona.say: {text: "稲がよく実りましたね。\nでも、わたしは、あなたのことを\n知りません。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: {constant: useGunjiPose}
@@ -2701,9 +2701,9 @@ scenes:
                     skin: miyako-kime
                     sound: Goal Cheer
       - Miyako.setSkin: miyako-kime
-      - Miyako.say: {text: "都の屋敷も、絹の着物も、ぜんぶあなたのも\nのです！", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Miyako.say: {text: "都の屋敷も、絹の着物も、\nぜんぶあなたのものです！", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
-      - Tekona.say: {text: "私は、自分が生まれ育ったこの真間の自然と人々\nが好き。私はここを離れるつもりはあり\nません", seconds: 10.5, styles: [DialogueLeft], waitFor: advance}
+      - Tekona.say: {text: "私は、自分が生まれ育った\nこの真間の自然と人々が好き。\n私はここを離れるつもりはありません", seconds: 10.5, styles: [DialogueLeft], waitFor: advance}
       - Tekona.setSkin: tekona-stand
       - invalidate:
           condition: false
@@ -2884,7 +2884,7 @@ scenes:
                     skin: sakimori-kime
                     sound: Goal Cheer
       - Sakimori.setSkin: sakimori-kime
-      - Sakimori.say: {text: "遠い九州から帰ったら、妻になってくれ\nないか。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Sakimori.say: {text: "遠い九州から帰ったら、\n妻になってくれないか。", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: "......あなたが無事に戻ることを、心からお祈りしています。", seconds: 6.8, styles: [DialogueLeft], waitFor: advance}
       - Tekona.setSkin: tekona-stand
@@ -3230,10 +3230,10 @@ scenes:
         seconds: 3
         waitFor: advance
     - Tekona.say: {text: "あらそうのは、もうやめてください。", seconds: 4.5, styles: [DialogueLeft], waitFor: advance}
-    - Tekona.say: {text: "その力を、みんなのために使ってほしい\nのです。", seconds: 4.5, styles: [DialogueLeft], waitFor: advance}
-    - Tekona.say: {text: "入江をこえて、だれもが真間の井に来られる\nように。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
+    - Tekona.say: {text: "その力を、みんなのために\n使ってほしいのです。", seconds: 4.5, styles: [DialogueLeft], waitFor: advance}
+    - Tekona.say: {text: "入江をこえて、だれもが\n真間の井に来られるように。", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
     - Sato.show: {skin: sato-stand, x: 140, y: -75, scale: 60}
-    - Sato.say: {text: "……おれたち、はずかしいことをして\nいたな。", seconds: 4.5, styles: [Dialogue], waitFor: advance}
+    - Sato.say: {text: "……おれたち、\nはずかしいことをしていたな。", seconds: 4.5, styles: [Dialogue], waitFor: advance}
     - Sato.hide: {}
     - narration:
         text: |-
