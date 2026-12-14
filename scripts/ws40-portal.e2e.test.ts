@@ -2,6 +2,7 @@
 //   NODE_PATH="$(npm root -g)" node --test scripts/ws40-portal.e2e.test.ts
 // pnpm install 済みなら NODE_PATH は不要（playwright はdevDependencies）。ブラウザの導入は各自の環境で済ませておく。
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {createServer, type Server} from 'node:http';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -10,7 +11,9 @@ import path from 'node:path';
 import {after, before, test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
-import {stageWs40Portal} from './ws40-portal.ts';
+import {strFromU8, unzipSync} from 'fflate';
+
+import {stageWs40Builder, stageWs40Portal, type StagedWs40Builder} from './ws40-portal.ts';
 
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
@@ -27,10 +30,21 @@ let root: string;
 let server: Server;
 let origin: string;
 let browser: any;
+let builder: StagedWs40Builder = {available: false};
+let builderSkip = '';
 
 before(async () => {
   root = await mkdtemp(path.join(os.tmpdir(), 'ws40-e2e-'));
-  await stageWs40Portal({projectRoot, packageRoot, outputDirectory: path.join(root, 'ws40')});
+  const staging = {projectRoot, packageRoot, outputDirectory: path.join(root, 'ws40')};
+  await stageWs40Portal(staging);
+  // 実際の生成・再生は、公開版の App ./browser を同梱し、pnpm fetch:inputs で土台SB3を取得してあるときに確かめる。
+  try {
+    builder = await stageWs40Builder(staging);
+    if (!builder.available) builderSkip = 'App のブラウザ向けエントリーをまだ同梱していない';
+  } catch (error) {
+    if (!/fetch:inputs|ENOENT/u.test(String(error))) throw error;
+    builderSkip = `材料がそろっていない（${(error as Error).message.split('\n')[0]}）`;
+  }
   server = createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url!, 'http://x').pathname);
     const file = path.join(root, pathname.endsWith('/') ? pathname + 'index.html' : pathname);
@@ -57,8 +71,51 @@ after(async () => {
 const MODEL = 'https://teachablemachine.withgoogle.com/models/Good123/';
 const BAD_CLASSES = 'https://teachablemachine.withgoogle.com/models/Wrong123/';
 
-/** editor: mock＝契約1の模擬、real＝同梱した実エディタ、none＝未同梱（404） */
-async function newPage({editor = 'mock'}: {editor?: 'mock' | 'real' | 'none'} = {}) {
+/** 生成を失敗させる（模擬の生成で、次の1回だけ）。 */
+const fakeControl = {fail: false};
+const fakeBytes = new TextEncoder().encode('{}');
+
+/**
+ * 画面の流れを確かめるテストでは、16MBの生成と再生の代わりに模擬を使う（生成・再生そのものは下の実物のテスト）。
+ * 材料の一覧・Worker・再生ページを差し替えるだけで、sb3-adapter.js（材料の照合・Workerの起動・中止・
+ * エラーの日本語化・iframe への引き渡し）は本物が動く。
+ */
+async function fakeSb3Backend(context: any) {
+  const fake = {path: 'build/fake.json', size: fakeBytes.length, sha256: createHash('sha256').update(fakeBytes).digest('hex')};
+  await context.route('**/ws40/build/materials.json', (route: any) => route.fulfill({json: {
+    formatVersion: 1, app: {package: '@kubohiroya/turbowarp-kamishibai-app', version: '0.0.0', bundle: 'build/fake.json', runtimeExtension: fake},
+    base: fake, story: fake, suitors: fake, workshop: fake, storyAdapter: 'build/fake.json', storyFiles: {},
+  }}));
+  await context.route('**/ws40/build/fake.json', (route: any) => route.fulfill({contentType: 'application/json', body: '{}'}));
+  await context.route('**/ws40/__test/control', (route: any) => {
+    const body = JSON.stringify(fakeControl);
+    fakeControl.fail = false;
+    route.fulfill({contentType: 'application/json', headers: {'cache-control': 'no-store'}, body});
+  });
+  await context.route('**/ws40/js/sb3-worker.js', (route: any) => route.fulfill({
+    contentType: 'text/javascript',
+    headers: {'cache-control': 'no-store'},
+    body: `self.onmessage = async () => {
+      const control = await (await fetch('/ws40/__test/control', {cache: 'no-store'})).json();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      if (control.fail) return self.postMessage({ok: false, error: {name: 'Error', message: 'テスト用の失敗', code: null, stage: null, diagnostics: null}});
+      const bytes = new Uint8Array(22);
+      bytes.set([0x50, 0x4b, 0x05, 0x06]);
+      self.postMessage({ok: true, bytes, summary: {}, milliseconds: 300}, [bytes.buffer]);
+    };`,
+  }));
+  await context.route('**/ws40/player/index.html', (route: any) => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: `<!DOCTYPE html><div id="loading" hidden></div><div id="error" hidden></div><script>
+      window.vm = {loadProject: async (buffer) => { document.body.dataset.loaded = String(buffer.byteLength); },
+        greenFlag() { document.body.dataset.playing = 'true'; }, stopAll() {}, runtime: {}};
+      window.Scratch = {vm: window.vm};
+    </script>`,
+  }));
+}
+
+/** editor: mock＝契約1の模擬、real＝同梱した実エディタ、none＝未同梱（404）。backend: fake＝模擬の生成・再生、real＝実物 */
+async function newPage({editor = 'mock', backend = 'fake'}: {editor?: 'mock' | 'real' | 'none'; backend?: 'fake' | 'real'} = {}) {
   const context = await browser.newContext({permissions: ['camera', 'clipboard-read', 'clipboard-write'], acceptDownloads: true});
   await context.addInitScript(() => {
     const streams: MediaStream[] = [];
@@ -86,13 +143,7 @@ async function newPage({editor = 'mock'}: {editor?: 'mock' | 'real' | 'none'} = 
         ? route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: mockEditor})
         : route.fulfill({status: 404, body: 'not found'}));
   }
-  await context.route('**/ws40/js/sb3-adapter.js', async (route: any) => {
-    const source = await (await route.fetch()).text();
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: source.replace('validateBuildRequest(request);\n  await delay', "validateBuildRequest(request);\n  if (sessionStorage.getItem('ws40-fail')) { sessionStorage.removeItem('ws40-fail'); throw new Error('テスト用の失敗'); }\n  await delay"),
-    });
-  });
+  if (backend === 'fake') await fakeSb3Backend(context);
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', (error: Error) => errors.push(error.message));
@@ -277,14 +328,20 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
 
   // 試演・保存・エラー復帰
   await page.click('#play-scene');
-  await page.waitForSelector('#player :text("選んだ求婚者の場面")');
+  await page.waitForSelector('#player[data-state="playing"] :text("選んだ求婚者の場面")');
   assert.match(await page.textContent('#build-status'), /できました（\d+\.\d秒）/u);
+  const player = page.frameLocator('[data-testid="player-frame"]');
+  assert.equal(await player.locator('body').getAttribute('data-loaded'), '22', '生成したSB3を再生ページへ渡す');
+  assert.equal(await player.locator('body').getAttribute('data-playing'), 'true');
+  assert.match(await page.getAttribute('[data-testid="player-frame"]', 'allow'), /camera/u);
   await page.click('#play-full');
-  await page.waitForSelector('#player :text("本編")');
+  await page.waitForSelector('#player[data-state="playing"] :text("本編")');
+  await page.click('#play-stop');
+  assert.equal(await page.locator('[data-testid="player-frame"]').count(), 0, '止めると再生ページを閉じる');
   const sb3 = page.waitForEvent('download');
   await page.click('#download-sb3');
   assert.equal((await sb3).suggestedFilename(), 'tekona-ryoshi.sb3');
-  await page.evaluate(() => sessionStorage.setItem('ws40-fail', '1'));
+  fakeControl.fail = true;
   await page.click('#rebuild');
   await page.waitForSelector('#build-error:not([hidden])');
   assert.match(await page.textContent('#build-error-text'), /作品をつくれませんでした：テスト用の失敗/u);
@@ -383,4 +440,239 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.waitForFunction(() => location.hash === '#/suitor');
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('作品をつくる仕組みを置いていない公開では、日本語でそう案内する', async () => {
+  const {context, page, errors} = await newPage();
+  await context.route('**/ws40/build/materials.json', (route: any) => route.fulfill({status: 404, body: 'not found'}));
+  await open(page);
+  const result = await page.evaluate(async () => {
+    const adapter = await import('./js/sb3-adapter.js');
+    const canvas = document.createElement('canvas');
+    const kimePng: Blob = await new Promise((resolve) => canvas.toBlob((blob) => resolve(blob!), 'image/png'));
+    try {
+      await adapter.buildWorkSb3({suitorId: 'ryoshi', kimePng, modelUrl: '', mode: 'scene'});
+      return {message: 'resolved', code: ''};
+    } catch (error) {
+      return {message: (error as Error).message, code: (error as {code?: string}).code, expected: adapter.BUILDER_UNAVAILABLE_MESSAGE};
+    }
+  });
+  assert.equal(result.code, 'WS40-BUILDER-UNAVAILABLE');
+  assert.equal(result.message, result.expected);
+  assert.match(result.message, /まだ作品をつくれません/u);
+  assert.doesNotMatch(result.message, /model|モデル/iu, 'モデルの工程へは案内しない');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+// ---- 実物の生成・再生（同梱した App ./browser・ws40.lock.json の材料・Packager の再生ページ） ----
+
+/** 720×720 の棒人間PNG（stick-figure-draw の書き出しと同じ大きさ）をページで作り、生成を1回行う。 */
+async function realBuild(page: any, request: {suitorId: string; modelUrl: string; mode: 'scene' | 'full'}) {
+  return page.evaluate(async ({suitorId, modelUrl, mode}: typeof request) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 720;
+    canvas.height = 720;
+    const context = canvas.getContext('2d')!;
+    context.strokeStyle = '#202020';
+    context.lineWidth = 12;
+    context.beginPath();
+    context.arc(360, 160, 60, 0, Math.PI * 2);
+    context.moveTo(360, 220);
+    context.lineTo(360, 480);
+    context.lineTo(250, 640);
+    context.moveTo(360, 480);
+    context.lineTo(470, 640);
+    context.moveTo(200, 260);
+    context.lineTo(520, 320);
+    context.stroke();
+    const kimePng: Blob = await new Promise((resolve) => canvas.toBlob((blob) => resolve(blob!), 'image/png'));
+    const kime = new Uint8Array(await kimePng.arrayBuffer());
+    const adapter = await import('./js/sb3-adapter.js');
+    const started = performance.now();
+    const bytes: Uint8Array = await adapter.buildWorkSb3({suitorId, kimePng, modelUrl, mode});
+    const milliseconds = performance.now() - started;
+    (window as any).__sb3 = bytes;
+    const base64 = (data: Uint8Array) => {
+      let text = '';
+      for (let index = 0; index < data.length; index += 0x8000) text += String.fromCharCode(...data.subarray(index, index + 0x8000));
+      return btoa(text);
+    };
+    return {milliseconds, sb3: base64(bytes), kime: base64(kime)};
+  }, request);
+}
+
+function readProject(sb3Base64: string) {
+  const files = unzipSync(new Uint8Array(Buffer.from(sb3Base64, 'base64')));
+  assert(files['project.json'], 'SB3 に project.json がある');
+  const text = strFromU8(files['project.json']!);
+  return {files, text, project: JSON.parse(text)};
+}
+
+/** 作品のランタイムが持つ素材のうち、指定した素材IDのもの（file: で読んだ決めポーズの絵はここに入る）。 */
+function runtimeAsset(project: any, assetId: string) {
+  return project.extensionStorage.kubohiroyakamishibai4.components.kubohiroyakamishibairuntime4.assets.files
+    .find((file: {assetId: string}) => file.assetId === assetId);
+}
+
+const realModel = 'https://teachablemachine.withgoogle.com/models/RealBuild1/';
+const timings: Record<string, number> = {};
+
+test('実物：選んだ求婚者の場面をブラウザで生成し、決めポーズの絵が新しいコスチュームとして入る。再生が始まり、止めるとカメラも止まる', {timeout: 240_000}, async (t) => {
+  if (builderSkip) return t.skip(builderSkip);
+  const {context, page, errors} = await newPage({backend: 'real'});
+  await open(page);
+  const built = await realBuild(page, {suitorId: 'ryoshi', modelUrl: realModel, mode: 'scene'});
+  timings.scene = built.milliseconds;
+  const {files, text, project} = readProject(built.sb3);
+  assert(Object.keys(files).length > 100, '土台SB3の素材ごと書き出す');
+  assert.deepEqual(project.extensions, ['kubohiroyakamishibai4']);
+  const kime = runtimeAsset(project, 'ryoshi-kime');
+  assert(kime, 'ryoshi の kime が新しい絵になる');
+  assert.equal(kime.data, built.kime, '送った決めポーズのPNGそのもの');
+  assert.equal(runtimeAsset(project, 'sato-kime'), undefined, '他の求婚者の kime は既存の絵のまま');
+  assert(text.includes(realModel), 'モデルのURLが入る');
+  assert.match(text, /file: ws40\/kime\.png\\n {4}bitmapResolution: 2/u, '台本（埋め込み文書）が新しい絵を指す');
+
+  // 再生：同じオリジンの再生ページへ渡し、VM が作品を読み込んで緑の旗を押す
+  const playing = await page.evaluate(async () => {
+    const adapter = await import('./js/sb3-adapter.js');
+    const container = document.createElement('div');
+    container.id = 'real-player';
+    document.body.prepend(container);
+    const started = performance.now();
+    (window as any).__player = await adapter.playSb3({container, sb3: (window as any).__sb3, mode: 'scene'});
+    const view = (container.querySelector('iframe') as HTMLIFrameElement).contentWindow as any;
+    const vm = view.Scratch.vm;
+    const ryoshi = vm.runtime.targets.find((target: any) => target.isOriginal && target.sprite.name === 'Ryoshi');
+    // 作品がカメラを開いたとき（再生ページの getUserMedia）も、ポータルのガードが止める対象になる
+    const stream: MediaStream = await view.navigator.mediaDevices.getUserMedia({video: true});
+    (window as any).__playerTrack = stream.getVideoTracks()[0];
+    return {
+      milliseconds: performance.now() - started,
+      state: container.dataset.state,
+      runtimeLoaded: vm.extensionManager.isExtensionLoaded('kubohiroyakamishibai4'),
+      ryoshiCostumes: ryoshi?.getCostumes().map((costume: any) => costume.name),
+      allow: (container.querySelector('iframe') as HTMLIFrameElement).allow,
+      cameraLive: stream.getVideoTracks()[0]!.readyState,
+      tracked: (window as any).__ws40.activeMediaCount(),
+    };
+  });
+  timings.play = playing.milliseconds;
+  assert.equal(playing.state, 'playing');
+  assert.equal(playing.runtimeLoaded, true, '作品のランタイム（紙芝居の拡張機能）が読み込まれる');
+  assert.deepEqual(playing.ryoshiCostumes, ['stand', 'kime', 'rejected']);
+  assert.match(playing.allow, /camera/u);
+  assert.equal(playing.cameraLive, 'live');
+  assert.equal(playing.tracked, 1);
+  const stopped = await page.evaluate(() => {
+    (window as any).__player.stop();
+    return {
+      frames: document.querySelectorAll('#real-player iframe').length,
+      tracked: (window as any).__ws40.activeMediaCount(),
+      camera: (window as any).__playerTrack.readyState,
+    };
+  });
+  assert.equal(stopped.frames, 0, '止めると再生ページを閉じる');
+  assert.equal(stopped.tracked, 0, '止めるとカメラを放す');
+  assert.equal(stopped.camera, 'ended');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('実物：画面の「選んだ求婚者の場面を試す」で作品をつくって再生し、工程を離れると再生ページを閉じる', {timeout: 240_000}, async (t) => {
+  if (builderSkip) return t.skip(builderSkip);
+  const {context, page, errors} = await newPage({backend: 'real'});
+  await open(page, '#/suitor');
+  await page.check('input[value="utabito"]');
+  await next(page, 'suitor');
+  await page.frameLocator('#stick-editor-host iframe').locator('#c').waitFor();
+  await page.click('#stick-export');
+  await page.waitForSelector('#stick-preview[data-accepted="true"]');
+  await next(page, 'draw');
+  await next(page, 'copilot');
+  await page.setInputFiles('#generated-file', {name: 'copilot.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
+  await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
+  await page.click('#kime-confirm');
+  await page.waitForSelector('text=この絵で決定しました');
+  await next(page, 'import');
+  await page.click('#model-skip');
+  await page.waitForSelector('#step-build:not([hidden])');
+  await page.click('#play-scene');
+  await page.waitForSelector('#player[data-state="playing"]', {timeout: 120_000});
+  assert.match(await page.textContent('#build-status'), /できました（\d+\.\d秒）/u);
+  assert.equal(await page.locator('#build-error').isHidden(), true);
+  const loaded = await page.evaluate(() => {
+    const vm = (document.querySelector('[data-testid="player-frame"]') as HTMLIFrameElement).contentWindow!.Scratch.vm;
+    return vm.runtime.targets.some((target: any) => target.isOriginal && target.sprite.name === 'Utabito');
+  });
+  assert.equal(loaded, true);
+  await page.click('#step-build a[href="#/tm"]');
+  await page.waitForSelector('#step-tm:not([hidden])');
+  assert.equal(await page.locator('[data-testid="player-frame"]').count(), 0, '工程を離れると再生を止める');
+  assert.equal(await page.evaluate(() => (window as any).__ws40.activeMediaCount()), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('実物：モデルなし（空文字）でも本編を生成でき、認識を待たない作品になる', {timeout: 240_000}, async (t) => {
+  if (builderSkip) return t.skip(builderSkip);
+  const {context, page, errors} = await newPage({backend: 'real'});
+  await open(page);
+  const built = await realBuild(page, {suitorId: 'gunji', modelUrl: '', mode: 'full'});
+  timings.full = built.milliseconds;
+  const {text, project} = readProject(built.sb3);
+  assert.equal(runtimeAsset(project, 'gunji-kime')?.data, built.kime, '絵はモデルがなくても入る');
+  assert(!text.includes('teachablemachine.withgoogle.com/models/'), '参加者のモデルURLは入らない');
+  // 2回目以降は材料を取り直さない
+  const again = await realBuild(page, {suitorId: 'gunji', modelUrl: '', mode: 'scene'});
+  timings.sceneCached = again.milliseconds;
+  assert.equal(runtimeAsset(readProject(again.sb3).project, 'gunji-kime')?.data, again.kime);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('実物：生成の中止で Worker を止め、すぐに AbortError で終わる', {timeout: 240_000}, async (t) => {
+  if (builderSkip) return t.skip(builderSkip);
+  const {context, page, errors} = await newPage({backend: 'real'});
+  await open(page);
+  const result = await page.evaluate(async () => {
+    const adapter = await import('./js/sb3-adapter.js');
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 720;
+    const kimePng: Blob = await new Promise((resolve) => canvas.toBlob((blob) => resolve(blob!), 'image/png'));
+    const workers: Worker[] = [];
+    const OriginalWorker = window.Worker;
+    (window as any).Worker = class extends OriginalWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        workers.push(this);
+      }
+    };
+    const controller = new AbortController();
+    const pending = adapter.buildWorkSb3({suitorId: 'sato', kimePng, modelUrl: '', mode: 'full', signal: controller.signal});
+    // Worker が起動して組み立てを始めてから中止する
+    while (workers.length === 0) await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const aborted = performance.now();
+    controller.abort();
+    try {
+      await pending;
+      return {name: 'resolved'};
+    } catch (error) {
+      return {name: (error as Error).name, milliseconds: performance.now() - aborted, workers: workers.length};
+    }
+  });
+  assert.equal(result.name, 'AbortError');
+  assert(result.milliseconds! < 200, `中止してから ${result.milliseconds} ms`);
+  assert.equal(result.workers, 1);
+  // 中止の後も同じページでつくり直せる
+  const built = await realBuild(page, {suitorId: 'sato', modelUrl: '', mode: 'scene'});
+  assert.equal(runtimeAsset(readProject(built.sb3).project, 'sato-kime')?.data, built.kime);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+after(() => {
+  if (Object.keys(timings).length) console.log(`# ws40 browser build timings (ms): ${JSON.stringify(Object.fromEntries(Object.entries(timings).map(([key, value]) => [key, Math.round(value)])))}`);
 });

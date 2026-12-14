@@ -37,11 +37,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node --test scripts/thumbnail-gallery.test.ts scripts/previous-pages.test.ts scripts/latest-pages.test.ts scripts/tekona-ws40.test.ts scripts/ws40-portal.test.ts
       - run: node scripts/tekona-ws40-lock.ts
+      # The App browser entry vendored for the ws40 portal rebuilds byte for byte from its npm tarball.
+      - run: node scripts/ws40-vendor-app-browser.ts --check
       - working-directory: .tmp/app
         run: |
           pnpm install --frozen-lockfile
           pnpm run build:lib
       - run: pnpm run fetch:inputs
+      # Needs the workshop base SB3 fetched above to build a work with the vendored App browser entry.
+      - run: node --test scripts/ws40-sb3.test.ts
       - run: pnpm build
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5

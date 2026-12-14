@@ -17,7 +17,7 @@
     "fetch:inputs": "node scripts/sb3-assets.ts fetch",
     "previous-pages:status": "node scripts/previous-pages.ts status",
     "previous-pages:publish": "node scripts/previous-pages.ts publish",
-    "test:ws40": "node --test scripts/ws40-portal.test.ts",
+    "test:ws40": "node --test scripts/ws40-portal.test.ts scripts/ws40-sb3.test.ts",
     "test:ws40:e2e": "node --test scripts/ws40-portal.e2e.test.ts"
   },
   "engines": {
