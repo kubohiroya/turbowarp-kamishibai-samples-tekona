@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {access, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
 
 import {publishEditionPages, renderEditionHistory} from './edition-pages.ts';
-import {publishLatestPages} from './latest-pages.ts';
+import {publishTekonaLatestPages} from './tekona-latest-pages.ts';
 import {readPreviousEditions} from './previous-pages.ts';
 
 test('keeps active and archived edition URLs, with archived downloads taken from the release record', async () => {
@@ -72,6 +73,10 @@ test('keeps active and archived edition URLs, with archived downloads taken from
   }
 });
 
+function hashed(body: string) {
+  return {sha256: createHash('sha256').update(body).digest('hex'), size: Buffer.byteLength(body)};
+}
+
 test('moves the Tekona latest routes together when the published edition changes', async () => {
   const pages = await mkdtemp(path.join(os.tmpdir(), 'tekona-latest-pages-'));
   const read = (relative: string) => readFile(path.join(pages, relative), 'utf8');
@@ -96,14 +101,19 @@ test('moves the Tekona latest routes together when the published edition changes
         write(versionId + '/metadata.json', metadata),
         write(galleryPath + 'card-scenes.gif', versionId),
         write(galleryPath + 'manifest.json', versionId),
+        write(story + 'dsl4-artifacts.lock.json', JSON.stringify({
+          runtime: {repository: 'https://github.com/kubohiroya/turbowarp-kamishibai-app', version: '4.0.93'},
+          output: {path: 'tekona-4.0.sb3', ...hashed(versionId)},
+          web: {path: 'web-4.0/index.html', ...hashed(versionId)},
+        })),
       ]);
 
-      await publishLatestPages(pages, publication, galleryPath);
+      await publishTekonaLatestPages(pages, publication, galleryPath);
 
       assert((await read('latest/index.html')).includes('url=../'));
       assert.equal(await read('latest/web/index.html'), versionId);
       assert.equal(await read('latest/metadata.json'), metadata);
-      for (const filename of ['downloads/blocks.sb3', 'tekona-4.0.sb3', 'tekona.k4.yml', 'LICENSES.md',
+      for (const filename of ['web-4.0/index.html', 'downloads/blocks.sb3', 'tekona-4.0.sb3', 'tekona.k4.yml', 'LICENSES.md',
         'gallery/card-scenes.gif', 'gallery/manifest.json']) {
         assert.equal(await read('latest/' + filename), versionId, filename);
       }
