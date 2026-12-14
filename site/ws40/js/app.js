@@ -346,9 +346,10 @@ async function exportStick() {
   }
 }
 async function acceptStick(png) {
-  await setBlob('stickPng', png);
-  renderStickPreview();
   showGlobal('');
+  await setBlob('stickPng', png);
+  await persistNow();
+  renderStickPreview();
   $('#stick-preview').dataset.accepted = 'true';
 }
 function renderStickPreview() {
