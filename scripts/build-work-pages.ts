@@ -3,7 +3,7 @@ import {copyFile, cp, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promis
 import path from 'node:path';
 
 import {publishEditionPages, renderEditionHistory} from './edition-pages.ts';
-import {publishLatestPages} from './latest-pages.ts';
+import {publishTekonaLatestPages} from './tekona-latest-pages.ts';
 import {readPreviousEditions} from './previous-pages.ts';
 import {retainPreviousPages} from './retain-pages.ts';
 import {readThumbnailGallery} from './thumbnail-gallery.ts';
@@ -77,19 +77,7 @@ await Promise.all([
 
 await retainPreviousPages(projectRoot, pages);
 await publishEditionPages(pages, publish, previousEditions, 'web-4.0/index.html');
-const latest = await publishLatestPages(pages, `${publish.edition}/stories/${publish.story}`,
-  ['tekona-4.0.sb3'], '真間の手児奈の作品ページを開く');
-// Earlier fixed URLs of latest/ stay as they were first published.
-await Promise.all([
-  mkdir(path.join(latest, 'web'), {recursive: true}),
-  mkdir(path.join(latest, 'downloads'), {recursive: true}),
-]);
-await Promise.all([
-  copyFile(path.join(story, 'web-4.0/index.html'), path.join(latest, 'web/index.html')),
-  copyFile(path.join(story, 'tekona-blocks-4.0.sb3'), path.join(latest, 'downloads/blocks.sb3')),
-  copyFile(path.join(pages, path.posix.basename(publish.edition), 'metadata.json'), path.join(latest, 'metadata.json')),
-  cp(path.join(pages, thumbnails.href), path.join(latest, 'gallery'), {recursive: true}),
-]);
+await publishTekonaLatestPages(pages, publish, thumbnails.href);
 
 for (const [html, directory] of [[storyHtml, story], [details, pages]] as const) {
   for (const match of html.matchAll(/(?:href|src|srcset)="([a-z0-9./-]+)"/giu)) {
