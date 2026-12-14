@@ -159,6 +159,41 @@ BGMは使用しません。ポーズ判定の効果音（Goal Cheer、Crowd Gasp
 外部YAML版（`tekona-workshop-4.0.sb3`と補助ページ`compose.html`）は、掲示板の提出文から参加者の場面を加える予備の手段として残しています。
 詳細は[スタッフ向け資料](../../resources/tekona-workshop/tekona-workshop-staff.md)を参照してください。
 
+## 40分個人改変型ワークショップ（ws40）
+
+参加者を席の枠で足す上の方式とは別に、参加者1人が用意済みの求婚者を1人選び、その`kime`の絵とポーズ認識モデルだけを
+自分のものに替える40分版の設定です。旧方式の素材（`newcomer-*`・`SuitorNN`の枠・`compose.html`）と台本・生成物は変えません。
+
+| ファイル | 内容 |
+| --- | --- |
+| `ws40/suitors.json` | 選べる求婚者。表示名・スプライト・3つのコスチュームの素材ID・モデル・場面・元画像・台本定数。`scripts/tekona-ws40.test.ts`が台本と素材宣言との対応を検証する |
+| `ws40/ws40.lock.json` | 生成に使うAppの公開版、ベースSB3（`tekona-workshop-4.0.sb3`）の公開記録、台本・設定・アダプターのハッシュ |
+| `../../ws40.js` | アダプター。台本からモードごとの文書の組を作る。`node:*`を使わず、ブラウザでもそのまま使える |
+
+選べる求婚者は8人全員です（物語順に`ryoshi`・`sato`・`utabito`・`hataori`・`kokufu`・`gunji`・`miyako`・`sakimori`）。
+どの人物も専用の場面を1つ持ち、その場面だけで`stand`→`kime`→`rejected`の絵とポーズ認識の区間を使います。
+`sato`は`tsugihashi`にも`stand`で登場しますが、`kime`は使いません。
+入江の漁師・歌の上手な若者・機織りの名人の若者・郡司の息子の4人の3枚の絵は描き直し版で、版4の素材アーカイブとその生成スクリプトの出力とは一致しません（元画像は`assets/`の絵）。
+機織りの名人の若者だけ立ち位置が`x: 65, y: -71`です。
+
+| モード | 内容 |
+| --- | --- |
+| `appreciation`（鑑賞） | 物語全体。すべてのポーズ認識をオフにし、カメラを待たない |
+| `full`（個人完成版） | 物語全体。選んだ人物の`kime`の絵だけを参加者のPNG（720×720、`bitmapResolution: 2`）に替え、その`kime`の認識だけをオンにしてモデルURLを差し込む。`rejected`の認識と他の人物はオフ。`stand`・`rejected`の絵と演出はそのまま |
+| `scene`（試演） | 選んだ人物の場面だけ。台本の共通宣言（俳優・素材・文字の型）と、物語でその場面に流れているBGMを保つ。場面の冒頭は自分で背景と点景を初期化する |
+
+モデルURLがないときは`kime`の認識もオフのまま生成し、待たずに進みます（予備）。代替URL
+`https://sqs.prof.cuc.ac.jp/kamishibai/20260630/6and7/`のモデルはクラスが`stand`・`kime`・`rejected`でないので、認識を有効にして使えません。
+絵がないときは既存の`kime`の絵を使います。モデルのクラスを`stand`・`kime`の2つにする案は、`rejected`の区間がオフなら
+認識されないという前提に立つため、実際のモデルでの確認（App #1394）を経て確定します。
+
+```bash
+TURBOWARP_KAMISHIBAI_APP_ROOT=/path/to/verified-app \
+  node scripts/build-tekona-ws40.ts '--web=^(appreciation|scene-.*)$'   # .tmp/ws40/ に全モードを生成
+WS40_CHROME_EXECUTABLE=/usr/bin/google-chrome node scripts/verify-tekona-ws40.ts '^scene-.*-fallback$'
+node scripts/tekona-ws40-lock.ts            # 記録の確認（--write で更新）
+```
+
 ## 生成と検証
 
 正式な生成は`app-release.json`が固定する公開版を使い、`pnpm update:tekona`で行います。未公開候補では専用のプレビューモードを使います。

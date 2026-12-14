@@ -185,6 +185,47 @@ interface TekonaPreview {
   outputDirectory: string;
 }
 
+/** The offline Web player of the Tekona story; ws40 packages its rehearsal builds the same way. */
+export function tekonaWebConfig(story: {textStyles: {openingCaption: {color: string}}}): WebConfig {
+  return {
+    enabled: true,
+    inputProfile: 'dsl4-offline',
+    outputDirectory: 'web-4.0',
+    outputFilename: 'index.html',
+    maxOutputBytes: 64 * 1024 * 1024,
+    scriptMode: 'embedded',
+    assets: 'embedded',
+    audioUnlock: {enabled: true},
+    packager: {
+      package: '@turbowarp/packager',
+      version: '3.13.0',
+      options: {
+        target: 'html',
+        autoplay: true,
+        customCss: [
+          '[data-bubble-layer="body"][data-bubble-style="NORMAL"] { opacity: 0.8; }',
+          '[data-bubble-layer="body"][data-bubble-style="NARRATION"] path { fill: #404040; fill-opacity: 0.75; stroke: none; }',
+          '[data-bubble-layer="body"][data-bubble-style="NARRATION"] ~ [data-bubble-layer="text"] :is(text, tspan) { fill: #e6e6e6; }',
+          // Keep the opening quotation above the ridge without changing its fade or line layout.
+          '[data-bubble-surface]:has(> [data-bubble-style="NO_BUBBLE"]) { translate: 0 -60px; }',
+          // The rich-text bubble uses its own SVG text, including the ruby annotations.
+          `[data-bubble-layer="body"][data-bubble-style="NO_BUBBLE"] ~ [data-bubble-layer="text"] :is(text, tspan) {
+              fill: ${story.textStyles.openingCaption.color};
+              stroke: #1d2b43;
+              stroke-width: 0.85px;
+              stroke-linejoin: round;
+              paint-order: stroke fill;
+            }`,
+        ].join('\n'),
+        app: {windowTitle: '市川市国府台の伝承物語　真間の手児奈 | TurboWarp紙芝居'},
+        cloudVariables: {mode: 'disabled'},
+      },
+    },
+    allowedOnlineDependencies: [],
+    runtimeCapabilities: [],
+  };
+}
+
 /** Published builds use the pin; an explicit local preview writes only to .tmp. */
 export async function buildTekona({writeLock = false, outputDirectory, preview}: {
   writeLock?: boolean; outputDirectory?: string; preview?: TekonaPreview;
@@ -435,43 +476,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
     };
     // オフラインで遊ぶ向けのWeb版。台本・素材・実行基盤をすべてHTMLへ埋め込む。
     // ワークショップ用のSB3は参加者が編集するためのものなので、Web版は作らない。
-    const webConfig: WebConfig = {
-      enabled: true,
-      inputProfile: 'dsl4-offline',
-      outputDirectory: 'web-4.0',
-      outputFilename: 'index.html',
-      maxOutputBytes: 64 * 1024 * 1024,
-      scriptMode: 'embedded',
-      assets: 'embedded',
-      audioUnlock: {enabled: true},
-      packager: {
-        package: '@turbowarp/packager',
-        version: '3.13.0',
-        options: {
-          target: 'html',
-          autoplay: true,
-          customCss: [
-            '[data-bubble-layer="body"][data-bubble-style="NORMAL"] { opacity: 0.8; }',
-            '[data-bubble-layer="body"][data-bubble-style="NARRATION"] path { fill: #404040; fill-opacity: 0.75; stroke: none; }',
-            '[data-bubble-layer="body"][data-bubble-style="NARRATION"] ~ [data-bubble-layer="text"] :is(text, tspan) { fill: #e6e6e6; }',
-            // Keep the opening quotation above the ridge without changing its fade or line layout.
-            '[data-bubble-surface]:has(> [data-bubble-style="NO_BUBBLE"]) { translate: 0 -60px; }',
-            // The rich-text bubble uses its own SVG text, including the ruby annotations.
-            `[data-bubble-layer="body"][data-bubble-style="NO_BUBBLE"] ~ [data-bubble-layer="text"] :is(text, tspan) {
-              fill: ${story.textStyles.openingCaption.color};
-              stroke: #1d2b43;
-              stroke-width: 0.85px;
-              stroke-linejoin: round;
-              paint-order: stroke fill;
-            }`,
-          ].join('\n'),
-          app: {windowTitle: '市川市国府台の伝承物語　真間の手児奈 | TurboWarp紙芝居'},
-          cloudVariables: {mode: 'disabled'},
-        },
-      },
-      allowedOnlineDependencies: [],
-      runtimeCapabilities: [],
-    };
+    const webConfig = tekonaWebConfig(story);
     const web = await buildPackagedWeb({
       inputSb3Path: path.join(temporary, tekonaYamlOutput),
       outputSampleDirectory: temporary,
