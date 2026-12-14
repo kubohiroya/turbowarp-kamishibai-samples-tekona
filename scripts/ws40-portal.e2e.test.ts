@@ -265,13 +265,13 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await next(page, 'draw');
 
   // Copilot
-  assert.match(await page.textContent('#copilot-prompt'), /人物：入江の漁師。〔/u);
-  await page.fill('#description', '網を肩にかけた若者。');
-  assert.match(await page.textContent('#copilot-prompt'), /人物：入江の漁師。網を肩にかけた若者。/u);
+  assert.doesNotMatch(await page.textContent('#copilot-prompt'), /表情や動作：|〔/u);
+  await page.getByLabel('人物の表情や動作についての補足説明', {exact: true}).fill('笑顔で手を開く。');
+  assert.match(await page.textContent('#copilot-prompt'), /表情や動作：笑顔で手を開く。/u);
   assert.equal(await page.getAttribute('#copilot-open', 'target'), '_blank');
   assert.match(await page.getAttribute('#copilot-open', 'rel'), /\bnoopener\b/u);
   await page.click('#copy-prompt');
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /#00FF00/u);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.textContent('#copilot-prompt'));
   const download = page.waitForEvent('download');
   await page.click('[data-save="stick"]');
   assert.equal((await download).suggestedFilename(), 'bouningen.png');
