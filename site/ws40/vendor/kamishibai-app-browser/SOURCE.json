@@ -1,31 +1,31 @@
 {
   "package": "@kubohiroya/turbowarp-kamishibai-app",
-  "version": "4.0.97",
+  "version": "4.0.98",
   "export": "./browser",
   "release": {
     "formatVersion": 1,
     "repository": "kubohiroya/turbowarp-kamishibai-app",
-    "version": "4.0.97",
-    "tag": "v4.0.97",
-    "commit": "87efce2998d6b35b3dec03491adaefb569942c09",
-    "publishedAt": "2026-12-14T20:20:20Z",
-    "sourceIdentity": "sha256:dac0c4205ae450238dd5604320993848ca8523edfa093186d7dc24ea9ee59874",
+    "version": "4.0.98",
+    "tag": "v4.0.98",
+    "commit": "92fb3c6c0edc8983e490e32bf57dcadfd93538c8",
+    "publishedAt": "2026-12-14T21:26:27Z",
+    "sourceIdentity": "sha256:29f5a4b95e93ad6ad308c641c16fb9478ccc689385fb9c4ab0a86b008c87ad75",
     "artifact": {
-      "filename": "kamishibai-4.0.97.sb3",
-      "sha256": "fff3a393e11424c6a8d18c8b999aa585182f7daef3f0c6d9c8f0e1b21c8f8216",
-      "size": 1772789,
-      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/download/v4.0.97/kamishibai-4.0.97.sb3"
+      "filename": "kamishibai-4.0.98.sb3",
+      "sha256": "f8d30760757854049a345a58a5a87c7b214db1c2b1e9a8f24498ba143954582c",
+      "size": 1773103,
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/download/v4.0.98/kamishibai-4.0.98.sb3"
     }
   },
   "registry": {
-    "tarball": "https://registry.npmjs.org/@kubohiroya/turbowarp-kamishibai-app/-/turbowarp-kamishibai-app-4.0.97.tgz",
-    "integrity": "sha512-+TXDJBcw7AeVsTSXVG/4/SQ7nA2LX5ykwJ8RTpRLhII4qXrenTLR/Cw/6wVBJTCoRStbLkDsEZnDE6AMrJ0glQ==",
-    "shasum": "3c49f0f70930861fd2795f992ad58a38c13b04f6",
-    "tarballSha256": "728240e71424bdb09c099d12eb45f9632cec72ef4dad5aaa7f356063cb05c523"
+    "tarball": "https://registry.npmjs.org/@kubohiroya/turbowarp-kamishibai-app/-/turbowarp-kamishibai-app-4.0.98.tgz",
+    "integrity": "sha512-BAihKro7EtpXw4ODDcwkcm2heZhKSIsddXQBTLTZR4Nzq/C8YKpshEXkHGli9mQJjn80Eo5n8vFo/S6hxCC3Rw==",
+    "shasum": "c439c165a08bbcc31e17e672db74f840d023764e",
+    "tarballSha256": "68c868e8af804d25acf9e704913f4d6b098cc1e226168b3e7ed5e73c4690132a"
   },
   "build": {
     "tool": "esbuild@0.28.2",
-    "command": "node scripts/ws40-vendor-app-browser.ts --version 4.0.97",
+    "command": "node scripts/ws40-vendor-app-browser.ts --version 4.0.98",
     "options": {
       "bundle": true,
       "format": "esm",
@@ -45,7 +45,7 @@
       },
       "dist/builder/constants.js": {
         "size": 656,
-        "sha256": "11b2829d77dc5f59ca97895c0f278565f0096c57b630ceb607ec58139d4017ae"
+        "sha256": "03c02f7f48b6792cff05f066a00c9deb84db9e2eb306edda6147509b4d8c48c4"
       },
       "dist/builder/dsl4-binary-entry-sb3.js": {
         "size": 17916,
@@ -530,11 +530,11 @@
     },
     "THIRD_PARTY_LICENSES.txt": {
       "size": 127150,
-      "sha256": "8a60540a80b577b1eb2b01adbfa3bcec5c70081d4d1e903365dac07e5c373ad5"
+      "sha256": "b2a7ab701a8ed11c629992411ee08907686d55dfdb1eaa3ed0ba7674359a3c6a"
     },
     "dsl4-narrative-playback-runtime-extension.js": {
-      "size": 3658834,
-      "sha256": "b3b744a52cf9d311862208f4c0e763b948aad735e2246ad8636427b9468c70c3"
+      "size": 3659862,
+      "sha256": "d9fda1e7a3362dd908fe6fe0b055690ab6bc4db80b2d81112f3505a86535501c"
     },
     "kamishibai-app-browser.js": {
       "size": 1031277,
