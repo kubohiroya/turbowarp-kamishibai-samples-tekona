@@ -43,3 +43,16 @@ export const EXPERIENCE_LINKS = Object.freeze([
   {id: 'manju-kowai', title: 'まんじゅうこわい', href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples/'},
 ]);
 export const TEKONA_VIEWING_HREF = '../';
+
+/**
+ * 作品の生成と試演（sb3-adapter.js）。ポータルからの相対パス。
+ * 材料の一覧は公開時に scripts/ws40-portal.ts の stageWs40Builder が置く（ws40.lock.json と照合済み）。
+ * 一覧がなければ（Appのブラウザ向けエントリーを同梱する前）、作品はつくれないと案内する。
+ */
+export const SB3_MATERIALS_URL = 'build/materials.json';
+/** 生成を動かす Web Worker。中止するときは terminate する。 */
+export const SB3_WORKER_URL = 'js/sb3-worker.js';
+/** 試演の再生ページ（Packagerで作った空の再生ページ。作品は Scratch.vm.loadProject で読み込ませる）。 */
+export const SB3_PLAYER_URL = 'player/index.html';
+/** 再生ページの読み込みを待つ上限。 */
+export const SB3_PLAYER_TIMEOUT_MS = 60000;

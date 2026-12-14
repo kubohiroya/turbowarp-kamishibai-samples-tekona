@@ -45,3 +45,5 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 .ws40-summary { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
 .ws40-summary dd { margin: 0; overflow-wrap: anywhere; }
 .ws40-player { min-height: 120px; background: #fff; border: 1px solid var(--site-line, #dbc9bb); border-radius: 12px; padding: 1rem; }
+.ws40-player__caption { margin: 0 0 .5rem; }
+.ws40-player__frame { display: block; width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: 8px; background: #000; }

@@ -1,4 +1,7 @@
-import {access, copyFile, cp, mkdir, readFile, writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {access, copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
 import {parseSuitors} from '../site/ws40/js/suitors.js';
@@ -55,4 +58,173 @@ export async function stageWs40Portal({projectRoot, packageRoot, outputDirectory
     await copyFile(path.join(packageRoot, normalized), target);
   }
   return {suitorsSource, assets};
+}
+
+/** 作品をブラウザで生成する材料の置き場所（ポータルからの相対）。sb3-adapter.js の config と揃える。 */
+export const ws40BuildDirectory = 'build';
+export const ws40MaterialsFile = 'build/materials.json';
+export const ws40PlayerFile = 'player/index.html';
+const vendorAppBrowser = 'vendor/kamishibai-app-browser';
+
+export interface Ws40MaterialFile {path: string; size: number; sha256: string}
+export interface Ws40Materials {
+  formatVersion: 1;
+  app: {package: string; version: string; bundle: string; runtimeExtension: Ws40MaterialFile};
+  base: Ws40MaterialFile;
+  story: Ws40MaterialFile;
+  suitors: Ws40MaterialFile;
+  workshop: Ws40MaterialFile;
+  storyAdapter: string;
+  storyFiles: Record<string, Ws40MaterialFile>;
+}
+
+export interface StagedWs40Builder {
+  available: boolean;
+  appVersion?: string;
+  bytes?: number;
+}
+
+const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+
+/** A blank project for the player page: one white backdrop, no extensions, nothing to run. */
+function blankSb3(zipSync: (files: Record<string, Uint8Array>) => Uint8Array) {
+  const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360"><rect width="480" height="360" fill="#ffffff"/></svg>');
+  const md5 = createHash('md5').update(svg).digest('hex');
+  const project = {
+    targets: [{
+      isStage: true, name: 'Stage', variables: {}, lists: {}, broadcasts: {}, blocks: {}, comments: {},
+      currentCostume: 0,
+      costumes: [{name: 'backdrop1', dataFormat: 'svg', assetId: md5, md5ext: `${md5}.svg`, rotationCenterX: 240, rotationCenterY: 180}],
+      sounds: [], volume: 100, layerOrder: 0, tempo: 60, videoTransparency: 50, videoState: 'on', textToSpeechLanguage: null,
+    }],
+    monitors: [], extensions: [], meta: {semver: '3.0.0', vm: '0.2.0', agent: ''},
+  };
+  return zipSync({'project.json': Buffer.from(JSON.stringify(project)), [`${md5}.svg`]: svg});
+}
+
+/**
+ * 作品をブラウザで生成・試演する材料を公開ディレクトリへ置く（stageWs40Portal の後に呼ぶ）。
+ *
+ * - 生成：vendor/kamishibai-app-browser（npm公開版の ./browser。SOURCE.json で照合）がなければ置かない。
+ *   そのときポータルは「まだ作品をつくれない」と案内する。
+ * - 材料：ws40.lock.json が記録する土台SB3・台本・設定・台本が読むファイルを、記録と照合して build/ へ複製し、
+ *   #61 の ws40.js（yaml を含めて束ねる）を build/ws40-story.js にする。一覧は build/materials.json。
+ * - 試演：作品を読み込ませる空の再生ページ player/index.html を、手児奈のWeb版と同じ設定（Packager・
+ *   CSS・音の解除）で作る。公開中の手児奈のWeb版は本編を埋め込み、旧版のランタイムを焼き込んでいるため使わない。
+ */
+export async function stageWs40Builder({projectRoot, packageRoot, outputDirectory}: StageWs40PortalOptions): Promise<StagedWs40Builder> {
+  const vendor = path.join(projectRoot, 'site/ws40', vendorAppBrowser);
+  if (!(await exists(path.join(vendor, 'SOURCE.json')))) {
+    await rm(path.join(outputDirectory, vendorAppBrowser), {recursive: true, force: true});
+    return {available: false};
+  }
+  const source = JSON.parse(await readFile(path.join(vendor, 'SOURCE.json'), 'utf8')) as {
+    package: string; version: string; files: Record<string, {size: number; sha256: string}>;
+  };
+  for (const [name, expected] of Object.entries(source.files)) {
+    const bytes = await readFile(path.join(vendor, name));
+    assert.deepEqual({size: bytes.length, sha256: sha256(bytes)}, expected, `${vendorAppBrowser}/${name} differs from its SOURCE.json`);
+  }
+
+  // Everything the build reads is what ws40.lock.json records, and the lock pins this browser entry.
+  const {assertWs40Lock, ws40LockPath} = await import('./tekona-ws40-lock.ts');
+  await assertWs40Lock();
+  const lock = JSON.parse(await readFile(ws40LockPath, 'utf8')) as {
+    browserEntry: {package: string; publishedVersion: string | null};
+    base: {path: string; size: number; sha256: string};
+    sources: {path: string; size: number; sha256: string}[];
+  };
+  assert.equal(lock.browserEntry.package, source.package);
+  assert.equal(lock.browserEntry.publishedVersion, source.version, 'ws40.lock.json pins another App browser entry than the vendored one.');
+
+  const build = path.join(outputDirectory, ws40BuildDirectory);
+  await rm(build, {recursive: true, force: true});
+  await mkdir(build, {recursive: true});
+  let total = 0;
+  const place = async (from: string, to: string, expected: {size: number; sha256: string}, label: string) => {
+    const bytes = await readFile(from);
+    assert.deepEqual({size: bytes.length, sha256: sha256(bytes)}, {size: expected.size, sha256: expected.sha256},
+      `${label} differs from ws40.lock.json${label === lock.base.path ? '; run pnpm fetch:inputs' : ''}.`);
+    await mkdir(path.dirname(path.join(outputDirectory, to)), {recursive: true});
+    await writeFile(path.join(outputDirectory, to), bytes);
+    total += bytes.length;
+    return {path: to, size: bytes.length, sha256: expected.sha256};
+  };
+  const recorded = (name: string) => {
+    const entry = lock.sources.find((item) => item.path === name);
+    assert(entry, `ws40.lock.json does not record ${name}`);
+    return entry;
+  };
+  const story = 'stories/tekona/';
+  const {ws40StoryFiles} = await import('turbowarp-kamishibai-samples-tekona/ws40');
+  const storyFiles: Record<string, Ws40MaterialFile> = {};
+  for (const name of ws40StoryFiles)
+    storyFiles[name] = await place(path.join(packageRoot, story, name), `${ws40BuildDirectory}/story/${name}`, recorded(story + name), story + name);
+  const materials: Ws40Materials = {
+    formatVersion: 1,
+    app: {
+      package: source.package,
+      version: source.version,
+      bundle: `${vendorAppBrowser}/kamishibai-app-browser.js`,
+      runtimeExtension: {
+        path: `${vendorAppBrowser}/dsl4-narrative-playback-runtime-extension.js`,
+        ...source.files['dsl4-narrative-playback-runtime-extension.js']!,
+      },
+    },
+    base: await place(path.join(projectRoot, lock.base.path), `${ws40BuildDirectory}/${path.basename(lock.base.path)}`, lock.base, lock.base.path),
+    story: await place(path.join(packageRoot, story, 'tekona.k4.yml'), `${ws40BuildDirectory}/story/tekona.k4.yml`, recorded(`${story}tekona.k4.yml`), `${story}tekona.k4.yml`),
+    suitors: await place(path.join(packageRoot, ws40SuitorsRelativePath), `${ws40BuildDirectory}/story/ws40/suitors.json`, recorded(ws40SuitorsRelativePath), ws40SuitorsRelativePath),
+    workshop: await place(path.join(packageRoot, story, 'workshop.config.json'), `${ws40BuildDirectory}/story/workshop.config.json`, recorded(`${story}workshop.config.json`), `${story}workshop.config.json`),
+    storyAdapter: `${ws40BuildDirectory}/ws40-story.js`,
+    storyFiles,
+  };
+
+  // #61 の台本アダプターを、記録と同じ ws40.js・source-modules-core.js から yaml ごと1つのモジュールに束ねる。
+  for (const name of ['ws40.js', 'source-modules-core.js']) {
+    const bytes = await readFile(path.join(packageRoot, name));
+    assert.equal(sha256(bytes), recorded(name).sha256, `${name} differs from ws40.lock.json.`);
+  }
+  const {build: bundle} = await import('vite');
+  const bundled = await bundle({
+    configFile: false,
+    logLevel: 'silent',
+    root: packageRoot,
+    build: {
+      write: false,
+      minify: false,
+      reportCompressedSize: false,
+      lib: {entry: path.join(packageRoot, 'ws40.js'), formats: ['es'], fileName: () => 'ws40-story.js'},
+    },
+  });
+  const [output] = (Array.isArray(bundled) ? bundled[0]! : bundled as {output: {code?: string}[]}).output;
+  assert(output?.code, 'Could not bundle ws40.js');
+  await writeFile(path.join(outputDirectory, materials.storyAdapter), output.code);
+  await writeFile(path.join(outputDirectory, ws40MaterialsFile), JSON.stringify(materials, null, 2) + '\n');
+
+  // 試演用の再生ページ。作品は sb3-adapter.js が Scratch.vm.loadProject で読み込ませる。
+  const [{buildPackagedWeb}, {tekonaWebConfig}, {zipSync}, {parse}] = await Promise.all([
+    import('./build-packaged-web.ts'), import('./build-tekona.ts'), import('fflate'), import('yaml'),
+  ]);
+  const temporary = await mkdtemp(path.join(os.tmpdir(), 'ws40-player-'));
+  try {
+    const blank = path.join(temporary, 'ws40-player.sb3');
+    await writeFile(blank, blankSb3(zipSync));
+    const config = tekonaWebConfig(parse(await readFile(path.join(packageRoot, story, 'tekona.k4.yml'), 'utf8')));
+    const player = await buildPackagedWeb({
+      inputSb3Path: blank,
+      outputSampleDirectory: temporary,
+      rawWebConfig: {
+        ...config,
+        outputDirectory: 'player',
+        packager: {...config.packager, options: {...config.packager.options, app: {windowTitle: '真間の手児奈 試演 | 40分ワークショップ'}}},
+      },
+      enableSvgRenderCache: true,
+    });
+    assert.equal(player.enabled, true);
+    await mkdir(path.join(outputDirectory, path.dirname(ws40PlayerFile)), {recursive: true});
+    await copyFile(path.join(temporary, 'player/index.html'), path.join(outputDirectory, ws40PlayerFile));
+  } finally {
+    await rm(temporary, {recursive: true, force: true});
+  }
+  return {available: true, appVersion: source.version, bytes: total};
 }

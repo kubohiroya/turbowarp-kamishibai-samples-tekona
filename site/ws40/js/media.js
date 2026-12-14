@@ -22,6 +22,11 @@ export async function openMedia(constraints) {
   }
 }
 
+/** 再生ページ（試演の iframe）の作品が開いたストリームも、ここで止める対象に加える。 @param {MediaStream} stream */
+export function trackMedia(stream) {
+  active.add(stream);
+}
+
 /** @param {MediaStream} stream */
 export function stopMedia(stream) {
   for (const track of stream.getTracks()) track.stop();

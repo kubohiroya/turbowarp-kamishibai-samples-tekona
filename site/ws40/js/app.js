@@ -9,7 +9,7 @@ import {validateImageFile} from './image-format.js';
 import {applyChromaKey, computeKimeLayout} from './image-layout.js';
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from './media.js';
 import {normalizeModelUrl, verifyTeachableMachineModel} from './model-url.js';
-import {SB3_ADAPTER_IS_STUB, buildWorkSb3, playSb3} from './sb3-adapter.js';
+import {buildWorkSb3, playSb3} from './sb3-adapter.js';
 import {DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, normalizeState, stepFromHash} from './state.js';
 import {StickFigureBridge, buildEmbedUrl} from './stick-figure-bridge.js';
 import {store} from './store.js';
@@ -603,7 +603,10 @@ let sb3Cache = null;
 let buildController = null;
 let player = null;
 let lastAction = 'scene';
+/** 再生を始めるたび・止めるたびに進める。読み込み中に止められた再生を、読み込み後に止めるため。 */
+let playToken = 0;
 function stopPlayer() {
+  playToken++;
   player?.stop();
   player = null;
   buildController?.abort();
@@ -646,7 +649,7 @@ async function ensureSb3(mode) {
   const noModel = state.modelVerifiedUrl && !modelUrl
     ? 'モデルを読み込めなかったので、決めポーズの認識はしない作品にしました（回線が戻ったら「作り直す」）。'
     : '';
-  $('#build-status').textContent = `できました（${seconds}秒）。${noModel}${SB3_ADAPTER_IS_STUB ? '※統合前の仮ファイルです。' : ''}`;
+  $('#build-status').textContent = `できました（${seconds}秒）。${noModel}`;
   return bytes;
 }
 /**
@@ -680,7 +683,12 @@ async function runBuildAction(action) {
       const mode = action === 'scene' ? 'scene' : 'full';
       const bytes = await ensureSb3(mode);
       player?.stop();
-      player = await playSb3({container: $('#player'), sb3: bytes, mode});
+      player = null;
+      const token = ++playToken;
+      const started = await playSb3({container: $('#player'), sb3: bytes, mode});
+      // 読み込みの間に止められた・工程を離れたときは、この再生をすぐ止める（カメラを残さない）。
+      if (token !== playToken || currentStep !== 'build') started.stop();
+      else player = started;
     }
   } catch (error) {
     if (error?.name === 'AbortError') return;
@@ -694,6 +702,8 @@ function showBuildError(error) {
   const message = error instanceof Error && error.message ? error.message : '原因の分からないエラーです。';
   $('#build-error-text').textContent = `作品をつくれませんでした：${message}`;
   const fix = $('#build-error-fix');
+  // 作品をつくる仕組みがまだない・材料を読めないときは、入力を見直しても直らない。
+  fix.hidden = error?.code === 'WS40-BUILDER-UNAVAILABLE';
   const modelRelated = /model|モデル/iu.test(message);
   fix.href = modelRelated ? '#/tm' : '#/import';
   fix.textContent = modelRelated ? 'モデルのURLを見直す' : '絵を見直す';
@@ -772,6 +782,7 @@ function bind() {
   $('#download-sb3').addEventListener('click', () => runBuildAction('download'));
   $('#rebuild').addEventListener('click', () => runBuildAction('rebuild'));
   $('#play-stop').addEventListener('click', () => {
+    playToken++;
     player?.stop();
     player = null;
   });

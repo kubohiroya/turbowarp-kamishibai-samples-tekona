@@ -10,7 +10,7 @@ import {readThumbnailGallery} from './thumbnail-gallery.ts';
 import {projectRoot, readAppRelease} from './app-dependency.ts';
 import {buildTekona} from './build-tekona.ts';
 import {tekonaPackageRoot, tekonaWorkshopRoot} from 'turbowarp-kamishibai-samples-tekona';
-import {stageWs40Portal} from './ws40-portal.ts';
+import {stageWs40Builder, stageWs40Portal} from './ws40-portal.ts';
 
 const site = path.join(projectRoot, 'site');
 const publish = JSON.parse(await readFile(path.join(site, 'publication.json'), 'utf8')) as {
@@ -76,7 +76,12 @@ await Promise.all([
   writeFile(path.join(pages, 'index.html'), details),
 ]);
 
-await stageWs40Portal({projectRoot, packageRoot: tekonaPackageRoot, outputDirectory: path.join(pages, 'ws40')});
+const ws40 = {projectRoot, packageRoot: tekonaPackageRoot, outputDirectory: path.join(pages, 'ws40')};
+await stageWs40Portal(ws40);
+const ws40Builder = await stageWs40Builder(ws40);
+console.log(ws40Builder.available
+  ? `ws40: browser builds with ${'@kubohiroya/turbowarp-kamishibai-app'}@${ws40Builder.appVersion} (${ws40Builder.bytes} bytes of materials).`
+  : 'ws40: no App browser entry is vendored yet; the portal says it cannot build works.');
 await retainPreviousPages(projectRoot, pages);
 await publishEditionPages(pages, publish, previousEditions, 'web-4.0/index.html');
 await publishTekonaLatestPages(pages, publish, thumbnails.href);
