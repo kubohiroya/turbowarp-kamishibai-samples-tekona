@@ -53,13 +53,17 @@ export async function playWs40(html: string, {timeoutMs = 900_000, untilPose = f
     await start.click();
     const began = performance.now();
     const scenes: string[] = [];
+    const sceneStarts: Record<string, number> = {};
     const statuses = new Set<string>();
     let last: Reading | undefined;
     let still = 0;
     while (performance.now() - began < timeoutMs) {
       await page.waitForTimeout(1000);
       const reading = await page.evaluate(() => (window as unknown as {readWs40: () => Reading}).readWs40());
-      if (reading.sceneId && scenes.at(-1) !== reading.sceneId) scenes.push(reading.sceneId);
+      if (reading.sceneId && scenes.at(-1) !== reading.sceneId) {
+        scenes.push(reading.sceneId);
+        sceneStarts[reading.sceneId] ??= Math.round((performance.now() - began) / 1000);
+      }
       if (reading.status) statuses.add(reading.status);
       if (reading.runtimeError || reading.status === 'finished' || reading.status === 'error') {
         last = reading;
@@ -78,6 +82,7 @@ export async function playWs40(html: string, {timeoutMs = 900_000, untilPose = f
       stalledAt: last?.status === 'finished' ? undefined : {scene: last?.sceneId, action: last?.actionIndex, status: last?.status},
       runtimeError: last?.runtimeError ?? false,
       scenes,
+      sceneStarts,
       statuses: [...statuses],
       errors,
     };
