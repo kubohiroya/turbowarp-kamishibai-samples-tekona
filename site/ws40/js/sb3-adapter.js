@@ -41,7 +41,7 @@ export async function playSb3({container, sb3, mode}) {
   container.replaceChildren();
   const note = document.createElement('p');
   note.className = 'ws40-player__placeholder';
-  note.textContent = `（統合前の仮表示）${mode === 'scene' ? '自分の場面' : '本編'}を再生します（${sb3.byteLength} バイト）。`;
+  note.textContent = `（統合前の仮表示）${mode === 'scene' ? '選んだ求婚者の場面' : '本編'}を再生します（${sb3.byteLength} バイト）。`;
   container.append(note);
   return {stop: () => container.replaceChildren()};
 }

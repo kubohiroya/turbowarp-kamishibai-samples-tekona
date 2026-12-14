@@ -269,7 +269,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
 
   // 試演・保存・エラー復帰
   await page.click('#play-scene');
-  await page.waitForSelector('#player :text("自分の場面")');
+  await page.waitForSelector('#player :text("選んだ求婚者の場面")');
   assert.match(await page.textContent('#build-status'), /できました（\d+\.\d秒）/u);
   await page.click('#play-full');
   await page.waitForSelector('#player :text("本編")');

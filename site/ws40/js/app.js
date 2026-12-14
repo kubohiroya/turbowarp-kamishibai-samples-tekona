@@ -600,7 +600,7 @@ async function ensureSb3(mode) {
   const controller = new AbortController();
   buildController = controller;
   const started = performance.now();
-  $('#build-status').textContent = mode === 'scene' ? '自分の場面をつくっています…' : '作品全体をつくっています…';
+  $('#build-status').textContent = mode === 'scene' ? '選んだ求婚者の場面をつくっています…' : '作品全体をつくっています…';
   const bytes = await buildWorkSb3({
     suitorId: state.suitorId,
     kimePng: blobs.get('kimePng'),
