@@ -171,12 +171,14 @@ const retryDelaysMs = [2_000, 5_000, 10_000] as const;
 const isTransientStatus = (status: number) => status === 429 || status >= 500;
 
 export async function resolveAppRelease({
+  pinnedVersion,
   fetchImplementation = fetch as FetchLike,
   token = process.env.GH_TOKEN,
   policy = defaultAppReleasePolicy,
   wait = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms)),
 }: {
+  pinnedVersion?: string;
   fetchImplementation?: FetchLike;
   token?: string;
   policy?: AppReleasePolicy;
@@ -228,14 +230,24 @@ export async function resolveAppRelease({
     }
   }
   const releases: GithubRelease[] = [];
-  for (let page = 1; ; page += 1) {
-    assert(page <= 100, "Release pagination exceeded its limit.");
-    const batch = (await (
-      await request(`${api}/releases?per_page=100&page=${page}`)
-    ).json()) as GithubRelease[];
-    assert(Array.isArray(batch), "Release list must be an array.");
-    releases.push(...batch);
-    if (batch.length < 100) break;
+  if (pinnedVersion !== undefined) {
+    patchOf(pinnedVersion, policy.series, "pinnedVersion");
+    const release = (await (
+      await request(`${api}/releases/tags/v${pinnedVersion}`)
+    ).json()) as GithubRelease;
+    assert.equal(release.tag_name, `v${pinnedVersion}`, "App release tag differs from the requested version.");
+    assert.equal(release.prerelease, false, "Expected a stable App release.");
+    releases.push(release);
+  } else {
+    for (let page = 1; ; page += 1) {
+      assert(page <= 100, "Release pagination exceeded its limit.");
+      const batch = (await (
+        await request(`${api}/releases?per_page=100&page=${page}`)
+      ).json()) as GithubRelease[];
+      assert(Array.isArray(batch), "Release list must be an array.");
+      releases.push(...batch);
+      if (batch.length < 100) break;
+    }
   }
   const release = selectAppRelease(releases, policy);
   const version = release.tag_name.slice(1);

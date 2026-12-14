@@ -3,7 +3,7 @@
 // 土台SB3（pnpm fetch:inputs）と同梱した App ./browser があれば、Node で実際に1回生成する。
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {access, mkdtemp, readFile, rm} from 'node:fs/promises';
+import {access, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -17,7 +17,8 @@ import {
 } from '../site/ws40/js/sb3-build.js';
 import {ws40StoryFiles, ws40StoryModules} from 'turbowarp-kamishibai-samples-tekona/ws40';
 import {rehearsalKimePng} from './build-tekona-ws40.ts';
-import {appPackage, bundleFilename, runtimeFilename, vendorDirectory} from './ws40-vendor-app-browser.ts';
+import {appPackage, browserPin, bundleFilename, checkBrowserPin, runtimeFilename, vendorDirectory} from './ws40-vendor-app-browser.ts';
+import {resolveAppRelease} from './app-release.ts';
 import {stageWs40Builder} from './ws40-portal.ts';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -139,12 +140,8 @@ test('生成の失敗を日本語にし、モデルの誤りはTMの工程（「
 });
 
 test('同梱した App ./browser は npm 公開版の tarball から束ねたもので、SOURCE.json と ws40.lock.json に一致する', async (t) => {
-  const sourcePath = path.join(vendorDirectory, 'SOURCE.json');
-  if (!(await exists(sourcePath))) {
-    assert.equal(lock.browserEntry.publishedVersion, null, '同梱していなければ ws40.lock.json も版を固定しない');
-    return t.skip('App のブラウザ向けエントリーはまだ同梱していない');
-  }
-  const vendored = JSON.parse(await readFile(sourcePath, 'utf8'));
+  const vendored = await checkBrowserPin(vendorDirectory, storyRoot);
+  if (!vendored) return t.skip('ws40.lock.json でブラウザ生成は無効');
   assert.equal(vendored.package, appPackage);
   assert.match(vendored.version, /^\d+\.\d+\.\d+$/u, '公開された安定版');
   assert.equal(vendored.export, './browser');
@@ -168,8 +165,24 @@ test('同梱した App ./browser は npm 公開版の tarball から束ねたも
 test('App ./browser を同梱していなければ、材料も再生ページも置かない', async () => {
   const empty = await mkdtemp(path.join(os.tmpdir(), 'ws40-no-vendor-'));
   try {
-    assert.deepEqual(await stageWs40Builder({projectRoot: empty, packageRoot, outputDirectory: path.join(empty, 'out')}), {available: false});
-    assert.equal(await exists(path.join(empty, 'out/build')), false);
+    const outputDirectory = path.join(empty, 'out');
+    const vendor = path.join(empty, 'site/ws40/vendor/kamishibai-app-browser');
+    const story = path.join(empty, 'stories/tekona');
+    const pin = (publishedVersion: string | null) => writeFile(path.join(story, 'ws40/ws40.lock.json'),
+      JSON.stringify({browserEntry: {...browserPin(), publishedVersion}}));
+    await mkdir(path.join(story, 'ws40'), {recursive: true});
+    await pin(null);
+    for (const dir of ['build', 'player', 'vendor/kamishibai-app-browser'])
+      await mkdir(path.join(outputDirectory, dir), {recursive: true});
+    assert.deepEqual(await stageWs40Builder({projectRoot: empty, packageRoot: empty, outputDirectory}), {available: false});
+    for (const dir of ['build', 'player', 'vendor/kamishibai-app-browser'])
+      assert.equal(await exists(path.join(outputDirectory, dir)), false);
+    await pin('4.0.96');
+    await assert.rejects(checkBrowserPin(vendor, story), /differ from ws40.lock.json/u);
+    await pin(null);
+    await mkdir(vendor, {recursive: true});
+    await writeFile(path.join(vendor, bundleFilename), 'unrecorded');
+    await assert.rejects(checkBrowserPin(vendor, story), /missing or unexpected files/u);
   } finally {
     await rm(empty, {recursive: true, force: true});
   }
@@ -177,8 +190,8 @@ test('App ./browser を同梱していなければ、材料も再生ページも
 
 test('同梱した App ./browser で、Node でも実際に作品SB3を1つ組み立てられる', {timeout: 120_000}, async (t) => {
   const base = path.join(projectRoot, lock.base.path);
-  if (!(await exists(path.join(vendorDirectory, bundleFilename))) || !(await exists(base)))
-    return t.skip('同梱した App ./browser か、土台SB3（pnpm fetch:inputs）がない');
+  if (lock.browserEntry.publishedVersion === null) return t.skip('ws40.lock.json でブラウザ生成は無効');
+  assert(await exists(base), '土台SB3がありません。pnpm fetch:inputs を実行してください。');
   const baseSb3Bytes = new Uint8Array(await readFile(base));
   assert.equal(sha256(baseSb3Bytes), lock.base.sha256);
   const app = await import(path.join(vendorDirectory, bundleFilename));
@@ -203,4 +216,46 @@ test('同梱した App ./browser で、Node でも実際に作品SB3を1つ組�
     .find((file: {assetId: string}) => file.assetId === 'hataori-kime');
   assert.equal(asset?.data, Buffer.from(kime).toString('base64'));
   assert(JSON.stringify(project).includes(model));
+});
+
+test('ブラウザ生成の固定版は指定タグで照合し、ドラフト・プレリリース・別タグを拒否する', async () => {
+  for (const overrides of [{draft: true}, {prerelease: true}, {tag_name: 'v4.0.97'}]) {
+    let url = '';
+    await assert.rejects(resolveAppRelease({
+      pinnedVersion: '4.0.96',
+      fetchImplementation: async (request) => {
+        url = request;
+        return Response.json({tag_name: 'v4.0.96', draft: false, prerelease: false, published_at: '2026-01-01', ...overrides});
+      },
+    }), /No published DSL|Expected a stable App|tag differs/u);
+    assert.equal(url, 'https://api.github.com/repos/kubohiroya/turbowarp-kamishibai-app/releases/tags/v4.0.96');
+  }
+});
+
+test('ブラウザ生成の有効時は固定コミットと配布ファイルのハッシュも照合する', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'ws40-pin-'));
+  t.after(() => rm(root, {recursive: true, force: true}));
+  const directory = path.join(root, 'vendor');
+  const version = '4.0.96';
+  const commit = 'a'.repeat(40);
+  const tarballSha256 = 'b'.repeat(64);
+  await mkdir(directory);
+  await mkdir(path.join(root, 'ws40'));
+  const files: Record<string, {size: number; sha256: string}> = {};
+  for (const name of [bundleFilename, runtimeFilename, 'LICENSE', 'THIRD_PARTY_LICENSES.txt', 'package-lock.json']) {
+    await writeFile(path.join(directory, name), name);
+    files[name] = {size: Buffer.byteLength(name), sha256: sha256(name)};
+  }
+  await writeFile(path.join(directory, 'SOURCE.json'), JSON.stringify({
+    package: appPackage, export: './browser', version, files, release: {version, commit}, registry: {tarballSha256},
+  }));
+  const pin = (hash: string) => writeFile(path.join(root, 'ws40/ws40.lock.json'), JSON.stringify({
+    browserEntry: {package: appPackage, export: './browser', publishedVersion: version, commit: hash, tarballSha256},
+  }));
+  await pin('c'.repeat(40));
+  await assert.rejects(checkBrowserPin(directory, root), /differ from ws40.lock.json/u);
+  await pin(commit);
+  assert.equal((await checkBrowserPin(directory, root))?.release.commit, commit);
+  await writeFile(path.join(directory, bundleFilename), 'changed');
+  await assert.rejects(checkBrowserPin(directory, root), /differs from SOURCE.json/u);
 });

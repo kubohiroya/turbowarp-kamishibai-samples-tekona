@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {access, copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
+import {checkBrowserPin} from './ws40-vendor-app-browser.ts';
 import {parseSuitors} from '../site/ws40/js/suitors.js';
 
 /** #61 が作成する求婚者設定（契約3）。 */
@@ -17,18 +18,10 @@ export interface StageWs40PortalOptions {
 }
 
 export interface StagedWs40Portal {
-  suitorsSource: 'package' | 'fixture';
+  suitorsSource: 'package';
   assets: string[];
 }
 
-async function exists(file: string) {
-  return access(file).then(() => true, () => false);
-}
-
-/**
- * 40分WSポータル（site/ws40）を公開ディレクトリへ配置する。
- * 求婚者設定は #61 の suitors.json があればそれを、無ければ仮データを使い、参照する画像だけを複製する。
- */
 export async function stageWs40Portal({projectRoot, packageRoot, outputDirectory}: StageWs40PortalOptions): Promise<StagedWs40Portal> {
   const site = path.join(projectRoot, 'site');
   await mkdir(outputDirectory, {recursive: true});
@@ -37,14 +30,10 @@ export async function stageWs40Portal({projectRoot, packageRoot, outputDirectory
     copyFile(path.join(site, 'site-shell.css'), path.join(outputDirectory, 'site-shell.css')),
     copyFile(path.join(site, 'favicon.png'), path.join(outputDirectory, 'favicon.png')),
   ]);
-  const packageSuitors = path.join(packageRoot, ws40SuitorsRelativePath);
-  const suitorsSource = (await exists(packageSuitors)) ? 'package' : 'fixture';
-  const suitorsFile = suitorsSource === 'package'
-    ? packageSuitors
-    : path.join(site, 'ws40/data/suitors.fixture.json');
-  const text = await readFile(suitorsFile, 'utf8');
+  const text = await readFile(path.join(packageRoot, ws40SuitorsRelativePath), 'utf8');
   const {suitors} = parseSuitors(JSON.parse(text));
-  if (suitorsSource === 'package') await writeFile(path.join(outputDirectory, 'data/suitors.json'), text);
+  await mkdir(path.join(outputDirectory, 'data'), {recursive: true});
+  await writeFile(path.join(outputDirectory, 'data/suitors.json'), text);
   // 画像のパスはパッケージ（packages/turbowarp-kamishibai-samples-tekona/）からの相対。kimeAsset などは台本の素材IDでパスではない。
   const assets = [...new Set(suitors.flatMap((suitor) =>
     [suitor.sourceImage, suitor.standImage, suitor.rejectedImage].filter((value): value is string => typeof value === 'string')))].sort();
@@ -57,7 +46,7 @@ export async function stageWs40Portal({projectRoot, packageRoot, outputDirectory
     await mkdir(path.dirname(target), {recursive: true});
     await copyFile(path.join(packageRoot, normalized), target);
   }
-  return {suitorsSource, assets};
+  return {suitorsSource: 'package', assets};
 }
 
 /** 作品をブラウザで生成する材料の置き場所（ポータルからの相対）。sb3-adapter.js の config と揃える。 */
@@ -114,28 +103,20 @@ function blankSb3(zipSync: (files: Record<string, Uint8Array>) => Uint8Array) {
  */
 export async function stageWs40Builder({projectRoot, packageRoot, outputDirectory}: StageWs40PortalOptions): Promise<StagedWs40Builder> {
   const vendor = path.join(projectRoot, 'site/ws40', vendorAppBrowser);
-  if (!(await exists(path.join(vendor, 'SOURCE.json')))) {
-    await rm(path.join(outputDirectory, vendorAppBrowser), {recursive: true, force: true});
+  const source = await checkBrowserPin(vendor, path.join(packageRoot, 'stories/tekona'));
+  if (!source) {
+    for (const directory of [vendorAppBrowser, ws40BuildDirectory, path.dirname(ws40PlayerFile)])
+      await rm(path.join(outputDirectory, directory), {recursive: true, force: true});
     return {available: false};
-  }
-  const source = JSON.parse(await readFile(path.join(vendor, 'SOURCE.json'), 'utf8')) as {
-    package: string; version: string; files: Record<string, {size: number; sha256: string}>;
-  };
-  for (const [name, expected] of Object.entries(source.files)) {
-    const bytes = await readFile(path.join(vendor, name));
-    assert.deepEqual({size: bytes.length, sha256: sha256(bytes)}, expected, `${vendorAppBrowser}/${name} differs from its SOURCE.json`);
   }
 
   // Everything the build reads is what ws40.lock.json records, and the lock pins this browser entry.
   const {assertWs40Lock, ws40LockPath} = await import('./tekona-ws40-lock.ts');
   await assertWs40Lock();
   const lock = JSON.parse(await readFile(ws40LockPath, 'utf8')) as {
-    browserEntry: {package: string; publishedVersion: string | null};
     base: {path: string; size: number; sha256: string};
     sources: {path: string; size: number; sha256: string}[];
   };
-  assert.equal(lock.browserEntry.package, source.package);
-  assert.equal(lock.browserEntry.publishedVersion, source.version, 'ws40.lock.json pins another App browser entry than the vendored one.');
 
   const build = path.join(outputDirectory, ws40BuildDirectory);
   await rm(build, {recursive: true, force: true});
