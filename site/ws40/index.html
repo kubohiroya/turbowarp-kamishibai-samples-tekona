@@ -170,7 +170,7 @@
   <section id="step-import" class="ws40-step" data-step="import" aria-labelledby="import-heading" hidden>
     <h2 id="import-heading">紙芝居に使う絵を選ぶ</h2>
     <p>次の2つの方法から、<strong>どちらか一方だけ</strong>を選んでください。</p>
-    <div class="ws40-image-options">
+    <div class="ws40-options">
       <section class="ws40-card" aria-labelledby="import-file-heading">
         <h3 id="import-file-heading">選択肢1：できた絵を取り込む</h3>
         <p>Copilotで作った絵を「画像として保存」し、下の枠にドラッグするか、ファイルを選びます。</p>
@@ -212,30 +212,38 @@
   </section>
 
   <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
-    <h2 id="tm-heading">Teachable Machineでポーズを学習させる</h2>
-    <p>学校での撮影・モデル公開の許可を先に確認してください。リンクを知る人は誰でもモデルを利用できます。許可がないときは「モデルなしで進む」を選びます。</p>
-    <p>絵を待つ間に学習を終えた人は、先ほどのTeachable Machineのタブで、手順3の「モデルをエクスポートする」から続けます。</p>
-    <ol class="ws40-howto">
-      <li>
-        下のボタンを押すと、このページのカメラが止まり、ポーズを学習させる画面が開きます。
-        <div class="ws40-actions">
-          <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
-        </div>
-      </li>
-      <li>クラス名を半角小文字の <code id="tm-classes">stand・kime</code> にし、それぞれのポーズを撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
-      <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
-      <li>表示されたリンクをコピーし、下に貼り付けて「確認」を押します。</li>
-    </ol>
-    <form id="model-form" class="ws40-card" novalidate>
-      <label for="model-url">モデルのURL</label>
-      <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
-      <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
-      <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
-    </form>
-    <p class="ws40-card">
-      モデルが間に合わないときは、ポーズの認識をしない作品にできます。決めポーズの絵はそのまま使われ、場面はクリックで進みます。
-      <button type="button" id="model-skip" data-testid="model-skip">モデルなしで進む</button>
-    </p>
+    <h2 id="tm-heading">紙芝居の進め方を選ぶ</h2>
+    <p>次の2つの方法から、<strong>どちらか一方だけ</strong>を選んでください。</p>
+    <div class="ws40-options">
+      <section class="ws40-card" aria-labelledby="tm-learn-heading">
+        <h3 id="tm-learn-heading">選択肢1：Teachable Machineでポーズを学習させる</h3>
+        <p>自分の決めポーズで紙芝居を進めます。学校で撮影とモデル公開の許可を得た人だけが選べます。リンクを知る人は誰でもモデルを使えます。</p>
+        <p>絵を待つ間に学習を終えた人は、開いてあるタブで手順3の「モデルをエクスポートする」から続けます。</p>
+        <ol class="ws40-howto">
+          <li>
+            下のボタンを押すと、このページのカメラが止まり、ポーズを学習させる画面が開きます。
+            <div class="ws40-actions">
+              <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
+            </div>
+          </li>
+          <li>クラス名を半角小文字の <code id="tm-classes">stand・kime</code> にし、それぞれのポーズを撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
+          <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
+          <li>表示されたリンクを下に貼り付けて「確認」を押します。確認できたら「次へ：試演・保存」に進みます。</li>
+        </ol>
+        <form id="model-form" novalidate>
+          <label for="model-url">モデルのURL</label>
+          <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
+          <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
+          <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="ws40-card" aria-labelledby="tm-skip-heading">
+        <h3 id="tm-skip-heading">選択肢2：モデルなしで進む</h3>
+        <p>決めポーズの絵はそのまま使い、クリックで紙芝居を進めます。撮影やモデルの公開、URLの入力は不要です。</p>
+        <p>許可がないときや、学習が間に合わないときも、下のボタンで「試演・保存」に進めます。</p>
+        <button type="button" id="model-skip" data-testid="model-skip">モデルなしで進む</button>
+      </section>
+    </div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/import">戻る</a>
       <a class="ws40-button ws40-button--primary" href="#/build" data-next>次へ：試演・保存</a>

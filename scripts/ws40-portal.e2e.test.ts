@@ -246,7 +246,10 @@ test('画像生成や学習ができないとき、予備の絵を720pxで保存
   assert.equal(bytes.toString('hex', 0, 8), '89504e470d0a1a0a');
   assert.deepEqual([bytes.readUint32BE(16), bytes.readUint32BE(20)], [720, 720]);
   await next(page, 'import');
-  await page.getByTestId('model-skip').click();
+  const tm = page.locator('#step-tm');
+  assert.match(await tm.innerText(), /どちらか一方だけ/u);
+  const skip = tm.getByRole('region', {name: '選択肢2：モデルなしで進む', exact: true});
+  await skip.getByRole('button', {name: 'モデルなしで進む'}).click();
   await page.getByTestId('play-scene').click();
   await page.waitForSelector('#player[data-state="playing"]');
   assert.equal(await page.frameLocator('#player iframe').locator('body').getAttribute('data-no-model'), '1');
@@ -376,7 +379,9 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(await page.inputValue('[data-adjust="pivotY"]'), '400');
   assert.equal(await page.locator('#step-nav a[data-done="true"]').count(), 4);
   await next(page, 'import');
-  await checkTeachableMachineButton(page.locator('#step-tm ol > li:first-child'));
+  const learn = page.getByRole('region', {name: '選択肢1：Teachable Machineでポーズを学習させる', exact: true});
+  assert(await learn.getByTestId('model-url-input').isVisible());
+  await checkTeachableMachineButton(learn.locator('ol > li:first-child'));
 
   // TM：不正入力は日本語エラー
   for (const [input, pattern] of [
