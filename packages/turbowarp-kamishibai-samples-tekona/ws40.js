@@ -4,10 +4,10 @@
 // 鑑賞・個人完成版・選択シーンの試演の台本文書を作る。新しい生成器は持たず、出力は
 // 既存の分割（tekonaSourceModules）と同じ文書の組で、App の build-dsl4 か
 // `@kubohiroya/turbowarp-kamishibai-app/browser` の buildDsl4RuntimeComponent に渡す。
-// node:* を使わないので、ブラウザでもそのまま束ねられる。
+// node:* を使わず、読み込むのは yaml と source-modules-core.js だけなので、ブラウザでもそのまま束ねられる。
 import {parse, stringify} from 'yaml';
 
-import {tekonaSourceModules} from './source-modules.js';
+import {tekonaSourceModules} from './source-modules-core.js';
 
 /** appreciation: 認識待ちなしの鑑賞。full: 個人完成版。scene: 選んだ求婚者の場面だけの試演。 */
 export const ws40Modes = Object.freeze(['appreciation', 'full', 'scene']);
@@ -119,8 +119,10 @@ export function checkWs40Suitors(config, source, projectAssets) {
       if (registered?.target !== suitor.sprite || registered?.name !== costume)
         at(`${field} ${suitor[field]} is not registered as ${suitor.sprite}/${costume}`);
     }
-    if (manifest?.assets?.[suitor.kimeAsset]?.file !== suitor.sourceImage.replace(/^stories\/tekona\//u, ''))
-      at(`sourceImage ${suitor.sourceImage} is not the registered kime file`);
+    for (const [field, asset] of [['sourceImage', 'kimeAsset'], ['standImage', 'standAsset'], ['rejectedImage', 'rejectedAsset']]) {
+      if (`stories/tekona/${manifest?.assets?.[suitor[asset]]?.file}` !== suitor[field])
+        at(`${field} ${suitor[field]} is not the registered file of ${suitor[asset]}`);
+    }
     if (story.assets?.[suitor.model]?.kind !== 'recognitionModel') at(`model ${suitor.model} is not declared`);
     for (const sceneId of suitor.sceneIds) {
       const scene = story.scenes?.[sceneId];
@@ -140,6 +142,16 @@ export function checkWs40Suitors(config, source, projectAssets) {
   const unguarded = unguardedPoses(story);
   if (unguarded.length) problems.push(`pose recognition outside an invalidate: ${unguarded.join(', ')}`);
   return problems;
+}
+
+/** A participant image goes beside the story documents: a plain relative path, never outside them. */
+function checkKimeFile(kimeFile) {
+  const parts = kimeFile.split('/');
+  if (kimeFile.startsWith('/') || kimeFile.includes('\\') || /^[A-Za-z]:/u.test(kimeFile) ||
+    parts.some((part) => part === '' || part === '.' || part === '..'))
+    fail('WS40-KIME-FILE', `the kime image must be a relative path inside the project: ${kimeFile}`);
+  if (!/\.png$/iu.test(kimeFile)) fail('WS40-KIME-FILE', `the kime image must be a PNG: ${kimeFile}`);
+  return kimeFile;
 }
 
 function checkModelUrl(modelUrl) {
@@ -182,6 +194,7 @@ export function ws40StoryModules(source, config, {
   if (mode === 'appreciation' && (kimeFile || modelUrl))
     fail('WS40-MODE', 'appreciation plays the story as it is, without a kime image or model');
   const url = modelUrl ? checkModelUrl(modelUrl) : undefined;
+  if (kimeFile !== undefined) checkKimeFile(kimeFile);
 
   const recognised = [];
   for (const section of ws40PoseSections(story)) {

@@ -114,3 +114,50 @@ test('rejects unknown suitors and unsafe model URLs', () => {
   closed.suitors[0].selectable = false;
   assert.throws(() => ws40StoryModules(source, closed, {mode: 'full', suitorId: 'ryoshi'}), /not selectable/u);
 });
+
+test('ws40.js reaches no node: module, so browsers bundle it as it is', async () => {
+  const packageRoot = path.resolve(storyRoot, '../..');
+  const seen = new Set<string>();
+  const bare = new Set<string>();
+  const visit = async (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const text = await readFile(file, 'utf8');
+    for (const [, specifier] of text.matchAll(/^\s*(?:import|export)\b[^'"]*?from\s*['"]([^'"]+)['"]/gmu)) {
+      assert(!specifier!.startsWith('node:'), `${path.relative(packageRoot, file)} imports ${specifier}`);
+      if (specifier!.startsWith('.')) await visit(path.resolve(path.dirname(file), specifier!));
+      else bare.add(specifier!);
+    }
+    assert(!/\bimport\s*\(/u.test(text), `${path.relative(packageRoot, file)} uses a dynamic import`);
+    assert(!/\b(?:require|process|Buffer)\b/u.test(text.replace(/\/\/.*$/gmu, '')),
+      `${path.relative(packageRoot, file)} uses a Node global`);
+  };
+  await visit(path.join(packageRoot, 'ws40.js'));
+  assert.deepEqual([...seen].map((file) => path.relative(packageRoot, file)).toSorted(), ['source-modules-core.js', 'ws40.js']);
+  assert.deepEqual([...bare], ['yaml']);
+  // yaml itself ships a browser build.
+  const yamlPackage = JSON.parse(await readFile(path.join(packageRoot, 'node_modules/yaml/package.json'), 'utf8'));
+  assert.equal(typeof yamlPackage.browser, 'object');
+});
+
+test('the source split still matches its Node wrapper', async () => {
+  const {tekonaSourceModules: fromWrapper} = await import('turbowarp-kamishibai-samples-tekona/source-modules');
+  const {tekonaSourceModules: fromCore} = await import('../packages/turbowarp-kamishibai-samples-tekona/source-modules-core.js');
+  assert.equal(fromWrapper, fromCore);
+  assert.throws(() => fromCore('scenes: {}\ninclude: [a.k4.yml]\n'), {name: 'AssertionError'});
+});
+
+test('the check compares the stand and rejected image files too', () => {
+  const broken = structuredClone(config);
+  broken.suitors[2].standImage = 'stories/tekona/assets/sato-stand.svg';
+  broken.suitors[3].rejectedImage = 'stories/tekona/assets/nothing.svg';
+  const problems = checkWs40Suitors(broken, source, projectAssets);
+  assert(problems.some((problem: string) => problem.startsWith('utabito: standImage')));
+  assert(problems.some((problem: string) => problem.startsWith('hataori: rejectedImage')));
+});
+
+test('the kime image must stay a relative PNG inside the project', () => {
+  for (const kimeFile of ['../kime.png', '/tmp/kime.png', 'ws40/../../kime.png', 'ws40//kime.png', 'C:/kime.png', 'ws40\\kime.png', 'ws40/kime.svg'])
+    assert.throws(() => ws40StoryModules(source, config, {mode: 'full', suitorId: 'sato', kimeFile}), /WS40-KIME-FILE/u, kimeFile);
+  assert.doesNotThrow(() => ws40StoryModules(source, config, {mode: 'full', suitorId: 'sato', kimeFile: 'ws40/kime.png'}));
+});

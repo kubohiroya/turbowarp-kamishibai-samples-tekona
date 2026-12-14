@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "description": "40分個人改変型ワークショップで選べる求婚者。tekona.k4.yml と project-assets-dsl4.yml の対応を ws40-suitors.test.ts で検証する。パスはパッケージ（packages/turbowarp-kamishibai-samples-tekona）からの相対パス。",
+  "description": "40分個人改変型ワークショップで選べる求婚者。tekona.k4.yml と project-assets-dsl4.yml の対応を scripts/tekona-ws40.test.ts で検証する。sourceImage・standImage・rejectedImage・story の各パスはパッケージ（packages/turbowarp-kamishibai-samples-tekona）からの相対ファイルパス（story.baseSb3.path だけはリポジトリからの相対）。kimeAsset・standAsset・rejectedAsset・model は台本の素材ID で、ファイルパスではない。",
   "story": {
     "source": "stories/tekona/tekona.k4.yml",
     "projectAssets": "stories/tekona/project-assets-dsl4.yml",

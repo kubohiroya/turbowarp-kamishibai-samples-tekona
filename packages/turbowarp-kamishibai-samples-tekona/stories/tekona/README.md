@@ -167,8 +167,8 @@ BGMは使用しません。ポーズ判定の効果音（Goal Cheer、Crowd Gasp
 | ファイル | 内容 |
 | --- | --- |
 | `ws40/suitors.json` | 選べる求婚者。表示名・スプライト・3つのコスチュームの素材ID・モデル・場面・元画像・台本定数。`scripts/tekona-ws40.test.ts`が台本と素材宣言との対応を検証する |
-| `ws40/ws40.lock.json` | 生成に使うAppの公開版、ベースSB3（`tekona-workshop-4.0.sb3`）の公開記録、台本・設定・アダプターのハッシュ |
-| `../../ws40.js` | アダプター。台本からモードごとの文書の組を作る。`node:*`を使わず、ブラウザでもそのまま使える |
+| `ws40/ws40.lock.json` | 生成に使うAppの公開版、ベースSB3（`dsl4-artifacts.lock.json`が記録する`tekona-workshop-4.0.sb3`。`sb3-assets.json`の公開物として取得）、台本・設定・アダプターのハッシュ。`build-tekona.ts --write-lock`が`dsl4-artifacts.lock.json`と一緒に書き、通常の生成（`pnpm build`）が一致を確かめる |
+| `../../ws40.js` | アダプター。台本からモードごとの文書の組を作る。読み込むのは`yaml`と`../../source-modules-core.js`（台本の分割、`node:*`なし）だけで、ブラウザでもそのまま使える。テストが`node:`を含まないことを確かめる |
 
 選べる求婚者は8人全員です（物語順に`ryoshi`・`sato`・`utabito`・`hataori`・`kokufu`・`gunji`・`miyako`・`sakimori`）。
 どの人物も専用の場面を1つ持ち、その場面だけで`stand`→`kime`→`rejected`の絵とポーズ認識の区間を使います。
@@ -199,7 +199,7 @@ App 4.0.93の公開版で生成したWeb版をChromeで再生した実測（2026
 TURBOWARP_KAMISHIBAI_APP_ROOT=/path/to/verified-app \
   node scripts/build-tekona-ws40.ts '--web=^(appreciation|scene-.*)$'   # .tmp/ws40/ に全モードを生成
 WS40_CHROME_EXECUTABLE=/usr/bin/google-chrome node scripts/verify-tekona-ws40.ts '^scene-.*-fallback$'
-node scripts/tekona-ws40-lock.ts            # 記録の確認（--write で更新）
+node scripts/tekona-ws40-lock.ts            # 記録の確認（--write で更新。build-tekona.ts --write-lock でも更新される）
 ```
 
 ## 生成と検証

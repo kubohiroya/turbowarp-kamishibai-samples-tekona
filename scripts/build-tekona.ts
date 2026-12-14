@@ -18,6 +18,7 @@ import {layOutStageScripts, stageLayoutPath} from './stage-layout.ts';
 import type {WebConfig} from './story-config.ts';
 import {assertSameBytes} from './same-bytes.ts';
 import {requireFresh} from './artifact-freshness.ts';
+import {assertWs40Lock, writeWs40Lock} from './tekona-ws40-lock.ts';
 import {composeDsl4Source, readExportedDsl4Source} from './simplify-published-dsl4-blocks.ts';
 import {tekonaPackageRoot, tekonaSoundRoot, tekonaStoryRoot as storyRoot} from 'turbowarp-kamishibai-samples-tekona';
 import {writeTekonaSourceModules} from 'turbowarp-kamishibai-samples-tekona/source-modules';
@@ -466,6 +467,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
         await record(tekonaPackageRoot, composeTemplate),
         await record(storyRoot, workshopConfigName),
         await record(tekonaPackageRoot, 'source-modules.js'),
+        await record(tekonaPackageRoot, 'source-modules-core.js'),
       ],
       outputs: {
         workshop: await record(temporary, tekonaWorkshopOutput),
@@ -502,7 +504,10 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       await mkdir(path.join(destination, 'web-4.0'), {recursive: true});
       await copyFile(path.join(temporary, 'web-4.0/index.html'), path.join(destination, 'web-4.0/index.html'));
       await writeFile(lockPath, JSON.stringify(lock, null, 2) + '\n');
+      // ws40 builds on the workshop SB3 written here, so its record moves with this lock.
+      if (!preview) await writeWs40Lock(lock);
     } else {
+      await requireFresh(() => assertWs40Lock(lock));
       await requireFresh(async () =>
         assert.deepEqual(
           lock,

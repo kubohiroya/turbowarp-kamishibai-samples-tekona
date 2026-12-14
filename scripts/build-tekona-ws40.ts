@@ -1,6 +1,6 @@
 // 40分ワークショップ（ws40）の各モードを、公開版Appの build-dsl4 で実際にSB3へ生成して確かめる。
 //
-// 台本は ws40.js（既存の台本と分割を使うアダプター）、ベースは sb3-assets.json が記録する
+// 台本は ws40.js（既存の台本と分割を使うアダプター）、ベースは ws40.lock.json が記録する
 // 公開済みの tekona-workshop-4.0.sb3、CLI は app-release.json が固定する版。出力は .tmp/ws40 にだけ書き、
 // 公開物・lockは変えない。ブラウザの buildDsl4RuntimeComponent にも同じ文書の組を渡せる。
 import assert from 'node:assert/strict';
@@ -14,7 +14,8 @@ import {deflateSync} from 'node:zlib';
 import {strFromU8, unzipSync} from 'fflate';
 import {parse} from 'yaml';
 
-import {readAppRelease} from './app-dependency.ts';
+import {appRuntimeIdentity, readAppRelease} from './app-dependency.ts';
+import {assertWs40Lock, ws40LockPath} from './tekona-ws40-lock.ts';
 import {resolveBlockAuthoringBuilder} from './block-authoring-builder.ts';
 import {buildPackagedWeb} from './build-packaged-web.ts';
 import {tekonaWebConfig} from './build-tekona.ts';
@@ -72,20 +73,25 @@ export async function buildWs40({suitorIds, web = () => false}: {
   /** Package these builds as the offline Web player too, for playback checks. */
   web?: (name: string) => boolean;
 } = {}) {
+  // Everything below follows ws40.lock.json; a stale record stops here, before anything is built.
+  await assertWs40Lock();
+  const lock = JSON.parse(await readFile(ws40LockPath, 'utf8')) as {base: {path: string; size: number; sha256: string}};
   const release = await readAppRelease(storyRoot);
-  const builder = await resolveBlockAuthoringBuilder(process.env.TURBOWARP_KAMISHIBAI_TEKONA_APP_ROOT, undefined);
+  const defaults = await readAppRelease();
+  // The same App resolution as build-tekona.ts: Tekona's own pin, from its own checkout when it differs.
+  const tekonaAppRoot = release.commit === defaults.commit ? undefined : (
+    process.env.TURBOWARP_KAMISHIBAI_TEKONA_APP_ROOT ??
+    path.join(projectRoot, '.tmp/turbowarp-kamishibai-app-tekona')
+  );
+  const builder = await resolveBlockAuthoringBuilder(tekonaAppRoot, appRuntimeIdentity(release));
   const appVersion = JSON.parse(await readFile(path.join(builder.root, 'package.json'), 'utf8')).version;
   assert.equal(appVersion, release.version, 'The ws40 build uses the App release pinned for Tekona.');
 
-  const records = JSON.parse(await readFile(path.join(projectRoot, 'sb3-assets.json'), 'utf8')) as {
-    files: {path: string; size: number; sha256: string}[];
-  };
-  const baseRecord = records.files.find(({path: file}) => file === 'stories/tekona/tekona-workshop-4.0.sb3');
-  assert(baseRecord, 'sb3-assets.json must record the workshop base.');
-  const basePath = path.join(projectRoot, baseRecord.path);
+  const basePath = path.join(projectRoot, lock.base.path);
   const base = await readFile(basePath);
-  assert.equal(createHash('sha256').update(base).digest('hex'), baseRecord.sha256,
-    'Run pnpm fetch:inputs: the workshop base differs from its record.');
+  assert.equal(base.length, lock.base.size, 'Run pnpm fetch:inputs: the workshop base differs from ws40.lock.json.');
+  assert.equal(createHash('sha256').update(base).digest('hex'), lock.base.sha256,
+    'Run pnpm fetch:inputs: the workshop base differs from ws40.lock.json.');
 
   const source = await readFile(path.join(storyRoot, 'tekona.k4.yml'), 'utf8');
   const config = JSON.parse(await readFile(path.join(storyRoot, 'ws40/suitors.json'), 'utf8'));

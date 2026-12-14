@@ -17,8 +17,7 @@
   "base": {
     "path": "stories/tekona/tekona-workshop-4.0.sb3",
     "size": 15968623,
-    "sha256": "652d6e65d0361cef23b1edb506d28c35ea29942f9e79c3239e18e9fcea494e69",
-    "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261213-ee9ea00e/tekona-workshop-4.0.sb3"
+    "sha256": "652d6e65d0361cef23b1edb506d28c35ea29942f9e79c3239e18e9fcea494e69"
   },
   "sources": [
     {
@@ -38,8 +37,8 @@
     },
     {
       "path": "stories/tekona/ws40/suitors.json",
-      "size": 7337,
-      "sha256": "dc227e6404255cabb3bb4d3a55a1c481381956ef03ae795a1fcad3ff67d7fff2"
+      "size": 7582,
+      "sha256": "98ed85ad6482caabdedf9456ebf7dff24c8a103d1db8735fb7e6969b31b848b1"
     },
     {
       "path": "stories/tekona/assets/dialogue/next-a.svg",
@@ -58,13 +57,13 @@
     },
     {
       "path": "ws40.js",
-      "size": 10300,
-      "sha256": "99ef21bb68c9b79b063dbee67a03dfd5307e394683f54e0c529608f0a6f444c2"
+      "size": 11114,
+      "sha256": "2f61d8b67feaefc1bf8dbdb7f8aceec48734f79d58124b9f2089c7abefb31687"
     },
     {
-      "path": "source-modules.js",
-      "size": 4224,
-      "sha256": "f662dbfe20f6decc196a251966a3f45f360c0c1c004d11ef53ed14d68256a2c7"
+      "path": "source-modules-core.js",
+      "size": 3626,
+      "sha256": "d7b09a439aa4567444a4e323859e7ec84319f426fbd47211ecc721a57d7a2784"
     }
   ]
 }
