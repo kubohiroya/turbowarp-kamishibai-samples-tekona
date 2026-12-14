@@ -227,8 +227,14 @@ test('画像生成や学習ができないとき、予備の絵を720pxで保存
   await page.getByTestId('suitor-option-sato').check();
   await page.goto(`${origin}/ws40/#/import`);
   assert(await page.locator('#save-kime').isDisabled());
+  const done = page.locator('#step-nav a[href="#/import"][data-done="true"]');
+  assert.equal(await done.count(), 0);
   await page.getByTestId('fallback-image').click();
+  await done.waitFor();
+  assert.match(await done.evaluate((link: Element) => getComputedStyle(link, '::after').content), /✅/u);
+  await page.reload();
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
+  assert.equal(await done.count(), 1);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-kime')]);
   assert.equal(download.suggestedFilename(), 'kime.png');
   const bytes = await readFile(await download.path());
@@ -321,6 +327,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.waitForSelector('#import-error:has-text("10MBまで")');
   await page.setInputFiles('#generated-file', {name: 'copilot.webp', mimeType: 'image/webp', buffer: await makeImage(page, 'image/webp')});
   await page.waitForSelector('#adjust-panel[data-source-type="image/webp"]');
+  assert.equal(await page.locator('#step-nav a[href="#/import"][data-done="true"]').count(), 0);
   const jpeg = (await makeImage(page, 'image/jpeg')).toString('base64');
   await page.evaluate((data: string) => {
     const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));

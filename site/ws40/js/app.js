@@ -456,7 +456,7 @@ function showImportError(message) {
   element.textContent = message;
   element.hidden = !message;
 }
-async function importFile(file) {
+async function importFile(file, {autoConfirm = false} = {}) {
   showImportError('');
   const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
   if (!result.ok) {
@@ -471,6 +471,7 @@ async function importFile(file) {
     updateState({adjust: {...DEFAULT_ADJUST, pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
     syncAdjustInputs();
     renderKimePreview();
+    if (autoConfirm) await confirmKime();
   }
 }
 async function loadGenerated(blob, reportErrors) {
@@ -794,7 +795,7 @@ function bind() {
   $('#fallback-image').addEventListener('click', async () => {
     try {
       const url = assetUrl(selectedSuitor().sourceImage);
-      await importFile(await rasterize(url, exportSize, true));
+      await importFile(await rasterize(url, exportSize, true), {autoConfirm: true});
     } catch {
       showImportError('予備の絵を開けませんでした。もう一度試してください。');
     }
