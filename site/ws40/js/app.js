@@ -347,6 +347,7 @@ async function exportStick() {
 }
 async function acceptStick(png) {
   await setBlob('stickPng', png);
+  await persistNow();
   renderStickPreview();
   showGlobal('');
   $('#stick-preview').dataset.accepted = 'true';

@@ -486,6 +486,20 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await context.close();
 });
 
+test('実エディタで確定直後に再読み込みしても工程3の求婚者とPNGが残る', async (t) => {
+  const {context, page} = await newPage({editor: 'real'});
+  t.after(() => context.close());
+  await open(page, '#/suitor');
+  await page.check('input[value="ryoshi"]');
+  await next(page, 'suitor');
+  await page.frameLocator('#stick-editor-host iframe').locator('#confirm').click();
+  await page.waitForSelector('#stick-preview[data-accepted="true"]');
+  await page.reload();
+  await page.waitForSelector('html[data-ready="true"]');
+  assert.equal(new URL(page.url()).hash, '#/draw');
+  assert(await page.locator('#stick-preview').isVisible());
+});
+
 test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受け取り、再読込後もポーズが残り、消去で消える', async () => {
   const {context, page, errors} = await newPage({editor: 'real'});
   await open(page, '#/suitor');
