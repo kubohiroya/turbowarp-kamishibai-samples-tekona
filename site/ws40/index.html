@@ -117,7 +117,12 @@
   <section id="step-copilot" class="ws40-step" data-step="copilot" aria-labelledby="copilot-heading" hidden>
     <h2 id="copilot-heading">Copilotで決めポーズの絵を作る</h2>
     <ol class="ws40-howto">
-      <li><a id="copilot-open" data-testid="copilot-open" href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer">Copilotを別のタブで開く</a></li>
+      <li>
+        生成AIに対して作業を指示します。ここでは、Microsoft 365のCopilotの画面を開きます。
+        <div class="ws40-actions">
+          <button type="button" id="copilot-open" data-testid="copilot-open">Copilotを別のタブで開く</button>
+        </div>
+      </li>
       <li>
         2枚の絵を保存またはコピーし、Copilotの入力欄の「＋」からアップロードします（1枚目：元の絵、2枚目：棒人間）。
         <div class="ws40-columns">
@@ -130,17 +135,32 @@
         </div>
       </li>
       <li>
-        <label for="description">人物の説明（身分・人物像・服装）</label>
-        <textarea id="description" rows="3" maxlength="1000" placeholder="例：網を肩にかけた日焼けした若者。明るく陽気。麻の短い衣と腰ひも。"></textarea>
+        <label for="description">人物の表情や動作についての補足説明</label>
+        <div id="description-hint" class="ws40-note">入力すると、手順4の依頼文に「表情や動作」として表示されます。補足がなければ空欄でかまいません。</div>
+        <textarea id="description" aria-describedby="description-hint" rows="3" maxlength="1000" placeholder="例：少し照れた笑顔で、手のひらをそっと開く。"></textarea>
       </li>
       <li>
         依頼文をコピーしてCopilotに貼り付け、送信します。
         <pre id="copilot-prompt" class="ws40-prompt"></pre>
         <button type="button" id="copy-prompt" data-testid="copilot-copy-prompt">依頼文をコピー</button>
       </li>
+      <li>
+        <strong>Copilotが絵を描いている間に、パソコンに自分の決めポーズを覚えてもらいましょう。</strong>
+        <p>紙芝居を演じるときに、パソコンが「気をつけ」と「決めポーズ」を見分けられるように、自分で両方のポーズをしてカメラで撮ります。</p>
+        <p>学校で撮影の許可を得た人だけ、下のボタンを押してください。撮影しない人は、絵ができたら「次へ：絵を取り込む」に進みます。</p>
+        <div class="ws40-actions">
+          <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
+        </div>
+        <p>開いた画面で、写真を分ける2つのグループ（クラス）に、次の名前を半角の小文字で入力します。</p>
+        <ul>
+          <li><code>stand</code>（気をつけ）では、両腕を体の横に下ろした姿を撮ります。</li>
+          <li><code>kime</code>（決めポーズ）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
+        </ul>
+        <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度両方のポーズを試してみましょう。</p>
+        <p>Teachable Machineのタブは開いたままにします。Copilotの絵ができたら保存し、このページに戻って「次へ：絵を取り込む」を押します。学習した結果は、絵を取り込んだ後の工程6で使います。</p>
+      </li>
     </ol>
     <p class="ws40-note">学校で利用を許可された場合だけ、絵と依頼文を送ります。顔写真や名前は入れないでください。利用できないときは次の画面の予備の絵を使います。</p>
-    <p>絵を待つ間に、<a id="tm-early" target="_blank" rel="noopener noreferrer">Teachable Machineを別のタブで開く</a>。工程6の手順で stand と kime を学習させます。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/draw">戻る</a>
       <a class="ws40-button ws40-button--primary" href="#/import" data-next>次へ：絵を取り込む</a>
@@ -148,13 +168,25 @@
   </section>
 
   <section id="step-import" class="ws40-step" data-step="import" aria-labelledby="import-heading" hidden>
-    <h2 id="import-heading">できた絵を取り込む</h2>
-    <p>Copilotの絵を「画像として保存」し、ここへドラッグするか、ファイルを選びます（PNG・JPEG・WebP）。</p>
-    <div id="dropzone" data-testid="kime-drop-zone" class="ws40-dropzone" tabindex="0">
-      <p>ここに画像をドロップ</p>
-      <input type="file" id="generated-file" data-testid="kime-file-input" accept="image/png,image/jpeg,image/webp">
+    <h2 id="import-heading">紙芝居に使う絵を選ぶ</h2>
+    <p>次の2つの方法から、<strong>どちらか一方だけ</strong>を選んでください。</p>
+    <div class="ws40-options">
+      <section class="ws40-card" aria-labelledby="import-file-heading">
+        <h3 id="import-file-heading">選択肢1：できた絵を取り込む</h3>
+        <p>Copilotで作った絵を「画像として保存」し、下の枠にドラッグするか、ファイルを選びます。</p>
+        <div id="dropzone" data-testid="kime-drop-zone" class="ws40-dropzone" tabindex="0">
+          <p><label for="generated-file">ここに画像をドロップ（PNG・JPEG・WebP）</label></p>
+          <input type="file" id="generated-file" data-testid="kime-file-input" accept="image/png,image/jpeg,image/webp">
+        </div>
+        <p>位置や大きさを確認し、「この絵で決定」を押します。</p>
+      </section>
+      <section class="ws40-card" aria-labelledby="import-fallback-heading">
+        <h3 id="import-fallback-heading">選択肢2：予備の絵を使う</h3>
+        <p>Copilotを使わないときや、絵が間に合わないときは、選んだ求婚者の元の決めポーズを使えます。</p>
+        <button type="button" id="fallback-image" data-testid="fallback-image">予備の絵を使う</button>
+        <p>ボタンを押すと、この絵で決定します。位置や大きさを変えた場合だけ、「この絵で決定」を押してください。</p>
+      </section>
     </div>
-    <p>生成が間に合わないときは、選んだ求婚者の元の決めポーズを調整できます。<button type="button" id="fallback-image" data-testid="fallback-image">予備の絵を使う</button></p>
     <p id="import-error" data-testid="kime-error" class="ws40-error" role="alert" hidden></p>
     <div id="adjust-panel" class="ws40-columns" hidden>
       <canvas id="kime-preview" data-testid="kime-preview" class="ws40-canvas" width="480" height="480" aria-label="配置のプレビュー（十字が回転の中心）"></canvas>
@@ -175,29 +207,43 @@
       <a class="ws40-button" href="#/copilot">戻る</a>
       <button type="button" id="kime-confirm" data-testid="kime-confirm" disabled>この絵で決定</button>
       <button type="button" id="save-kime" disabled>調整した絵を保存</button>
-      <a class="ws40-button ws40-button--primary" href="#/tm" data-next>次へ：ポーズを学習させる</a>
+      <a class="ws40-button ws40-button--primary" href="#/tm" data-next>次へ：紙芝居の進め方を選ぶ</a>
     </div>
   </section>
 
   <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
-    <h2 id="tm-heading">Teachable Machineでポーズを学習させる</h2>
-    <p>学校での撮影・モデル公開の許可を先に確認してください。リンクを知る人は誰でもモデルを利用できます。許可がないときは「モデルなしで進む」を選びます。</p>
-    <ol class="ws40-howto">
-      <li><a id="tm-open" href="https://teachablemachine.withgoogle.com/train/pose" target="_blank" rel="noopener noreferrer">Teachable Machine（ポーズ）を別のタブで開く</a>（このページのカメラは止めます）</li>
-      <li>クラス名を半角小文字の <code id="tm-classes">stand・kime</code> にし、それぞれのポーズを撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
-      <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
-      <li>表示されたリンクをコピーし、下に貼り付けて「確認」を押します。</li>
-    </ol>
-    <form id="model-form" class="ws40-card" novalidate>
-      <label for="model-url">モデルのURL</label>
-      <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
-      <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
-      <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
-    </form>
-    <p class="ws40-card">
-      モデルが間に合わないときは、ポーズの認識をしない作品にできます。決めポーズの絵はそのまま使われ、場面はクリックで進みます。
-      <button type="button" id="model-skip" data-testid="model-skip">モデルなしで進む</button>
-    </p>
+    <h2 id="tm-heading">紙芝居の進め方を選ぶ</h2>
+    <p>次の2つの方法から、<strong>どちらか一方だけ</strong>を選んでください。</p>
+    <div class="ws40-options">
+      <section class="ws40-card" aria-labelledby="tm-learn-heading">
+        <h3 id="tm-learn-heading">選択肢1：Teachable Machineでポーズを学習させる</h3>
+        <p>自分の決めポーズで紙芝居を進めます。学校で撮影とモデル公開の許可を得た人だけが選べます。リンクを知る人は誰でもモデルを使えます。</p>
+        <p>絵を待つ間に学習を終えた人は、開いてあるタブで手順3の「モデルをエクスポートする」から続けます。</p>
+        <ol class="ws40-howto">
+          <li>
+            下のボタンを押すと、このページのカメラが止まり、ポーズを学習させる画面が開きます。
+            <div class="ws40-actions">
+              <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
+            </div>
+          </li>
+          <li>クラス名を半角小文字の <code id="tm-classes">stand・kime</code> にし、それぞれのポーズを撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
+          <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
+          <li>表示されたリンクを下に貼り付けて「確認」を押します。確認できたら「次へ：試演・保存」に進みます。</li>
+        </ol>
+        <form id="model-form" novalidate>
+          <label for="model-url">モデルのURL</label>
+          <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
+          <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
+          <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="ws40-card" aria-labelledby="tm-skip-heading">
+        <h3 id="tm-skip-heading">選択肢2：モデルなしで進む</h3>
+        <p>決めポーズの絵はそのまま使い、クリックで紙芝居を進めます。撮影やモデルの公開、URLの入力は不要です。</p>
+        <p>許可がないときや、学習が間に合わないときも、下のボタンで「試演・保存」に進めます。</p>
+        <button type="button" id="model-skip" data-testid="model-skip">モデルなしで進む</button>
+      </section>
+    </div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/import">戻る</a>
       <a class="ws40-button ws40-button--primary" href="#/build" data-next>次へ：試演・保存</a>

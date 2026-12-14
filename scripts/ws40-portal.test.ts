@@ -177,11 +177,15 @@ test('求婚者設定（formatVersion 1）を検証し、欠落や出力サイ�
   assert.equal(real.exportSize, 720);
 });
 
-test('Copilotの依頼文に人物の説明と緑背景の指定を入れる', () => {
-  const prompt = buildCopilotPrompt({suitor: {displayName: '入江の漁師'}, description: '網を担ぐ若者。'});
-  assert.match(prompt, /人物：入江の漁師。網を担ぐ若者。/u);
+test('Copilotの依頼文は元の絵の人物と服装を保ち、表情や動作の補足は入力時だけ加える', () => {
+  const suitor = {displayName: '入江の漁師'};
+  const prompt = buildCopilotPrompt({suitor, description: '  笑顔で手を開く。  '});
+  assert.match(prompt, /人物：入江の漁師。/u);
+  assert.match(prompt, /1枚目.*同じ人物・同じ服装/u);
+  assert.match(prompt, /2枚目.*棒人間と同じ姿勢/u);
+  assert.match(prompt, /^表情や動作：笑顔で手を開く。$/mu);
   assert.match(prompt, /#00FF00/u);
-  assert.match(buildCopilotPrompt({suitor: {displayName: '郡司の息子'}, description: ' '}), /〔郡司の息子の身分/u);
+  assert.doesNotMatch(buildCopilotPrompt({suitor, description: ' '}), /表情や動作：|〔|身分|人物像/u);
 });
 
 test('回転中心が書き出し画像の中央に来るよう配置する', () => {

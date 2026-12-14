@@ -142,7 +142,10 @@ async function open(page: any, hash = '') {
 test('入口：環境確認のカメラは確認後と画面移動時に必ず止まる', async () => {
   const {context, page, errors} = await newPage();
   await open(page);
-  assert.equal(await page.locator('#experience-links a').count(), 2);
+  for (const [title, slug] of [['浦島太郎', 'urashima'], ['まんじゅうこわい', 'manju-kowai']]) {
+    const link = page.locator('#experience-links').getByRole('link', {name: title + 'を体験する', exact: true});
+    assert.equal(await link.getAttribute('href'), 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-' + slug + '/latest/web-4.0/');
+  }
   await page.click('#check-camera');
   await page.waitForSelector('li[data-check="カメラ"][data-ok="true"]');
   assert.equal(await page.locator('#camera-preview').isVisible(), true);
@@ -223,16 +226,36 @@ test('画像生成や学習ができないとき、予備の絵を720pxで保存
   await open(page, '#/suitor');
   await page.getByTestId('suitor-option-sato').check();
   await page.goto(`${origin}/ws40/#/import`);
+  const choices = page.locator('#step-import');
+  assert(await page.locator('#adjust-panel').isHidden());
+  assert.match(await choices.innerText(), /どちらか一方だけ/u);
+  assert(await choices.getByRole('region', {name: '選択肢1：できた絵を取り込む'}).getByTestId('kime-file-input').isVisible());
+  assert(await choices.getByRole('region', {name: '選択肢2：予備の絵を使う'}).getByTestId('fallback-image').isVisible());
   assert(await page.locator('#save-kime').isDisabled());
+  const done = page.locator('#step-nav a[href="#/import"][data-done="true"]');
+  assert.equal(await done.count(), 0);
   await page.getByTestId('fallback-image').click();
+  await done.waitFor();
+  assert.match(await done.evaluate((link: Element) => getComputedStyle(link, '::after').content), /✅/u);
+  await page.reload();
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
+  assert.equal(await done.count(), 1);
+  await page.locator('[data-adjust="offsetX"]').fill('20');
+  assert.equal(await done.count(), 0);
+  await page.click('#kime-confirm');
+  await done.waitFor();
+  await page.click('#adjust-reset');
+  assert.equal(await done.count(), 0);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-kime')]);
   assert.equal(download.suggestedFilename(), 'kime.png');
   const bytes = await readFile(await download.path());
   assert.equal(bytes.toString('hex', 0, 8), '89504e470d0a1a0a');
   assert.deepEqual([bytes.readUint32BE(16), bytes.readUint32BE(20)], [720, 720]);
   await next(page, 'import');
-  await page.getByTestId('model-skip').click();
+  const tm = page.locator('#step-tm');
+  assert.match(await tm.innerText(), /どちらか一方だけ/u);
+  const skip = tm.getByRole('region', {name: '選択肢2：モデルなしで進む', exact: true});
+  await skip.getByRole('button', {name: 'モデルなしで進む'}).click();
   await page.getByTestId('play-scene').click();
   await page.waitForSelector('#player[data-state="playing"]');
   assert.equal(await page.frameLocator('#player iframe').locator('body').getAttribute('data-no-model'), '1');
@@ -262,16 +285,51 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await next(page, 'draw');
 
   // Copilot
-  assert.match(await page.textContent('#copilot-prompt'), /人物：入江の漁師。〔/u);
-  await page.fill('#description', '網を肩にかけた若者。');
-  assert.match(await page.textContent('#copilot-prompt'), /人物：入江の漁師。網を肩にかけた若者。/u);
-  assert.equal(await page.getAttribute('#copilot-open', 'target'), '_blank');
-  assert.match(await page.getAttribute('#copilot-open', 'rel'), /\bnoopener\b/u);
+  assert.doesNotMatch(await page.textContent('#copilot-prompt'), /表情や動作：|〔/u);
+  const description = page.getByLabel('人物の表情や動作についての補足説明', {exact: true});
+  const prompt = page.locator('#copilot-prompt');
+  await description.fill('笑顔で手を開く。');
+  assert.equal(await prompt.locator('mark').innerText(), '表情や動作：笑顔で手を開く。');
+  await description.fill('');
+  assert.doesNotMatch(await prompt.innerText(), /表情や動作：|笑顔で手を開く/u);
+  const details = '照れた笑顔で、\n右手を上げる。';
+  await description.fill(details);
+  assert.equal(await prompt.locator('mark').innerText(), '表情や動作：' + details);
+  const step1 = page.locator('#step-copilot ol > li:first-child');
+  assert.match(await step1.innerText(), /生成AIに対して作業を指示します。ここでは、Microsoft 365のCopilotの画面を開きます。/u);
+  const [copilotTab] = await Promise.all([
+    page.waitForEvent('popup'),
+    step1.getByRole('button', {name: 'Copilotを別のタブで開く', exact: true}).click(),
+  ]);
+  assert.equal(copilotTab.url(), 'https://copilot.microsoft.com/');
+  assert.equal(await copilotTab.evaluate(() => window.opener === null), true);
+  await copilotTab.close();
   await page.click('#copy-prompt');
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /#00FF00/u);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await prompt.innerText());
+  // Simulate a restored form value without an input event.
+  await description.evaluate((field: HTMLTextAreaElement) => { field.value = '左手で<花>を持つ。'; });
+  await page.click('#copy-prompt');
+  assert.equal(await prompt.locator('mark').innerText(), '表情や動作：左手で<花>を持つ。');
+  assert.doesNotMatch(await prompt.innerText(), /右手を上げる/u);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await prompt.innerText());
   const download = page.waitForEvent('download');
   await page.click('[data-save="stick"]');
   assert.equal((await download).suggestedFilename(), 'bouningen.png');
+  async function checkTeachableMachineButton(container: ReturnType<typeof page.locator>) {
+    const [tmTab] = await Promise.all([
+      page.waitForEvent('popup'),
+      container.getByRole('button', {name: 'Teachable Machineを別のタブで開く', exact: true}).click(),
+    ]);
+    assert.equal(tmTab.url(), 'https://teachablemachine.withgoogle.com/train/pose');
+    assert.equal(await tmTab.evaluate(() => window.opener === null), true);
+    await tmTab.close();
+  }
+  const step5 = page.locator('#step-copilot ol > li:nth-child(5)');
+  const instructions = await step5.innerText();
+  assert.match(instructions, /stand（気をつけ）/u);
+  assert.match(instructions, /kime（決めポーズ）.*棒人間/u);
+  assert.match(instructions, /モデルをトレーニングする/u);
+  await checkTeachableMachineButton(step5);
   await next(page, 'copilot');
 
   // 取り込み：不正なファイル→日本語エラー、D&DでJPEG、ファイル選択でPNG
@@ -283,6 +341,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.waitForSelector('#import-error:has-text("10MBまで")');
   await page.setInputFiles('#generated-file', {name: 'copilot.webp', mimeType: 'image/webp', buffer: await makeImage(page, 'image/webp')});
   await page.waitForSelector('#adjust-panel[data-source-type="image/webp"]');
+  assert.equal(await page.locator('#step-nav a[href="#/import"][data-done="true"]').count(), 0);
   const jpeg = (await makeImage(page, 'image/jpeg')).toString('base64');
   await page.evaluate((data: string) => {
     const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
@@ -326,6 +385,9 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(await page.inputValue('[data-adjust="pivotY"]'), '400');
   assert.equal(await page.locator('#step-nav a[data-done="true"]').count(), 4);
   await next(page, 'import');
+  const learn = page.getByRole('region', {name: '選択肢1：Teachable Machineでポーズを学習させる', exact: true});
+  assert(await learn.getByTestId('model-url-input').isVisible());
+  await checkTeachableMachineButton(learn.locator('ol > li:first-child'));
 
   // TM：不正入力は日本語エラー
   for (const [input, pattern] of [

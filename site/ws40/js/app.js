@@ -4,7 +4,7 @@ import {
   MODEL_RECHECK_TIMEOUT_MS, REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_URL,
   TEACHABLE_MACHINE_POSE_URL, WORKSHOP_ID,
 } from './config.js';
-import {buildCopilotPrompt} from './copilot.js';
+import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
 import {validateImageFile} from './image-format.js';
 import {applyChromaKey, computeKimeLayout} from './image-layout.js';
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from './media.js';
@@ -175,7 +175,6 @@ function enterPortal() {
       return item;
     }));
   }
-  $('#tm-early').href = TEACHABLE_MACHINE_POSE_URL;
 }
 async function checkCamera() {
   stopCameraCheck();
@@ -370,7 +369,6 @@ async function chooseStickFile(file) {
 // ---- Copilot ----
 function enterCopilot() {
   const suitor = selectedSuitor();
-  $('#copilot-open').href = COPILOT_URL;
   if (suitor) $('#copilot-source').src = assetUrl(suitor.sourceImage);
   $('#copilot-stick').src = blobUrl('stickPng');
   $('#description').value = state.description;
@@ -378,7 +376,20 @@ function enterCopilot() {
 }
 function renderPrompt() {
   const suitor = selectedSuitor();
-  if (suitor) $('#copilot-prompt').textContent = buildCopilotPrompt({suitor, description: state.description});
+  if (!suitor) return;
+  const description = $('#description').value;
+  if (description !== state.description) updateState({description});
+  const preview = $('#copilot-prompt');
+  const prompt = buildCopilotPrompt({suitor, description});
+  const details = formatCopilotDetails(description);
+  if (!details) {
+    preview.textContent = prompt;
+    return;
+  }
+  const start = prompt.indexOf(details);
+  const mark = document.createElement('mark');
+  mark.textContent = details;
+  preview.replaceChildren(prompt.slice(0, start), mark, prompt.slice(start + details.length));
 }
 /** 元の絵（SVG）をCopilotへ渡せるPNGにする。 */
 async function rasterize(url, size = 720, transparent = false) {
@@ -420,6 +431,7 @@ async function copyImage(kind) {
   }
 }
 async function copyPrompt() {
+  renderPrompt();
   try {
     await navigator.clipboard.writeText($('#copilot-prompt').textContent);
     showGlobal('依頼文をコピーしました。');
@@ -444,7 +456,7 @@ function showImportError(message) {
   element.textContent = message;
   element.hidden = !message;
 }
-async function importFile(file) {
+async function importFile(file, {autoConfirm = false} = {}) {
   showImportError('');
   const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
   if (!result.ok) {
@@ -459,6 +471,7 @@ async function importFile(file) {
     updateState({adjust: {...DEFAULT_ADJUST, pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
     syncAdjustInputs();
     renderKimePreview();
+    if (autoConfirm) await confirmKime();
   }
 }
 async function loadGenerated(blob, reportErrors) {
@@ -521,13 +534,23 @@ function onAdjust(event) {
   const input = event.target;
   const key = input.dataset.adjust;
   const value = input.type === 'checkbox' ? input.checked : Number(input.value);
-  updateState({adjust: {...state.adjust, [key]: value}});
+  changeAdjustment({...state.adjust, [key]: value});
+}
+function changeAdjustment(adjust) {
+  if (Object.keys(adjust).every((key) => adjust[key] === state.adjust[key])) return;
+  if (blobs.has('kimePng')) {
+    void setBlob('kimePng', null);
+    invalidateBuild();
+    showGlobal('配置を変更しました。「この絵で決定」を押してください。');
+  }
+  updateState({adjust});
   renderKimePreview();
 }
 async function confirmKime() {
   const source = keyedSource();
   if (!source) return;
-  const layout = computeKimeLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust: state.adjust});
+  const adjust = state.adjust;
+  const layout = computeKimeLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust});
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = exportSize;
   const {dx, dy, dw, dh} = layout.export;
@@ -536,21 +559,26 @@ async function confirmKime() {
   context.scale(exportSize / KIME_CANVAS_SIZE, exportSize / KIME_CANVAS_SIZE);
   context.drawImage(source, dx, dy, dw, dh);
   const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (adjust !== state.adjust) return;
   if (!png) {
     showImportError('絵を書き出せませんでした。もう一度押してください。');
     return;
   }
   await setBlob('kimePng', png);
+  if (adjust !== state.adjust) return;
   invalidateBuild();
   await persistNow();
-  showGlobal('この絵で決定しました。次はポーズを学習させます。');
+  showGlobal('この絵で決定しました。次は紙芝居の進め方を選びます。');
   return png;
 }
 
 // ---- Teachable Machine ----
+function openTeachableMachine() {
+  stopAllMedia();
+  window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
+}
 function enterTm() {
   stopAllMedia();
-  $('#tm-open').href = TEACHABLE_MACHINE_POSE_URL;
   $('#tm-classes').textContent = REQUIRED_MODEL_CLASSES.join('・');
   $('#model-url').value = state.modelUrl;
   if (state.modelVerifiedUrl) setModelStatus(`確認できました（クラス：${state.modelLabels.join('、')}）。`, true);
@@ -757,11 +785,13 @@ function bind() {
   $('#stick-file').addEventListener('change', (event) => event.target.files[0] && chooseStickFile(event.target.files[0]));
   for (const button of $$('[data-save]')) button.addEventListener('click', () => saveImage(button.dataset.save));
   for (const button of $$('[data-copy-image]')) button.addEventListener('click', () => copyImage(button.dataset.copyImage));
-  $('#copy-prompt').addEventListener('click', copyPrompt);
-  $('#description').addEventListener('input', (event) => {
-    updateState({description: event.target.value});
-    renderPrompt();
+  $('#copilot-open').addEventListener('click', () => {
+    window.open(COPILOT_URL, '_blank', 'noopener,noreferrer');
   });
+  $('#copy-prompt').addEventListener('click', copyPrompt);
+  for (const event of ['input', 'change', 'compositionend']) {
+    $('#description').addEventListener(event, renderPrompt);
+  }
   const dropzone = $('#dropzone');
   dropzone.addEventListener('dragover', (event) => {
     event.preventDefault();
@@ -777,7 +807,7 @@ function bind() {
   $('#fallback-image').addEventListener('click', async () => {
     try {
       const url = assetUrl(selectedSuitor().sourceImage);
-      await importFile(await rasterize(url, exportSize, true));
+      await importFile(await rasterize(url, exportSize, true), {autoConfirm: true});
     } catch {
       showImportError('予備の絵を開けませんでした。もう一度試してください。');
     }
@@ -785,17 +815,16 @@ function bind() {
   $('#generated-file').addEventListener('change', (event) => event.target.files[0] && importFile(event.target.files[0]));
   for (const input of $$('[data-adjust]')) input.addEventListener('input', onAdjust);
   $('#adjust-reset').addEventListener('click', () => {
-    updateState({adjust: {...DEFAULT_ADJUST}});
+    changeAdjustment({...DEFAULT_ADJUST});
     syncAdjustInputs();
-    renderKimePreview();
   });
   $('#save-kime').addEventListener('click', async () => {
     const png = await confirmKime();
     if (png) download(png, 'kime.png');
   });
   $('#kime-confirm').addEventListener('click', confirmKime);
-  $('#tm-early').addEventListener('click', stopAllMedia);
-  $('#tm-open').addEventListener('click', stopAllMedia);
+  $('#tm-early').addEventListener('click', openTeachableMachine);
+  $('#tm-open').addEventListener('click', openTeachableMachine);
   $('#model-form').addEventListener('submit', verifyModel);
   $('#model-skip').addEventListener('click', skipModel);
   $('#model-url').addEventListener('input', (event) => {
