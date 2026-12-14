@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/kubohiroya/stick-figure-draw",
+  "commit": "91acf85d442332622f4aa75404f9b8ccfefe33d0",
+  "pullRequest": "https://github.com/kubohiroya/stick-figure-draw/pull/3",
+  "contract": {
+    "protocol": "stick-figure-draw",
+    "version": 1
+  },
+  "license": "MPL-2.0",
+  "files": {
+    "index.html": {
+      "size": 30703,
+      "sha256": "e5674ad2f1cdd1147af95cd57b1830468db7e3b0c1a29c2104d521f3458080ac"
+    },
+    "README.md": {
+      "size": 8376,
+      "sha256": "47d2e1d54206fbafc7f2c678e47dc349320e33d20c7bc18cfed7b43709d4ae2a"
+    },
+    "LICENSE": {
+      "size": 16726,
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    }
+  }
+}

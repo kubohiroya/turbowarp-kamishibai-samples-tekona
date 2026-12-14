@@ -1,0 +1,124 @@
+// 工程と入力状態。IndexedDBへ保存する前後で必ず normalizeState を通し、壊れた保存値でも起動できるようにする。
+
+export const STATE_VERSION = 1;
+
+/** 工程の順序。hash（#/suitor など）と一致させる。 */
+export const STEPS = Object.freeze([
+  {id: 'portal', title: '入口'},
+  {id: 'suitor', title: '求婚者を選ぶ'},
+  {id: 'draw', title: '棒人間を描く'},
+  {id: 'copilot', title: 'Copilotで絵を作る'},
+  {id: 'import', title: '絵を取り込む'},
+  {id: 'tm', title: 'ポーズを学習させる'},
+  {id: 'build', title: '試演・保存'},
+]);
+
+/** IndexedDBに保存する画像のキー。 */
+export const BLOB_KEYS = Object.freeze(['stickPng', 'generatedImage', 'kimePng']);
+
+export const DEFAULT_ADJUST = Object.freeze({
+  offsetX: 0,
+  offsetY: 0,
+  scale: 1,
+  padding: 24,
+  pivotX: 240,
+  pivotY: 240,
+  chromaKey: false,
+  tolerance: 80,
+});
+
+export function defaultState() {
+  return {
+    version: STATE_VERSION,
+    step: 'portal',
+    suitorId: null,
+    description: '',
+    adjust: {...DEFAULT_ADJUST},
+    modelUrl: '',
+    modelLabels: [],
+    modelVerifiedUrl: '',
+    // モデルなしで進む（決めポーズの認識をしない作品にする）。TMがうまくいかないときの逃げ道。
+    modelSkipped: false,
+    inputsRevision: 0,
+  };
+}
+
+const clamp = (value, min, max, fallback) =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+
+/**
+ * 保存値を現在の形へそろえる。不明なキーは捨て、範囲外の値は丸める。
+ * @param {unknown} raw
+ * @param {{canvasSize?: number}} [options]
+ */
+export function normalizeState(raw, {canvasSize = 480} = {}) {
+  const base = defaultState();
+  if (!raw || typeof raw !== 'object') return base;
+  const input = /** @type {Record<string, any>} */ (raw);
+  if (input.version !== STATE_VERSION) return base;
+  const step = STEPS.some((item) => item.id === input.step) ? input.step : base.step;
+  const adjustInput = input.adjust && typeof input.adjust === 'object' ? input.adjust : {};
+  const half = canvasSize / 2;
+  const adjust = {
+    offsetX: clamp(adjustInput.offsetX, -canvasSize, canvasSize, 0),
+    offsetY: clamp(adjustInput.offsetY, -canvasSize, canvasSize, 0),
+    scale: clamp(adjustInput.scale, 0.2, 3, 1),
+    padding: clamp(adjustInput.padding, 0, Math.floor(canvasSize * 0.4), DEFAULT_ADJUST.padding),
+    pivotX: clamp(adjustInput.pivotX, 0, canvasSize, half),
+    pivotY: clamp(adjustInput.pivotY, 0, canvasSize, half),
+    chromaKey: adjustInput.chromaKey === true,
+    tolerance: clamp(adjustInput.tolerance, 0, 255, DEFAULT_ADJUST.tolerance),
+  };
+  const modelUrl = typeof input.modelUrl === 'string' ? input.modelUrl.slice(0, 2048) : '';
+  const modelVerifiedUrl = typeof input.modelVerifiedUrl === 'string' && input.modelVerifiedUrl === modelUrl ? modelUrl : '';
+  return {
+    version: STATE_VERSION,
+    step,
+    suitorId: typeof input.suitorId === 'string' && input.suitorId ? input.suitorId : null,
+    description: typeof input.description === 'string' ? input.description.slice(0, 1000) : '',
+    adjust,
+    modelUrl,
+    modelLabels: modelVerifiedUrl && Array.isArray(input.modelLabels)
+      ? input.modelLabels.filter((label) => typeof label === 'string')
+      : [],
+    modelVerifiedUrl,
+    modelSkipped: !modelVerifiedUrl && input.modelSkipped === true,
+    inputsRevision: Number.isInteger(input.inputsRevision) && input.inputsRevision >= 0 ? input.inputsRevision : 0,
+  };
+}
+
+/**
+ * その工程へ進めるか判定する。進めない場合は日本語の理由と戻る工程を返す。
+ * @param {string} stepId
+ * @param {ReturnType<typeof defaultState>} state
+ * @param {{stickPng?: boolean, kimePng?: boolean}} blobs 保存済みの画像
+ * @returns {{ok: true} | {ok: false, message: string, redirect: string}}
+ */
+export function checkStepRequirements(stepId, state, blobs) {
+  const needSuitor = {ok: false, message: '先に求婚者を選んでください。', redirect: 'suitor'};
+  switch (stepId) {
+    case 'portal':
+    case 'suitor':
+      return {ok: true};
+    case 'draw':
+    case 'import':
+    case 'tm':
+      return state.suitorId ? {ok: true} : needSuitor;
+    case 'copilot':
+      if (!state.suitorId) return needSuitor;
+      return blobs.stickPng ? {ok: true} : {ok: false, message: '先に棒人間を描いて「この棒人間を使う」を押してください。', redirect: 'draw'};
+    case 'build':
+      if (!state.suitorId) return needSuitor;
+      if (!blobs.kimePng) return {ok: false, message: '先にCopilotで作った絵を取り込み、「この絵で決定」を押してください。', redirect: 'import'};
+      if (!state.modelVerifiedUrl && !state.modelSkipped) return {ok: false, message: '先にポーズのモデルのURLを確認するか、「モデルなしで進む」を選んでください。', redirect: 'tm'};
+      return {ok: true};
+    default:
+      return {ok: false, message: 'その画面はありません。', redirect: 'portal'};
+  }
+}
+
+/** @param {string} hash location.hash */
+export function stepFromHash(hash) {
+  const id = String(hash || '').replace(/^#\/?/u, '').split(/[?/]/u)[0] || 'portal';
+  return STEPS.some((item) => item.id === id) ? id : 'portal';
+}

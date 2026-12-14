@@ -18,6 +18,7 @@ import {layOutStageScripts, stageLayoutPath} from './stage-layout.ts';
 import type {WebConfig} from './story-config.ts';
 import {assertSameBytes} from './same-bytes.ts';
 import {requireFresh} from './artifact-freshness.ts';
+import {assertWs40Lock, writeWs40Lock} from './tekona-ws40-lock.ts';
 import {composeDsl4Source, readExportedDsl4Source} from './simplify-published-dsl4-blocks.ts';
 import {tekonaPackageRoot, tekonaSoundRoot, tekonaStoryRoot as storyRoot} from 'turbowarp-kamishibai-samples-tekona';
 import {writeTekonaSourceModules} from 'turbowarp-kamishibai-samples-tekona/source-modules';
@@ -183,6 +184,47 @@ interface TekonaPreview {
   appRoot: string;
   basePath: string;
   outputDirectory: string;
+}
+
+/** The offline Web player of the Tekona story; ws40 packages its rehearsal builds the same way. */
+export function tekonaWebConfig(story: {textStyles: {openingCaption: {color: string}}}): WebConfig {
+  return {
+    enabled: true,
+    inputProfile: 'dsl4-offline',
+    outputDirectory: 'web-4.0',
+    outputFilename: 'index.html',
+    maxOutputBytes: 64 * 1024 * 1024,
+    scriptMode: 'embedded',
+    assets: 'embedded',
+    audioUnlock: {enabled: true},
+    packager: {
+      package: '@turbowarp/packager',
+      version: '3.13.0',
+      options: {
+        target: 'html',
+        autoplay: true,
+        customCss: [
+          '[data-bubble-layer="body"][data-bubble-style="NORMAL"] { opacity: 0.8; }',
+          '[data-bubble-layer="body"][data-bubble-style="NARRATION"] path { fill: #404040; fill-opacity: 0.75; stroke: none; }',
+          '[data-bubble-layer="body"][data-bubble-style="NARRATION"] ~ [data-bubble-layer="text"] :is(text, tspan) { fill: #e6e6e6; }',
+          // Keep the opening quotation above the ridge without changing its fade or line layout.
+          '[data-bubble-surface]:has(> [data-bubble-style="NO_BUBBLE"]) { translate: 0 -60px; }',
+          // The rich-text bubble uses its own SVG text, including the ruby annotations.
+          `[data-bubble-layer="body"][data-bubble-style="NO_BUBBLE"] ~ [data-bubble-layer="text"] :is(text, tspan) {
+              fill: ${story.textStyles.openingCaption.color};
+              stroke: #1d2b43;
+              stroke-width: 0.85px;
+              stroke-linejoin: round;
+              paint-order: stroke fill;
+            }`,
+        ].join('\n'),
+        app: {windowTitle: '市川市国府台の伝承物語　真間の手児奈 | TurboWarp紙芝居'},
+        cloudVariables: {mode: 'disabled'},
+      },
+    },
+    allowedOnlineDependencies: [],
+    runtimeCapabilities: [],
+  };
 }
 
 /** Published builds use the pin; an explicit local preview writes only to .tmp. */
@@ -425,6 +467,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
         await record(tekonaPackageRoot, composeTemplate),
         await record(storyRoot, workshopConfigName),
         await record(tekonaPackageRoot, 'source-modules.js'),
+        await record(tekonaPackageRoot, 'source-modules-core.js'),
       ],
       outputs: {
         workshop: await record(temporary, tekonaWorkshopOutput),
@@ -435,43 +478,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
     };
     // オフラインで遊ぶ向けのWeb版。台本・素材・実行基盤をすべてHTMLへ埋め込む。
     // ワークショップ用のSB3は参加者が編集するためのものなので、Web版は作らない。
-    const webConfig: WebConfig = {
-      enabled: true,
-      inputProfile: 'dsl4-offline',
-      outputDirectory: 'web-4.0',
-      outputFilename: 'index.html',
-      maxOutputBytes: 64 * 1024 * 1024,
-      scriptMode: 'embedded',
-      assets: 'embedded',
-      audioUnlock: {enabled: true},
-      packager: {
-        package: '@turbowarp/packager',
-        version: '3.13.0',
-        options: {
-          target: 'html',
-          autoplay: true,
-          customCss: [
-            '[data-bubble-layer="body"][data-bubble-style="NORMAL"] { opacity: 0.8; }',
-            '[data-bubble-layer="body"][data-bubble-style="NARRATION"] path { fill: #404040; fill-opacity: 0.75; stroke: none; }',
-            '[data-bubble-layer="body"][data-bubble-style="NARRATION"] ~ [data-bubble-layer="text"] :is(text, tspan) { fill: #e6e6e6; }',
-            // Keep the opening quotation above the ridge without changing its fade or line layout.
-            '[data-bubble-surface]:has(> [data-bubble-style="NO_BUBBLE"]) { translate: 0 -60px; }',
-            // The rich-text bubble uses its own SVG text, including the ruby annotations.
-            `[data-bubble-layer="body"][data-bubble-style="NO_BUBBLE"] ~ [data-bubble-layer="text"] :is(text, tspan) {
-              fill: ${story.textStyles.openingCaption.color};
-              stroke: #1d2b43;
-              stroke-width: 0.85px;
-              stroke-linejoin: round;
-              paint-order: stroke fill;
-            }`,
-          ].join('\n'),
-          app: {windowTitle: '市川市国府台の伝承物語　真間の手児奈 | TurboWarp紙芝居'},
-          cloudVariables: {mode: 'disabled'},
-        },
-      },
-      allowedOnlineDependencies: [],
-      runtimeCapabilities: [],
-    };
+    const webConfig = tekonaWebConfig(story);
     const web = await buildPackagedWeb({
       inputSb3Path: path.join(temporary, tekonaYamlOutput),
       outputSampleDirectory: temporary,
@@ -497,7 +504,10 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       await mkdir(path.join(destination, 'web-4.0'), {recursive: true});
       await copyFile(path.join(temporary, 'web-4.0/index.html'), path.join(destination, 'web-4.0/index.html'));
       await writeFile(lockPath, JSON.stringify(lock, null, 2) + '\n');
+      // ws40 builds on the workshop SB3 written here, so its record moves with this lock.
+      if (!preview) await writeWs40Lock(lock);
     } else {
+      await requireFresh(() => assertWs40Lock(lock));
       await requireFresh(async () =>
         assert.deepEqual(
           lock,

@@ -9,7 +9,8 @@ import {retainPreviousPages} from './retain-pages.ts';
 import {readThumbnailGallery} from './thumbnail-gallery.ts';
 import {projectRoot, readAppRelease} from './app-dependency.ts';
 import {buildTekona} from './build-tekona.ts';
-import {tekonaWorkshopRoot} from 'turbowarp-kamishibai-samples-tekona';
+import {tekonaPackageRoot, tekonaWorkshopRoot} from 'turbowarp-kamishibai-samples-tekona';
+import {stageWs40Portal} from './ws40-portal.ts';
 
 const site = path.join(projectRoot, 'site');
 const publish = JSON.parse(await readFile(path.join(site, 'publication.json'), 'utf8')) as {
@@ -75,6 +76,7 @@ await Promise.all([
   writeFile(path.join(pages, 'index.html'), details),
 ]);
 
+await stageWs40Portal({projectRoot, packageRoot: tekonaPackageRoot, outputDirectory: path.join(pages, 'ws40')});
 await retainPreviousPages(projectRoot, pages);
 await publishEditionPages(pages, publish, previousEditions, 'web-4.0/index.html');
 await publishTekonaLatestPages(pages, publish, thumbnails.href);
