@@ -230,6 +230,9 @@ test('同梱した stick-figure-draw が SOURCE.json の固定コミット・sha
   assert.deepEqual(source.contract, {protocol: 'stick-figure-draw', version: 1});
   assert.deepEqual((await readdir(vendor)).sort(), ['SOURCE.json', ...Object.keys(source.files)].sort(), '記録のないファイルを置かない');
   assert(source.files['index.html']);
+  assert.equal(source.license, 'MPL-2.0');
+  assert(source.files['LICENSE'], 'ライセンス文を同梱する');
+  assert.match(await readFile(path.join(vendor, 'LICENSE'), 'utf8'), /^Mozilla Public License Version 2\.0/u);
   for (const [name, record] of Object.entries(source.files) as Array<[string, {size: number, sha256: string}]>) {
     const bytes = await readFile(path.join(vendor, name));
     assert.equal(bytes.length, record.size, name);
