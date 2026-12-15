@@ -1707,6 +1707,15 @@ test('③ Bに選んだ求婚者の元の断られた絵を表示し、別の絵
   assert.match((await original.getAttribute('src'))!, /\/sato-rejected\.svg$/u);
 });
 
+async function checkSelectedFace(page: Page, id: string) {
+  const face = page.locator('#step-suitors [data-selected="true"]');
+  assert.equal(await face.count(), 1);
+  assert.equal(await face.getAttribute('data-suitor-id'), id);
+  assert.equal(await face.getAttribute('aria-current'), 'true');
+  assert.equal(await face.evaluate(el => getComputedStyle(el).borderTopColor), 'rgb(174, 41, 30)');
+  assert.match((await face.locator('img').getAttribute('alt'))!, /選択中/u);
+}
+
 test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・A別の画像とモデルを実SB3に保存する', {timeout: 120000}, async t => {
   if (builderSkip) return t.skip(builderSkip);
   const {context, page, errors} = await newPage({backend: 'real', editor: 'real'});
@@ -1791,6 +1800,8 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
   await page.locator('#step-build:not([hidden])').waitFor();
   await page.reload();
   await page.locator('html[data-ready="true"]').waitFor();
+  await checkSelectedFace(page, 'utabito');
+  assert.equal(await face('utabito').locator('img').evaluate(image => getComputedStyle(image).filter), 'none');
   const [sb3] = await Promise.all([page.waitForEvent('download', {timeout: 70000}), page.click('#download-sb3')]);
   const {text, project} = readProject((await readFile(await sb3.path())).toString('base64'));
   assert([advanced, basic, third].every(url => text.includes(url)), '同じSB3に異なるモデルが入る');
@@ -1992,19 +2003,26 @@ test('⑤で撮影だけ省き、同じファイルを別の人物でも選び�
   const file = path.join(projectRoot, 'site/favicon.png');
   for (const id of ['ryoshi', 'sato']) {
     await page.getByTestId('suitor-option-' + id).check();
+    await page.locator('#step-suitor [data-next][aria-disabled="false"]').waitFor();
+    await checkSelectedFace(page, id);
     await next(page, 'suitor');
+    await checkSelectedFace(page, id);
     const advanced = id === 'sato';
     if (advanced) {
       await page.click('#draw-mode-advanced');
       await page.frameLocator('[data-testid="stick-rejected-frame"]').locator('#confirm').click();
     }
     await page.click('#stick-export');
+    await page.waitForSelector('#step-copilot:visible');
+    await checkSelectedFace(page, id);
     await next(page, 'copilot');
+    await checkSelectedFace(page, id);
     assert.match(await page.innerText('#step-train'), /ポーズ撮影せずに、作った絵を使う人へ/u);
     const course = advanced ? 'B. 発展' : 'A. 基本';
     assert.equal(await page.innerText('#step-train [aria-selected=true]'), course);
     await page.getByRole('link', {name: '次へ', exact: true}).click();
     await page.waitForSelector('#step-import:visible');
+    await checkSelectedFace(page, id);
     assert.equal(await page.innerText('#step-import [aria-selected=true]'), course);
     await page.setInputFiles('#generated-file', file);
     assert.equal(await page.inputValue('#generated-file'), '');
@@ -2019,7 +2037,9 @@ test('⑤で撮影だけ省き、同じファイルを別の人物でも選び�
     if (!advanced) await page.click('#kime-confirm');
     await page.click('#import-next');
     await page.waitForSelector('#step-tm:visible');
+    await checkSelectedFace(page, id);
     await useClickMode(page);
+    await checkSelectedFace(page, id);
     const summary = await page.innerText('#build-summary');
     assert.equal(summary.match(/取り込み済み/gu)?.length, advanced ? 2 : 1);
     assert.match(summary, /なし（ポーズ認識はしない）/u);
