@@ -379,7 +379,8 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     const kime = page.locator('#copilot-panel');
     const rejected = page.locator('#image-rejected-materials');
     const kimeSource = await kime.locator('#copilot-source').getAttribute('src');
-    assert.notEqual(await rejected.locator('#copilot-rejected-source').getAttribute('src'), kimeSource);
+    assert.match(kimeSource, /\/ryoshi-stand\.svg$/u);
+    assert.match(await rejected.locator('#copilot-rejected-source').getAttribute('src'), /\/ryoshi-rejected\.svg$/u);
     assert.notEqual(await rejected.locator('#copilot-rejected-stick').getAttribute('src'), await kime.locator('#copilot-stick').getAttribute('src'));
     const [rejectedDownload] = await Promise.all([
       page.waitForEvent('download'),
@@ -567,6 +568,12 @@ test('A. 基本では決めポーズの絵を720pxで保存し模擬Workerにモ
 test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・保存、再読み込みで復元', async () => {
   const {context, page, errors} = await newPage();
   await open(page, '#/suitor');
+  const options = page.locator('#step-suitor .ws40-suitor');
+  assert.equal(await options.count(), 8);
+  for (const option of await options.all()) {
+    const id = await option.locator('input').inputValue();
+    assert((await option.locator('img').getAttribute('src')).endsWith('/' + id + '-stand.svg'));
+  }
   await page.check('input[value="ryoshi"]');
   await next(page, 'suitor');
   await checkLearningTip(page, 'pose', /腕や体の傾き/u);
@@ -1313,7 +1320,9 @@ test('④「やめる」で⑤⑥の省略を再読込しても維持し、生�
       '4. AIに絵を描かせる', '5. AIにポーズを学習させる', '6. AI絵を取り込む',
       '7. 紙芝居の進め方を選ぶ', '8. 試演・保存',
     ]);
-    const original = await page.locator('#copilot-source').evaluate((image: HTMLImageElement) => image.src);
+    const original = await page.locator('#draw-source').evaluate((image: HTMLImageElement) => image.src);
+    assert.match(original, /\/ryoshi-kime\.svg$/u);
+    assert.match(await page.getAttribute('#copilot-source', 'src'), /\/ryoshi-stand\.svg$/u);
     await page.locator('#description').fill('もとの下書き');
     await page.click('#image-mode-fallback');
     await page.waitForFunction(() => new Promise<boolean>((resolve, reject) => {

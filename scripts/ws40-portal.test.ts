@@ -167,6 +167,7 @@ test('工程の前提が欠けていれば戻る工程を返す', () => {
 test('求婚者設定（formatVersion 1）を検証し、欠落や出力サイズの不一致を拒否する', async () => {
   assert.equal(parseSuitors(fixture).suitors.length, 8);
   assert(parseSuitors(fixture).suitors.every((suitor) => suitor.selectable), '8人とも選べる');
+  assert.throws(() => parseSuitors({...fixture, suitors: [{...fixture.suitors[0], standImage: undefined}]}), /standImage/u);
   assert.throws(() => parseSuitors({...fixture, formatVersion: 2}), /formatVersion 2/u);
   assert.throws(() => parseSuitors({formatVersion: 1, suitors: [fixture.suitors[1], fixture.suitors[1]]}), /重複/u);
   assert.throws(() => parseSuitors({formatVersion: 1, suitors: [{...fixture.suitors[1], selectable: false}]}), /選べる求婚者がいません/u);

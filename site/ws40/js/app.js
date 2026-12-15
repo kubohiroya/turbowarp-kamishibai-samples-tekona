@@ -335,7 +335,7 @@ function enterSuitor() {
       updateNext();
     });
     const image = document.createElement('img');
-    image.src = assetUrl(suitor.sourceImage);
+    image.src = assetUrl(suitor.standImage);
     image.alt = '';
     const name = document.createElement('strong');
     name.textContent = suitor.displayName + (playbackChoiceFor(suitor.id) === 'pose' ? ' ✅' : '');
@@ -706,6 +706,9 @@ async function readImageBrokerConfig() {
   }
   renderImageProvider();
 }
+function referenceArtUrl(suitor, pose) {
+  return assetUrl(pose === 'rejected' ? suitor.rejectedImage : suitor.standImage);
+}
 async function requestBrokerArt(pose) {
   const suitor = selectedSuitor();
   if (!suitor || !openAiEndpoint || brokerJob) return;
@@ -723,7 +726,7 @@ async function requestBrokerArt(pose) {
   button.disabled = true;
   status.textContent = '画像を作っています。待つ間はTeachable Machineを進められます。';
   try {
-    const original = await rasterize(assetUrl(kime ? suitor.sourceImage : suitor.rejectedImage)).catch(() => {
+    const original = await rasterize(referenceArtUrl(suitor, pose)).catch(() => {
       throw new Error('元の絵を読み込めませんでした。少し待ってからやり直してください。');
     });
     const reference = await pngInput(original);
@@ -791,7 +794,7 @@ function renderImageCourse() {
   $('#image-rejected-missing').hidden = Boolean(stick);
   $('#image-rejected-materials').hidden = !stick || !suitor;
   if (!suitor || !stick) return;
-  $('#copilot-rejected-source').src = assetUrl(suitor.rejectedImage);
+  $('#copilot-rejected-source').src = referenceArtUrl(suitor, 'rejected');
   $('#copilot-rejected-stick').src = stick;
   $('#copilot-rejected-prompt').textContent = buildCopilotPrompt({suitor, description: '', pose: 'rejected'});
 }
@@ -804,7 +807,7 @@ function pickImageCourse(mode) {
 function enterCopilot() {
   if (stickStorageWarning) showGlobal('このPCに棒人間を保存できませんでした。ページを閉じると入力が消えます。');
   const suitor = selectedSuitor();
-  if (suitor) $('#copilot-source').src = assetUrl(suitor.sourceImage);
+  if (suitor) $('#copilot-source').src = referenceArtUrl(suitor, 'kime');
   $('#copilot-stick').src = blobUrl('stickPng');
   $('#description').value = state.description;
   renderImageCourse();
@@ -831,7 +834,7 @@ async function imageFor(kind) {
   if (kind === 'stick') return blobs.get('stickPng');
   if (kind === 'rejected-stick') return blobs.get('stickRejectedPng');
   const suitor = selectedSuitor();
-  return suitor ? rasterize(assetUrl(kind === 'rejected-source' ? suitor.rejectedImage : suitor.sourceImage)) : undefined;
+  return suitor ? rasterize(referenceArtUrl(suitor, kind === 'rejected-source' ? 'rejected' : 'kime')) : undefined;
 }
 async function saveImage(kind) {
   try {

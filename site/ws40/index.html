@@ -89,7 +89,7 @@
 
   <section id="step-suitor" class="ws40-step" data-step="suitor" aria-labelledby="suitor-heading" hidden>
     <h2 id="suitor-heading">2. 求婚者を選ぶ</h2>
-    <p>基本コースでは、手児奈に求婚する人たちの中から1人を選び、その人の決めポーズ（<code>kime</code>）の絵1枚だけを取り替えます。立ち姿と断られたときの絵は元のまま使います。</p>
+    <p>8人の立ち姿を見て、1人を選びます。基本コースでは、その人の決めポーズ（<code>kime</code>）の絵1枚だけを取り替えます。立ち姿と断られたときの絵は元のまま使います。</p>
     <p id="suitor-roster-hint" hidden>選び直しても、人物ごとの絵とモデルは残ります。名前の✅と目次のカラーの顔は、⑦で「自分のポーズで進める」を選んだ人です。クリックで進める人も作品に入ります。</p>
     <div id="suitor-list" class="ws40-suitors" role="radiogroup" aria-labelledby="suitor-heading"></div>
     <div class="ws40-actions">
@@ -187,7 +187,7 @@
         <div id="image-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-advanced" tabindex="0" hidden><p>同じ人物で、決めポーズと断られたときの絵を1枚ずつ作ります。</p></div>
         <p id="image-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-fallback" tabindex="0" hidden>この求婚者は元の絵とクリックで進めます。⑤と⑥も「やめる」のまま「次へ」を押し、⑦で「試演・保存へ」を押します。</p>
         <div id="image-generation-workspace">
-    <p>「オリジナルの絵」と「棒人間の絵」をもとに、あなたが考えた「決めポーズ」を生成AIに描いてもらいましょう</p>
+    <p>②で選んだ人の立ち姿が「オリジナルの絵」です。この絵と「棒人間の絵」をもとに、あなたが考えた決めポーズを生成AIに描いてもらいましょう。</p>
     <details class="ws40-learning" id="learning-reference">
       <summary><span aria-hidden="true">💬</span> どうして絵を2枚渡すの？</summary>
       <p>元の絵は「誰を描くか」、棒人間は「どう動くか」の見本です。できた絵を見て、元の人物らしさは残っているか、変えたかったポーズになっているかを、別々に確かめましょう。</p>
@@ -220,7 +220,7 @@
         <div class="ws40-columns">
           <figure class="ws40-figure">
             <div class="ws40-reference-image">
-              <img id="copilot-source" alt="オリジナルの絵">
+              <img id="copilot-source" alt="オリジナルの絵（選んだ求婚者の立ち姿）">
               <button type="button" class="ws40-download-icon" data-save="source" data-testid="save-source-image" title="ダウンロード" aria-label="オリジナルの絵をダウンロード"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg></button>
             </div>
             <figcaption>
