@@ -31,8 +31,8 @@ export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const KIME_CANVAS_SIZE = 480;
 
 export const EXPERIENCE_LINKS = Object.freeze([
-  {id: 'urashima', title: '浦島太郎', href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-urashima/latest/web-4.0/'},
-  {id: 'manju-kowai', title: 'まんじゅうこわい', href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-manju-kowai/latest/web-4.0/'},
+  {id: 'urashima', title: '浦島太郎', storySeconds: 138, poses: 15, href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-urashima/latest/web-4.0/'},
+  {id: 'manju-kowai', title: 'まんじゅうこわい', storySeconds: 215, poses: 4, href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-manju-kowai/latest/web-4.0/'},
 ]);
 
 /**

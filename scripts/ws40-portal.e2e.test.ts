@@ -482,11 +482,12 @@ test('入口：環境確認のカメラは確認後と画面移動時に必ず�
   assert.equal(await page.locator('#step-portal .ws40-button--primary:not([data-next])').innerText(), '求婚者を選んで始める');
   assert(await page.locator('#workshop-materials a[download]').isHidden());
   assert(await page.locator('#tekona-viewing').isVisible());
-  for (const [title, slug] of [['浦島太郎', 'urashima'], ['まんじゅうこわい', 'manju-kowai']]) {
-    const link = page.locator('#experience-links').getByRole('link', {name: title + 'を体験する', exact: true});
+  for (const [title, slug, seconds] of [['浦島太郎', 'urashima', 363], ['まんじゅうこわい', 'manju-kowai', 275]] as const) {
+    const link = page.locator('#experience-links').getByRole('link', {name: title + 'を体験する（約' + seconds + '秒）', exact: true});
     assert(await link.evaluate(el => el.classList.contains('ws40-button')));
     assert.equal(await link.getAttribute('href'), 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-' + slug + '/latest/web-4.0/');
   }
+  assert.match(await page.innerText('#step-portal'), /ポーズ認識1回を15秒/u);
   await page.click('#check-camera');
   await page.waitForSelector('li[data-check="カメラ"][data-ok="true"]');
   assert.equal(await page.locator('#camera-preview').isVisible(), true);
@@ -1715,6 +1716,80 @@ async function checkSelectedFace(page: Page, id: string) {
   assert.equal(await face.evaluate(el => getComputedStyle(el).borderTopColor), 'rgb(174, 41, 30)');
   assert.match((await face.locator('img').getAttribute('alt'))!, /選択中/u);
 }
+
+test('顔アイコンで今のステップを保ち、人物ごとのコース、入力、絵、進め方を復元する', async t => {
+  const {context, page, errors} = await newPage();
+  t.after(() => context.close());
+  const switchTo = async (step: string, id: string) => {
+    const face = page.locator('#step-suitors [data-suitor-id="' + id + '"]');
+    await face.locator('button').click();
+    await face.locator('button[aria-pressed="true"]').waitFor();
+    await checkSelectedFace(page, id);
+    assert.equal(new URL(page.url()).hash, '#/' + step);
+    assert(await page.locator('#step-' + step).isVisible());
+    assert.equal(await page.locator('#step-nav [aria-current="step"]').getAttribute('id'), 'step-nav-' + step);
+  };
+  await open(page, '#/suitor');
+  await switchTo('suitor', 'sato');
+  assert(await page.getByTestId('suitor-option-sato').isChecked());
+  await next(page, 'suitor');
+  await page.click('#draw-mode-advanced');
+  const source = await page.locator('#draw-source').getAttribute('src');
+  await switchTo('draw', 'ryoshi');
+  assert.notEqual(await page.locator('#draw-source').getAttribute('src'), source);
+  assert.equal(await page.locator('#draw-mode-basic').getAttribute('aria-selected'), 'true');
+  await page.click('#stick-export');
+  await page.fill('#description', '両手を大きく広げる');
+  await switchTo('copilot', 'sato');
+  assert.equal(await page.innerText('#step-copilot .ws40-required a[href="#/draw"]'), '3. 棒人間を描く');
+  assert(await page.locator('#generate-next').isHidden());
+  assert.equal(await page.locator('#step-nav-copilot').getAttribute('href'), null);
+  await switchTo('copilot', 'ryoshi');
+  assert.equal(await page.inputValue('#description'), '両手を大きく広げる');
+  await page.click('#step-nav-train');
+  const url = 'https://teachablemachine.withgoogle.com/models/Ryoshi/';
+  await page.fill('#model-url', url);
+  await switchTo('train', 'sato');
+  assert.equal(await page.inputValue('#model-url'), '');
+  await switchTo('train', 'ryoshi');
+  assert.equal(await page.inputValue('#model-url'), url);
+  await page.click('#step-nav-import');
+  await page.setInputFiles('#generated-file', {name: 'test.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
+  await page.click('#kime-confirm');
+  await page.waitForSelector('#import-next:enabled');
+  await switchTo('import', 'sato');
+  assert(await page.locator('#adjust-panel').isHidden());
+  assert(await page.locator('#advanced-options-heading').isVisible());
+  assert.equal(await page.innerText('#advanced-options-heading'), '断られたときのポーズ（rejected）の絵を取り込む');
+  assert.equal(await page.innerText('#import-file-heading'), '決めポーズ（kime）の絵を取り込む');
+  await switchTo('import', 'ryoshi');
+  await page.waitForSelector('#adjust-panel:visible');
+  assert(await page.locator('#advanced-options-heading').isHidden());
+  await page.click('#import-next');
+  await page.check('#model-skip');
+  await switchTo('tm', 'sato');
+  assert(await page.locator('#tm-continue').isDisabled());
+  await switchTo('tm', 'ryoshi');
+  assert(await page.isChecked('#model-skip'));
+  await page.click('#tm-continue');
+  await page.waitForSelector('#build-summary');
+  await switchTo('build', 'sato');
+  assert(await page.locator('#step-build .ws40-required a[href="#/import"]').isVisible());
+  assert(await page.locator('#download-sb3').isHidden());
+  await page.reload();
+  await page.waitForSelector('#step-build .ws40-required');
+  assert.equal(await page.innerText('#step-build .ws40-required a'), '6. AI絵を取り込む');
+  await switchTo('build', 'ryoshi');
+  assert(await page.locator('#download-sb3').isEnabled());
+  assert.match(await page.innerText('#build-summary'), /漁師/u);
+  await page.setViewportSize({width: 390, height: 850});
+  await page.click('#step-nav-toggle');
+  await page.locator('#step-suitors [data-suitor-id="sato"] button').press('Enter');
+  await page.waitForSelector('#step-build .ws40-required');
+  assert.equal(await page.locator('#step-nav-toggle').getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'build-heading');
+  assert.deepEqual(errors, []);
+});
 
 test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・A別の画像とモデルを実SB3に保存する', {timeout: 120000}, async t => {
   if (builderSkip) return t.skip(builderSkip);

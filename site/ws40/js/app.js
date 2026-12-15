@@ -29,6 +29,7 @@ const blobs = new Map();
 const roster = new Map();
 const drafts = new Map();
 let switchingSuitor = false;
+let suitorRevision = 0;
 const pngBlob = value => value instanceof Blob && value.type === 'image/png';
 const personBlobs = () => Object.fromEntries(blobs);
 const workFor = id => id === state.suitorId ? {state, images: personBlobs()} : drafts.get(id);
@@ -117,8 +118,8 @@ function personProgress(person, images = {}) {
   };
 }
 let facesSignature = '';
-function renderSuitorFaces(current) {
-  const selectedId = current === 'portal' ? null : state.suitorId;
+function renderSuitorFaces() {
+  const selectedId = state.suitorId;
   const signature = JSON.stringify([selectedId, suitors.map(({id}) => [id, playbackChoiceFor(id)])]);
   if (signature === facesSignature) return;
   facesSignature = signature;
@@ -135,18 +136,32 @@ function renderSuitorFaces(current) {
     if (selected) item.setAttribute('aria-current', 'true');
     const label = person.displayName + (selected ? '・選択中' : '') +
       (done ? '・自分のポーズで進める' : choice === 'click' ? '・クリックで進める' : '・進め方は未設定');
-    item.title = label;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = selected ? label : person.displayName + 'に切り替える';
+    button.setAttribute('aria-pressed', String(selected));
+    button.addEventListener('click', async () => {
+      await selectWorkingSuitor(person.id);
+      if (narrowOutline.matches) {
+        setStepOutline(false);
+        focusStepHeading(currentStep);
+      } else {
+        list.querySelector('[aria-pressed="true"]')?.focus({preventScroll: true});
+      }
+    });
     const image = document.createElement('img');
     image.src = assetUrl(person.standImage);
     image.alt = label;
-    item.append(image);
+    button.append(image);
+    item.append(button);
     return item;
   }));
 }
 function renderStepNav() {
+  if (switchingSuitor) return;
   const current = stepFromHash(location.hash);
   const done = personProgress(state, personBlobs());
-  renderSuitorFaces(current);
+  renderSuitorFaces();
   const list = $('#step-nav');
   // 状態更新でリンクを置き換えると、キーボードのフォーカスが消える。
   if (!list.childElementCount) list.replaceChildren(...STEPS.map((step, index) => {
@@ -164,7 +179,7 @@ function renderStepNav() {
     const active = step.id === current;
     const skipped = Boolean(state.skipFrom && index + 1 >= state.skipFrom && index + 1 <= 6);
     const check = checkStepRequirements(step.id, state, assets);
-    const available = check.ok && !(switchingSuitor && index >= 2);
+    const available = check.ok;
     const completed = Boolean(done[step.id] && !skipped && available);
     link.setAttribute('aria-disabled', String(!available));
     if (available) {
@@ -172,7 +187,7 @@ function renderStepNav() {
       link.removeAttribute('title');
     } else {
       link.removeAttribute('href');
-      link.title = check.message || '求婚者を切り替えています。';
+      link.title = check.message;
     }
     if (active) link.setAttribute('aria-current', 'step');
     else link.removeAttribute('aria-current');
@@ -207,7 +222,8 @@ function focusStepHeading(step) {
 function route() {
   const step = stepFromHash(location.hash);
   const check = checkStepRequirements(step, state, stepRequirementAssets());
-  if (!check.ok) {
+  const resuming = !currentStep && state.suitorId && state.step === step;
+  if (!check.ok && !resuming) {
     showGlobal(check.message);
     guardedStep = check.redirect;
     location.replace(`#/${check.redirect}`);
@@ -221,11 +237,31 @@ function route() {
   currentStep = step;
   for (const section of $$('.ws40-step')) section.hidden = section.dataset.step !== step;
   updateState({step});
-  ({portal: enterPortal, suitor: enterSuitor, draw: enterDraw, copilot: enterCopilot, train: enterTrain, import: enterImport, tm: enterTm, build: enterBuild})[step]?.();
+  renderStepContent(step, check);
   if (moveFocus) {
     setStepOutline(false);
     focusStepHeading(step);
   }
+}
+
+// Keep the current screen when switching to someone who still needs an earlier step.
+function renderStepContent(step, check) {
+  $('.ws40-required')?.remove();
+  if (!check.ok) {
+    const notice = document.createElement('div');
+    notice.className = 'ws40-card ws40-required';
+    notice.setAttribute('role', 'status');
+    const message = document.createElement('p');
+    message.textContent = selectedSuitor().displayName + '：' + check.message;
+    const link = document.createElement('a');
+    link.className = 'ws40-button';
+    link.href = '#/' + check.redirect;
+    link.textContent = $('#step-nav-' + check.redirect).textContent;
+    notice.append(message, link);
+    $(`#step-${step} h2`).after(notice);
+    return;
+  }
+  ({portal: enterPortal, suitor: enterSuitor, draw: enterDraw, copilot: enterCopilot, train: enterTrain, import: enterImport, tm: enterTm, build: enterBuild})[step]?.();
 }
 
 // ---- 入口・環境確認 ----
@@ -262,7 +298,8 @@ function enterPortal() {
       anchor.href = link.href;
       anchor.target = '_blank';
       anchor.rel = 'noopener';
-      anchor.textContent = `${link.title}を体験する`;
+      const seconds = link.storySeconds + link.poses * 15;
+      anchor.textContent = `${link.title}を体験する（約${seconds}秒）`;
       return anchor;
     }));
   }
@@ -382,10 +419,14 @@ function savedWork(id) {
 async function selectWorkingSuitor(id) {
   if (switchingSuitor || id === state.suitorId) return;
   switchingSuitor = true;
-  renderStepNav();
-  const selection = $('#step-suitor [data-next]');
-  selection.setAttribute('aria-disabled', 'true');
-  for (const option of $$('#suitor-list input')) option.disabled = true;
+  suitorRevision++;
+  $('.ws40-workspace').inert = true;
+  $('.ws40-steps').inert = true;
+  showGlobal('');
+  stopPlayer();
+  clearBrokerPreview();
+  rejectedRequest++;
+  verifyController?.abort();
   try {
     if (state.suitorId) {
       const previous = {state, images: personBlobs()};
@@ -393,15 +434,13 @@ async function selectWorkingSuitor(id) {
       try { await store.set('draft:' + state.suitorId, previous); }
       catch { showGlobal('このPCに保存できないため、ページを閉じると入力が消えます。'); }
     }
-    clearBrokerPreview();
-    rejectedRequest++;
-    verifyController?.abort();
+    resetSuitorControls();
     sourceBitmap?.close();
     sourceBitmap = null;
     keyedCanvas = null;
     stickStorageWarning = false;
     const saved = drafts.get(id) ?? savedWork(id);
-    state = {...defaultState(), ...saved?.state, step: 'suitor', suitorId: id, inputsRevision: state.inputsRevision + 1, rosterSavedRevision: null};
+    state = {...defaultState(), ...saved?.state, step: currentStep, suitorId: id, inputsRevision: state.inputsRevision + 1, rosterSavedRevision: null};
     sb3Cache = null;
     await Promise.all(BLOB_KEYS.map(key => setBlob(key, saved?.images[key] ?? null)));
     await persistNow();
@@ -409,9 +448,32 @@ async function selectWorkingSuitor(id) {
     showGlobal('現在の作業を端末に保存できなかったため、求婚者を切り替えませんでした。');
   } finally {
     switchingSuitor = false;
-    if (currentStep === 'suitor') enterSuitor();
+    $('.ws40-workspace').inert = false;
+    $('.ws40-steps').inert = false;
+    renderStepContent(currentStep, checkStepRequirements(currentStep, state, stepRequirementAssets()));
     renderStepNav();
   }
+}
+
+function resetSuitorControls() {
+  bridge?.dispose();
+  bridge = null;
+  bridgeAvailable = false;
+  drawLoading = true;
+  kimeEditorSuitor = null;
+  rejectedBridge?.dispose();
+  rejectedBridge = null;
+  rejectedEditorSuitor = null;
+  rejectedEditorRevision++;
+  $('#stick-editor-host').replaceChildren();
+  $('#stick-rejected-editor-host').replaceChildren();
+  $('#stick-editor-fallback').hidden = true;
+  delete $('#stick-preview').dataset.accepted;
+  for (const field of $$('.ws40-step input[type="file"], #generated-paste, #rejected-paste')) field.value = '';
+  for (const status of $$('#openai-rejected-status, #rejected-status, #build-status')) status.textContent = '';
+  showImportError('');
+  $('#build-error').hidden = true;
+  setBuildBusy(false);
 }
 
 // ---- 棒人間 ----
@@ -590,6 +652,7 @@ async function enterDraw() {
   const suitorId = state.suitorId;
   if (state.skipFrom === 3 || (suitorId === kimeEditorSuitor && drawProbeStarted)) return;
   // Each illustrator keeps their own editable stick figure in the embedded editor.
+  const revision = suitorRevision;
   const storageWs = kimeEditorWs(suitorId);
   try {
     if (!localStorage.getItem(STICK_FIGURE_STORAGE_KEY + ':migrated')) {
@@ -612,7 +675,7 @@ async function enterDraw() {
   } catch {
     available = false;
   }
-  if (kimeEditorSuitor !== suitorId || state.suitorId !== suitorId) return;
+  if (revision !== suitorRevision || kimeEditorSuitor !== suitorId || state.suitorId !== suitorId) return;
   if (!available) {
     drawLoading = false;
     $('#stick-editor-fallback').hidden = false;
@@ -651,16 +714,18 @@ async function enterDraw() {
 async function exportStick() {
   if (advancingStick || (!bridgeAvailable && !blobs.has('stickPng')) || (state.advanced && !blobs.has('stickRejectedPng'))) return;
   const suitorId = state.suitorId;
+  const revision = suitorRevision;
   advancingStick = true;
   renderDrawNext();
   try {
     if (bridgeAvailable && bridge && !state.stickFromFile) {
       const result = await bridge.exportPng(1);
-      if (currentStep !== 'draw' || suitorId !== state.suitorId) return;
+      if (revision !== suitorRevision || currentStep !== 'draw' || suitorId !== state.suitorId) return;
       await acceptStick(result.png);
     }
-    if (currentStep === 'draw' && suitorId === state.suitorId && blobs.has('stickPng')) location.hash = '#/copilot';
+    if (revision === suitorRevision && currentStep === 'draw' && suitorId === state.suitorId && blobs.has('stickPng')) location.hash = '#/copilot';
   } catch (error) {
+    if (revision !== suitorRevision) return;
     $('#stick-editor-fallback').hidden = false;
     showGlobal(error.message);
   } finally {
@@ -769,6 +834,7 @@ async function requestBrokerArt(pose) {
       status.textContent = '画像ができました。確認してから「この絵を取り込む」を押してください。';
     } else if (currentStep === 'copilot' ? state.advanced : useTwoImages()) {
       const imported = await importRejected(image);
+      if (controller.signal.aborted) return;
       status.textContent = imported ? '断られたときのポーズの絵を取り込みました。' : '結果を取り込めませんでした。' + imageAlternatives;
     }
   } catch (error) {
@@ -777,7 +843,7 @@ async function requestBrokerArt(pose) {
       : error instanceof TypeError ? '中継サーバーに接続できません。' + imageAlternatives
       : error.message || '画像を作れませんでした。' + imageAlternatives;
   } finally {
-    brokerJob = null;
+    if (brokerJob === controller) brokerJob = null;
     button.disabled = false;
   }
 }
@@ -828,6 +894,7 @@ function enterCopilot() {
   const suitor = selectedSuitor();
   if (suitor) $('#copilot-source').src = referenceArtUrl(suitor, 'kime');
   $('#copilot-stick').src = blobUrl('stickPng');
+  $('#openai-details').value = state.openAiDetails;
   $('#description').value = state.description;
   $('#rejected-description').value = state.rejectedDescription;
   renderImageCourse();
@@ -863,9 +930,9 @@ async function imageFor(kind) {
 }
 async function saveImage(kind) {
   try {
-    const blob = await imageFor(kind);
     const name = kind === 'rejected-stick' ? REJECTED_STICK_FILENAME : kind === 'stick' ? KIME_STICK_FILENAME :
       kind === 'rejected-source' ? `motono-e-${state.suitorId}-rejected.png` : `motono-e-${state.suitorId}.png`;
+    const blob = await imageFor(kind);
     if (blob) download(blob, name);
   } catch {
     showGlobal('画像を保存できませんでした。画像を右クリックして保存してください。');
@@ -940,8 +1007,10 @@ function showImportError(message) {
   element.hidden = !message;
 }
 async function importFile(file) {
+  const revision = suitorRevision;
   showImportError('');
   const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
+  if (revision !== suitorRevision) return;
   if (!result.ok) {
     showImportError(result.message);
     return;
@@ -949,8 +1018,9 @@ async function importFile(file) {
   const blob = new Blob([file], {type: result.mime});
   $('#import-next').disabled = $('#kime-confirm').disabled = true;
   if (await loadGenerated(blob, true)) {
-    await setBlob('generatedImage', blob);
-    await setBlob('kimePng', null);
+    if (revision !== suitorRevision) return;
+    await Promise.all([setBlob('generatedImage', blob), setBlob('kimePng', null)]);
+    if (revision !== suitorRevision) return;
     invalidateBuild();
     updateState({adjust: {...DEFAULT_ADJUST, pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
     syncAdjustInputs();
@@ -962,15 +1032,20 @@ async function importFile(file) {
   return false;
 }
 async function loadGenerated(blob, reportErrors) {
+  const revision = suitorRevision;
   try {
     const bitmap = await createImageBitmap(blob);
+    if (revision !== suitorRevision) {
+      bitmap.close();
+      return false;
+    }
     sourceBitmap?.close();
     sourceBitmap = bitmap;
     keyedFor = '';
     $('#adjust-panel').dataset.sourceType = blob.type;
     return true;
   } catch {
-    if (reportErrors) showImportError('画像を読み込めませんでした。ファイルが壊れている可能性があります。保存し直してから選んでください。');
+    if (revision === suitorRevision && reportErrors) showImportError('画像を読み込めませんでした。ファイルが壊れている可能性があります。保存し直してから選んでください。');
     return false;
   }
 }
@@ -1262,6 +1337,7 @@ function renderTmChoice() {
 let finishingSuitor = false;
 async function continueToBuild(next = 'build') {
   if ($('#tm-continue').disabled || finishingSuitor) return;
+  const revision = suitorRevision;
   finishingSuitor = true;
   try {
     if (!useOriginalArt()) {
@@ -1270,10 +1346,10 @@ async function continueToBuild(next = 'build') {
       updateState({modelSkipped});
       await persistNow();
     }
-    if (currentStep !== 'tm' || $('#tm-continue').disabled) return;
+    if (revision !== suitorRevision || currentStep !== 'tm' || $('#tm-continue').disabled) return;
     updateState({playbackChoice: !useOriginalArt() && $('#model-recognize').checked ? 'pose' : 'click'});
     // Preserve the choice separately; only eligible artwork and a verified URL enter the roster.
-    if (await registerSuitor() && currentStep === 'tm') location.hash = '#/' + next;
+    if (await registerSuitor() && revision === suitorRevision && currentStep === 'tm') location.hash = '#/' + next;
   } finally {
     finishingSuitor = false;
   }
@@ -1315,6 +1391,7 @@ async function verifyModel(event) {
     updateState({modelUrl: baseUrl, modelVerifiedUrl: baseUrl, modelLabels: result.labels, modelTrainingMode: advanced ? 'advanced' : 'basic', modelSkipped: state.playbackChoice === 'click'});
     $('#model-url').value = baseUrl;
     await persistNow();
+    if (controller.signal.aborted) return;
     setModelStatus(`モデルを確認できました。使う欄の順番：${orderedClassGuide(advanced)}。`, true);
   } catch (error) {
     if (controller.signal.aborted) return;
@@ -1391,6 +1468,7 @@ async function ensureSb3(mode) {
     mode,
     signal: controller.signal,
   });
+  controller.signal.throwIfAborted();
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   sb3Cache = {revision: state.inputsRevision, mode, bytes};
   const noModel = !fallback && !state.modelSkipped && hasPlaybackModel(state) && !modelUrl
@@ -1422,6 +1500,7 @@ async function recheckModel(url, advanced, signal) {
   }
 }
 async function runBuildAction(action) {
+  const revision = suitorRevision;
   if (action !== 'download') stopPlayer();
   lastAction = action;
   $('#build-error').hidden = true;
@@ -1437,16 +1516,19 @@ async function runBuildAction(action) {
       const mode = action === 'scene' ? 'scene' : 'full';
       const bytes = await ensureSb3(mode);
       playbackController = new AbortController();
-      player = await playSb3({container: $('#player'), sb3: bytes, mode, signal: playbackController.signal});
+      const playback = await playSb3({container: $('#player'), sb3: bytes, mode, signal: playbackController.signal});
+      if (revision === suitorRevision) player = playback;
+      else playback.stop();
     }
   } catch (error) {
+    if (revision !== suitorRevision) return;
     if (error?.name === 'AbortError') {
       $('#build-status').textContent = '停止しました。';
       return;
     }
     showBuildError(error);
   } finally {
-    setBuildBusy(false);
+    if (revision === suitorRevision) setBuildBusy(false);
   }
 }
 function showBuildError(error) {
@@ -1574,6 +1656,7 @@ function bind() {
   for (const button of $$('[data-save]')) button.addEventListener('click', () => saveImage(button.dataset.save));
   for (const button of $$('[data-copy-image]')) button.addEventListener('click', () => copyImage(button.dataset.copyImage));
   $('#image-provider').addEventListener('change', renderImageProvider);
+  $('#openai-details').addEventListener('input', event => updateState({openAiDetails: event.target.value}));
   $('#openai-kime').addEventListener('click', () => { void requestBrokerArt('kime'); });
   $('#openai-rejected').addEventListener('click', () => { void requestBrokerArt('rejected'); });
   $('#openai-accept').addEventListener('click', async () => {
@@ -1583,7 +1666,9 @@ function bind() {
     const button = $('#openai-accept');
     button.disabled = true;
     try {
-      if (await importFile(preview.image)) {
+      const imported = await importFile(preview.image);
+      if (preview !== brokerPreview) return;
+      if (imported) {
         if (useOriginalArt()) setCourseOptOut(null);
         clearBrokerPreview();
         if (activeImageCourse() === 'advanced') {
@@ -1635,7 +1720,8 @@ function bind() {
     const button = event.currentTarget;
     button.disabled = true;
     try {
-      if (await registerSuitor() && currentStep === 'build') location.hash = '#/suitor';
+      const revision = suitorRevision;
+      if (await registerSuitor() && revision === suitorRevision && currentStep === 'build') location.hash = '#/suitor';
     } finally {
       button.disabled = false;
     }
