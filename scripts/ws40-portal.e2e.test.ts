@@ -537,7 +537,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.goto(`${origin}/ws40/#/tm`);
   await page.click('#model-skip');
   await page.waitForSelector('#step-build:not([hidden])');
-  assert.match(await page.textContent('#build-summary'), /なし（決めポーズの認識はしない）/u);
+  assert.match(await page.textContent('#build-summary'), /なし（ポーズ認識はしない）/u);
   await page.click('#play-scene');
   await page.waitForSelector('#build-status:has-text("できました")');
   assert.doesNotMatch(await page.textContent('#build-status'), /読み込めなかった/u);
