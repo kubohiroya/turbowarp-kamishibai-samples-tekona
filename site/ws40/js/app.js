@@ -4,6 +4,7 @@ import {
   MODEL_RECHECK_TIMEOUT_MS, modelClassesFor, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_URL,
   TEACHABLE_MACHINE_POSE_URL, WORKSHOP_ID,
 } from './config.js';
+import {suitorProfiles} from './suitor-profiles.js';
 import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
 import {validateImageFile} from '@kubohiroya/turbowarp-kamishibai-ws/image-format.js';
 import {applyChromaKey, computeImageLayout} from '@kubohiroya/turbowarp-kamishibai-ws/image-layout.js';
@@ -11,7 +12,7 @@ import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia
 import {normalizeModelUrl} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 import {orderedClassGuide, verifyOrderedPoseModel} from './model-order.js';
 import {buildWorkSb3, playSb3} from './sb3-adapter.js';
-import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js';
+import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, drawingCourse, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js';
 import {download, rasterize} from '@kubohiroya/turbowarp-kamishibai-ws/browser.js';
 import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
 import {store} from './store.js';
@@ -148,7 +149,8 @@ function renderStepNav() {
   if (!list.childElementCount) list.replaceChildren(...STEPS.map((step, index) => {
     const item = document.createElement('li');
     const link = document.createElement('a');
-    link.href = `#/${step.id}`;
+    link.id = `step-nav-${step.id}`;
+    link.setAttribute('role', 'link');
     link.textContent = `${index + 1}. ${step.title}`;
     item.append(link);
     return item;
@@ -158,8 +160,17 @@ function renderStepNav() {
     const link = list.children[index].firstElementChild;
     const active = step.id === current;
     const skipped = Boolean(state.skipFrom && index + 1 >= state.skipFrom && index + 1 <= 6);
-    const completed = Boolean(done[step.id] && !skipped);
-    const available = checkStepRequirements(step.id, state, assets).ok;
+    const check = checkStepRequirements(step.id, state, assets);
+    const available = check.ok && !(switchingSuitor && index >= 2);
+    const completed = Boolean(done[step.id] && !skipped && available);
+    link.setAttribute('aria-disabled', String(!available));
+    if (available) {
+      link.href = `#/${step.id}`;
+      link.removeAttribute('title');
+    } else {
+      link.removeAttribute('href');
+      link.title = check.message || '求婚者を切り替えています。';
+    }
     if (active) link.setAttribute('aria-current', 'step');
     else link.removeAttribute('aria-current');
     if (skipped) link.dataset.skipped = 'true';
@@ -167,7 +178,7 @@ function renderStepNav() {
     if (completed) link.dataset.done = 'true';
     else delete link.dataset.done;
     link.dataset.stage = active ? 'current' : skipped ? 'skipped' : completed ? 'done' : available ? 'available' : 'blocked';
-    link.setAttribute('aria-description', skipped ? '省略' : completed ? '完了' : available ? '未完了' : '先のステップで準備が必要です');
+    link.setAttribute('aria-description', !available ? link.title : skipped ? '省略' : completed ? '完了' : '未完了');
     if (active) $('#step-nav-current').textContent = link.textContent;
   });
   if (currentStep === 'tm') renderTmChoice();
@@ -243,14 +254,13 @@ function enterPortal() {
   const list = $('#experience-links');
   if (!list.childElementCount) {
     list.append(...EXPERIENCE_LINKS.map((link) => {
-      const item = document.createElement('li');
       const anchor = document.createElement('a');
+      anchor.className = 'ws40-button';
       anchor.href = link.href;
       anchor.target = '_blank';
       anchor.rel = 'noopener';
       anchor.textContent = `${link.title}を体験する`;
-      item.append(anchor);
-      return item;
+      return anchor;
     }));
   }
 }
@@ -317,6 +327,12 @@ async function checkNetwork() {
 // ---- 求婚者選択 ----
 function enterSuitor() {
   const list = $('#suitor-list');
+  const person = selectedSuitor();
+  const profile = person && suitorProfiles[person.id];
+  $('#suitor-profile').hidden = !profile;
+  $('#profile-name').textContent = person?.displayName ?? '';
+  $('#profile-character').textContent = profile?.character ?? '';
+  $('#profile-history').textContent = profile?.history ?? '';
   $('#suitor-roster-hint').hidden = !roster.size && !drafts.size;
   list.replaceChildren(...suitors.map((suitor) => {
     const label = document.createElement('label');
@@ -354,7 +370,7 @@ function savedWork(id) {
   if (!saved) return null;
   const advanced = Boolean(saved.rejectedPng);
   return {images: saved, state: {...defaultState(), suitorId: id, advanced,
-    importMode: advanced ? 'advanced' : 'basic', stickFromFile: Boolean(saved.stickPng),
+    stickFromFile: Boolean(saved.stickPng),
     modelUrl: saved.modelUrl, modelVerifiedUrl: saved.modelUrl,
     modelLabels: saved.modelUrl ? [...modelClassesFor(advanced)] : [],
     modelTrainingMode: saved.modelUrl ? (advanced ? 'advanced' : 'basic') : null,
@@ -363,6 +379,7 @@ function savedWork(id) {
 async function selectWorkingSuitor(id) {
   if (switchingSuitor || id === state.suitorId) return;
   switchingSuitor = true;
+  renderStepNav();
   const selection = $('#step-suitor [data-next]');
   selection.setAttribute('aria-disabled', 'true');
   for (const option of $$('#suitor-list input')) option.disabled = true;
@@ -374,7 +391,6 @@ async function selectWorkingSuitor(id) {
       catch { showGlobal('このPCに保存できないため、ページを閉じると入力が消えます。'); }
     }
     clearBrokerPreview();
-    imageCourse = null;
     rejectedRequest++;
     verifyController?.abort();
     sourceBitmap?.close();
@@ -430,8 +446,7 @@ function setCourseOptOut(step) {
     updateState({skipFrom: first, skipImageGeneration: first <= 4});
   } else if (state.skipFrom || state.skipImageGeneration) {
     // A/B resumes the preserved inputs. Clear old saves' destructive fallback flag.
-    updateState({skipFrom: null, skipImageGeneration: false, preparedKime: false,
-      ...(state.importMode === 'fallback' ? {importMode: null} : {})});
+    updateState({skipFrom: null, skipImageGeneration: false, preparedKime: false});
   } else {
     return;
   }
@@ -448,10 +463,17 @@ function renderDrawMode() {
     const selected = tab === (skipped ? fallback : state.advanced ? advanced : basic);
     tab.setAttribute('aria-selected', String(selected));
     tab.tabIndex = selected ? 0 : -1;
-    document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
   }
-  $('#draw-workspace').hidden = skipped;
+  const course = $('#draw-panel-course');
+  course.hidden = skipped;
+  course.setAttribute('aria-labelledby', state.advanced ? advanced.id : basic.id);
+  $('#draw-panel-fallback').hidden = !skipped;
+  $('#draw-panel-basic').hidden = state.advanced;
+  $('#draw-panel-advanced').hidden = !state.advanced;
+  $('#draw-tip-advanced').hidden = !state.advanced;
   $('#draw-next-hint').hidden = $('#stick-export').hidden = skipped;
+  $('#draw-skip-next').hidden = !skipped;
+  $('#draw-destination').textContent = skipped ? '次のステップ　⑦ 紙芝居の進め方を選ぶ' : '次のステップ　④ AIに絵を描かせる';
   $('#draw-rejected').hidden = !state.advanced || skipped;
   const rejectedSource = $('#draw-rejected-source');
   const suitor = state.advanced ? selectedSuitor() : null;
@@ -472,7 +494,7 @@ async function setDrawMode(advanced) {
     renderDrawMode();
     return;
   }
-  if (state.skipFrom === 3) setCourseOptOut(null);
+  if (state.skipFrom) setCourseOptOut(null);
   if (state.advanced === advanced) {
     if (currentStep === 'draw') void enterDraw();
     return;
@@ -480,7 +502,6 @@ async function setDrawMode(advanced) {
   verifyController?.abort();
   rejectedRequest++;
   updateState({advanced});
-  imageCourse = null;
   invalidateBuild();
   $('#rejected-status').textContent = '';
   renderDrawMode();
@@ -500,14 +521,14 @@ async function loadRejectedEditor() {
   rejectedBridge = null;
   host.replaceChildren();
   fallback.hidden = true;
-  hint.textContent = '断られたときの棒人間エディタを読み込んでいます。';
+  hint.textContent = '断られたときのポーズの棒人間エディタを読み込んでいます。';
   const current = () => rejectedEditorRevision === revision && state.suitorId === suitorId;
   const editorUrl = stickEditorUrl(REJECTED_STICK_FILENAME);
   try {
     if (!(await fetch(editorUrl, {method: 'HEAD', cache: 'no-cache'})).ok) throw Error();
     if (!current()) return;
     const iframe = document.createElement('iframe');
-    iframe.title = '断られたときの棒人間エディタ';
+    iframe.title = '断られたときのポーズの棒人間エディタ';
     iframe.dataset.testid = 'stick-rejected-frame';
     iframe.allow = 'clipboard-write';
     iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: rejectedEditorWs(suitorId)});
@@ -554,8 +575,8 @@ function renderDrawNext() {
   $('#stick-export').disabled = advancingStick || !ready;
   $('#stick-file-selected').hidden = !state.stickFromFile || !blobs.has('stickPng');
   $('#draw-next-hint').textContent = advancingStick ? '棒人間を確認しています。'
-    : needsRejected ? '断られたときの棒人間を描いて決定すると進めます。'
-    : ready ? '使うポーズができたら「この棒人間で次へ」を押します。'
+    : needsRejected ? '断られたときのポーズの棒人間を描いて決定すると進めます。'
+    : ready ? '使うポーズができたら「次へ」を押します。'
       : drawLoading ? '棒人間エディタを読み込んでいます。' : '棒人間のPNGを選ぶと進めます。';
 }
 async function enterDraw() {
@@ -693,7 +714,7 @@ function renderImageProvider() {
   $('#copilot-panel').hidden = on;
   const rejectedPanel = $('#openai-rejected-panel');
   rejectedPanel.hidden = !openAiEndpoint || !rejectedPanel.closest('#step-copilot') ||
-    activeImageCourse() !== 'advanced' || drawingCourse() !== 'advanced';
+    activeImageCourse() !== 'advanced';
 }
 async function readImageBrokerConfig() {
   // An opt-in link controls visibility, not access to the broker.
@@ -745,7 +766,7 @@ async function requestBrokerArt(pose) {
       status.textContent = '画像ができました。確認してから「この絵を取り込む」を押してください。';
     } else if (currentStep === 'copilot' ? state.advanced : useTwoImages()) {
       const imported = await importRejected(image);
-      status.textContent = imported ? '断られたときの絵を取り込みました。' : '結果を取り込めませんでした。' + imageAlternatives;
+      status.textContent = imported ? '断られたときのポーズの絵を取り込みました。' : '結果を取り込めませんでした。' + imageAlternatives;
     }
   } catch (error) {
     if (controller.signal.aborted) return;
@@ -759,19 +780,22 @@ async function requestBrokerArt(pose) {
 }
 
 // ---- Copilot ----
-let imageCourse = null;
-const drawingCourse = () => state.advanced ? 'advanced' : 'basic';
-const imageModes = ['basic', 'advanced', 'fallback'];
-const activeImageCourse = () => (state.skipFrom && state.skipFrom <= 4) || state.skipImageGeneration ? 'fallback' : imageCourse ?? drawingCourse();
-function renderImageCourse() {
-  const mode = activeImageCourse();
-  for (const name of imageModes) {
-    const tab = $('#image-mode-' + name);
+const courseNames = ['basic', 'advanced', 'fallback'];
+const activeImageCourse = () => state.skipFrom && state.skipFrom <= 4 ? 'fallback' : drawingCourse(state);
+function renderCourseTabs(prefix, mode) {
+  for (const name of courseNames) {
+    const tab = $('#' + prefix + '-mode-' + name);
     const selected = name === mode;
+    tab.disabled = name !== 'fallback' && name !== drawingCourse(state);
+    tab.setAttribute('aria-disabled', String(tab.disabled));
     tab.setAttribute('aria-selected', String(selected));
     tab.tabIndex = selected ? 0 : -1;
-    $('#image-panel-' + name).hidden = !selected;
+    if (prefix !== 'import') document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
   }
+}
+function renderImageCourse() {
+  const mode = activeImageCourse();
+  renderCourseTabs('image', mode);
   const advanced = mode === 'advanced';
   const fallback = mode === 'fallback';
   const workspace = $('#image-generation-workspace');
@@ -781,11 +805,9 @@ function renderImageCourse() {
     $('#image-panel-' + mode).append(workspace);
   }
   workspace.hidden = fallback;
-  const mismatch = !fallback && mode !== drawingCourse();
-  $('#image-course-mismatch').hidden = !mismatch;
-  $('#generate-next').disabled = mismatch || (!fallback && !checkStepRequirements('copilot', state, stepRequirementAssets()).ok);
-  $('#openai-accept').disabled = mismatch || fallback;
-  $('#image-kime-heading').textContent = advanced ? '1枚目：決めポーズの絵（kime）' : '決めポーズの絵（kime）';
+  $('#generate-next').disabled = !fallback && !checkStepRequirements('copilot', state, stepRequirementAssets()).ok;
+  $('#openai-accept').disabled = fallback;
+  $('#image-kime-heading').textContent = advanced ? '1枚目：決めポーズ（kime）' : '決めポーズ（kime）';
   $('#image-rejected').hidden = !advanced;
   renderImageProvider();
   if (!advanced) return;
@@ -796,13 +818,7 @@ function renderImageCourse() {
   if (!suitor || !stick) return;
   $('#copilot-rejected-source').src = referenceArtUrl(suitor, 'rejected');
   $('#copilot-rejected-stick').src = stick;
-  $('#copilot-rejected-prompt').textContent = buildCopilotPrompt({suitor, description: '', pose: 'rejected'});
-}
-function pickImageCourse(mode) {
-  if (mode === 'fallback') setCourseOptOut(4);
-  else if (state.skipFrom && state.skipFrom <= 4) setCourseOptOut(null);
-  imageCourse = mode;
-  renderImageCourse();
+  renderPrompt('rejected');
 }
 function enterCopilot() {
   if (stickStorageWarning) showGlobal('このPCに棒人間を保存できませんでした。ページを閉じると入力が消えます。');
@@ -810,16 +826,22 @@ function enterCopilot() {
   if (suitor) $('#copilot-source').src = referenceArtUrl(suitor, 'kime');
   $('#copilot-stick').src = blobUrl('stickPng');
   $('#description').value = state.description;
+  $('#rejected-description').value = state.rejectedDescription;
   renderImageCourse();
   renderPrompt();
 }
-function renderPrompt() {
+function renderPrompt(pose = 'kime') {
   const suitor = selectedSuitor();
   if (!suitor) return;
-  const description = $('#description').value;
-  if (description !== state.description) updateState({description});
-  const preview = $('#copilot-prompt');
-  const prompt = buildCopilotPrompt({suitor, description});
+  const rejected = pose === 'rejected';
+  const key = rejected ? 'rejectedDescription' : 'description';
+  const description = $(rejected ? '#rejected-description' : '#description').value;
+  if (description !== state[key]) {
+    updateState({[key]: description});
+    void persistNow();
+  }
+  const preview = $(rejected ? '#copilot-rejected-prompt' : '#copilot-prompt');
+  const prompt = buildCopilotPrompt({suitor, description, pose});
   const details = formatCopilotDetails(description);
   if (!details) {
     preview.textContent = prompt;
@@ -855,7 +877,7 @@ async function copyImage(kind) {
   }
 }
 async function copyPrompt(pose = 'kime') {
-  if (pose === 'kime') renderPrompt();
+  renderPrompt(pose);
   try {
     const selector = pose === 'rejected' ? '#copilot-rejected-prompt' : '#copilot-prompt';
     await navigator.clipboard.writeText($(selector).textContent);
@@ -885,45 +907,29 @@ async function enterImport() {
 function renderImportControls() {
   const mode = selectedImportMode(state);
   const prepared = mode === 'fallback';
-  const tabs = ['basic', 'advanced', 'fallback'];
-  for (const name of tabs) {
-    const tab = $('#import-mode-' + name);
-    tab.setAttribute('aria-selected', String(name === mode));
-    tab.tabIndex = name === mode ? 0 : -1;
-  }
+  renderCourseTabs('import', mode);
   $('#import-mode-panel').setAttribute('aria-labelledby', 'import-mode-' + mode);
   $('#import-fallback-panel').hidden = !prepared;
   $('#import-editing').hidden = prepared;
-  $('#kime-confirm').hidden = prepared;
-  $('#import-model-mismatch').hidden = prepared || (state.advanced === useTwoImages() && (!state.modelVerifiedUrl || !state.modelTrainingMode || state.modelTrainingMode === mode));
-  const registered = Number(blobs.has('kimePng')) + Number(useTwoImages() && blobs.has('rejectedPng'));
+  $('#prepared-import-next').hidden = !prepared;
+  $('#import-next').hidden = prepared;
+  const first = blobs.has('kimePng');
+  const second = useTwoImages() && blobs.has('rejectedPng');
+  const needsSecond = useTwoImages() && !second;
+  const registered = Number(first) + Number(second);
   $('#import-registration-count').textContent = `${registered} / ${useTwoImages() ? 2 : 1} 枚を登録済み`;
   const ready = Boolean(sourceBitmap) && !prepared;
   $('#adjust-panel').hidden = !ready;
-  $('#kime-confirm').disabled = prepared || (!ready && !blobs.has('kimePng'));
+  $('#kime-confirm').disabled = !ready || first;
   $('#save-kime').disabled = !ready;
-  const needsSecond = useTwoImages() && !blobs.has('rejectedPng');
-  $('#kime-confirm').textContent = needsSecond ? '決めポーズの絵を登録' : 'この絵で次へ';
-  const guide = needsSecond && blobs.has('kimePng')
-    ? '決めポーズを登録しました。2枚目の「断られたときの絵」を取り込んでください。'
-    : ready ? `位置と大きさを確認し、「${$('#kime-confirm').textContent}」を押してください。`
-    : blobs.has('kimePng') ? '登録済みの決めポーズの絵で進めます。' : '決めポーズの絵を1枚選んでください。';
-  $('#import-action-guide').textContent = needsSecond
-    ? (blobs.has('kimePng') ? '2枚目を取り込むと「この絵で次へ」に変わります。' : '「決めポーズの絵を登録」を押してから、下の欄に2枚目を取り込みます。')
-    : '位置や大きさを確認し、「この絵で次へ」を押します。';
-  $('#import-next-hint').textContent = guide;
+  $('#import-next').disabled = prepared || !first || needsSecond;
+  $('#import-action-guide').textContent = first ? '決めポーズの絵を登録しました。'
+    : '位置と大きさを確認し、「決めポーズの絵を登録」を押します。';
+  $('#import-next-hint').textContent = !first
+    ? (ready ? '「決めポーズの絵を登録」を押してください。' : '決めポーズの絵を1枚選んでください。')
+    : needsSecond ? '2枚目の「断られたときのポーズの絵」を取り込んでください。'
+      : '必要な絵を登録しました。「次へ」を押してください。';
   renderAdvanced();
-}
-function pickImportMode(mode) {
-  if (mode === 'fallback') setCourseOptOut(6);
-  else {
-    if (state.skipFrom) setCourseOptOut(null);
-    rejectedRequest++;
-    updateState({importMode: mode, preparedKime: false});
-    invalidateBuild();
-  }
-  void enterImport();
-  void persistNow();
 }
 function showImportError(message) {
   const element = $('#import-error');
@@ -938,7 +944,7 @@ async function importFile(file) {
     return;
   }
   const blob = new Blob([file], {type: result.mime});
-  $('#kime-confirm').disabled = true;
+  $('#import-next').disabled = $('#kime-confirm').disabled = true;
   if (await loadGenerated(blob, true)) {
     await setBlob('generatedImage', blob);
     await setBlob('kimePng', null);
@@ -1017,7 +1023,7 @@ function changeAdjustment(adjust) {
     void setBlob('kimePng', null);
     invalidateBuild();
     renderImportControls();
-    showGlobal('配置を変更しました。画面下のボタンで絵を登録し直してください。');
+    showGlobal('配置を変更しました。「決めポーズの絵を登録」を押し直してください。');
   }
   updateState({adjust});
   renderKimePreview();
@@ -1059,13 +1065,12 @@ async function confirmKime() {
       invalidateBuild();
     }
     await persistNow();
-    if (current() && blobs.has('kimePng') && (!useTwoImages() || blobs.has('rejectedPng'))) location.hash = '#/tm';
   } finally {
     if (currentStep === 'import') renderImportControls();
   }
 }
 
-// ---- 発展：断られたときの絵 ----
+// ---- 発展：断られたときのポーズの絵 ----
 let rejectedRequest = 0;
 function rosterMessage(message) {
   $('#build-roster-status').textContent = message;
@@ -1180,7 +1185,7 @@ async function importRejected(file) {
     if (!current()) return;
     invalidateBuild();
     if (currentStep === 'import') renderImportControls();
-    status.textContent = '断られたときの絵を登録しました。';
+    status.textContent = '断られたときのポーズの絵を登録しました。';
     return true;
   } catch (error) {
     if (current()) status.textContent = error.message || '画像を取り込めませんでした。';
@@ -1196,17 +1201,7 @@ function openTeachableMachine() {
 }
 function enterTrain() {
   const skipped = Boolean(state.skipFrom && state.skipFrom <= 5);
-  const course = state.advanced ? 'advanced' : 'basic';
-  for (const name of ['basic', 'advanced', 'fallback']) {
-    const tab = $('#train-mode-' + name);
-    const selected = name === (skipped ? 'fallback' : course);
-    const enabled = name === 'fallback' || name === course;
-    tab.setAttribute('aria-selected', String(selected));
-    tab.setAttribute('aria-disabled', String(!enabled));
-    tab.disabled = !enabled;
-    tab.tabIndex = selected ? 0 : -1;
-    document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
-  }
+  renderCourseTabs('train', skipped ? 'fallback' : drawingCourse(state));
   $('#tm-early-steps').hidden = skipped;
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
@@ -1226,7 +1221,7 @@ function enterTrain() {
   $('#model-verify').disabled = false;
   if (hasModelForMode(state)) setModelStatus(`モデルを確認できました。使う欄の順番：${orderedClassGuide(state.advanced)}。`, true);
   else if (state.modelSkipped) setModelStatus('クリックで進める設定です。ポーズを使う場合は、ここでモデルのURLを確認し、⑦で「自分のポーズで進める」を選びます。', true);
-  else if (state.advanced && state.modelVerifiedUrl) setModelStatus('発展では3番目に「断られたポーズ」を撮影した3クラスのモデルURLを確認してください。', false);
+  else if (state.modelVerifiedUrl) setModelStatus('このコースでポーズを使う場合は、モデルのURLを確認してください。', false);
   else setModelStatus('', true);
 }
 function enterTm() {
@@ -1246,19 +1241,17 @@ function renderTmChoice() {
   const recognize = canRecognize && recognizeInput.checked;
   const click = original || $('#model-skip').checked;
   $('#tm-choices').hidden = original;
+  $('#tm-recognize-description').textContent = !hasArt ? '⑥で絵を登録すると使えます。'
+    : !canRecognize ? '⑤でモデルのURLを確認すると使えます。'
+      : 'カメラの前で、⑤で学習させたポーズをとります。';
   $('#tm-fallback-note').hidden = !original;
   $('#tm-fallback-note').textContent =
     '「やめる」を選んだので、元の絵とクリックで進めます。変更するときは「やめる」を選んだステップに戻ってください。';
-  $('#tm-learn').hidden = original || click || (!recognize && canRecognize);
-  const mismatch = state.advanced !== useTwoImages() || Boolean(state.modelVerifiedUrl && state.modelTrainingMode && state.modelTrainingMode !== selectedImportMode(state));
-  $('#tm-model-summary').textContent = !hasArt ? '先に⑥で使う絵を登録してください。'
-    : canRecognize ? `⑤で確認済みです。使う欄の順番：${orderedClassGuide(useTwoImages())}。`
-    : mismatch ? '⑥と同じコースに③を合わせ、⑤でモデルのURLを確認してください。'
-      : 'ポーズで進めるには、⑤に戻ってこの求婚者のモデルのURLを確認してください。';
+  $('#tm-learn').hidden = original || click || canRecognize || !hasArt;
   const hint = original ? ''
     : !blobs.has('kimePng') ? '⑥で使う絵を選び、登録してください。'
-    : useTwoImages() && !blobs.has('rejectedPng') ? '⑥で断られたときの絵も登録してください。'
-    : !recognize && !click ? (canRecognize ? '進め方をどちらか選んでください。' : '⑤でモデルを確認するか、「クリックで進める」を選んでください。') : '';
+    : useTwoImages() && !blobs.has('rejectedPng') ? '⑥で断られたときのポーズの絵も登録してください。'
+    : !recognize && !click ? (canRecognize ? '進め方をどちらか選んでください。' : '撮影を省いた場合は「クリックで進める」を選んでください。') : '';
   $('#tm-next-hint').textContent = hint;
   $('#tm-next-hint').hidden = !hint;
   $('#tm-continue').disabled = $('#tm-add-suitor').disabled = Boolean(hint);
@@ -1316,7 +1309,7 @@ async function verifyModel(event) {
     const result = await verifyOrderedPoseModel(baseUrl, {fetch: fetch.bind(globalThis), advanced, signal: controller.signal});
     if (controller.signal.aborted) return;
     invalidateBuild();
-    updateState({modelUrl: baseUrl, modelVerifiedUrl: baseUrl, modelLabels: result.labels, modelTrainingMode: advanced ? 'advanced' : 'basic', modelSkipped: false});
+    updateState({modelUrl: baseUrl, modelVerifiedUrl: baseUrl, modelLabels: result.labels, modelTrainingMode: advanced ? 'advanced' : 'basic', modelSkipped: state.playbackChoice === 'click'});
     $('#model-url').value = baseUrl;
     await persistNow();
     setModelStatus(`モデルを確認できました。使う欄の順番：${orderedClassGuide(advanced)}。`, true);
@@ -1354,7 +1347,7 @@ function renderBuildSummary() {
   const rows = [
     ['求婚者', suitor?.displayName ?? ''],
     ['決めポーズの絵', useOriginalArt() ? '元の絵' : blobs.has('kimePng') ? '取り込み済み' : '未'],
-    ...(useTwoImages() ? [['断られたときの絵', blobs.has('rejectedPng') ? '取り込み済み' : '未']] : []),
+    ...(useTwoImages() ? [['断られたときのポーズの絵', blobs.has('rejectedPng') ? '取り込み済み' : '未']] : []),
     ['本編に入る求婚者', [...new Set([state.suitorId, ...roster.keys()])].map(id => suitors.find(item => item.id === id)?.displayName).filter(Boolean).join('、')],
     ['ポーズのモデル', hasPlaybackModel(state) && !state.modelSkipped ? state.modelVerifiedUrl : 'なし（ポーズ認識はしない）'],
   ];
@@ -1540,7 +1533,7 @@ function bind() {
     location.reload();
   });
   function bindCourseTabs(tabs, select) {
-    tabs.forEach((tab, index) => {
+    tabs.forEach(tab => {
       tab.addEventListener('click', () => select(tab));
       tab.addEventListener('keydown', event => {
         if (advancingStick) return;
@@ -1556,14 +1549,20 @@ function bind() {
       });
     });
   }
-  bindCourseTabs(['basic', 'advanced', 'fallback'].map(name => $('#draw-mode-' + name)), tab => {
+  bindCourseTabs(courseNames.map(name => $('#draw-mode-' + name)), tab => {
     void setDrawMode(tab.id.endsWith('fallback') ? null : tab.id.endsWith('advanced'));
   });
-  bindCourseTabs(['basic', 'advanced', 'fallback'].map(name => $('#train-mode-' + name)), tab => {
-    if (tab.id.endsWith('fallback')) setCourseOptOut(5);
-    else if (state.skipFrom && state.skipFrom <= 5) setCourseOptOut(null);
-    enterTrain();
-  });
+  function bindFollowingCourse(prefix, step, refresh) {
+    bindCourseTabs(courseNames.map(name => $('#' + prefix + '-mode-' + name)), tab => {
+      if (tab.disabled) return;
+      if (tab.id.endsWith('fallback')) setCourseOptOut(step);
+      else if (state.skipFrom && state.skipFrom <= step) setCourseOptOut(null);
+      void refresh();
+    });
+  }
+  bindFollowingCourse('image', 4, renderImageCourse);
+  bindFollowingCourse('train', 5, enterTrain);
+  bindFollowingCourse('import', 6, enterImport);
   $('#stick-rejected-file').addEventListener('change', ({target}) => {
     if (target.files[0]) void chooseRejectedStickFile(target.files[0]);
   });
@@ -1575,17 +1574,17 @@ function bind() {
   $('#openai-kime').addEventListener('click', () => { void requestBrokerArt('kime'); });
   $('#openai-rejected').addEventListener('click', () => { void requestBrokerArt('rejected'); });
   $('#openai-accept').addEventListener('click', async () => {
-    if (activeImageCourse() !== drawingCourse()) return;
+    if (activeImageCourse() === 'fallback') return;
     const preview = brokerPreview;
     if (!preview || preview.suitorId !== state.suitorId || preview.stick !== blobs.get('stickPng')) return;
     const button = $('#openai-accept');
     button.disabled = true;
     try {
       if (await importFile(preview.image)) {
-        if (useOriginalArt()) updateState({preparedKime: false, importMode: null});
+        if (useOriginalArt()) setCourseOptOut(null);
         clearBrokerPreview();
         if (activeImageCourse() === 'advanced') {
-          $('#openai-kime-status').textContent = '決めポーズの絵を用意しました。断られたときの絵も作ってから次へ進みます。';
+          $('#openai-kime-status').textContent = '決めポーズの絵を用意しました。断られたときのポーズの絵も作ってから次へ進みます。';
         } else location.hash = '#/train';
       }
       else $('#openai-kime-status').textContent = '画像を取り込めませんでした。' + imageAlternatives;
@@ -1596,45 +1595,17 @@ function bind() {
   }
   $('#copy-prompt').addEventListener('click', () => copyPrompt());
   $('#copy-rejected-prompt').addEventListener('click', () => copyPrompt('rejected'));
-  imageModes.forEach((mode, index) => {
-    const tab = $('#image-mode-' + mode);
-    tab.addEventListener('click', () => pickImageCourse(mode));
-    tab.addEventListener('keydown', (event) => {
-      const last = imageModes.length - 1;
-      const target = event.key === 'Home' ? 0 : event.key === 'End' ? last
-        : event.key === 'ArrowLeft' ? (index + last) % imageModes.length
-        : event.key === 'ArrowRight' ? (index + 1) % imageModes.length : -1;
-      if (target < 0) return;
-      event.preventDefault();
-      pickImageCourse(imageModes[target]);
-      $('#image-mode-' + imageModes[target]).focus();
-    });
-  });
   for (const event of ['input', 'change', 'compositionend']) {
-    $('#description').addEventListener(event, renderPrompt);
+    $('#description').addEventListener(event, () => renderPrompt());
+    $('#rejected-description').addEventListener(event, () => renderPrompt('rejected'));
   }
   bindImageDropzone($('#dropzone'), importFile, showImportError);
   bindImageDropzone($('#rejected-dropzone'), importRejected, message => {
     rejectedRequest++;
     $('#rejected-status').textContent = message;
   });
-  const importModes = ['basic', 'advanced', 'fallback'];
-  importModes.forEach((name, index) => {
-    const tab = $('#import-mode-' + name);
-    tab.addEventListener('click', () => pickImportMode(name));
-    tab.addEventListener('keydown', event => {
-      const target = event.key === 'Home' ? 0 : event.key === 'End' ? 2
-        : ['ArrowRight', 'ArrowDown'].includes(event.key) ? (index + 1) % 3
-          : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? (index + 2) % 3 : -1;
-      if (target < 0) return;
-      event.preventDefault();
-      pickImportMode(importModes[target]);
-      $('#import-mode-' + importModes[target]).focus();
-    });
-  });
   $('#generate-next').addEventListener('click', () => {
-    if (activeImageCourse() !== 'fallback' && (activeImageCourse() !== drawingCourse() ||
-      !checkStepRequirements('copilot', state, stepRequirementAssets()).ok)) return;
+    if (!checkStepRequirements('copilot', state, stepRequirementAssets()).ok) return;
     location.hash = '#/train';
   });
   $('#generated-file').addEventListener('change', ({target}) => {
@@ -1653,6 +1624,9 @@ function bind() {
     if (png) download(png, name);
   });
   $('#kime-confirm').addEventListener('click', confirmKime);
+  $('#import-next').addEventListener('click', () => {
+    if (blobs.has('kimePng') && (!useTwoImages() || blobs.has('rejectedPng'))) location.hash = '#/tm';
+  });
   $('#build-register').addEventListener('click', registerSuitor);
   $('#build-add-suitor').addEventListener('click', async (event) => {
     const button = event.currentTarget;
@@ -1679,7 +1653,9 @@ function bind() {
   $('#model-form').addEventListener('submit', verifyModel);
   for (const choice of document.querySelectorAll('[name="tm-choice"]')) {
     choice.addEventListener('change', () => {
-      updateState({playbackChoice: $('#model-recognize').checked ? 'pose' : 'click'});
+      const modelSkipped = $('#model-skip').checked;
+      if (modelSkipped !== state.modelSkipped) invalidateBuild();
+      updateState({playbackChoice: modelSkipped ? 'click' : 'pose', modelSkipped});
       if ($('#model-skip').checked) {
         verifyController?.abort();
         $('#model-verify').disabled = false;
@@ -1745,7 +1721,7 @@ async function main() {
     if (state.preparedKime) {
       await setBlob('preparedKimePng', blobs.get('kimePng'));
       await setBlob('kimePng', null);
-      updateState({preparedKime: false, importMode: 'fallback'});
+      updateState({preparedKime: false, skipFrom: state.skipFrom ?? 6});
     }
     const saved = blobs.get('kimePng');
     if (saved) {
@@ -1754,7 +1730,7 @@ async function main() {
         await setBlob('kimePng', null);
         state.step = 'import';
         history.replaceState(null, '', '#/import');
-        showGlobal('絵の保存サイズが変わりました。配置を確認し、画面下のボタンで絵を登録し直してください。');
+        showGlobal('絵の保存サイズが変わりました。配置を確認し、「決めポーズの絵を登録」を押し直してください。');
       }
     }
     assetsBase = new URL(STORY_ASSETS_BASE, location.href);
@@ -1776,7 +1752,7 @@ async function main() {
     $('#step-nav-toggle').focus();
   });
   $('#step-nav').addEventListener('click', (event) => {
-    if (event.target.closest('a')?.getAttribute('aria-current') !== 'step' || !narrowOutline.matches) return;
+    if (event.target.closest('a[href]')?.getAttribute('aria-current') !== 'step' || !narrowOutline.matches) return;
     event.preventDefault();
     setStepOutline(false);
     focusStepHeading(currentStep);

@@ -62,7 +62,7 @@ export async function buildWs40Sb3({app, ws40StoryModules, materials, request}) 
   const kimeBytes = new Uint8Array(await request.kimePng.arrayBuffer());
   if (!isPng(kimeBytes)) throw new Ws40BuildError('WS40-KIME-PNG', '決めポーズの絵がPNGではありません。');
   const rejectedBytes = request.rejectedPng ? new Uint8Array(await request.rejectedPng.arrayBuffer()) : undefined;
-  if (rejectedBytes && !isPng(rejectedBytes)) throw new Ws40BuildError('WS40-REJECTED-PNG', '断られたときの絵がPNGではありません。');
+  if (rejectedBytes && !isPng(rejectedBytes)) throw new Ws40BuildError('WS40-REJECTED-PNG', '断られたときのポーズの絵がPNGではありません。');
   const options = storyModuleOptions(request, materials);
   const {files: documents, entryPath, summary} = ws40StoryModules(materials.storyText, materials.config, options);
   const extra = {};
@@ -74,7 +74,7 @@ export async function buildWs40Sb3({app, ws40StoryModules, materials, request}) 
       if (!isPng(bytes)) {
         const who = materials.config.suitors.find(item => item.id === person.suitorId)?.displayName ?? person.suitorId;
         const image = name === person.rejectedFile ? '「B. 発展」の2枚目の絵' : '決めポーズの絵';
-        throw new Ws40BuildError('WS40-ROSTER-PNG', `②で「${who}」を選び、⑥で${image}を取り込み直してください。⑦で進め方を選び、「試演・保存へ」を押してください。`);
+        throw new Ws40BuildError('WS40-ROSTER-PNG', `②で「${who}」を選び、⑥で${image}を取り込み直してください。⑦で進め方を選び、「次へ」を押してください。`);
       }
       extra[name] = bytes;
     }
@@ -104,7 +104,7 @@ export function japaneseBuildMessage(record) {
   const code = record.code ?? '';
   const text = `${record.message} ${JSON.stringify(record.diagnostics ?? [])}`;
   if (code === 'WS40-MODEL-URL') return 'モデルのURLが正しくありません。https:// で始まり / で終わる共有URLを確かめてください。';
-  if (code.startsWith('WS40-REJECTED-')) return '⑥の「B. 発展」で2枚目の「断られたときの絵」を取り込み直してください。';
+  if (code.startsWith('WS40-REJECTED-')) return '⑥の「B. 発展」で2枚目の「断られたときのポーズの絵」を取り込み直してください。';
   if (code === 'WS40-KIME-PNG' || code === 'WS40-KIME-FILE') return '決めポーズの絵を作品に入れられませんでした。絵を取り込み直してください。';
   if (code === 'WS40-SUITOR') return 'この求婚者では作品をつくれません。求婚者を選び直してください。';
   if (code === 'WS-NETWORK' || code === 'WS40-NETWORK') return record.message;

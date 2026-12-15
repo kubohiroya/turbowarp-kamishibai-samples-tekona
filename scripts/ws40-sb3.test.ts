@@ -125,7 +125,7 @@ test('生成の失敗を日本語にし、モデルの誤りはTMの工程（「
   assert.match(message(coded('WS40-MODEL-URL', 'WS40-MODEL-URL: the model URL must use https')), /モデルのURL/u);
   assert.match(message(new Ws40BuildError('WS40-KIME-PNG', 'x')), /^決めポーズの絵/u);
   assert.doesNotMatch(message(new Ws40BuildError('WS40-KIME-PNG', 'x')), /モデル|model/iu);
-  assert.match(message(new Ws40BuildError('WS40-REJECTED-PNG', 'x')), /⑥.*B\. 発展.*2枚目.*断られたときの絵/u);
+  assert.match(message(new Ws40BuildError('WS40-REJECTED-PNG', 'x')), /⑥.*B\. 発展.*2枚目.*断られたときのポーズの絵/u);
   assert.match(message(coded('WS40-SUITOR', 'unknown suitor')), /求婚者を選び直して/u);
   const schema = coded('K4-SCHEMA-001', 'Invalid story', {
     name: 'Dsl4BuildError', stage: 'dsl4-schema',

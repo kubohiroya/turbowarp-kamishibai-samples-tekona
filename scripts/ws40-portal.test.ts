@@ -344,11 +344,11 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
       assert(html.includes(`<h2 id="${step.id}-heading">${index + 1}. ${step.title}</h2>`), step.id);
     }
     for (const source of [html, participant]) {
-      assert.match(source, /ポーズ撮影せずに、作った絵を使う人へ.*「A. 基本」または「B. 発展」のまま.*次へ：AI絵を取り込む.*クリックで進める/u);
+      assert.match(source, /ポーズ撮影せずに、作った絵を使う人へ.*「A. 基本」または「B. 発展」のまま.*次へ.*クリックで進める/u);
       assert.match(source, /紙芝居を始める/u);
     }
     assert.match(html, /「オリジナルの絵」をコピーしてCopilotに貼り付け.*「棒人間の絵」もコピー/u);
-    assert.match(html, /aria-label="撮影するポーズの見本"[^]*1番目「気をつけ」[^]*2番目「決めポーズ」[^]*3番目「断られたポーズ」/u);
+    assert.match(html, /aria-label="撮影するポーズの見本"[^]*1番目「気をつけ」[^]*2番目「決めポーズ」[^]*3番目「断られたときのポーズ」/u);
     assert.equal([...html.matchAll(/id="model-form"/gu)].length, 1);
     assert.match(html, /id="step-train"[^]*id="model-form"[^]*id="step-import"/u);
     assert.match(html, /棒人間の絵を上から順に見て、自分で同じポーズをとり/u);
@@ -397,5 +397,5 @@ test('workshop class names do not matter; the two or three positions do', () => 
   assert.equal(hasOrderedClasses(['Class 1', 'Class 2'], true), false);
   assert.equal(hasOrderedClasses(['A', 'B', 'C', 'D'], false), false);
   assert.equal(hasOrderedClasses(['A', 'A'], false), false);
-  assert.match(orderedClassGuide(true), /3番目：断られたポーズ/u);
+  assert.match(orderedClassGuide(true), /3番目：断られたときのポーズ/u);
 });
