@@ -12,7 +12,8 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 .ws40-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
 .ws40 button, .ws40-button { font: inherit; padding: .55rem 1rem; border-radius: 8px; border: 1px solid var(--site-accent, #963f2f); background: var(--site-paper, #fffdf8); color: var(--site-accent, #963f2f); cursor: pointer; text-decoration: none; display: inline-block; }
 .ws40 button:disabled { opacity: .5; cursor: not-allowed; }
-.ws40-button--primary { background: var(--site-accent, #963f2f); color: #fff !important; font-weight: 700; }
+.ws40 button[hidden] { display: none; }
+.ws40 .ws40-button--primary { background: var(--site-accent, #963f2f); color: #fff !important; font-weight: 700; }
 .ws40-button[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .ws40-message:empty { display: none; }
 .ws40-message { padding: .6rem .9rem; border-radius: 8px; background: var(--site-accent-soft, #f5e1d8); }
