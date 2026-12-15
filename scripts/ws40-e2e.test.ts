@@ -49,7 +49,7 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.getByTestId('suitor-option-' + suitor.id).check();
   await next(page, 'suitor');
   await page.getByTestId('suitor-source-image').evaluate((node: HTMLImageElement) => node.decode());
-  await page.getByTestId('stick-figure-frame').contentFrame().locator('#confirm').waitFor();
+  await page.getByTestId('stick-figure-frame').contentFrame().locator('#copy').waitFor();
   await page.getByRole('button', {name: 'この棒人間で次へ'}).click();
   await page.locator('#step-copilot:not([hidden])').waitFor();
   await next(page, 'copilot');
