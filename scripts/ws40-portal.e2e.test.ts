@@ -164,7 +164,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await choose('ryoshi');
     assert(await page.locator('#tm-basic-instruction').isVisible());
     assert(await page.locator('#advanced-inputs').isHidden());
-    await page.locator('#advanced-options summary').click();
+    await page.locator('#advanced-options > summary').click();
     await page.locator('#advanced-mode').check();
     assert(await page.locator('#tm-advanced-instruction').isVisible());
     await upload();
