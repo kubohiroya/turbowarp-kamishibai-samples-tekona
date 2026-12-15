@@ -27,7 +27,7 @@ const rehearsalRoot = path.join(projectRoot, '.tmp/ws40');
 const sampleModelUrl = 'https://example.invalid/ws40-rehearsal-model/';
 
 /** A plain 720x720 PNG, the size stick-figure-draw exports, standing in for a participant's kime. */
-export function rehearsalKimePng(size = 720): Buffer {
+export function rehearsalKimePng(size = 720, color = 0x202020ff): Buffer {
   const crcTable = Array.from({length: 256}, (_, n) => {
     let c = n;
     for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
@@ -57,7 +57,7 @@ export function rehearsalKimePng(size = 720): Buffer {
       // A dark stick figure: a vertical body line and a head, on transparency.
       const onBody = Math.abs(x - size / 2) < 6 && y > size * 0.3 && y < size * 0.85;
       const onHead = Math.abs(Math.hypot(x - size / 2, y - size * 0.22) - size * 0.08) < 6;
-      if (onBody || onHead) rows.writeUInt32BE(0x202020ff, y * (size * 4 + 1) + 1 + x * 4);
+      if (onBody || onHead) rows.writeUInt32BE(color, y * (size * 4 + 1) + 1 + x * 4);
     }
   }
   return Buffer.concat([

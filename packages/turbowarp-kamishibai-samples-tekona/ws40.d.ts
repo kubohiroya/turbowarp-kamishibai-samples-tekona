@@ -52,6 +52,8 @@ export function ws40StoryModules(
     mode?: Ws40Mode;
     suitorId?: string;
     kimeFile?: string;
+    rejectedFile?: string;
+    participants?: ReadonlyArray<{suitorId: string; kimeFile: string; rejectedFile: string; modelUrl?: string}>;
     modelUrl?: string;
     switches?: Readonly<Record<string, string>>;
     entryPath?: string;

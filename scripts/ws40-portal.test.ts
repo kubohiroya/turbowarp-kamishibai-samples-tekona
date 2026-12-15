@@ -322,7 +322,7 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     const html = await readFile(path.join(output, 'index.html'), 'utf8');
     assert.match(html, credit, 'ws40/index.html');
     assert.match(html, /Copilotで新しく作るのは決めポーズ（<code>kime<\/code>）の絵1枚だけ/u);
-    assert.match(html, /クラスは <code id="tm-classes">stand・kime<\/code> の2つだけ/u);
+    assert.match(html, /クラスは <code>stand・kime<\/code> の2つだけ/u);
     assert.doesNotMatch(html, /turbowarp-plus-(site-)?header/u, 'AGENTS.md: 共有ヘッダーを組み込まない');
     for (const match of html.matchAll(/(?:href|src)="([a-z0-9./-]+)"/giu)) {
       if (['../', 'appreciation/web-4.0/', 'appreciation.sb3'].includes(match[1]!)) continue;
@@ -332,4 +332,18 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
   } finally {
     await rm(output, {recursive: true, force: true});
   }
+});
+
+test('発展モードは別の絵と3クラスを要求し、オフなら基本へ戻れる', () => {
+  const picked = {...defaultState(), suitorId: 'ryoshi', modelVerifiedUrl: 'https://example.test/', modelLabels: ['stand', 'kime']};
+  const inputs = {kimePng: true, rejectedPng: true};
+  assert.deepEqual(checkStepRequirements('build', picked, {kimePng: true}), {ok: true});
+  const advanced = {...picked, advanced: true};
+  assert.equal(checkStepRequirements('build', advanced, inputs).ok, false);
+  const labelled = {...advanced, modelLabels: [...picked.modelLabels, 'rejected']};
+  assert.equal(checkStepRequirements('build', labelled, {kimePng: true}).ok, false);
+  assert.deepEqual(checkStepRequirements('build', labelled, inputs), {ok: true});
+  assert.deepEqual(checkStepRequirements('build', {...advanced, modelVerifiedUrl: '', modelSkipped: true}, inputs), {ok: true});
+  assert.deepEqual(checkStepRequirements('build', {...advanced, advanced: false}, {kimePng: true}), {ok: true});
+  assert.equal(normalizeState({version: 1, advanced: true}).advanced, true);
 });
