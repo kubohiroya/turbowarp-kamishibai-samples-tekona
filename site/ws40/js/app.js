@@ -108,6 +108,7 @@ function renderStepNav() {
     item.append(link);
     return item;
   }));
+  if (currentStep === 'tm') renderTmChoice();
 }
 
 // ---- 画面遷移 ----
@@ -503,14 +504,24 @@ async function enterImport() {
   syncAdjustInputs();
   const blob = blobs.get('generatedImage');
   if (blob && !sourceBitmap) await loadGenerated(blob, false);
+  renderImportControls();
   renderKimePreview();
+}
+function renderImportControls() {
+  const ready = Boolean(sourceBitmap);
+  $('#adjust-panel').hidden = !ready;
+  $('#kime-confirm').disabled = !ready;
+  $('#save-kime').disabled = !ready;
+  $('#import-next-hint').textContent = ready
+    ? '位置と大きさを確認したら「この絵で次へ」を押してください。'
+    : '絵を1枚選ぶと進めます。';
 }
 function showImportError(message) {
   const element = $('#import-error');
   element.textContent = message;
   element.hidden = !message;
 }
-async function importFile(file, {autoConfirm = false} = {}) {
+async function importFile(file) {
   showImportError('');
   const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
   if (!result.ok) {
@@ -518,16 +529,18 @@ async function importFile(file, {autoConfirm = false} = {}) {
     return;
   }
   const blob = new Blob([file], {type: result.mime});
+  $('#kime-confirm').disabled = true;
   if (await loadGenerated(blob, true)) {
     await setBlob('generatedImage', blob);
     await setBlob('kimePng', null);
     invalidateBuild();
     updateState({adjust: {...DEFAULT_ADJUST, pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
     syncAdjustInputs();
+    renderImportControls();
     renderKimePreview();
-    if (autoConfirm) await confirmKime();
     return true;
   }
+  renderImportControls();
   return false;
 }
 async function loadGenerated(blob, reportErrors) {
@@ -536,10 +549,7 @@ async function loadGenerated(blob, reportErrors) {
     sourceBitmap?.close();
     sourceBitmap = bitmap;
     keyedFor = '';
-    $('#adjust-panel').hidden = false;
     $('#adjust-panel').dataset.sourceType = blob.type;
-    $('#kime-confirm').disabled = false;
-    $('#save-kime').disabled = false;
     return true;
   } catch {
     if (reportErrors) showImportError('画像を読み込めませんでした。ファイルが壊れている可能性があります。保存し直してから選んでください。');
@@ -597,12 +607,12 @@ function changeAdjustment(adjust) {
   if (blobs.has('kimePng')) {
     void setBlob('kimePng', null);
     invalidateBuild();
-    showGlobal('配置を変更しました。「この絵で決定」を押してください。');
+    showGlobal('配置を変更しました。「この絵で次へ」を押してください。');
   }
   updateState({adjust});
   renderKimePreview();
 }
-async function confirmKime() {
+async function exportKime() {
   const source = keyedSource();
   if (!source) return;
   const adjust = state.adjust;
@@ -620,18 +630,29 @@ async function confirmKime() {
     showImportError('絵を書き出せませんでした。もう一度押してください。');
     return;
   }
-  await setBlob('kimePng', png);
-  if (adjust !== state.adjust) return;
-  invalidateBuild();
-  await persistNow();
-  showGlobal('この絵で決定しました。次は紙芝居の進め方を選びます。');
   return png;
+}
+async function confirmKime() {
+  const button = $('#kime-confirm');
+  const adjust = state.adjust;
+  const source = sourceBitmap;
+  button.disabled = true;
+  try {
+    const png = await exportKime();
+    if (!png || adjust !== state.adjust || source !== sourceBitmap || currentStep !== 'import') return;
+    await setBlob('kimePng', png);
+    if (adjust !== state.adjust || source !== sourceBitmap || currentStep !== 'import') return;
+    invalidateBuild();
+    await persistNow();
+    if (currentStep === 'import' && adjust === state.adjust && source === sourceBitmap) location.hash = '#/tm';
+  } finally {
+    button.disabled = !sourceBitmap;
+  }
 }
 
 // ---- 発展：断られたときの絵 ----
 let rejectedRequest = 0;
 function rosterMessage(message) {
-  $('#advanced-roster-status').textContent = message;
   $('#build-roster-status').textContent = message;
 }
 async function persistRoster() {
@@ -687,7 +708,9 @@ async function registerSuitor() {
       await persistNow();
     }
     rosterMessage(`${roster.size}人を登録しました（最大8人）。`);
+    return true;
   }
+  return false;
 }
 function renderAdvanced() {
   $('#advanced-mode').checked = state.advanced;
@@ -745,8 +768,13 @@ function openTeachableMachine() {
   stopAllMedia();
   window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
 }
-function enterTm() {
+function enterTm(keepChoice = false) {
   stopAllMedia();
+  if (!keepChoice) {
+    $('#model-recognize').checked = Boolean(state.modelVerifiedUrl && !state.modelSkipped);
+    $('#model-skip').checked = state.modelSkipped;
+  }
+  renderTmChoice();
   if (state.advanced) $('#advanced-options').open = true;
   renderAdvanced();
   $('#model-url').value = state.modelUrl;
@@ -755,13 +783,27 @@ function enterTm() {
   else if (state.advanced && state.modelVerifiedUrl) setModelStatus('発展モードでは rejected も学習した3クラスのURLを確認してください。', false);
   else setModelStatus('', true);
 }
-async function skipModel() {
-  verifyController?.abort();
-  if (state.modelVerifiedUrl || !state.modelSkipped) invalidateBuild();
-  updateState({modelVerifiedUrl: '', modelLabels: [], modelSkipped: true});
-  await persistNow();
-  setModelStatus('モデルなしで進みます（決めポーズの認識はしません）。URLを確認すれば、いつでもモデルありに戻せます。', true);
-  location.hash = '#/build';
+function renderTmChoice() {
+  const recognize = $('#model-recognize').checked;
+  const click = $('#model-skip').checked;
+  $('#tm-learn').hidden = !recognize;
+  const hint = !blobs.has('kimePng') ? '⑤で使う絵を選び、「この絵で次へ」を押してください。'
+    : state.advanced && !blobs.has('rejectedPng') ? '断られたときの絵を追加するか、発展モードをオフにしてください。'
+    : !recognize && !click ? '進め方をどちらか選んでください。'
+    : recognize && !hasModelForMode(state) ? 'モデルのURLを入力して「確認」を押してください。' : '';
+  $('#tm-next-hint').textContent = hint;
+  $('#tm-next-hint').hidden = !hint;
+  $('#tm-continue').disabled = Boolean(hint);
+}
+async function continueToBuild() {
+  if ($('#tm-continue').disabled) return;
+  if ($('#model-skip').checked) {
+    verifyController?.abort();
+    if (state.modelVerifiedUrl || !state.modelSkipped) invalidateBuild();
+    updateState({modelVerifiedUrl: '', modelLabels: [], modelSkipped: true});
+    await persistNow();
+  }
+  if (currentStep === 'tm' && !$('#tm-continue').disabled) location.hash = '#/build';
 }
 /**
  * @param {boolean|'pending'} ok
@@ -827,6 +869,7 @@ function stopPlayer() {
 function enterBuild() {
   $('#build-roster-actions').hidden = !state.advanced;
   $('#build-roster-status').textContent = '';
+  if (state.advanced) renderRoster();
   const suitor = selectedSuitor();
   const rows = [
     ['求婚者', suitor?.displayName ?? ''],
@@ -845,6 +888,7 @@ function enterBuild() {
 }
 function setBuildBusy(busy) {
   for (const id of ['#play-scene', '#play-full', '#download-sb3', '#rebuild']) $(id).disabled = busy;
+  $('#play-stop').hidden = !busy && !player;
 }
 async function ensureSb3(mode) {
   if (sb3Cache && sb3Cache.revision === state.inputsRevision && sb3Cache.mode === mode) return sb3Cache.bytes;
@@ -1026,7 +1070,7 @@ function bind() {
   $('#fallback-image').addEventListener('click', async () => {
     try {
       const url = assetUrl(selectedSuitor().sourceImage);
-      await importFile(await rasterize(url, exportSize, true), {autoConfirm: true});
+      await importFile(await rasterize(url, exportSize, true));
     } catch {
       showImportError('予備の絵を開けませんでした。もう一度試してください。');
     }
@@ -1038,7 +1082,7 @@ function bind() {
     syncAdjustInputs();
   });
   $('#save-kime').addEventListener('click', async () => {
-    const png = await confirmKime();
+    const png = await exportKime();
     if (png) download(png, 'kime.png');
   });
   $('#kime-confirm').addEventListener('click', confirmKime);
@@ -1048,11 +1092,19 @@ function bind() {
     updateState({advanced: event.target.checked});
     invalidateBuild();
     $('#rejected-status').textContent = '';
-    enterTm();
+    enterTm(true);
     await persistNow();
   });
-  $('#advanced-register').addEventListener('click', registerSuitor);
   $('#build-register').addEventListener('click', registerSuitor);
+  $('#build-add-suitor').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      if (await registerSuitor() && currentStep === 'build') location.hash = '#/suitor';
+    } finally {
+      button.disabled = false;
+    }
+  });
   $('#rejected-file').addEventListener('change', event => {
     const file = event.target.files[0];
     event.target.value = '';
@@ -1083,7 +1135,17 @@ function bind() {
   $('#tm-early').addEventListener('click', openTeachableMachine);
   $('#tm-open').addEventListener('click', openTeachableMachine);
   $('#model-form').addEventListener('submit', verifyModel);
-  $('#model-skip').addEventListener('click', skipModel);
+  for (const choice of $('[name="tm-choice"]')) {
+    choice.addEventListener('change', () => {
+      if ($('#model-skip').checked) {
+        verifyController?.abort();
+        $('#model-verify').disabled = false;
+        if ($('#model-status').dataset.ok === 'pending') setModelStatus('', true);
+      }
+      renderTmChoice();
+    });
+  }
+  $('#tm-continue').addEventListener('click', continueToBuild);
   $('#model-url').addEventListener('input', (event) => {
     verifyController?.abort();
     if (state.modelVerifiedUrl || state.modelSkipped || $('#model-status').dataset.ok === 'pending') setModelStatus('URLが変わりました。もう一度「確認」を押してください。', false, 'changed');
@@ -1095,6 +1157,7 @@ function bind() {
   $('#rebuild').addEventListener('click', () => runBuildAction('rebuild'));
   $('#play-stop').addEventListener('click', () => {
     stopPlayer();
+    $('#play-stop').hidden = true;
     $('#build-status').textContent = '停止しました。';
   });
   $('#build-retry').addEventListener('click', () => {
@@ -1135,7 +1198,7 @@ async function main() {
         await setBlob('kimePng', null);
         state.step = 'import';
         history.replaceState(null, '', '#/import');
-        showGlobal('絵の保存サイズが変わりました。配置を確認して「この絵で決定」を押してください。');
+        showGlobal('絵の保存サイズが変わりました。配置を確認して「この絵で次へ」を押してください。');
       }
     }
     assetsBase = new URL(STORY_ASSETS_BASE, location.href);
