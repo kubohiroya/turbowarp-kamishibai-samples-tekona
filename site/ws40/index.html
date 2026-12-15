@@ -239,7 +239,12 @@
   <section id="step-train" class="ws40-step" data-step="train" aria-labelledby="train-heading" hidden>
     <h2 id="train-heading">AIにポーズを学習させる</h2>
     <p>学習は任意です。撮影・学習をしない場合は、そのまま次へ進めます。あとでクリックで進める紙芝居を作れます。</p>
-    <div class="ws40-card" id="tm-early-option">
+    <p>③で選んだコースで学習します。変更するときは<a href="#/draw">③へ戻ってコースを選び直す</a>。</p>
+    <div class="ws40-draw-tabs" role="tablist" aria-label="学習するコース">
+      <button type="button" id="train-mode-basic" role="tab" aria-selected="true" aria-controls="tm-early-option">A. 基本</button>
+      <button type="button" id="train-mode-advanced" role="tab" aria-selected="false" aria-controls="tm-early-option" aria-disabled="true" tabindex="-1" disabled>B. 発展</button>
+    </div>
+    <div class="ws40-card" id="tm-early-option" role="tabpanel" aria-labelledby="train-mode-basic">
       <ol class="ws40-howto" id="tm-early-steps">
         <li>
           <p>紙芝居を演じるときに、パソコンがポーズを見分けられるように、自分でポーズをしてカメラで撮ります。</p>
@@ -249,12 +254,22 @@
           </div>
           <p>Teachable Machineで写真のグループ（クラス）を、<span id="train-basic-count">A. 基本は次の2つ</span><span id="train-advanced-count" hidden>B. 発展は次の3つ</span>用意し、上からこの順番で撮影します。クラス名は初期設定のままでかまいません。</p>
           <ol>
-            <li>1番目「気をつけ」では、両腕を体の横に下ろした姿を撮ります。</li>
-            <li>2番目「決めポーズ」では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
-            <li id="train-rejected-class" hidden>3番目「断られたポーズ」では、③で描いたもう一つのポーズを自分でまねして撮ります。</li>
+            <li>1番目「気をつけ」（<code>stand</code>）では、両腕を体の横に下ろした姿を撮ります。</li>
+            <li>2番目「決めポーズ」（<code>kime</code>）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
+            <li id="train-rejected-class" hidden>3番目「断られたポーズ」（<code>rejected</code>）では、③で描いたもう一つのポーズを自分でまねして撮ります。</li>
           </ol>
           <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度それぞれのポーズを試してみましょう。</p>
-          <p>学習が終わったらTeachable Machineのタブを開いたまま、次へ進みます。できたモデルの公開とリンクの登録は⑦で行います。</p>
+            <details class="ws40-learning" id="learning-model">
+              <summary><span aria-hidden="true">💬</span> どうして「気をつけ」も覚えさせるの？</summary>
+              <p>決めポーズだけでなく、決めポーズではない例もあると、二つを見分ける練習ができます。同じ場所で両方を撮り、体の位置や向きを少しずつ変えましょう。背景だけが違うと、ポーズではなく背景を手がかりにすることがあります。</p>
+            </details>
+          <p>学校でモデルを公開してよいと確認した人は、「モデルをエクスポートする」→「クラウドモデルをアップロード」を押し、表示されたURLを下の欄に貼って「確認」を押します。リンクを知っている人はモデルを使えます。</p>
+        <form id="model-form" novalidate>
+          <label for="model-url">モデルのURL</label>
+          <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
+          <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
+          <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
+        </form>
         </li>
       </ol>
     </div>
@@ -327,31 +342,9 @@
         カメラ・撮影・モデルの公開は不要です。</p>
     </fieldset>
     <section class="ws40-card" id="tm-learn" aria-labelledby="tm-learn-heading" hidden>
-        <h3 id="tm-learn-heading">Teachable Machineでポーズを学習させる</h3>
-        <p>自分の決めポーズで紙芝居を進めます。学校で撮影とモデル公開の許可を得た人だけが選べます。リンクを知る人は誰でもモデルを使えます。</p>
-        <p>⑤で学習を終えた人は、開いてあるタブで手順3の「モデルをエクスポートする」から続けます。</p>
-        <ol class="ws40-howto">
-          <li>
-            下のボタンを押すと、このページのカメラが止まり、ポーズを学習させる画面が開きます。
-            <div class="ws40-actions">
-              <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
-            </div>
-          </li>
-          <li><span id="tm-basic-instruction">上から1番目に「気をつけ」、2番目に「決めポーズ」を撮ります。</span><span id="tm-advanced-instruction" hidden>上から1番目に「気をつけ」、2番目に「決めポーズ」、3番目に「断られたポーズ」を撮ります。</span>クラス名は変えず、写真を入れる欄の順番だけ確認してください。撮影した写真は自分のPCのブラウザの中で使われます。
-            <details class="ws40-learning" id="learning-model">
-              <summary><span aria-hidden="true">💬</span> どうして「気をつけ」も覚えさせるの？</summary>
-              <p>決めポーズだけでなく、決めポーズではない例もあると、二つを見分ける練習ができます。同じ場所で両方を撮り、体の位置や向きを少しずつ変えましょう。背景だけが違うと、ポーズではなく背景を手がかりにすることがあります。</p>
-            </details>
-          </li>
-          <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
-          <li>表示されたリンクを下に貼り付けて「確認」を押します。確認できたら「試演・保存へ」を押します。</li>
-        </ol>
-        <form id="model-form" novalidate>
-          <label for="model-url">モデルのURL</label>
-          <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
-          <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
-          <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
-        </form>
+      <h3 id="tm-learn-heading">自分のポーズで進める</h3>
+      <p id="tm-model-summary" role="status"></p>
+      <a href="#/train">⑤でモデルのURLを確かめる</a>
     </section>
     <section class="ws40-card" id="advanced-options" aria-labelledby="advanced-options-heading" hidden>
       <h3 id="advanced-options-heading">発展：断られたときの絵を用意する</h3>

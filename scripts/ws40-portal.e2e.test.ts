@@ -155,6 +155,13 @@ async function checkLearningTip(page: any, id: string, copy: RegExp) {
   await explanation.waitFor({state: 'hidden'});
 }
 
+async function openTraining(page: any) {
+  await page.locator('#step-nav a[href="#/train"]').click();
+  const step = page.locator('#step-train:not([hidden])');
+  await step.waitFor();
+  return step;
+}
+
 async function useClickMode(page: any) {
   await page.locator('#model-skip').check();
   assert(await page.locator('#tm-learn').isHidden());
@@ -213,6 +220,7 @@ test('③ 基本と発展のタブで決めポーズを保持し、発展だけ�
 
 test('発展モードで2人を登録し、再読込しても絵と認識の設定が混ざらない', {timeout: 30000}, async () => {
   const {context, page, errors} = await newPage();
+  page.setDefaultTimeout(6500);
   const advancedModel = 'https://teachablemachine.withgoogle.com/models/Advanced123/';
   await context.route(advancedModel + '**', (route: any) => {
     const url = route.request().url();
@@ -237,17 +245,23 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     assert(await page.locator('#tm-learn').isHidden());
     assert(await page.locator('#tm-continue').isDisabled());
     await page.locator('#model-recognize').check();
-    assert(await page.locator('#tm-basic-instruction').isVisible());
-    await checkLearningTip(page, 'model', /背景を手がかり/u);
     assert(await page.locator('#advanced-inputs').isHidden());
+    const train = await openTraining(page);
+    assert(await train.getByRole('tab', {name: 'A. 基本', selected: true}).isEnabled());
+    assert(await train.getByRole('tab', {name: 'B. 発展'}).isDisabled());
+    assert(await train.locator('#train-rejected-class').isHidden());
+    await checkLearningTip(page, 'model', /背景を手がかり/u);
     await page.locator('#step-nav a[href="#/draw"]').click();
-    await page.getByRole('tab', {name: 'B. 発展', selected: false}).click();
-    await page.getByRole('tab', {name: 'B. 発展', selected: true}).waitFor();
+    await page.locator('#step-draw:not([hidden])').getByRole('tab', {name: 'B. 発展', selected: false}).click();
+    await page.locator('#step-draw:not([hidden])').getByRole('tab', {name: 'B. 発展', selected: true}).waitFor();
     await page.locator('#step-nav a[href="#/tm"]').click();
     await page.locator('#step-tm:not([hidden])').waitFor();
     await page.locator('#model-recognize').check();
-    await page.locator('#tm-advanced-instruction').waitFor({state: 'visible'});
     await upload();
+    await openTraining(page);
+    assert(await train.getByRole('tab', {name: 'B. 発展', selected: true}).isEnabled());
+    assert(await train.getByRole('tab', {name: 'A. 基本'}).isDisabled());
+    await train.locator('#train-rejected-class').waitFor({state: 'visible'});
     await page.fill('#model-url', MODEL);
     await page.click('#model-verify');
     await page.getByTestId('model-url-error').waitFor();
@@ -255,6 +269,8 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await page.fill('#model-url', advancedModel);
     await page.click('#model-verify');
     await page.getByTestId('model-url-ok').waitFor();
+    await page.locator('#step-nav a[href="#/tm"]').click();
+    assert(await page.locator('#step-tm #model-url').count() === 0);
     await page.click('#tm-continue');
     await page.locator('#step-build:not([hidden])').waitFor();
     await page.click('#build-add-suitor');
@@ -274,11 +290,12 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await page.getByTestId('suitor-option-ryoshi').check();
     await page.locator('#step-nav a[href="#/tm"]').click();
     await page.locator('#step-tm:not([hidden])').waitFor();
+    assert(await page.locator('#rejected-preview').isVisible());
+    await openTraining(page);
     await page.waitForFunction(url => document.querySelector<HTMLInputElement>('#model-url')?.value === url, advancedModel);
     assert.equal(await page.inputValue('#model-url'), advancedModel);
-    assert(await page.locator('#rejected-preview').isVisible());
     await page.locator('#step-nav a[href="#/draw"]').click();
-    await page.getByRole('tab', {name: 'A. 基本'}).click();
+    await page.locator('#step-draw:not([hidden])').getByRole('tab', {name: 'A. 基本'}).click();
     await page.locator('#step-nav a[href="#/tm"]').click();
     await page.click('#tm-continue');
     await page.locator('#step-build:not([hidden])').waitFor();
@@ -584,9 +601,8 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.locator('#step-tm:not([hidden])').waitFor();
   await page.locator('#model-recognize').check();
   assert(await page.locator('#tm-continue').isDisabled());
-  const learn = page.getByRole('region', {name: 'Teachable Machineでポーズを学習させる', exact: true});
+  const learn = await openTraining(page);
   assert(await learn.getByTestId('model-url-input').isVisible());
-  await checkTeachableMachineButton(learn.locator('ol > li:first-child'));
 
   // TM：不正入力は日本語エラー
   for (const [input, pattern] of [
@@ -607,7 +623,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.goto(`${origin}/ws40/#/build`);
   await page.waitForFunction(() => location.hash === '#/tm');
   assert.match(await page.textContent('#global-message'), /モデルのURLを確認/u);
-  await page.locator('#model-recognize').check();
+  await openTraining(page);
   for (const [metadata, code] of [
     [null, 'network'],
     [{packageName: '@teachablemachine/image', labels: ['stand', 'kime']}, 'model-type'],
@@ -627,11 +643,12 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.fill('#model-url', DEFAULT_CLASSES);
   await page.click('#model-verify');
   await page.waitForSelector('#model-status[data-ok="true"]:has-text("1番目：気をつけ")');
-  assert(await page.locator('#tm-continue').isEnabled());
   await page.fill('#model-url', '  ' + MODEL + 'model.json  ');
   await page.click('#model-verify');
   await page.waitForSelector('#model-status[data-ok="true"]:has-text("確認できました")');
   assert.equal(await page.inputValue('#model-url'), MODEL);
+  await page.locator('#step-nav a[href="#/tm"]').click();
+  await page.locator('#tm-continue:enabled').waitFor();
   await page.click('#tm-continue');
   await page.locator('#step-build:not([hidden])').waitFor();
 
@@ -683,10 +700,10 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.doesNotMatch(await page.textContent('#build-status'), /読み込めなかった/u);
   await page.reload();
   await page.waitForSelector('#step-build:not([hidden])');
-  await page.goto(`${origin}/ws40/#/tm`);
-  await page.locator('#model-recognize').check();
+  await page.goto(`${origin}/ws40/#/train`);
   await page.click('#model-verify');
   await page.waitForSelector('#model-status[data-ok="true"]:has-text("確認できました")');
+  await page.locator('#step-nav a[href="#/tm"]').click();
   await page.click('#tm-continue');
   await page.locator('#step-build:not([hidden])').waitFor();
   assert.match(await page.textContent('#build-summary'), /Good123/u);

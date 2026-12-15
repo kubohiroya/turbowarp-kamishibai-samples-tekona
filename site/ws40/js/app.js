@@ -120,15 +120,18 @@ function renderStepNav() {
 
 // ---- 画面遷移 ----
 let currentStep = '';
+let guardedStep = '';
 function route() {
   const step = stepFromHash(location.hash);
   const check = checkStepRequirements(step, state, {stickPng: blobs.has('stickPng'), stickRejectedPng: blobs.has('stickRejectedPng'), kimePng: blobs.has('kimePng'), rejectedPng: blobs.has('rejectedPng')});
   if (!check.ok) {
     showGlobal(check.message);
+    guardedStep = check.redirect;
     location.replace(`#/${check.redirect}`);
     return;
   }
-  if (currentStep && currentStep !== step) showGlobal('');
+  if (currentStep && currentStep !== step && guardedStep !== step) showGlobal('');
+  guardedStep = '';
   if (currentStep === 'portal' && step !== 'portal') stopCameraCheck();
   if (currentStep === 'build' && step !== 'build') stopPlayer();
   currentStep = step;
@@ -869,8 +872,6 @@ async function registerSuitor() {
 function renderAdvanced() {
   $('#advanced-options').hidden = !state.advanced;
   $('#advanced-inputs').hidden = !state.advanced;
-  $('#tm-basic-instruction').hidden = state.advanced;
-  $('#tm-advanced-instruction').hidden = !state.advanced;
   if (!state.advanced) return;
   renderRoster();
   const suitor = selectedSuitor();
@@ -927,32 +928,44 @@ function openTeachableMachine() {
   window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
 }
 function enterTrain() {
+  const pair = [$('#train-mode-basic'), $('#train-mode-advanced')];
+  pair.forEach((tab, index) => {
+    const selected = state.advanced === (index === 1);
+    tab.setAttribute('aria-selected', String(selected));
+    tab.setAttribute('aria-disabled', String(!selected));
+    tab.disabled = !selected;
+    tab.tabIndex = selected ? 0 : -1;
+    if (selected) $('#tm-early-option').setAttribute('aria-labelledby', tab.id);
+  });
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
   $('#train-rejected-class').hidden = !state.advanced;
-}
-function enterTm(keepChoice = false) {
-  stopAllMedia();
-  if (!keepChoice) {
-    $('#model-recognize').checked = Boolean(state.modelVerifiedUrl && !state.modelSkipped);
-    $('#model-skip').checked = state.modelSkipped;
-  }
-  renderTmChoice();
-  renderAdvanced();
   $('#model-url').value = state.modelUrl;
+  if (verifyController && !verifyController.signal.aborted && $('#model-status').dataset.ok === 'pending') return;
+  $('#model-verify').disabled = false;
   if (hasModelForMode(state)) setModelStatus(`モデルを確認できました。使う欄の順番：${orderedClassGuide(state.advanced)}。`, true);
   else if (state.modelSkipped) setModelStatus('モデルなしで進みます。URLを確認すれば、いつでもモデルありに戻せます。', true);
   else if (state.advanced && state.modelVerifiedUrl) setModelStatus('発展では3番目に「断られたポーズ」を撮影した3クラスのモデルURLを確認してください。', false);
   else setModelStatus('', true);
 }
+function enterTm() {
+  stopAllMedia();
+  $('#model-recognize').checked = Boolean(state.modelVerifiedUrl && !state.modelSkipped);
+  $('#model-skip').checked = state.modelSkipped;
+  renderTmChoice();
+  renderAdvanced();
+}
 function renderTmChoice() {
   const recognize = $('#model-recognize').checked;
   const click = $('#model-skip').checked;
   $('#tm-learn').hidden = !recognize;
+  $('#tm-model-summary').textContent = hasModelForMode(state)
+    ? `⑤で確認済みです。使う欄の順番：${orderedClassGuide(state.advanced)}。`
+    : 'ポーズで進めるには、⑤に戻ってモデルのURLを確認してください。';
   const hint = !blobs.has('kimePng') ? '⑥で使う絵を選び、「この絵で次へ」を押してください。'
     : state.advanced && !blobs.has('rejectedPng') ? '断られたときの絵を追加するか、③で「A. 基本」を選んでください。'
     : !recognize && !click ? '進め方をどちらか選んでください。'
-    : recognize && !hasModelForMode(state) ? 'モデルのURLを入力して「確認」を押してください。' : '';
+    : recognize && !hasModelForMode(state) ? '⑤でモデルのURLを入力して「確認」を押してください。' : '';
   $('#tm-next-hint').textContent = hint;
   $('#tm-next-hint').hidden = !hint;
   $('#tm-continue').disabled = Boolean(hint);
@@ -1139,7 +1152,7 @@ function showBuildError(error) {
   // 作品をつくる仕組みがまだない・材料を読めないときは、入力を見直しても直らない。
   fix.hidden = error?.code === 'WS40-BUILDER-UNAVAILABLE';
   const modelRelated = /model|モデル/iu.test(message);
-  fix.href = modelRelated || String(error?.code).startsWith('WS40-REJECTED-') ? '#/tm' : '#/import';
+  fix.href = modelRelated ? '#/train' : String(error?.code).startsWith('WS40-REJECTED-') ? '#/tm' : '#/import';
   fix.textContent = modelRelated ? 'モデルのURLを見直す' : '絵を見直す';
   $('#build-error').hidden = false;
 }
@@ -1342,7 +1355,6 @@ function bind() {
     }
   });
   $('#tm-early').addEventListener('click', openTeachableMachine);
-  $('#tm-open').addEventListener('click', openTeachableMachine);
   $('#model-form').addEventListener('submit', verifyModel);
   for (const choice of document.querySelectorAll('[name="tm-choice"]')) {
     choice.addEventListener('change', () => {
@@ -1357,6 +1369,7 @@ function bind() {
   $('#tm-continue').addEventListener('click', continueToBuild);
   $('#model-url').addEventListener('input', (event) => {
     verifyController?.abort();
+    $('#model-verify').disabled = false;
     if (state.modelVerifiedUrl || state.modelSkipped || $('#model-status').dataset.ok === 'pending') setModelStatus('URLが変わりました。もう一度「確認」を押してください。', false, 'changed');
     updateState({modelUrl: event.target.value, modelVerifiedUrl: '', modelLabels: [], modelSkipped: false});
   });
