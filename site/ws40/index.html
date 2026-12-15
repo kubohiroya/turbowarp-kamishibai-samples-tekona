@@ -103,15 +103,21 @@
       <summary><span aria-hidden="true">💬</span> どうして棒人間で描くの？</summary>
       <p>棒人間なら、服や顔を描き込まなくても、体の向きや腕の動きを伝えられます。この人物はどんな気持ちでしょう。腕や体の傾きだけで、その気持ちが伝わるか試してみましょう。</p>
     </details>
-    <p>以下の「A. 基本」「B. 発展」のいずれかを選んで作業を進めてください。</p>
+    <p>「A. 基本」「B. 発展」のいずれかを選んで作業を進めてください。描かない場合は「やめる」を選びます。</p>
     <div class="ws40-tabs">
     <div class="ws40-tablist" role="tablist" aria-label="コース">
       <button type="button" id="draw-mode-basic" role="tab" aria-selected="true" aria-controls="draw-panel-basic">A. 基本</button>
       <button type="button" id="draw-mode-advanced" role="tab" aria-selected="false" aria-controls="draw-panel-advanced" tabindex="-1">B. 発展</button>
+      <button type="button" id="draw-mode-fallback" role="tab" aria-selected="false" aria-controls="draw-panel-fallback" tabindex="-1">やめる</button>
     </div>
     <div class="ws40-tab-body">
       <p id="draw-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="draw-mode-basic" tabindex="0">決めポーズだけを描きます。</p>
       <p id="draw-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="draw-mode-advanced" tabindex="0" hidden>決めポーズと、断られたときのポーズを描きます。</p>
+      <div id="draw-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="draw-mode-fallback" tabindex="0" hidden>
+        <p>棒人間は描かず、元の絵とクリックで進めます。ここまでの作業は消えません。</p>
+        <a class="ws40-button ws40-button--primary" id="draw-skip-next" href="#/tm">次へ：紙芝居の進め方を選ぶ</a>
+      </div>
+      <div id="draw-workspace">
     <p>あなたが選んだ求婚者が手児奈に求婚をするときの「決めポーズ(kime)」を考えて、それを棒人間で表現してください。</p>
     <div class="ws40-columns">
       <figure class="ws40-figure">
@@ -159,6 +165,7 @@
       </section>
     </div>
     </div>
+    </div>
     <p id="draw-next-hint" class="ws40-message" role="status">棒人間エディタを読み込んでいます。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/suitor">戻る</a>
@@ -172,7 +179,7 @@
       <div class="ws40-tablist" role="tablist" aria-label="生成する絵のコース">
         <button type="button" id="image-mode-basic" role="tab" aria-selected="true" aria-controls="image-panel-basic">A. 基本</button>
         <button type="button" id="image-mode-advanced" role="tab" aria-selected="false" aria-controls="image-panel-advanced" tabindex="-1">B. 発展</button>
-        <button type="button" id="image-mode-fallback" role="tab" aria-selected="false" aria-controls="image-panel-fallback" tabindex="-1">絵を描かせるのをやめる</button>
+        <button type="button" id="image-mode-fallback" role="tab" aria-selected="false" aria-controls="image-panel-fallback" tabindex="-1">やめる</button>
       </div>
       <div class="ws40-tab-body">
         <div id="image-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-basic" tabindex="0"><p>決めポーズの絵を1枚作ります。</p></div>
@@ -301,10 +308,12 @@
     <div class="ws40-tablist" role="tablist" aria-label="学習するコース">
       <button type="button" id="train-mode-basic" role="tab" aria-selected="true" aria-controls="train-panel-basic">A. 基本</button>
       <button type="button" id="train-mode-advanced" role="tab" aria-selected="false" aria-controls="train-panel-advanced" aria-disabled="true" tabindex="-1" disabled>B. 発展</button>
+      <button type="button" id="train-mode-fallback" role="tab" aria-selected="false" aria-controls="train-panel-fallback" tabindex="-1">やめる</button>
     </div>
     <div class="ws40-tab-body" id="tm-early-option">
       <p id="train-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-basic" tabindex="0">気をつけと決めポーズの2つを学習します。</p>
       <p id="train-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-advanced" tabindex="0" hidden>気をつけ、決めポーズ、断られたポーズの3つを学習します。</p>
+      <p id="train-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-fallback" tabindex="0" hidden>Teachable Machineでポーズ認識のモデルの学習を行わないことにします</p>
       <ol class="ws40-howto" id="tm-early-steps">
         <li>
           <p>紙芝居を演じるときに、パソコンがポーズを見分けられるように、自分でポーズをしてカメラで撮ります。</p>
@@ -364,7 +373,7 @@
     <div class="ws40-tablist" role="tablist" aria-label="取り込む絵のコース">
       <button type="button" id="import-mode-basic" role="tab" aria-selected="true" aria-controls="import-mode-panel">A. 基本</button>
       <button type="button" id="import-mode-advanced" role="tab" aria-selected="false" aria-controls="import-mode-panel" tabindex="-1">B. 発展</button>
-      <button type="button" id="import-mode-fallback" role="tab" aria-selected="false" aria-controls="import-mode-panel" tabindex="-1">取り込むのをやめる</button>
+      <button type="button" id="import-mode-fallback" role="tab" aria-selected="false" aria-controls="import-mode-panel" tabindex="-1">やめる</button>
     </div>
     <div class="ws40-tab-body">
     <div id="import-mode-panel" class="ws40-tab-panel" role="tabpanel" aria-labelledby="import-mode-basic">
@@ -438,7 +447,7 @@
 
   <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
     <h2 id="tm-heading">紙芝居の進め方を選ぶ</h2>
-    <p id="tm-fallback-note" class="ws40-card" hidden>⑥で「取り込むのをやめる」を選んだので、元の絵とクリックで進めます。変更するには⑥のタブで選び直してください。</p>
+    <p id="tm-fallback-note" class="ws40-card" hidden>「やめる」を選んだので、元の絵とクリックで進めます。変更するときは「やめる」を選んだステップに戻ってください。</p>
     <fieldset class="ws40-card" id="tm-choices">
       <legend>どちらか一方だけ選んでください</legend>
       <p><label><input type="radio" name="tm-choice" id="model-recognize" value="recognize" aria-controls="tm-learn" aria-describedby="tm-recognize-description" disabled> 自分のポーズで進める</label><br>

@@ -158,14 +158,17 @@ function renderStepNav() {
   STEPS.forEach((step, index) => {
     const link = list.children[index].firstElementChild;
     const active = step.id === current;
-    const completed = Boolean(done[step.id]);
+    const skipped = Boolean(state.skipFrom && index + 1 >= state.skipFrom && index + 1 <= 6);
+    const completed = Boolean(done[step.id] && !skipped);
     const available = checkStepRequirements(step.id, state, assets).ok;
     if (active) link.setAttribute('aria-current', 'step');
     else link.removeAttribute('aria-current');
+    if (skipped) link.dataset.skipped = 'true';
+    else delete link.dataset.skipped;
     if (completed) link.dataset.done = 'true';
     else delete link.dataset.done;
-    link.dataset.stage = active ? 'current' : completed ? 'done' : available ? 'available' : 'blocked';
-    link.setAttribute('aria-description', completed ? '完了' : available ? '未完了' : '先のステップで準備が必要です');
+    link.dataset.stage = active ? 'current' : skipped ? 'skipped' : completed ? 'done' : available ? 'available' : 'blocked';
+    link.setAttribute('aria-description', skipped ? '省略' : completed ? '完了' : available ? '未完了' : '先のステップで準備が必要です');
     if (active) $('#step-nav-current').textContent = link.textContent;
   });
   if (currentStep === 'tm') renderTmChoice();
@@ -417,16 +420,39 @@ let stickStorageWarning = false;
 let rejectedBridge = null;
 let rejectedEditorSuitor;
 let rejectedEditorRevision = 0;
+function setCourseOptOut(step) {
+  if (step != null) {
+    const first = state.skipFrom ? Math.min(step, state.skipFrom) : step;
+    if (state.skipFrom === first) return;
+    verifyController?.abort();
+    rejectedRequest++;
+    clearBrokerPreview();
+    updateState({skipFrom: first, skipImageGeneration: first <= 4});
+  } else if (state.skipFrom || state.skipImageGeneration) {
+    // A/B resumes the preserved inputs. Clear old saves' destructive fallback flag.
+    updateState({skipFrom: null, skipImageGeneration: false, preparedKime: false,
+      ...(state.importMode === 'fallback' ? {importMode: null} : {})});
+  } else {
+    return;
+  }
+  invalidateBuild();
+  void persistNow();
+}
+
 function renderDrawMode() {
   const basic = $('#draw-mode-basic');
   const advanced = $('#draw-mode-advanced');
-  for (const tab of [basic, advanced]) {
-    const selected = tab === (state.advanced ? advanced : basic);
+  const fallback = $('#draw-mode-fallback');
+  const skipped = state.skipFrom === 3;
+  for (const tab of [basic, advanced, fallback]) {
+    const selected = tab === (skipped ? fallback : state.advanced ? advanced : basic);
     tab.setAttribute('aria-selected', String(selected));
     tab.tabIndex = selected ? 0 : -1;
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
   }
-  $('#draw-rejected').hidden = !state.advanced;
+  $('#draw-workspace').hidden = skipped;
+  $('#draw-next-hint').hidden = $('#stick-export').hidden = skipped;
+  $('#draw-rejected').hidden = !state.advanced || skipped;
   const rejectedSource = $('#draw-rejected-source');
   const suitor = state.advanced ? selectedSuitor() : null;
   if (suitor) rejectedSource.src = assetUrl(suitor.rejectedImage);
@@ -437,10 +463,20 @@ function renderDrawMode() {
   if (url) preview.src = url;
   else preview.removeAttribute('src');
   renderDrawNext();
-  if (state.advanced) void loadRejectedEditor();
+  if (state.advanced && !skipped) void loadRejectedEditor();
 }
 async function setDrawMode(advanced) {
-  if (state.advanced === advanced || advancingStick) return;
+  if (advancingStick) return;
+  if (advanced === null) {
+    setCourseOptOut(3);
+    renderDrawMode();
+    return;
+  }
+  if (state.skipFrom === 3) setCourseOptOut(null);
+  if (state.advanced === advanced) {
+    if (currentStep === 'draw') void enterDraw();
+    return;
+  }
   verifyController?.abort();
   rejectedRequest++;
   updateState({advanced});
@@ -448,6 +484,7 @@ async function setDrawMode(advanced) {
   invalidateBuild();
   $('#rejected-status').textContent = '';
   renderDrawMode();
+  void enterDraw();
   await persistNow();
 }
 const rejectedEditorWs = (suitorId) => WORKSHOP_ID + '-rejected-' + suitorId;
@@ -527,7 +564,7 @@ async function enterDraw() {
   renderStickPreview();
   renderDrawMode();
   const suitorId = state.suitorId;
-  if (suitorId === kimeEditorSuitor && drawProbeStarted) return;
+  if (state.skipFrom === 3 || (suitorId === kimeEditorSuitor && drawProbeStarted)) return;
   // Each illustrator keeps their own editable stick figure in the embedded editor.
   const storageWs = kimeEditorWs(suitorId);
   try {
@@ -716,7 +753,7 @@ async function requestBrokerArt(pose) {
 let imageCourse = null;
 const drawingCourse = () => state.advanced ? 'advanced' : 'basic';
 const imageModes = ['basic', 'advanced', 'fallback'];
-const activeImageCourse = () => state.skipImageGeneration ? 'fallback' : imageCourse ?? drawingCourse();
+const activeImageCourse = () => (state.skipFrom && state.skipFrom <= 4) || state.skipImageGeneration ? 'fallback' : imageCourse ?? drawingCourse();
 function renderImageCourse() {
   const mode = activeImageCourse();
   for (const name of imageModes) {
@@ -737,7 +774,7 @@ function renderImageCourse() {
   workspace.hidden = fallback;
   const mismatch = !fallback && mode !== drawingCourse();
   $('#image-course-mismatch').hidden = !mismatch;
-  $('#generate-next').disabled = mismatch;
+  $('#generate-next').disabled = mismatch || (!fallback && !checkStepRequirements('copilot', state, stepRequirementAssets()).ok);
   $('#openai-accept').disabled = mismatch || fallback;
   $('#image-kime-heading').textContent = advanced ? '1枚目：決めポーズの絵（kime）' : '決めポーズの絵（kime）';
   $('#image-rejected').hidden = !advanced;
@@ -753,18 +790,8 @@ function renderImageCourse() {
   $('#copilot-rejected-prompt').textContent = buildCopilotPrompt({suitor, description: '', pose: 'rejected'});
 }
 function pickImageCourse(mode) {
-  if (mode === 'fallback') {
-    if (!state.skipImageGeneration || !useOriginalArt()) {
-      rejectedRequest++;
-      updateState({skipImageGeneration: true, preparedKime: false, importMode: 'fallback'});
-      invalidateBuild();
-      void persistNow();
-    }
-  } else if (state.skipImageGeneration) {
-    updateState({skipImageGeneration: false, ...(useOriginalArt() && {importMode: null})});
-    invalidateBuild();
-    void persistNow();
-  }
+  if (mode === 'fallback') setCourseOptOut(4);
+  else if (state.skipFrom && state.skipFrom <= 4) setCourseOptOut(null);
   imageCourse = mode;
   renderImageCourse();
 }
@@ -874,10 +901,13 @@ function renderImportControls() {
   renderAdvanced();
 }
 function pickImportMode(mode) {
-  if (selectedImportMode(state) === mode) return;
-  rejectedRequest++;
-  updateState({importMode: mode, preparedKime: false});
-  invalidateBuild();
+  if (mode === 'fallback') setCourseOptOut(6);
+  else {
+    if (state.skipFrom) setCourseOptOut(null);
+    rejectedRequest++;
+    updateState({importMode: mode, preparedKime: false});
+    invalidateBuild();
+  }
   void enterImport();
   void persistNow();
 }
@@ -1147,15 +1177,19 @@ function openTeachableMachine() {
   window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
 }
 function enterTrain() {
-  const pair = [$('#train-mode-basic'), $('#train-mode-advanced')];
-  pair.forEach((tab, index) => {
-    const selected = state.advanced === (index === 1);
+  const skipped = Boolean(state.skipFrom && state.skipFrom <= 5);
+  const course = state.advanced ? 'advanced' : 'basic';
+  for (const name of ['basic', 'advanced', 'fallback']) {
+    const tab = $('#train-mode-' + name);
+    const selected = name === (skipped ? 'fallback' : course);
+    const enabled = name === 'fallback' || name === course;
     tab.setAttribute('aria-selected', String(selected));
-    tab.setAttribute('aria-disabled', String(!selected));
-    tab.disabled = !selected;
+    tab.setAttribute('aria-disabled', String(!enabled));
+    tab.disabled = !enabled;
     tab.tabIndex = selected ? 0 : -1;
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
-  });
+  }
+  $('#tm-early-steps').hidden = skipped;
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
   $('#train-rejected-class').hidden = !state.advanced;
@@ -1195,9 +1229,8 @@ function renderTmChoice() {
   const click = original || $('#model-skip').checked;
   $('#tm-choices').hidden = original;
   $('#tm-fallback-note').hidden = !original;
-  $('#tm-fallback-note').textContent = state.skipImageGeneration
-    ? '求婚者のオリジナルの絵を使い、クリックで進めます。変更するには⑥のタブで選び直してください。'
-    : '⑥で「取り込むのをやめる」を選んだので、元の絵とクリックで進めます。変更するには⑥のタブで選び直してください。';
+  $('#tm-fallback-note').textContent =
+    '「やめる」を選んだので、元の絵とクリックで進めます。変更するときは「やめる」を選んだステップに戻ってください。';
   $('#tm-learn').hidden = original || click || (!recognize && canRecognize);
   const mismatch = state.advanced !== useTwoImages() || Boolean(state.modelVerifiedUrl && state.modelTrainingMode && state.modelTrainingMode !== selectedImportMode(state));
   $('#tm-model-summary').textContent = !hasArt ? '先に⑥で使う絵を登録してください。'
@@ -1482,17 +1515,30 @@ function bind() {
     location.hash = '#/portal';
     location.reload();
   });
-  const drawTabs = [$('#draw-mode-basic'), $('#draw-mode-advanced')];
-  drawTabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => { void setDrawMode(index === 1); });
-    tab.addEventListener('keydown', (event) => {
-      const target = event.key === 'Home' ? 0 : event.key === 'End' ? 1 :
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key) ? 1 - index : -1;
-      if (target < 0 || advancingStick) return;
-      event.preventDefault();
-      drawTabs[target].focus();
-      void setDrawMode(target === 1);
+  function bindCourseTabs(tabs, select) {
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', event => {
+        if (advancingStick) return;
+        const enabled = tabs.filter(item => !item.disabled);
+        const current = enabled.indexOf(tab);
+        const target = event.key === 'Home' ? 0 : event.key === 'End' ? enabled.length - 1
+          : ['ArrowRight', 'ArrowDown'].includes(event.key) ? (current + 1) % enabled.length
+          : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? (current + enabled.length - 1) % enabled.length : -1;
+        if (target < 0) return;
+        event.preventDefault();
+        select(enabled[target]);
+        enabled[target].focus();
+      });
     });
+  }
+  bindCourseTabs(['basic', 'advanced', 'fallback'].map(name => $('#draw-mode-' + name)), tab => {
+    void setDrawMode(tab.id.endsWith('fallback') ? null : tab.id.endsWith('advanced'));
+  });
+  bindCourseTabs(['basic', 'advanced', 'fallback'].map(name => $('#train-mode-' + name)), tab => {
+    if (tab.id.endsWith('fallback')) setCourseOptOut(5);
+    else if (state.skipFrom && state.skipFrom <= 5) setCourseOptOut(null);
+    enterTrain();
   });
   $('#stick-rejected-file').addEventListener('change', ({target}) => {
     if (target.files[0]) void chooseRejectedStickFile(target.files[0]);
@@ -1562,14 +1608,9 @@ function bind() {
       $('#import-mode-' + importModes[target]).focus();
     });
   });
-  $('#generate-next').addEventListener('click', async () => {
-    if (state.skipImageGeneration && !useOriginalArt()) pickImageCourse('fallback');
-    if (!state.skipImageGeneration && activeImageCourse() !== drawingCourse()) return;
-    if (!state.skipImageGeneration && useOriginalArt()) {
-      updateState({preparedKime: false, importMode: null});
-      invalidateBuild();
-      await persistNow();
-    }
+  $('#generate-next').addEventListener('click', () => {
+    if (activeImageCourse() !== 'fallback' && (activeImageCourse() !== drawingCourse() ||
+      !checkStepRequirements('copilot', state, stepRequirementAssets()).ok)) return;
     location.hash = '#/train';
   });
   $('#generated-file').addEventListener('change', (event) => event.target.files[0] && importFile(event.target.files[0]));

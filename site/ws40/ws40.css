@@ -20,6 +20,7 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 .ws40-steps li a[data-done="true"]::after { content: " ✅"; }
 .ws40-steps li a[data-stage="current"]::after { content: " 現在"; }
 .ws40-steps li a[data-stage="current"][data-done="true"]::after { content: " ✅"; }
+.ws40-steps li a[data-skipped="true"]::after { content: " ➖"; }
 .ws40-steps li a[data-stage="blocked"]::after { content: " 要準備"; }
 .ws40-steps li a[data-stage="current"]::after, .ws40-steps li a[data-stage="blocked"]::after {
   display: inline-block; margin-inline-start: .35em; font-size: .74rem; color: var(--site-muted, #756960); }

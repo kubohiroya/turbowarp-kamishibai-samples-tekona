@@ -382,12 +382,12 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     assert.equal(rejectedDownload.suggestedFilename(), 'rejected.png');
     assert.match(await kime.locator('#copilot-prompt').innerText(), /人物：入江の漁師。[^]*手児奈に求婚するとき/u);
     assert.match(await rejected.locator('#copilot-rejected-prompt').innerText(), /人物：入江の漁師。[^]*白黒の棒人間[^]*求婚を断られたとき/u);
-    assert(await step.getByRole('tab', {name: '絵を描かせるのをやめる', exact: true}).isEnabled());
+    assert(await step.getByRole('tab', {name: 'やめる', exact: true}).isEnabled());
     await basic.click();
     assert(await rejected.isHidden());
     assert(await step.locator('#generate-next').isDisabled());
     assert(await step.getByRole('link', {name: '③で選び直してください'}).isVisible());
-    assert(await step.getByRole('tab', {name: '絵を描かせるのをやめる', exact: true}).isEnabled());
+    assert(await step.getByRole('tab', {name: 'やめる', exact: true}).isEnabled());
     await basic.press('ArrowRight');
     await advanced.waitFor();
     assert.equal(await kime.locator('#copilot-source').getAttribute('src'), kimeSource);
@@ -404,7 +404,7 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     await next(page, 'train');
     await page.locator('#step-import:not([hidden]) #rejected-preview').waitFor({state:'visible'});
     await page.locator('#step-nav a[href="#/copilot"]').click();
-    await step.getByRole('tab', {name: '絵を描かせるのをやめる', exact: true}).click();
+    await step.getByRole('tab', {name: 'やめる', exact: true}).click();
     await step.locator('#image-mode-fallback[aria-selected="true"]').waitFor();
     await checkConnectedTabs(step);
     assert.equal(await step.getByRole('tabpanel').innerText(), '求婚者のオリジナルの絵を使います。');
@@ -416,7 +416,7 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     await checkConnectedTabs(step);
     assert.equal(await step.getByRole('heading', {name: /選択肢[12]/u}).count(), 0);
     await next(page, 'copilot');
-    await page.locator('#step-train:not([hidden]) #train-mode-advanced[aria-selected="true"]').waitFor();
+    await page.locator('#step-train:not([hidden]) #train-mode-fallback[aria-selected="true"]').waitFor();
     await next(page, 'train');
     await page.locator('#import-prepared-note').waitFor({state: 'visible'});
     assert.deepEqual(errors, []);
@@ -1291,7 +1291,7 @@ test('④生成中止→⑤任意学習→⑥作業なしを再読込しても�
         const request = db.result.transaction('kv').objectStore('kv').get('state');
         request.onsuccess = () => {
           db.result.close();
-          resolve(request.result?.skipImageGeneration === true && request.result?.importMode === 'fallback');
+          resolve(request.result?.skipFrom === 4);
         };
       };
     }));
@@ -1469,7 +1469,7 @@ test('⑥のA/B/予備タブはキーボードで切り替え、実SB3に選ん�
   await train.getByTestId('model-url-ok').waitFor();
   await page.locator('#step-nav a[href="#/import"]').click();
   await selected().press('End');
-  assert.equal(await selected().innerText(), '取り込むのをやめる');
+  assert.equal(await selected().innerText(), 'やめる');
   const wide = page.viewportSize()!;
   await page.setViewportSize({width: 320, height: 760});
   assert(await tabs.evaluate(list => {
