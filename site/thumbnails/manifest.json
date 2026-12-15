@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "capturedAt": "2026-12-15",
-  "captureUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.98-39deb26/stories/tekona/web-4.0/",
-  "captureProjectUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.98-39deb26/stories/tekona/tekona-4.0.sb3",
-  "sourceCommit": "39deb266c11ebdf7512d2ce97867d489c5c1aa55",
-  "method": "App 4.0.98の生成済みWeb版をChromiumで開き、記録した構図を使って4場面を撮影。",
+  "captureUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/67c8d2e3167e431a304df5b12b43fc2f8b6bd916/stories/tekona/web-4.0/index.html",
+  "captureProjectUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261215-c4f99076/tekona-4.0.sb3",
+  "sourceCommit": "67c8d2e3167e431a304df5b12b43fc2f8b6bd916",
+  "method": "コミットのApp 4.0.100生成済みオフラインWeb版をループバック経由でChromiumに読み込み、ロード済みタイトルと、実プロジェクトの背景・コスチュームで記録済みの静止3構図を再撮影。カメラ・認識は使わない。",
   "frames": [
     {
       "title": true
@@ -50,7 +50,7 @@
     "gif": "480x360, 1600ms/frame, 64 colors, no dithering, loop"
   },
   "sourceFiles": {
-    "app-release.json": "6088556a4e434b4a4aa6a9089ded51a4df445d8a0cf91bcb6e1ad3cca769182b",
+    "app-release.json": "cb2fb4f6acdae6417e71005cec31ccde34e80ec6dcf163bb5db3f98e21d0ae86",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/aki.svg": "15d6692212d2c2152726fca64f223fbc8adfe9c571a6b38d451311ae2767d49c",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-01.svg": "db429283844b5f5bba5fc4c1ab9ad8fed736b86b7dbcbff00cb530f4caaefff1",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-02.svg": "224b328f9ce598e0a68412630dad60c87365ef1306f0c345b845cd31ac8fe647",
@@ -578,28 +578,28 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/well-autumn/well-woman-c.svg": "33e3cf9000b57a9ca53939ed35ba38c7cb20125ff06ced73fbff70a1a4dbbf5a",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "e8bedf628b6d18e4cf6bac1afab431e7967284658c2a83c9d111ac6ef7de61d6",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "1676acf73e9937aa1abe8da2aef1a966db536580c0d7a17657b2a42674c334b0",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "00c43e92c2bb05da61c3ebe1a9f336a2755846704bd8b562c53707d5b7d19b6d",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "741fc348245038b327c853c652323a222c9a24a8cb57ff23112142fcdef5de94",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/workshop.config.json": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
   },
   "files": {
-    "card-scenes.gif": "769bcf106b45d105dca31358cea12018b3c8ecd9d1e3414ee5a81028178997cc",
-    "card-scenes/01.webp": "a48404cac37a36ec7908d98d52e027fd23bd11bf344e6637e0914f8efe172559",
-    "card-scenes/02.webp": "c1c540b9d77301b87091d6186bfd8e25b264b5056bc702392be2725601ac78b8",
-    "card-scenes/03.webp": "5dd558040ac02efde0c32677f4333722e2fc3d3a0692a6236eb7b4e549088c5e",
-    "card-scenes/04.webp": "683ab8c2a31c1f0377ebb98bdd6362b4a2c1dc9ec9992e811df11f5e57c3dee3"
+    "card-scenes.gif": "489e428b9cc629ca726c2c986e52d2e2cebd326c17121cf641c30cd623976f12",
+    "card-scenes/01.webp": "41ab0a21ae97ec3af90a5c916e6b83b64ee9646674e9cb3fe1f758126518482c",
+    "card-scenes/02.webp": "9dab9045a7362b40ef0117b41dddb42920739165ce490010f5aaaf5803986dba",
+    "card-scenes/03.webp": "2ce75ebe030d87fad4dc99927a08b8929169e42246237a4bc05a87203efe0ef3",
+    "card-scenes/04.webp": "47d23c66009b58deebe94bc6d453d7a3a9e37df6c246aadbbfa5b5dd34f9babe"
   },
   "captureArtifacts": {
     "playback": {
       "path": "tekona-4.0.sb3",
-      "size": 16261611,
-      "sha256": "7cc0aa9bc5ef52567e0de4a8bdf58822eb8ec721c25085f8883d2330c75849d0"
+      "size": 16267785,
+      "sha256": "589a91f5efbe8836d6ba07cf59fe7d702ababb8688cb45f7ca760502a204a308"
     },
     "web": {
       "path": "web-4.0/index.html",
-      "size": 26975002,
-      "sha256": "4101ef4ee59f97831e1b5f42cc0e17bc34c6989d084a0b62a56a9c4a4d9390fe"
+      "size": 26998780,
+      "sha256": "b7dd77683af0b5d743126b1282bf8c41526b0446b33c05cdbc29f6f5acb94be5"
     }
   }
 }
