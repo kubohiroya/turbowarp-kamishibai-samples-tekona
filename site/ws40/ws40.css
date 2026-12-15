@@ -69,3 +69,5 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
   border-inline-start: 3px solid var(--site-accent, #963f2f);
   background: var(--site-paper, #fffdf8);
 }
+
+.ws40-material-actions { justify-content: center; margin: .35rem 0 0; }

@@ -29,6 +29,7 @@ test('配布ポータルから教材と鑑賞版を開く。鑑賞はカメラ�
   const lock = JSON.parse(await readFile(path.join(import.meta.dirname,
     '../packages/turbowarp-kamishibai-samples-tekona/stories/tekona/ws40/ws40.lock.json'), 'utf8'));
   assert.equal(await page.locator('#builder-notice').isVisible(), lock.browserEntry.publishedVersion === null);
+  await page.locator('#workshop-materials > summary').click();
   const [archive] = await Promise.all([page.waitForEvent('download'), page.click('a[href="handouts.zip"]')]);
   const handouts = unzipSync(await readFile(await archive.path()));
   for (const name of ['README.html', 'participant.html', 'reflection-worksheet.html', 'portal-qr.svg']) {
