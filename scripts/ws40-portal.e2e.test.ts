@@ -443,16 +443,16 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     assert.equal(await tmTab.evaluate(() => window.opener === null), true);
     await tmTab.close();
   }
-  const tmEarly = page.locator('#tm-early-option');
-  assert(await tmEarly.locator('#tm-early').isHidden(), '任意の先取りは初期表示で折りたたまれる');
-  await tmEarly.locator('summary').click();
+  assert(await page.locator('#tm-early').isHidden(), '学習は独立した工程⑤');
+  await next(page, 'copilot');
+  await page.locator('#step-train:not([hidden])').waitFor();
   const step5 = page.locator('#tm-early-steps > li');
   const instructions = await step5.innerText();
   assert.match(instructions, /stand（気をつけ）/u);
   assert.match(instructions, /kime（決めポーズ）.*棒人間/u);
   assert.match(instructions, /モデルをトレーニングする/u);
   await checkTeachableMachineButton(step5);
-  await next(page, 'copilot');
+  await next(page, 'train');
 
   // 取り込み：不正なファイル→日本語エラー、D&DでJPEG、ファイル選択でPNG
   await page.setInputFiles('#generated-file', {name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('<svg></svg>')});
@@ -903,6 +903,7 @@ test('実物：画面の「選んだ求婚者の場面を試す」で作品を�
   await page.click('#stick-export');
   await page.locator('#step-copilot:not([hidden])').waitFor();
   await next(page, 'copilot');
+  await next(page, 'train');
   await page.setInputFiles('#generated-file', {name: 'copilot.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
   await page.click('#kime-confirm');
@@ -1059,6 +1060,8 @@ test('OpenAIの任意経路はコードだけを中継へ送り、結果を画�
     assert(await page.locator('#copilot-panel').isVisible());
     await page.selectOption('#image-provider', 'openai');
     await page.click('#openai-accept');
+    await page.locator('#step-train:not([hidden])').waitFor();
+    await next(page, 'train');
     await page.locator('#step-import:not([hidden]) #adjust-panel:not([hidden])').waitFor();
     await page.click('#kime-confirm');
     await page.locator('#step-nav a[href="#/import"][data-done="true"]').waitFor();
@@ -1066,4 +1069,55 @@ test('OpenAIの任意経路はコードだけを中継へ送り、結果を画�
   } finally {
     await context.close();
   }
+});
+
+
+test('④予備の絵→⑤任意学習→⑥作業なしを再読込しても維持し、生成ルートへ戻せる', {timeout: 120000}, async () => {
+  const {context, page, errors} = await newPage({backend: builderSkip ? 'fake' : 'real'});
+  try {
+    await open(page, '#/suitor');
+    await page.getByTestId('suitor-option-ryoshi').check();
+    await next(page, 'suitor');
+    await page.click('#stick-export');
+    await page.locator('#step-copilot:not([hidden])').waitFor();
+    const original = await page.locator('#copilot-source').evaluate((image: HTMLImageElement) => image.src);
+    await page.click('#prepared-image');
+    await page.locator('#step-train:not([hidden])').waitFor();
+    await next(page, 'train');
+    await page.locator('#import-prepared-note').waitFor({state: 'visible'});
+    await page.reload();
+    await page.locator('#import-prepared-note').waitFor({state: 'visible'});
+    assert.equal(await page.locator('#import-prepared-note').innerText(), 'ここでは作業の必要はありません、次のステップに進んでください。');
+    assert(await page.locator('#generated-file').isHidden());
+    assert(await page.locator('#adjust-panel').isHidden());
+    assert(await page.locator('#kime-confirm').isHidden());
+    await page.click('#prepared-import-next');
+    await page.locator('#step-tm:not([hidden])').waitFor();
+    await useClickMode(page);
+    if (!builderSkip) {
+      const [download] = await Promise.all([
+        page.waitForEvent('download', {timeout: 70000}),
+        page.click('#download-sb3'),
+      ]);
+      const png = runtimeAsset(readProject((await readFile(await download.path())).toString('base64')).project, 'ryoshi-kime')?.data;
+      const expected = await page.evaluate(async (original) => {
+        const image = new Image();
+        image.src = original;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 720;
+        const scale = Math.min(720 / image.naturalWidth, 720 / image.naturalHeight);
+        const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+        canvas.getContext('2d')!.drawImage(image, (720 - w) / 2, (720 - h) / 2, w, h);
+        return canvas.toDataURL('image/png').split(',')[1];
+      }, original);
+      assert.equal(png, expected, '選んだ求婚者のオリジナルのPNGが実SB3に入る');
+    }
+    await page.locator('#step-nav a[href="#/copilot"]').click();
+    await next(page, 'copilot');
+    await next(page, 'train');
+    assert(await page.locator('#generated-file').isVisible());
+    assert(await page.locator('#prepared-import-next').isHidden());
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
 });

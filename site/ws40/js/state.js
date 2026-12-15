@@ -11,7 +11,8 @@ export const STEPS = Object.freeze([
   {id: 'suitor', title: '求婚者を選ぶ'},
   {id: 'draw', title: '棒人間を描く'},
   {id: 'copilot', title: 'AIに絵を描かせる'},
-  {id: 'import', title: '絵を取り込む'},
+  {id: 'train', title: 'AIにポーズを学習させる'},
+  {id: 'import', title: 'AIに描かせた絵を取り込む'},
   {id: 'tm', title: '紙芝居の進め方を選ぶ'},
   {id: 'build', title: '試演・保存'},
 ]);
@@ -39,6 +40,7 @@ export function defaultState() {
     adjust: {...DEFAULT_ADJUST},
     advanced: false,
     stickFromFile: false,
+    preparedKime: false,
     rosterSavedRevision: null,
     modelUrl: '',
     modelLabels: [],
@@ -92,6 +94,7 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
     adjust,
     advanced: input.advanced === true,
     stickFromFile: input.stickFromFile === true,
+    preparedKime: input.preparedKime === true,
     rosterSavedRevision: Number.isInteger(input.rosterSavedRevision) && input.rosterSavedRevision >= 0 ? input.rosterSavedRevision : null,
     modelUrl,
     modelLabels: modelVerifiedUrl && Array.isArray(input.modelLabels)
@@ -121,6 +124,7 @@ export function checkStepRequirements(stepId, state, blobs) {
     case 'suitor':
       return {ok: true};
     case 'draw':
+    case 'train':
     case 'import':
     case 'tm':
       return state.suitorId ? {ok: true} : needSuitor;
@@ -129,9 +133,9 @@ export function checkStepRequirements(stepId, state, blobs) {
       return blobs.stickPng ? {ok: true} : {ok: false, message: '先に棒人間を描いて「この棒人間で次へ」を押してください。', redirect: 'draw'};
     case 'build':
       if (!state.suitorId) return needSuitor;
-      if (!blobs.kimePng) return {ok: false, message: '先に⑤で絵を選び、「この絵で次へ」を押してください。', redirect: 'import'};
+      if (!blobs.kimePng) return {ok: false, message: '先に⑥で絵を選び、「この絵で次へ」を押してください。', redirect: 'import'};
       if (state.advanced && !blobs.rejectedPng) return {ok: false, message: '断られたときの絵を取り込むか、発展モードをオフにしてください。', redirect: 'tm'};
-      if (!hasModelForMode(state) && !state.modelSkipped) return {ok: false, message: '⑥でモデルのURLを確認するか、「クリックで進める」を選んでください。', redirect: 'tm'};
+      if (!hasModelForMode(state) && !state.modelSkipped) return {ok: false, message: '⑦でモデルのURLを確認するか、「クリックで進める」を選んでください。', redirect: 'tm'};
       return {ok: true};
     default:
       return {ok: false, message: 'その画面はありません。', redirect: 'portal'};

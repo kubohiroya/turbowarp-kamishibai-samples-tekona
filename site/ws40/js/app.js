@@ -99,7 +99,7 @@ function renderStepNav() {
     portal: true,
     suitor: Boolean(state.suitorId),
     draw: blobs.has('stickPng'),
-    copilot: blobs.has('generatedImage'),
+    copilot: blobs.has('generatedImage') || hasPreparedKime(),
     import: blobs.has('kimePng'),
     tm: Boolean((!state.advanced || blobs.has('rejectedPng')) && (hasModelForMode(state) || state.modelSkipped)),
     build: false,
@@ -290,7 +290,7 @@ async function selectWorkingSuitor(id) {
   const writes = BLOB_KEYS.map(key => setBlob(key, saved?.[key] instanceof Blob ? saved[key] : null));
   updateState({
     suitorId: id, advanced: Boolean(saved || state.advanced), rosterSavedRevision: null, description: '', adjust: {...DEFAULT_ADJUST},
-    stickFromFile: false, modelUrl: saved?.modelUrl ?? '', modelVerifiedUrl: saved?.modelUrl ?? '',
+    stickFromFile: false, preparedKime: false, modelUrl: saved?.modelUrl ?? '', modelVerifiedUrl: saved?.modelUrl ?? '',
     modelLabels: saved?.modelUrl ? [...modelClassesFor(true)] : [], modelSkipped: Boolean(saved && !saved.modelUrl),
   });
   invalidateBuild();
@@ -546,7 +546,12 @@ async function copyPrompt() {
 let sourceBitmap = null;
 let keyedCanvas = null;
 let keyedFor = '';
+function hasPreparedKime() {
+  return state.preparedKime && blobs.has('kimePng');
+}
 async function enterImport() {
+  renderImportControls();
+  if (hasPreparedKime()) return;
   syncAdjustInputs();
   const blob = blobs.get('generatedImage');
   if (blob && !sourceBitmap) await loadGenerated(blob, false);
@@ -554,7 +559,12 @@ async function enterImport() {
   renderKimePreview();
 }
 function renderImportControls() {
-  const ready = Boolean(sourceBitmap);
+  const prepared = hasPreparedKime();
+  $('#import-prepared-note').hidden = !prepared;
+  $('#prepared-import-next').hidden = !prepared;
+  $('#import-editing').hidden = prepared;
+  $('#kime-confirm').hidden = prepared;
+  const ready = Boolean(sourceBitmap) && !prepared;
   $('#adjust-panel').hidden = !ready;
   $('#kime-confirm').disabled = !ready;
   $('#save-kime').disabled = !ready;
@@ -577,6 +587,7 @@ async function importFile(file) {
   const blob = new Blob([file], {type: result.mime});
   $('#kime-confirm').disabled = true;
   if (await loadGenerated(blob, true)) {
+    updateState({preparedKime: false});
     await setBlob('generatedImage', blob);
     await setBlob('kimePng', null);
     invalidateBuild();
@@ -833,7 +844,7 @@ function renderTmChoice() {
   const recognize = $('#model-recognize').checked;
   const click = $('#model-skip').checked;
   $('#tm-learn').hidden = !recognize;
-  const hint = !blobs.has('kimePng') ? '⑤で使う絵を選び、「この絵で次へ」を押してください。'
+  const hint = !blobs.has('kimePng') ? '⑥で使う絵を選び、「この絵で次へ」を押してください。'
     : state.advanced && !blobs.has('rejectedPng') ? '断られたときの絵を追加するか、発展モードをオフにしてください。'
     : !recognize && !click ? '進め方をどちらか選んでください。'
     : recognize && !hasModelForMode(state) ? 'モデルのURLを入力して「確認」を押してください。' : '';
@@ -1082,7 +1093,7 @@ function bind() {
     const button = $('#openai-accept');
     button.disabled = true;
     try {
-      if (await importFile(preview.image)) { clearBrokerPreview(); location.hash = '#/import'; }
+      if (await importFile(preview.image)) { clearBrokerPreview(); location.hash = '#/train'; }
       else $('#openai-kime-status').textContent = '画像を取り込めませんでした。';
     } finally { button.disabled = false; }
   });
@@ -1113,10 +1124,42 @@ function bind() {
     const file = event.dataTransfer?.files?.[0];
     if (file) importFile(file); else showImportError('画像ファイルをドロップしてください。');
   });
+  const fallbackImage = (suitor) => rasterize(assetUrl(suitor.sourceImage), exportSize, true);
+  $('#generate-next').addEventListener('click', async () => {
+    if (hasPreparedKime()) {
+      updateState({preparedKime: false});
+      await setBlob('kimePng', null);
+      invalidateBuild();
+      await persistNow();
+    }
+    location.hash = '#/train';
+  });
+  $('#prepared-image').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const suitor = selectedSuitor();
+    const error = $('#prepared-image-error');
+    button.disabled = true;
+    error.hidden = true;
+    try {
+      const png = await fallbackImage(suitor);
+      if (!png || !png.size) throw new Error('Empty fallback image');
+      if (currentStep !== 'copilot' || state.suitorId !== suitor.id) return;
+      await setBlob('kimePng', png);
+      if (currentStep !== 'copilot' || state.suitorId !== suitor.id) return;
+      updateState({preparedKime: true});
+      invalidateBuild();
+      await persistNow();
+      if (currentStep === 'copilot' && state.suitorId === suitor.id) location.hash = '#/train';
+    } catch {
+      error.textContent = '予備の絵を開けませんでした。もう一度試してください。';
+      error.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
   $('#fallback-image').addEventListener('click', async () => {
     try {
-      const url = assetUrl(selectedSuitor().sourceImage);
-      await importFile(await rasterize(url, exportSize, true));
+      await importFile(await fallbackImage(selectedSuitor()));
     } catch {
       showImportError('予備の絵を開けませんでした。もう一度試してください。');
     }

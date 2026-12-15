@@ -81,3 +81,5 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
   border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px;
 }
 .ws40-download-icon:focus-visible { outline: 2px solid var(--site-accent, #963f2f); outline-offset: 2px; }
+
+.ws40 a[hidden] { display: none; }
