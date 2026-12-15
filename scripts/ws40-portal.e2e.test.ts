@@ -505,6 +505,7 @@ test('入口：環境確認のカメラは確認後と画面移動時に必ず�
   await page.click('#check-audio');
   await page.click('#check-network');
   await page.waitForSelector('[data-testid="env-network-status"][data-ok="true"]');
+  assert.match(await page.getByTestId('env-network-status').innerText(), /外部サービスの利用可否は実際の操作で確認/u);
   await page.waitForSelector('[data-testid="env-audio-status"]');
   assert.deepEqual(errors, []);
   await context.close();
@@ -1018,11 +1019,24 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   // 保存データの消去でエディタの保存も消える
   await page.goto(`${origin}/ws40/#/portal`);
   await page.waitForSelector('html[data-ready="true"]');
-  page.once('dialog', (dialog: any) => dialog.accept());
-  await page.click('#data-notice summary');
-  await Promise.all([page.waitForEvent('load'), page.click('[data-testid="reset-all"]')]);
+  const reset = page.getByRole('button', {name: '保存データを消して最初から始める'});
+  assert.equal(await reset.isEnabled(), true);
+  await page.evaluate(() => localStorage.setItem('other-workshop:state', 'keep'));
+  await reset.click();
+  const dialog = page.getByRole('dialog', {name: '保存データを削除しますか？'});
+  await dialog.waitFor();
+  const cancel = dialog.getByRole('button', {name: 'キャンセル'});
+  assert.equal(await cancel.evaluate(button => button === document.activeElement), true);
+  await cancel.click();
+  await dialog.waitFor({state: 'hidden'});
+  assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state')), saved);
+  await reset.click();
+  await Promise.all([page.waitForEvent('load'), dialog.getByRole('button', {name: '削除して最初から'}).click()]);
   await page.waitForSelector('html[data-ready="true"]');
   await page.waitForFunction(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state') === null);
+  assert.equal(new URL(page.url()).hash, '#/portal');
+  assert.equal(await reset.isDisabled(), true);
+  assert.equal(await page.evaluate(() => localStorage.getItem('other-workshop:state')), 'keep');
   await page.goto(`${origin}/ws40/#/draw`);
   await page.waitForFunction(() => location.hash === '#/suitor');
   assert.deepEqual(errors, []);
@@ -2099,6 +2113,8 @@ test('⑤で撮影だけ省き、同じファイルを別の人物でも選び�
     await page.waitForSelector('#step-import:visible');
     await checkSelectedFace(page, id);
     assert.equal(await page.innerText('#step-import [aria-selected=true]'), course);
+    assert.equal(await page.locator('#import-person-name').innerText(), advanced ? '里の若者' : '入江の漁師');
+    assert.match(await page.locator('#import-stand').getAttribute('src') ?? '', new RegExp(id + '-stand\\.svg$'));
     await page.setInputFiles('#generated-file', file);
     assert.equal(await page.inputValue('#generated-file'), '');
     await page.waitForSelector('#kime-confirm:enabled');
@@ -2124,7 +2140,7 @@ test('⑤で撮影だけ省き、同じファイルを別の人物でも選び�
       await page.click('#build-add-suitor');
     } else {
       const survey = page.locator('#step-build > :last-child').getByRole('link', {
-        name: '体験授業のあとにアンケートに回答してください(12/22まで)', exact: true,
+        name: '体験授業のアンケート（12/22まで）', exact: true,
       });
       const url = 'https://forms.cloud.microsoft/r/3K8MpTCBDZ?origin=lprLink';
       assert.equal(await survey.getAttribute('href'), url);
