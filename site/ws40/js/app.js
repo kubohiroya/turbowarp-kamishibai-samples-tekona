@@ -1135,7 +1135,7 @@ function bind() {
   $('#tm-early').addEventListener('click', openTeachableMachine);
   $('#tm-open').addEventListener('click', openTeachableMachine);
   $('#model-form').addEventListener('submit', verifyModel);
-  for (const choice of $('[name="tm-choice"]')) {
+  for (const choice of document.querySelectorAll('[name="tm-choice"]')) {
     choice.addEventListener('change', () => {
       if ($('#model-skip').checked) {
         verifyController?.abort();
