@@ -1,3 +1,4 @@
+import {hasOrderedClasses, orderedClassGuide} from '../site/ws40/js/model-order.js';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdtemp, readFile, readdir, rm, stat} from 'node:fs/promises';
@@ -156,7 +157,7 @@ test('工程の前提が欠けていれば戻る工程を返す', () => {
   assert.equal((checkStepRequirements('copilot', chosen, {}) as {redirect: string}).redirect, 'draw');
   assert.equal((checkStepRequirements('build', chosen, {stickPng: true}) as {redirect: string}).redirect, 'import');
   assert.equal((checkStepRequirements('build', chosen, {kimePng: true}) as {redirect: string}).redirect, 'tm');
-  assert.deepEqual(checkStepRequirements('build', {...chosen, modelVerifiedUrl: 'https://x/'}, {kimePng: true}), {ok: true});
+  assert.deepEqual(checkStepRequirements('build', {...chosen, modelVerifiedUrl: 'https://x/', modelLabels: ['Class 1', 'Class 2']}, {kimePng: true}), {ok: true});
   assert.deepEqual(checkStepRequirements('build', {...chosen, modelSkipped: true}, {kimePng: true}), {ok: true}, 'モデルなしで進むを選べば試演へ進める');
   assert.equal(stepFromHash('#/tm'), 'tm');
   assert.equal(stepFromHash('#/unknown'), 'portal');
@@ -299,7 +300,7 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     assert.equal(Object.keys(files).length, 10);
     const participant = Buffer.from(files['participant.html']!).toString();
     assert.match(participant, /絵を作るのは決めポーズ（<code>kime<\/code>）の1枚だけ/u);
-    assert.match(participant, /<code>stand<\/code>（気をつけ）と <code>kime<\/code>（決めポーズ）の2クラスを撮影/u);
+    assert.match(participant, /1番目に「気をつけ」、2番目に「決めポーズ」を撮影します。クラス名を変える必要はありません/u);
     const staff = Buffer.from(files['staff.html']!).toString();
     assert.match(staff, /絵にするのは決めポーズ（<code>kime<\/code>）の1枚だけ/u);
     assert.match(staff, /<code>rejected<\/code> は学習に加えない/u);
@@ -325,7 +326,10 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     assert.match(html, /＜求婚＞のポーズを棒人間で表現する/u);
     assert.match(html, /＜求婚＞のポーズの絵を生成AIに描かせる/u);
     assert.match(html, /2枚の絵それぞれを「コピー」し、Copilotの入力欄に「貼り付け」してください（順不同）/u);
-    assert.match(html, /クラスは <code>stand・kime<\/code> の2つだけ/u);
+    assert.match(html, /1番目に「気をつけ」、2番目に「決めポーズ」を撮ります/u);
+    assert.match(html, /3番目に「断られたポーズ」を撮ります/u);
+    assert.match(html, /クラス名は初期設定のままでかまいません/u);
+    assert.doesNotMatch(html, /クラス名は半角の小文字で入力/u);
     assert.doesNotMatch(html, /turbowarp-plus-(site-)?header/u, 'AGENTS.md: 共有ヘッダーを組み込まない');
     for (const match of html.matchAll(/(?:href|src)="([a-z0-9./-]+)"/giu)) {
       if (['../', 'appreciation/web-4.0/', 'appreciation.sb3'].includes(match[1]!)) continue;
@@ -357,4 +361,17 @@ test('発展モードは別の絵と3クラスを要求し、オフなら基本�
   assert.deepEqual(checkStepRequirements('build', {...advanced, modelVerifiedUrl: '', modelSkipped: true}, inputs), {ok: true});
   assert.deepEqual(checkStepRequirements('build', {...advanced, advanced: false}, {kimePng: true}), {ok: true});
   assert.equal(normalizeState({version: 1, advanced: true}).advanced, true);
+});
+
+
+test('workshop class names do not matter; the two or three positions do', () => {
+  assert.equal(hasOrderedClasses(['Class 1', 'Class 2'], false), true);
+  assert.equal(hasOrderedClasses(['休む', 'ポーズ'], false), true);
+  assert.equal(hasOrderedClasses(['kime', 'stand'], false), true);
+  assert.equal(hasOrderedClasses(['A', 'B', 'C'], false), true);
+  assert.equal(hasOrderedClasses(['A', 'B', 'C'], true), true);
+  assert.equal(hasOrderedClasses(['Class 1', 'Class 2'], true), false);
+  assert.equal(hasOrderedClasses(['A', 'B', 'C', 'D'], false), false);
+  assert.equal(hasOrderedClasses(['A', 'A'], false), false);
+  assert.match(orderedClassGuide(true), /3番目：断られたポーズ/u);
 });

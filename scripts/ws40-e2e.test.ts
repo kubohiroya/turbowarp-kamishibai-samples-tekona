@@ -18,6 +18,7 @@ type Suitor = {id: string; selectable: boolean; sprite: string; displayName: str
 const config = JSON.parse(await readFile(new URL('../packages/turbowarp-kamishibai-samples-tekona/stories/tekona/ws40/suitors.json', import.meta.url), 'utf8'));
 const suitors: Suitor[] = config.suitors.filter((s: Suitor) => s.selectable);
 const model = 'https://teachablemachine.withgoogle.com/models/ws40-e2e/';
+const defaultNamedModelMetadata = {...modelMetadata, labels: ['Class 1', 'Class 2']};
 let base = process.env.WS40_BASE_URL;
 let server: Server | undefined;
 let browser: Browser;
@@ -64,7 +65,7 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.getByTestId('model-url-input').fill(model);
   await page.getByTestId('model-url-verify').click();
   await page.getByTestId('model-url-ok').waitFor();
-  assert.match(await page.locator('#model-status').innerText(), /stand、kime/u);
+  assert.match(await page.locator('#model-status').innerText(), /1番目：気をつけ、2番目：決めポーズ/u);
   await page.click('#tm-continue');
   await page.locator('#step-build:not([hidden])').waitFor();
   const registrationMs = Math.round(performance.now() - start);
@@ -145,6 +146,7 @@ async function checkDownload(page: Page, suitor: Suitor) {
   const runtime = project.extensionStorage.kubohiroyakamishibai4.components.kubohiroyakamishibairuntime4;
   const story = parse(runtime.source.text);
   assert.equal(story.assets[suitor.model].source.url, model);
+  assert.deepEqual(story.assets[suitor.model].classOrder, ['stand', 'kime']);
   const sections = ws40PoseSections(story);
   assert.equal(sections.length, 2 * suitors.length);
   assert.deepEqual(sections.filter((s) => s.guard.condition).map((s) => [s.actor, s.poses]), [[suitor.sprite, ['kime']]]);
@@ -206,7 +208,7 @@ for (const [index, suitor] of suitors.entries()) {
         if (url.startsWith(portal)) return route.continue();
         if (url === model + 'model.json') return route.fulfill({json: modelJson});
         if (url === model + 'weights.bin') return route.fulfill({body: modelWeights});
-        if (url === model + 'metadata.json') return route.fulfill({json: modelMetadata});
+        if (url === model + 'metadata.json') return route.fulfill({json: defaultNamedModelMetadata});
       }
       unexpected.push(request.method() + ' ' + url);
       return route.abort();

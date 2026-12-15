@@ -11,6 +11,6 @@ minimumReleaseAgeExclude:
   - '@kubohiroya/turbowarp-sb3-save-format@0.4.0 || 0.8.6'
   - "@kubohiroya/turbowarp-bubble@0.21.0"
   - vite@8.4.0
-  - '@kubohiroya/turbowarp-teachable-machine@4.5.1'
+  - '@kubohiroya/turbowarp-teachable-machine@4.5.1 || 4.6.1'
   - '@kubohiroya/turbowarp-extension-manifest@0.10.2'
   - '@kubohiroya/turbowarp-plus-editor-test@0.6.4'

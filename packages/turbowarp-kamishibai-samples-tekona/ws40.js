@@ -228,7 +228,10 @@ export function ws40StoryModules(source, config, {
   for (const other of config.suitors) if (other.poseSwitch) story.constants[other.poseSwitch] = false;
   for (const {person, kimeFile, rejectedFile, url} of selected.values()) {
     if (person.sceneSwitch) story.constants[person.sceneSwitch] = true;
-    if (url) story.assets[person.model] = {...story.assets[person.model], source: {url}};
+    if (url) story.assets[person.model] = {
+      ...story.assets[person.model], source: {url},
+      classOrder: rejectedFile ? ['stand', 'kime', 'rejected'] : ['stand', 'kime'],
+    };
     const bitmapResolution = config.kimeImage?.bitmapResolution ?? 2;
     if (kimeFile) story.assets[person.kimeAsset] = {kind: 'costume', target: person.sprite, file: kimeFile, bitmapResolution};
     if (rejectedFile) story.assets[person.rejectedAsset] = {kind: 'costume', target: person.sprite, file: rejectedFile, bitmapResolution};

@@ -53,6 +53,7 @@ after(async () => {
 
 const MODEL = 'https://teachablemachine.withgoogle.com/models/Good123/';
 const BAD_CLASSES = 'https://teachablemachine.withgoogle.com/models/Wrong123/';
+const DEFAULT_CLASSES = 'https://teachablemachine.withgoogle.com/models/Default123/';
 
 /** 生成を失敗させる（模擬の生成で、次の1回だけ）。 */
 const fakeControl = {fail: false};
@@ -114,10 +115,11 @@ async function newPage({editor = 'mock', backend = 'fake'}: {editor?: 'mock' | '
   // 外部への通信はすべて模擬する（学習映像・画像を外へ送らない）。
   await context.route(/^https:\/\//u, async (route: any) => {
     const url: string = route.request().url();
-    if (url === MODEL + 'model.json' || url === BAD_CLASSES + 'model.json') return route.fulfill({json: modelJson});
-    if (url === MODEL + 'weights.bin' || url === BAD_CLASSES + 'weights.bin') return route.fulfill({body: modelWeights});
+    if (url === MODEL + 'model.json' || url === BAD_CLASSES + 'model.json' || url === DEFAULT_CLASSES + 'model.json') return route.fulfill({json: modelJson});
+    if (url === MODEL + 'weights.bin' || url === BAD_CLASSES + 'weights.bin' || url === DEFAULT_CLASSES + 'weights.bin') return route.fulfill({body: modelWeights});
     if (url === MODEL + 'metadata.json') return route.fulfill({json: modelMetadata});
-    if (url === BAD_CLASSES + 'metadata.json') return route.fulfill({json: {packageName: '@teachablemachine/pose', labels: ['Class 1', 'Class 2']}});
+    if (url === BAD_CLASSES + 'metadata.json') return route.fulfill({json: {packageName: '@teachablemachine/pose', labels: ['Class 1']}});
+    if (url === DEFAULT_CLASSES + 'metadata.json') return route.fulfill({json: {packageName: '@teachablemachine/pose', labels: ['Class 1', 'Class 2']}});
     if (url.includes('/models/')) return route.fulfill({status: 404, body: 'not found'});
     return route.fulfill({status: 200, body: 'ok'});
   });
@@ -214,7 +216,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
   const advancedModel = 'https://teachablemachine.withgoogle.com/models/Advanced123/';
   await context.route(advancedModel + '**', (route: any) => {
     const url = route.request().url();
-    if (url.endsWith('metadata.json')) return route.fulfill({json: {...modelMetadata, labels: ['stand', 'kime', 'rejected']}});
+    if (url.endsWith('metadata.json')) return route.fulfill({json: {...modelMetadata, labels: ['Class 1', 'Class 2', 'Class 3']}});
     if (url.endsWith('model.json')) return route.fulfill({json: modelJson});
     return route.fulfill({body: modelWeights});
   });
@@ -249,7 +251,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await page.fill('#model-url', MODEL);
     await page.click('#model-verify');
     await page.getByTestId('model-url-error').waitFor();
-    assert.match(await page.textContent('#model-status'), /rejected/u);
+    assert.match(await page.textContent('#model-status'), /3番目に断られたポーズ/u);
     await page.fill('#model-url', advancedModel);
     await page.click('#model-verify');
     await page.getByTestId('model-url-ok').waitFor();
@@ -501,8 +503,8 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.locator('#step-train:not([hidden])').waitFor();
   const step5 = page.locator('#tm-early-steps > li');
   const instructions = await step5.innerText();
-  assert.match(instructions, /stand（気をつけ）/u);
-  assert.match(instructions, /kime（決めポーズ）.*棒人間/u);
+  assert.match(instructions, /1番目「気をつけ」/u);
+  assert.match(instructions, /2番目「決めポーズ」.*棒人間/u);
   assert.match(instructions, /モデルをトレーニングする/u);
   await checkTeachableMachineButton(step5);
   await next(page, 'train');
@@ -594,7 +596,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     ['http://teachablemachine.withgoogle.com/models/A/', /https:\/\/ で始まる/u],
     ['https://example.com/models/A/', /配信元（example\.com）は使えません/u],
     ['https://teachablemachine.withgoogle.com/models/Missing1/', /model\.json が見つかりません|metadata\.json が見つかりません/u],
-    [BAD_CLASSES, /クラス名「stand」「kime」が見つかりません/u],
+    [BAD_CLASSES, /クラスの数を確認/u],
   ] as const) {
     await page.fill('#model-url', input);
     await page.click('#model-verify');
@@ -619,9 +621,13 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
       await error.waitFor();
       assert.match(await error.textContent(), /[ぁ-んァ-ン一-龠]/u);
     } else {
-      await page.waitForSelector('[data-testid="model-url-ok"]:has-text("rejected")');
+      await page.waitForSelector('[data-testid="model-url-ok"]:has-text("使う欄の順番")');
     }
   }
+  await page.fill('#model-url', DEFAULT_CLASSES);
+  await page.click('#model-verify');
+  await page.waitForSelector('#model-status[data-ok="true"]:has-text("1番目：気をつけ")');
+  assert(await page.locator('#tm-continue').isEnabled());
   await page.fill('#model-url', '  ' + MODEL + 'model.json  ');
   await page.click('#model-verify');
   await page.waitForSelector('#model-status[data-ok="true"]:has-text("確認できました")');
