@@ -864,7 +864,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   // export 要求への応答（exported）と一操作での遷移。
   await page.click('#stick-export');
   await page.locator('#step-copilot:not([hidden])').waitFor();
-  await page.locator('#step-copilot a[href="#/draw"]').click();
+  await page.locator('#step-copilot').getByRole('link', {name:'戻る', exact:true}).click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
   const size = await page.evaluate(async () => {
     const image = document.querySelector('#stick-preview') as HTMLImageElement;
