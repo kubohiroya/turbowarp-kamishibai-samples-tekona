@@ -24,7 +24,7 @@ const $$ = (selector) => /** @type {any[]} */ ([...document.querySelectorAll(sel
 let state = defaultState();
 /** @type {Map<string, Blob>} */
 const blobs = new Map();
-/** @type {Map<string, {suitorId: string, kimePng: Blob, rejectedPng: Blob, modelUrl: string}>} */
+/** @type {Map<string, {suitorId: string, kimePng: Blob, rejectedPng: Blob, stickPng?: Blob, stickRejectedPng?: Blob, modelUrl: string}>} */
 const roster = new Map();
 /** @type {Array<Record<string, any>>} */
 let suitors = [];
@@ -99,8 +99,8 @@ function renderStepNav() {
   const done = {
     portal: true,
     suitor: Boolean(state.suitorId),
-    draw: blobs.has('stickPng'),
-    copilot: blobs.has('generatedImage'),
+    draw: blobs.has('stickPng') && (!state.advanced || blobs.has('stickRejectedPng')),
+    copilot: blobs.has('generatedImage') || hasPreparedKime(),
     import: blobs.has('kimePng'),
     tm: Boolean((!state.advanced || blobs.has('rejectedPng')) && (hasModelForMode(state) || state.modelSkipped)),
     build: false,
@@ -122,7 +122,7 @@ function renderStepNav() {
 let currentStep = '';
 function route() {
   const step = stepFromHash(location.hash);
-  const check = checkStepRequirements(step, state, {stickPng: blobs.has('stickPng'), kimePng: blobs.has('kimePng'), rejectedPng: blobs.has('rejectedPng')});
+  const check = checkStepRequirements(step, state, {stickPng: blobs.has('stickPng'), stickRejectedPng: blobs.has('stickRejectedPng'), kimePng: blobs.has('kimePng'), rejectedPng: blobs.has('rejectedPng')});
   if (!check.ok) {
     showGlobal(check.message);
     location.replace(`#/${check.redirect}`);
@@ -134,7 +134,7 @@ function route() {
   currentStep = step;
   for (const section of $$('.ws40-step')) section.hidden = section.dataset.step !== step;
   updateState({step});
-  ({portal: enterPortal, suitor: enterSuitor, draw: enterDraw, copilot: enterCopilot, import: enterImport, tm: enterTm, build: enterBuild})[step]?.();
+  ({portal: enterPortal, suitor: enterSuitor, draw: enterDraw, copilot: enterCopilot, train: enterTrain, import: enterImport, tm: enterTm, build: enterBuild})[step]?.();
   $(`#step-${step} h2`)?.focus?.();
 }
 
@@ -291,7 +291,7 @@ async function selectWorkingSuitor(id) {
   const writes = BLOB_KEYS.map(key => setBlob(key, saved?.[key] instanceof Blob ? saved[key] : null));
   updateState({
     suitorId: id, advanced: Boolean(saved || state.advanced), rosterSavedRevision: null, description: '', adjust: {...DEFAULT_ADJUST},
-    stickFromFile: false, modelUrl: saved?.modelUrl ?? '', modelVerifiedUrl: saved?.modelUrl ?? '',
+    stickFromFile: Boolean(saved?.stickPng), preparedKime: false, modelUrl: saved?.modelUrl ?? '', modelVerifiedUrl: saved?.modelUrl ?? '',
     modelLabels: saved?.modelUrl ? [...modelClassesFor(true)] : [], modelSkipped: Boolean(saved && !saved.modelUrl),
   });
   invalidateBuild();
@@ -308,11 +308,106 @@ let drawLoading = true;
 let drawProbeStarted = false;
 let advancingStick = false;
 let stickStorageWarning = false;
+/** @type {StickFigureBridge | null} */
+let rejectedBridge = null;
+let rejectedEditorSuitor;
+let rejectedEditorRevision = 0;
+function renderDrawMode() {
+  const basic = $('#draw-mode-basic');
+  const advanced = $('#draw-mode-advanced');
+  for (const tab of [basic, advanced]) {
+    const selected = tab === (state.advanced ? advanced : basic);
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  }
+  $('#draw-mode-panel').setAttribute('aria-labelledby', state.advanced ? advanced.id : basic.id);
+  $('#draw-rejected').hidden = !state.advanced;
+  const preview = $('#stick-rejected-preview');
+  const url = blobUrl('stickRejectedPng');
+  preview.hidden = !url;
+  if (url) preview.src = url;
+  else preview.removeAttribute('src');
+  renderDrawNext();
+  if (state.advanced) void loadRejectedEditor();
+}
+async function setDrawMode(advanced) {
+  if (state.advanced === advanced || advancingStick) return;
+  verifyController?.abort();
+  rejectedRequest++;
+  updateState({advanced});
+  invalidateBuild();
+  $('#rejected-status').textContent = '';
+  renderDrawMode();
+  await persistNow();
+}
+const rejectedEditorWs = (suitorId) => WORKSHOP_ID + '-rejected-' + suitorId;
+async function loadRejectedEditor() {
+  const suitorId = state.suitorId;
+  if (!suitorId || suitorId === rejectedEditorSuitor) return;
+  rejectedEditorSuitor = suitorId;
+  const revision = ++rejectedEditorRevision;
+  const host = $('#stick-rejected-editor-host');
+  const fallback = $('#stick-rejected-editor-fallback');
+  const hint = $('#stick-rejected-hint');
+  rejectedBridge?.dispose();
+  rejectedBridge = null;
+  host.replaceChildren();
+  fallback.hidden = true;
+  hint.textContent = '断られたときの棒人間エディタを読み込んでいます。';
+  const current = () => rejectedEditorRevision === revision && state.suitorId === suitorId;
+  const editorUrl = new URL(STICK_FIGURE_DRAW_URL, location.href).href;
+  try {
+    if (!(await fetch(editorUrl, {method: 'HEAD', cache: 'no-cache'})).ok) throw Error();
+    if (!current()) return;
+    const iframe = document.createElement('iframe');
+    iframe.title = '断られたときの棒人間エディタ';
+    iframe.dataset.testid = 'stick-rejected-frame';
+    iframe.allow = 'clipboard-write';
+    iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: rejectedEditorWs(suitorId)});
+    // A second auto-fit observer can make the action below both editors
+    // move on every frame at the responsive breakpoint. Use the normal
+    // iframe height and let the embedded editor scroll if it needs room.
+    const nextBridge = new StickFigureBridge(iframe, {
+      onConfirm: ({png}) => {
+        if (current() && currentStep === 'draw' && state.advanced) void acceptRejectedStick(png);
+      },
+      onError: (error) => { if (current()) showGlobal(error.message); },
+    });
+    rejectedBridge = nextBridge;
+    host.append(iframe);
+    await nextBridge.ready;
+    if (current()) hint.textContent = blobs.has('stickRejectedPng') ? '断られたときのポーズを保存しました。' : '描いたら「このポーズで決定」を押してください。';
+  } catch {
+    if (!current()) return;
+    fallback.hidden = false;
+    hint.textContent = 'エディタを読み込めなかったため、棒人間のPNGファイルを選んでください。';
+  }
+}
+async function acceptRejectedStick(png) {
+  const suitorId = state.suitorId;
+  const saved = await setBlob('stickRejectedPng', png);
+  if (state.suitorId !== suitorId) return;
+  $('#stick-rejected-hint').textContent = saved ? '断られたときのポーズを保存しました。' : '絵を一時保持しました。ページを閉じると消えます。';
+  renderDrawMode();
+}
+async function chooseRejectedStickFile(file) {
+  const suitorId = state.suitorId;
+  const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
+  if (currentStep !== 'draw' || !state.advanced || suitorId !== state.suitorId) return;
+  if (!result.ok || result.mime !== 'image/png') {
+    showGlobal(result.ok ? '棒人間はPNG画像を選んでください。' : result.message);
+    return;
+  }
+  await acceptRejectedStick(new Blob([file], {type: 'image/png'}));
+}
 function renderDrawNext() {
-  const ready = bridgeAvailable || blobs.has('stickPng');
+  const kimeReady = bridgeAvailable || blobs.has('stickPng');
+  const needsRejected = state.advanced && !blobs.has('stickRejectedPng');
+  const ready = kimeReady && !needsRejected;
   $('#stick-export').disabled = advancingStick || !ready;
   $('#stick-file-selected').hidden = !state.stickFromFile || !blobs.has('stickPng');
   $('#draw-next-hint').textContent = advancingStick ? '棒人間を確認しています。'
+    : needsRejected ? '断られたときの棒人間を描いて決定すると進めます。'
     : ready ? '使うポーズができたら「この棒人間で次へ」を押します。'
       : drawLoading ? '棒人間エディタを読み込んでいます。' : '棒人間のPNGを選ぶと進めます。';
 }
@@ -320,7 +415,7 @@ async function enterDraw() {
   const suitor = selectedSuitor();
   if (suitor) $('#draw-source').src = assetUrl(suitor.sourceImage);
   renderStickPreview();
-  renderDrawNext();
+  renderDrawMode();
   if (drawProbeStarted) return;
   drawProbeStarted = true;
   const editorUrl = new URL(STICK_FIGURE_DRAW_URL, location.href).href;
@@ -363,7 +458,7 @@ async function enterDraw() {
   });
 }
 async function exportStick() {
-  if (advancingStick || (!bridgeAvailable && !blobs.has('stickPng'))) return;
+  if (advancingStick || (!bridgeAvailable && !blobs.has('stickPng')) || (state.advanced && !blobs.has('stickRejectedPng'))) return;
   const suitorId = state.suitorId;
   advancingStick = true;
   renderDrawNext();
@@ -529,7 +624,7 @@ async function copyImage(kind) {
     await navigator.clipboard.write([new ClipboardItem({'image/png': imageFor(kind)})]);
     showGlobal('画像をコピーしました。Copilotの入力欄に貼り付けられます。');
   } catch {
-    showGlobal('このブラウザでは画像をコピーできません。「保存」してからアップロードしてください。');
+    showGlobal('このブラウザでは画像をコピーできません。絵の右上の「ダウンロード」で保存し、Copilotの入力欄の「＋」からアップロードしてください。');
   }
 }
 async function copyPrompt() {
@@ -547,7 +642,12 @@ async function copyPrompt() {
 let sourceBitmap = null;
 let keyedCanvas = null;
 let keyedFor = '';
+function hasPreparedKime() {
+  return state.preparedKime && blobs.has('kimePng');
+}
 async function enterImport() {
+  renderImportControls();
+  if (hasPreparedKime()) return;
   syncAdjustInputs();
   const blob = blobs.get('generatedImage');
   if (blob && !sourceBitmap) await loadGenerated(blob, false);
@@ -555,7 +655,12 @@ async function enterImport() {
   renderKimePreview();
 }
 function renderImportControls() {
-  const ready = Boolean(sourceBitmap);
+  const prepared = hasPreparedKime();
+  $('#import-prepared-note').hidden = !prepared;
+  $('#prepared-import-next').hidden = !prepared;
+  $('#import-editing').hidden = prepared;
+  $('#kime-confirm').hidden = prepared;
+  const ready = Boolean(sourceBitmap) && !prepared;
   $('#adjust-panel').hidden = !ready;
   $('#kime-confirm').disabled = !ready;
   $('#save-kime').disabled = !ready;
@@ -578,6 +683,7 @@ async function importFile(file) {
   const blob = new Blob([file], {type: result.mime});
   $('#kime-confirm').disabled = true;
   if (await loadGenerated(blob, true)) {
+    updateState({preparedKime: false});
     await setBlob('generatedImage', blob);
     await setBlob('kimePng', null);
     invalidateBuild();
@@ -743,6 +849,7 @@ async function registerSuitor() {
   if (!state.advanced || !selectedSuitor()) return;
   const person = {
     suitorId: state.suitorId, kimePng: blobs.get('kimePng'), rejectedPng: blobs.get('rejectedPng'),
+    stickPng: blobs.get('stickPng'), stickRejectedPng: blobs.get('stickRejectedPng'),
     modelUrl: hasModelForMode(state) && !state.modelSkipped ? state.modelVerifiedUrl : '',
   };
   roster.set(person.suitorId, person);
@@ -760,7 +867,7 @@ async function registerSuitor() {
   return false;
 }
 function renderAdvanced() {
-  $('#advanced-mode').checked = state.advanced;
+  $('#advanced-options').hidden = !state.advanced;
   $('#advanced-inputs').hidden = !state.advanced;
   $('#tm-basic-instruction').hidden = state.advanced;
   $('#tm-advanced-instruction').hidden = !state.advanced;
@@ -769,8 +876,12 @@ function renderAdvanced() {
   const suitor = selectedSuitor();
   if (suitor) {
     $('#rejected-source').src = assetUrl(suitor.rejectedImage);
-    $('#rejected-prompt').textContent = `${suitor.displayName}が手児奈に求婚して断られたときの全身像を1枚描いてください。添付の絵と同じ人物・服装・絵柄にし、がっかりした表情と姿勢にしてください。頭から足まで全身を収め、体を少し左に向け、背景は透明にしてください。文字は入れないでください。`;
+    $('#rejected-prompt').textContent = `${suitor.displayName}が手児奈に求婚して断られたときの全身像を1枚描いてください。添付の絵と同じ人物・服装・絵柄にし、がっかりした表情にし、${blobs.has('stickRejectedPng') ? '添付した白黒の棒人間と同じ姿勢にしてください。' : 'がっかりした姿勢にしてください。'}頭から足まで全身を収め、体を少し左に向け、背景は透明にしてください。文字は入れないでください。`;
   }
+  const reference = blobUrl('stickRejectedPng');
+  $('#rejected-stick-wrap').hidden = !reference;
+  if (reference) $('#rejected-stick-reference').src = reference;
+  else $('#rejected-stick-reference').removeAttribute('src');
   const preview = blobUrl('rejectedPng');
   if (preview) $('#rejected-preview').src = preview;
   else $('#rejected-preview').removeAttribute('src');
@@ -815,6 +926,11 @@ function openTeachableMachine() {
   stopAllMedia();
   window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
 }
+function enterTrain() {
+  $('#train-basic-count').hidden = state.advanced;
+  $('#train-advanced-count').hidden = !state.advanced;
+  $('#train-rejected-class').hidden = !state.advanced;
+}
 function enterTm(keepChoice = false) {
   stopAllMedia();
   if (!keepChoice) {
@@ -822,7 +938,6 @@ function enterTm(keepChoice = false) {
     $('#model-skip').checked = state.modelSkipped;
   }
   renderTmChoice();
-  if (state.advanced) $('#advanced-options').open = true;
   renderAdvanced();
   $('#model-url').value = state.modelUrl;
   if (hasModelForMode(state)) setModelStatus(`モデルを確認できました。使う欄の順番：${orderedClassGuide(state.advanced)}。`, true);
@@ -834,8 +949,8 @@ function renderTmChoice() {
   const recognize = $('#model-recognize').checked;
   const click = $('#model-skip').checked;
   $('#tm-learn').hidden = !recognize;
-  const hint = !blobs.has('kimePng') ? '⑤で使う絵を選び、「この絵で次へ」を押してください。'
-    : state.advanced && !blobs.has('rejectedPng') ? '断られたときの絵を追加するか、発展モードをオフにしてください。'
+  const hint = !blobs.has('kimePng') ? '⑥で使う絵を選び、「この絵で次へ」を押してください。'
+    : state.advanced && !blobs.has('rejectedPng') ? '断られたときの絵を追加するか、③で「A. 基本」を選んでください。'
     : !recognize && !click ? '進め方をどちらか選んでください。'
     : recognize && !hasModelForMode(state) ? 'モデルのURLを入力して「確認」を押してください。' : '';
   $('#tm-next-hint').textContent = hint;
@@ -1039,7 +1154,11 @@ async function restore() {
           ![item.kimePng, item.rejectedPng].every(blob => blob instanceof Blob && blob.type === 'image/png')) continue;
       let modelUrl = '';
       try { if (item.modelUrl) modelUrl = normalizeModelUrl(item.modelUrl, {allowedHosts: ALLOWED_MODEL_HOSTS}); } catch {}
-      roster.set(item.suitorId, {suitorId: item.suitorId, kimePng: item.kimePng, rejectedPng: item.rejectedPng, modelUrl});
+      const extra = {};
+      for (const key of ['stickPng', 'stickRejectedPng']) {
+        if (item[key] instanceof Blob && item[key].type === 'image/png') extra[key] = item[key];
+      }
+      roster.set(item.suitorId, {suitorId: item.suitorId, kimePng: item.kimePng, rejectedPng: item.rejectedPng, modelUrl, ...extra});
     }
     for (const key of BLOB_KEYS) {
       const value = await store.get(key);
@@ -1064,11 +1183,31 @@ function bind() {
     await store.clear().catch(() => {});
     try {
       localStorage.removeItem(STICK_FIGURE_STORAGE_KEY);
+      for (const suitor of suitors) localStorage.removeItem('stick-figure-draw:' + rejectedEditorWs(suitor.id) + ':state');
     } catch {
       // 保存領域を使えない環境では消すものもない
     }
     location.hash = '#/portal';
     location.reload();
+  });
+  const drawTabs = [$('#draw-mode-basic'), $('#draw-mode-advanced')];
+  drawTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => { void setDrawMode(index === 1); });
+    tab.addEventListener('keydown', (event) => {
+      const target = event.key === 'Home' ? 0 : event.key === 'End' ? 1 :
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key) ? 1 - index : -1;
+      if (target < 0 || advancingStick) return;
+      event.preventDefault();
+      drawTabs[target].focus();
+      void setDrawMode(target === 1);
+    });
+  });
+  $('#stick-rejected-file').addEventListener('change', ({target}) => {
+    if (target.files[0]) void chooseRejectedStickFile(target.files[0]);
+  });
+  $('#rejected-stick-save').addEventListener('click', () => {
+    const png = blobs.get('stickRejectedPng');
+    if (png) download(png, 'rejected-bouningen.png');
   });
   $('#stick-export').addEventListener('click', exportStick);
   $('#stick-file').addEventListener('change', (event) => event.target.files[0] && chooseStickFile(event.target.files[0]));
@@ -1083,7 +1222,7 @@ function bind() {
     const button = $('#openai-accept');
     button.disabled = true;
     try {
-      if (await importFile(preview.image)) { clearBrokerPreview(); location.hash = '#/import'; }
+      if (await importFile(preview.image)) { clearBrokerPreview(); location.hash = '#/train'; }
       else $('#openai-kime-status').textContent = '画像を取り込めませんでした。';
     } finally { button.disabled = false; }
   });
@@ -1114,10 +1253,42 @@ function bind() {
     const file = event.dataTransfer?.files?.[0];
     if (file) importFile(file); else showImportError('画像ファイルをドロップしてください。');
   });
+  const fallbackImage = (suitor) => rasterize(assetUrl(suitor.sourceImage), exportSize, true);
+  $('#generate-next').addEventListener('click', async () => {
+    if (hasPreparedKime()) {
+      updateState({preparedKime: false});
+      await setBlob('kimePng', null);
+      invalidateBuild();
+      await persistNow();
+    }
+    location.hash = '#/train';
+  });
+  $('#prepared-image').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const suitor = selectedSuitor();
+    const error = $('#prepared-image-error');
+    button.disabled = true;
+    error.hidden = true;
+    try {
+      const png = await fallbackImage(suitor);
+      if (!png || !png.size) throw new Error('Empty fallback image');
+      if (currentStep !== 'copilot' || state.suitorId !== suitor.id) return;
+      await setBlob('kimePng', png);
+      if (currentStep !== 'copilot' || state.suitorId !== suitor.id) return;
+      updateState({preparedKime: true});
+      invalidateBuild();
+      await persistNow();
+      if (currentStep === 'copilot' && state.suitorId === suitor.id) location.hash = '#/train';
+    } catch {
+      error.textContent = '予備の絵を開けませんでした。もう一度試してください。';
+      error.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
   $('#fallback-image').addEventListener('click', async () => {
     try {
-      const url = assetUrl(selectedSuitor().sourceImage);
-      await importFile(await rasterize(url, exportSize, true));
+      await importFile(await fallbackImage(selectedSuitor()));
     } catch {
       showImportError('予備の絵を開けませんでした。もう一度試してください。');
     }
@@ -1133,15 +1304,6 @@ function bind() {
     if (png) download(png, 'kime.png');
   });
   $('#kime-confirm').addEventListener('click', confirmKime);
-  $('#advanced-mode').addEventListener('change', async event => {
-    verifyController?.abort();
-    rejectedRequest++;
-    updateState({advanced: event.target.checked});
-    invalidateBuild();
-    $('#rejected-status').textContent = '';
-    enterTm(true);
-    await persistNow();
-  });
   $('#build-register').addEventListener('click', registerSuitor);
   $('#build-add-suitor').addEventListener('click', async (event) => {
     const button = event.currentTarget;

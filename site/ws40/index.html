@@ -82,7 +82,7 @@
   <section id="step-suitor" class="ws40-step" data-step="suitor" aria-labelledby="suitor-heading" hidden>
     <h2 id="suitor-heading">求婚者を選ぶ</h2>
     <p>基本コースでは、手児奈に求婚する人たちの中から1人を選び、その人の決めポーズ（<code>kime</code>）の絵1枚だけを取り替えます。立ち姿と断られたときの絵は元のまま使います。</p>
-    <p id="suitor-roster-hint" hidden>登録済みの人物を選ぶと、その絵とモデルを開き直せます。別の人物を加えるときは、⑦の「今の求婚者を登録して、別の求婚者を選ぶ」を使います。</p>
+    <p id="suitor-roster-hint" hidden>登録済みの人物を選ぶと、その絵とモデルを開き直せます。別の人物を加えるときは、⑧の「今の求婚者を登録して、別の求婚者を選ぶ」を使います。</p>
     <div id="suitor-list" class="ws40-suitors" role="radiogroup" aria-labelledby="suitor-heading"></div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/portal">戻る</a>
@@ -91,16 +91,22 @@
   </section>
 
   <section id="step-draw" class="ws40-step" data-step="draw" aria-labelledby="draw-heading" hidden>
-    <h2 id="draw-heading">棒人間で決めポーズを描く</h2>
+    <h2 id="draw-heading">＜求婚＞のポーズを棒人間で表現する</h2>
     <details class="ws40-learning" id="learning-pose">
       <summary><span aria-hidden="true">💬</span> どうして棒人間で描くの？</summary>
       <p>棒人間なら、服や顔を描き込まなくても、体の向きや腕の動きを伝えられます。この人物はどんな気持ちでしょう。腕や体の傾きだけで、その気持ちが伝わるか試してみましょう。</p>
     </details>
-    <p>描くのは決めポーズ（<code>kime</code>）だけです。気をつけの棒人間は描きません。</p>
+    <p>以下の「A. 基本」「B. 発展」のいずれかを選んで作業を進めてください。</p>
+    <div class="ws40-draw-tabs" role="tablist" aria-label="コース">
+      <button type="button" id="draw-mode-basic" role="tab" aria-selected="true" aria-controls="draw-mode-panel">A. 基本</button>
+      <button type="button" id="draw-mode-advanced" role="tab" aria-selected="false" aria-controls="draw-mode-panel" tabindex="-1">B. 発展</button>
+    </div>
+    <div id="draw-mode-panel" role="tabpanel" aria-labelledby="draw-mode-basic">
+    <p>あなたが選んだ求婚者が手児奈に求婚をするときの「決めポーズ(kime)」を考えて、それを棒人間で表現してください。</p>
     <div class="ws40-columns">
       <figure class="ws40-figure">
         <img id="draw-source" data-testid="suitor-source-image" alt="選んだ求婚者の元の絵">
-        <figcaption>元の絵</figcaption>
+        <figcaption>オリジナルの「決めポーズ」</figcaption>
       </figure>
       <div class="ws40-editor">
         <div id="stick-editor-host"></div>
@@ -111,10 +117,33 @@
       </div>
       <figure class="ws40-figure">
         <img id="stick-preview" alt="棒人間でのポーズ指定" hidden>
-        <figcaption>棒人間でのポーズ指定</figcaption>
+        <figcaption>あなたが考えた「決めポーズ」 (棒人間での表現)</figcaption>
       </figure>
     </div>
     <p id="stick-file-selected" class="ws40-note" hidden>選択したPNGを使います。エディタの絵に戻すには、エディタ内で「このポーズで決定」を押してください。</p>
+      <section id="draw-rejected" aria-labelledby="draw-rejected-heading" hidden>
+        <h3 id="draw-rejected-heading">断られたときのポーズ（rejected）</h3>
+        <details class="ws40-learning" id="learning-rejected">
+          <summary><span aria-hidden="true">💬</span> 断られる前と後で、気持ちをどう描き分ける？</summary>
+          <p>同じ人物のまま、肩や顔、手の向きで気持ちの変化を見せてみましょう。認識も使う人は、決めポーズ（kime）と断られたときのポーズ（rejected）が、見分けられるほど違うか試します。</p>
+        </details>
+        <p>断られたときのポーズを棒人間で描き、エディタの「このポーズで決定」を押します。Aに戻っても、描いたポーズは消えません。</p>
+        <div class="ws40-columns">
+          <div class="ws40-editor">
+            <div id="stick-rejected-editor-host"></div>
+            <div id="stick-rejected-editor-fallback" class="ws40-card" hidden>
+              <label for="stick-rejected-file">断られたポーズの棒人間（PNG）</label>
+              <input type="file" id="stick-rejected-file" accept="image/png">
+            </div>
+          </div>
+          <figure class="ws40-figure">
+            <img id="stick-rejected-preview" alt="自分が考えた断られたときの棒人間" hidden>
+            <figcaption>あなたが考えた「断られたときのポーズ」</figcaption>
+          </figure>
+        </div>
+        <p id="stick-rejected-hint" class="ws40-message" role="status"></p>
+      </section>
+    </div>
     <p id="draw-next-hint" class="ws40-message" role="status">棒人間エディタを読み込んでいます。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/suitor">戻る</a>
@@ -123,11 +152,14 @@
   </section>
 
   <section id="step-copilot" class="ws40-step" data-step="copilot" aria-labelledby="copilot-heading" hidden>
-    <h2 id="copilot-heading">決めポーズの絵を作る</h2>
+    <h2 id="copilot-heading">＜求婚＞のポーズの絵を生成AIに描かせる</h2>
+    <p>「オリジナルの絵」と「棒人間の絵」をもとに、あなたが考えた「決めポーズ」を生成AIに描いてもらいましょう</p>
     <details class="ws40-learning" id="learning-reference">
       <summary><span aria-hidden="true">💬</span> どうして絵を2枚渡すの？</summary>
       <p>元の絵は「誰を描くか」、棒人間は「どう動くか」の見本です。できた絵を見て、元の人物らしさは残っているか、変えたかったポーズになっているかを、別々に確かめましょう。</p>
     </details>
+    <section class="ws40-card" aria-labelledby="create-image-heading">
+    <h3 id="create-image-heading">選択肢1：生成AIで絵を作る</h3>
     <div id="image-provider-choice" hidden>
       <label for="image-provider">画像生成の方法</label>
       <select id="image-provider"><option value="copilot">Copilot</option><option value="openai">OpenAI画像生成</option></select>
@@ -142,29 +174,40 @@
       <figure class="ws40-figure" id="openai-preview-wrap" hidden><img id="openai-preview" alt="OpenAIで生成した決めポーズの絵"></figure>
     </section>
     <div id="copilot-panel">
-    <p>参考にする絵は2枚ですが、Copilotで新しく作るのは決めポーズ（<code>kime</code>）の絵1枚だけです。</p>
     <ol class="ws40-howto">
       <li>
         生成AIに対して作業を指示します。ここでは、Microsoft 365のCopilotの画面を開きます。
         <div class="ws40-actions">
-          <button type="button" id="copilot-open" data-testid="copilot-open">Copilotを別のタブで開く</button>
+          <button type="button" id="copilot-open" data-testid="copilot-open">AIに絵を描かせる</button>
         </div>
       </li>
       <li>
-        2枚の絵を保存またはコピーし、Copilotの入力欄の「＋」からアップロードします（1枚目：元の絵、2枚目：棒人間）。
+        2枚の絵それぞれを「コピー」し、Copilotの入力欄に「貼り付け」してください（順不同）
         <div class="ws40-columns">
-          <figure class="ws40-figure"><img id="copilot-source" alt="元の絵"><figcaption>
-            <strong>1枚目：元の絵</strong>
-            <div class="ws40-actions ws40-material-actions">
-              <button type="button" data-copy-image="source" aria-label="元の絵をコピー">コピー</button>
-              <button type="button" data-save="source" data-testid="save-source-image" aria-label="元の絵を保存">保存</button>
-            </div></figcaption></figure>
-          <figure class="ws40-figure"><img id="copilot-stick" alt="棒人間"><figcaption>
-            <strong>2枚目：棒人間</strong>
-            <div class="ws40-actions ws40-material-actions">
-              <button type="button" data-copy-image="stick" aria-label="棒人間をコピー">コピー</button>
-              <button type="button" data-save="stick" data-testid="save-stick-png" aria-label="棒人間を保存">保存</button>
-            </div></figcaption></figure>
+          <figure class="ws40-figure">
+            <div class="ws40-reference-image">
+              <img id="copilot-source" alt="オリジナルの絵">
+              <button type="button" class="ws40-download-icon" data-save="source" data-testid="save-source-image" title="ダウンロード" aria-label="オリジナルの絵をダウンロード"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg></button>
+            </div>
+            <figcaption>
+              <strong>オリジナルの絵</strong>
+              <div class="ws40-actions ws40-material-actions">
+                <button type="button" class="ws40-button--primary" data-copy-image="source" aria-label="オリジナルの絵をコピー">コピー</button>
+              </div>
+            </figcaption>
+          </figure>
+          <figure class="ws40-figure">
+            <div class="ws40-reference-image">
+              <img id="copilot-stick" alt="棒人間の絵">
+              <button type="button" class="ws40-download-icon" data-save="stick" data-testid="save-stick-png" title="ダウンロード" aria-label="棒人間の絵をダウンロード"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg></button>
+            </div>
+            <figcaption>
+              <strong>棒人間の絵</strong>
+              <div class="ws40-actions ws40-material-actions">
+                <button type="button" class="ws40-button--primary" data-copy-image="stick" aria-label="棒人間の絵をコピー">コピー</button>
+              </div>
+            </figcaption>
+          </figure>
         </div>
       </li>
       <li>
@@ -179,35 +222,52 @@
       </li>
     </ol>
     </div>
-    <p class="ws40-note">学校で利用を許可された場合だけ、絵と依頼文を送ります。顔写真や名前は入れないでください。利用できないときは次の画面の予備の絵を使います。</p>
+    <p class="ws40-note">学校で利用を許可された場合だけ、絵と依頼文を送ります。顔写真や名前は入れないでください。</p>
     <div class="ws40-actions">
-      <a class="ws40-button" href="#/draw">戻る</a>
-      <a class="ws40-button ws40-button--primary" href="#/import" data-next>次へ：絵を取り込む</a>
+      <button type="button" class="ws40-button--primary" id="generate-next" data-next>次へ：AIにポーズを学習させる</button>
     </div>
-    <details class="ws40-card" id="tm-early-option">
-      <summary>絵を待つ間に：ポーズを学習させる（任意）</summary>
+    </section>
+    <section class="ws40-card" aria-labelledby="prepared-image-heading">
+      <h3 id="prepared-image-heading">選択肢2：予備の絵を使う</h3>
+      <p>画像生成を使わない場合は、選んだ求婚者のオリジナルの決めポーズを使えます。</p>
+      <button type="button" id="prepared-image">予備の絵を使う</button>
+      <p id="prepared-image-error" class="ws40-error" role="alert" hidden></p>
+    </section>
+    <a class="ws40-button" href="#/draw">戻る</a>
+  </section>
+
+  <section id="step-train" class="ws40-step" data-step="train" aria-labelledby="train-heading" hidden>
+    <h2 id="train-heading">AIにポーズを学習させる</h2>
+    <p>学習は任意です。撮影・学習をしない場合は、そのまま次へ進めます。あとでクリックで進める紙芝居を作れます。</p>
+    <div class="ws40-card" id="tm-early-option">
       <ol class="ws40-howto" id="tm-early-steps">
         <li>
-          <p>紙芝居を演じるときに、パソコンが「気をつけ」と「決めポーズ」を見分けられるように、自分で両方のポーズをしてカメラで撮ります。</p>
-          <p>学校で撮影の許可を得た人だけ、下のボタンを押してください。撮影しない人は、絵ができたら「次へ：絵を取り込む」に進みます。</p>
+          <p>紙芝居を演じるときに、パソコンがポーズを見分けられるように、自分でポーズをしてカメラで撮ります。</p>
+          <p>学校で撮影の許可を得た人だけ、下のボタンを押してください。撮影しない人は、この工程の「次へ」を押してください。</p>
           <div class="ws40-actions">
             <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
           </div>
-          <p>基本コースでは、Teachable Machineの写真のグループ（クラス）を上から2つ、次の順番で使います。</p>
-          <ul>
-            <li>1番目のクラス（気をつけ）では、両腕を体の横に下ろした姿を撮ります。</li>
-            <li>2番目のクラス（決めポーズ）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
-          </ul>
-          <p>クラス名は初期設定のままでかまいません。基本コースでは2つだけ撮影し、発展で足す場合は⑥で3番目のクラスにします。</p>
-          <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度両方のポーズを試してみましょう。</p>
-          <p>Teachable Machineのタブは開いたままにします。Copilotで作った絵は保存して「次へ：絵を取り込む」へ進み、OpenAIで作った絵は「この絵を取り込む」を押します。学習した結果は、絵を取り込んだ後の工程6で使います。</p>
+          <p>Teachable Machineで写真のグループ（クラス）を、<span id="train-basic-count">A. 基本は次の2つ</span><span id="train-advanced-count" hidden>B. 発展は次の3つ</span>用意し、上からこの順番で撮影します。クラス名は初期設定のままでかまいません。</p>
+          <ol>
+            <li>1番目「気をつけ」では、両腕を体の横に下ろした姿を撮ります。</li>
+            <li>2番目「決めポーズ」では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
+            <li id="train-rejected-class" hidden>3番目「断られたポーズ」では、③で描いたもう一つのポーズを自分でまねして撮ります。</li>
+          </ol>
+          <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度それぞれのポーズを試してみましょう。</p>
+          <p>学習が終わったらTeachable Machineのタブを開いたまま、次へ進みます。できたモデルの公開とリンクの登録は⑦で行います。</p>
         </li>
       </ol>
-    </details>
+    </div>
+    <div class="ws40-actions">
+      <a class="ws40-button" href="#/copilot">戻る</a>
+      <a class="ws40-button ws40-button--primary" href="#/import" data-next>次へ：AIに描かせた絵を取り込む</a>
+    </div>
   </section>
 
   <section id="step-import" class="ws40-step" data-step="import" aria-labelledby="import-heading" hidden>
-    <h2 id="import-heading">紙芝居に使う絵を選ぶ</h2>
+    <h2 id="import-heading">AIに描かせた絵を取り込む</h2>
+    <p id="import-prepared-note" hidden>ここでは作業の必要はありません、次のステップに進んでください。</p>
+    <div id="import-editing">
     <p>次の2つの方法から、<strong>どちらか一方だけ</strong>を選んでください。</p>
     <div class="ws40-options">
       <section class="ws40-card" aria-labelledby="import-file-heading">
@@ -249,8 +309,10 @@
       </fieldset>
     </div>
     <p id="import-next-hint" class="ws40-message" role="status">絵を1枚選ぶと進めます。</p>
+    </div>
     <div class="ws40-actions">
-      <a class="ws40-button" href="#/copilot">戻る</a>
+      <a class="ws40-button" href="#/train">戻る</a>
+      <a class="ws40-button ws40-button--primary" id="prepared-import-next" href="#/tm" hidden>次へ：紙芝居の進め方を選ぶ</a>
       <button type="button" class="ws40-button ws40-button--primary" id="kime-confirm" data-testid="kime-confirm" aria-describedby="import-next-hint" disabled>この絵で次へ</button>
     </div>
   </section>
@@ -267,7 +329,7 @@
     <section class="ws40-card" id="tm-learn" aria-labelledby="tm-learn-heading" hidden>
         <h3 id="tm-learn-heading">Teachable Machineでポーズを学習させる</h3>
         <p>自分の決めポーズで紙芝居を進めます。学校で撮影とモデル公開の許可を得た人だけが選べます。リンクを知る人は誰でもモデルを使えます。</p>
-        <p>絵を待つ間に学習を終えた人は、開いてあるタブで手順3の「モデルをエクスポートする」から続けます。</p>
+        <p>⑤で学習を終えた人は、開いてあるタブで手順3の「モデルをエクスポートする」から続けます。</p>
         <ol class="ws40-howto">
           <li>
             下のボタンを押すと、このページのカメラが止まり、ポーズを学習させる画面が開きます。
@@ -275,7 +337,7 @@
               <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
             </div>
           </li>
-          <li><span id="tm-basic-instruction">1番目に「気をつけ」、2番目に「決めポーズ」を撮ります。</span><span id="tm-advanced-instruction" hidden>1番目に「気をつけ」、2番目に「決めポーズ」、3番目に「断られたポーズ」を撮ります。</span>クラス名は初期設定のままでかまいません。写真を入れる欄の順番を確認してください。撮影した写真は自分のPCのブラウザの中で使われます。
+          <li><span id="tm-basic-instruction">上から1番目に「気をつけ」、2番目に「決めポーズ」を撮ります。</span><span id="tm-advanced-instruction" hidden>上から1番目に「気をつけ」、2番目に「決めポーズ」、3番目に「断られたポーズ」を撮ります。</span>クラス名は変えず、写真を入れる欄の順番だけ確認してください。撮影した写真は自分のPCのブラウザの中で使われます。
             <details class="ws40-learning" id="learning-model">
               <summary><span aria-hidden="true">💬</span> どうして「気をつけ」も覚えさせるの？</summary>
               <p>決めポーズだけでなく、決めポーズではない例もあると、二つを見分ける練習ができます。同じ場所で両方を撮り、体の位置や向きを少しずつ変えましょう。背景だけが違うと、ポーズではなく背景を手がかりにすることがあります。</p>
@@ -291,22 +353,21 @@
           <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
         </form>
     </section>
-    <details class="ws40-card" id="advanced-options">
-      <summary>余裕がある人へ：断られたときのポーズを追加</summary>
-      <p>基本コースの決めポーズはそのままに、断られたときの絵（<code>rejected</code>）を1枚足せます。</p>
-      <label><input type="checkbox" id="advanced-mode"> 発展モードを使う</label>
-      <div id="advanced-inputs" hidden>
-        <details class="ws40-learning" id="learning-rejected">
-          <summary><span aria-hidden="true">💬</span> 断られる前と後で、気持ちをどう描き分ける？</summary>
-          <p>同じ人物のまま、肩や顔、手の向きで気持ちの変化を見せてみましょう。認識も使う人は、決めポーズ（kime）と断られたときのポーズ（rejected）が、見分けられるほど違うか試します。</p>
-        </details>
+    <section class="ws40-card" id="advanced-options" aria-labelledby="advanced-options-heading" hidden>
+      <h3 id="advanced-options-heading">発展：断られたときの絵を用意する</h3>
+      <p>③の「B. 発展」で描いた棒人間をもとに絵を用意します。<a href="#/draw">③へ戻ってコースを変更する</a></p>
+      <div id="advanced-inputs">
         <p>がっかりした姿勢などを考え、絵を自分で描くか、学校が許可した画像生成ツールで作ります。立ち姿は作り直しません。</p>
         <div class="ws40-columns">
           <figure class="ws40-figure"><img id="rejected-source" alt="断られたときの元の絵">
             <figcaption><button type="button" id="rejected-reference-save">元の絵を保存</button></figcaption></figure>
           <figure class="ws40-figure" id="rejected-preview-wrap" hidden><img id="rejected-preview" alt="追加する絵のプレビュー"></figure>
         </div>
-        <p>画像生成ツールを使う場合は、元の絵を添付し、次の依頼文を使えます。ポーズを変えたいときは、姿勢の説明を書き換えましょう。</p>
+        <figure class="ws40-figure" id="rejected-stick-wrap" hidden>
+          <img id="rejected-stick-reference" alt="③で描いた断られたときの棒人間">
+          <figcaption><button type="button" id="rejected-stick-save">棒人間の絵を保存</button></figcaption>
+        </figure>
+        <p>画像生成ツールを使う場合は、元の絵と③で描いた棒人間を添付し、次の依頼文を使えます。</p>
         <pre id="rejected-prompt" class="ws40-prompt"></pre>
         <button type="button" id="rejected-prompt-copy">発展用の依頼文をコピー</button>
         <p><label for="rejected-file">作った絵（PNG・JPEG・WebP、10 MiBまで）</label>
@@ -321,9 +382,9 @@
           <button type="button" id="openai-rejected">OpenAIで絵を作って取り込む</button>
           <p id="openai-rejected-status" role="status"></p>
         </details>
-        <p>ポーズ認識も使う場合は、Teachable Machineで「気をつけ」「決めポーズ」に続けて、3番目に「断られたポーズ」を学習します。絵だけ追加して「クリックで進める」こともできます。時間がなければ発展モードをオフに戻せます。</p>
+        <p>ポーズ認識も使う場合は、Teachable Machineで「気をつけ」「決めポーズ」に続けて、3番目に「断られたポーズ」を学習します。クラス名は変える必要がありません。絵だけ追加して「クリックで進める」こともできます。時間がなければ③に戻って「A. 基本」を選べます。</p>
       </div>
-    </details>
+    </section>
     <p id="tm-next-hint" class="ws40-message" role="status">進め方をどちらか選んでください。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/import">戻る</a>
@@ -367,7 +428,7 @@
       <button type="button" id="build-retry">もう一度試す</button>
       <a id="build-error-fix" class="ws40-button" href="#/import">入力を見直す</a>
     </div>
-    <p>再生画面で「Start Kamishibai」を押してください。クリックまたは Enter で進みます。カメラが使えないときは工程⑥で「クリックで進める」を選びます。</p>
+    <p>再生画面で「Start Kamishibai」を押してください。クリックまたは Enter で進みます。カメラが使えないときは工程⑦で「クリックで進める」を選びます。</p>
     <div id="player" data-testid="play-stage" class="ws40-player" aria-label="再生"></div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/tm">戻る</a>

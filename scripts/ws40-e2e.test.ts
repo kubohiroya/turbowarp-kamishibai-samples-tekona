@@ -53,6 +53,7 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.getByRole('button', {name: 'この棒人間で次へ'}).click();
   await page.locator('#step-copilot:not([hidden])').waitFor();
   await next(page, 'copilot');
+  await next(page, 'train');
   const image = await makeImage(page, 'image/png');
   const start = performance.now();
   await page.getByTestId('kime-file-input').setInputFiles({name: 'kime.png', mimeType: 'image/png', buffer: image});

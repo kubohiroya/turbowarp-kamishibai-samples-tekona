@@ -71,3 +71,35 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 }
 
 .ws40-material-actions { justify-content: center; margin: .35rem 0 0; }
+
+.ws40-reference-image { position: relative; }
+.ws40-reference-image img { display: block; box-sizing: border-box; }
+.ws40-reference-image .ws40-download-icon {
+  position: absolute; inset-block-start: .35rem; inset-inline-end: .35rem;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  color: var(--site-ink, #3f302b); background: #fff;
+  border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px;
+}
+.ws40-download-icon:focus-visible { outline: 2px solid var(--site-accent, #963f2f); outline-offset: 2px; }
+
+.ws40 a[hidden] { display: none; }
+
+.ws40-draw-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .75rem 1rem;
+}
+
+.ws40-draw-tabs [aria-selected="true"] {
+  border: 2px solid currentColor;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+#draw-rejected {
+  border-top: 1px solid currentColor;
+  margin-block: 1rem;
+  padding-top: 1rem;
+}
