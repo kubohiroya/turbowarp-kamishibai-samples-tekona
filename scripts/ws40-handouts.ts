@@ -5,6 +5,8 @@ import {zipSync} from 'fflate';
 import {marked} from 'marked';
 import {tekonaPackageRoot} from 'turbowarp-kamishibai-samples-tekona';
 
+import {appFavicon} from './app-favicon.ts';
+
 const names = ['README', 'participant', 'reflection-worksheet', 'privacy', 'staff', 'fallback', 'preflight-checklist', 'rehearsal-plan', 'e2e-test-plan'];
 const directory = 'resources/tekona-workshop-ws40';
 const repository = 'https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/';
@@ -32,6 +34,7 @@ export async function stageWs40Handouts(outputDirectory: string) {
     });
     const document = `<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+${appFavicon}
 <title>${title} | 真間の手児奈</title>
 <style>
 body{max-width:55rem;margin:auto;padding:1.5rem;color:#362b25;background:#fffcf6;font:1rem/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
