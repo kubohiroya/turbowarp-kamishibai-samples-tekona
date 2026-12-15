@@ -58,13 +58,14 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
   await page.check('[data-adjust="chromaKey"]');
   await page.getByTestId('kime-confirm').click();
-  await page.waitForSelector('text=この絵で決定しました');
-  await next(page, 'import');
+  await page.locator('#step-tm:not([hidden])').waitFor();
+  await page.locator('#model-recognize').check();
   await page.getByTestId('model-url-input').fill(model);
   await page.getByTestId('model-url-verify').click();
   await page.getByTestId('model-url-ok').waitFor();
-  assert.match(await page.locator('#model-status').innerText(), /stand、kime/u);
-  await next(page, 'tm');
+  assert.match(await page.locator('#model-status').innerText(), /1番目：気をつけ、2番目：決めポーズ/u);
+  await page.click('#tm-continue');
+  await page.locator('#step-build:not([hidden])').waitFor();
   const registrationMs = Math.round(performance.now() - start);
 
   await page.reload();
