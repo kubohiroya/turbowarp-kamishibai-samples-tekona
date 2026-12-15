@@ -28,9 +28,15 @@
 <main id="main-content" class="ws40">
   <h1 class="ws40__title">真間の手児奈 ― 手児奈の求婚者の決めポーズを描きかえる</h1>
   <p id="builder-notice" class="ws40-notice" hidden>個人作品の試演・SB3保存は準備中です。鑑賞版と絵の作成・保存は利用できます。</p>
-  <nav class="ws40-steps" aria-label="工程">
+  <div class="ws40-layout">
+  <nav class="ws40-steps" aria-label="教材の目次" data-open="false">
+    <h2 class="ws40-steps__title">目次</h2>
+    <button type="button" id="step-nav-toggle" aria-controls="step-nav" aria-expanded="false">
+      <span>目次</span><span id="step-nav-current"></span>
+    </button>
     <ol id="step-nav"></ol>
   </nav>
+  <div class="ws40-workspace">
   <p id="global-message" class="ws40-message" role="alert" hidden></p>
 
   <section id="step-portal" class="ws40-step" data-step="portal" aria-labelledby="portal-heading" hidden>
@@ -444,6 +450,8 @@
       <a class="ws40-button" href="#/tm">戻る</a>
     </div>
   </section>
+  </div>
+  </div>
 </main>
 <footer class="ws40-credit">千葉商科大学 総合政策学部 久保裕也</footer>
 </body>
