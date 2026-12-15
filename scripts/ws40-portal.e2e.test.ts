@@ -1529,9 +1529,10 @@ test('③ Bに選んだ求婚者の元の断られた絵を表示し、別の絵
   assert(await original.isVisible());
   assert.equal(await original.getAttribute('src'), ryoshi);
   await page.locator('#step-nav a[href="#/suitor"]').click();
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByTestId('suitor-option-sato').check();
   await next(page, 'suitor');
+  assert(await original.isHidden(), '新しい人物はAから始まり、前の人物のBを引き継がない');
+  await page.locator('#draw-mode-advanced').click();
   await original.waitFor();
   await original.evaluate((image: HTMLImageElement) => image.decode());
   assert.match((await original.getAttribute('src'))!, /\/sato-rejected\.svg$/u);

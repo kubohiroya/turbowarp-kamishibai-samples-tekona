@@ -1042,9 +1042,20 @@ async function registerSuitor() {
     rosterMessage(check.message);
     return;
   }
-  if (!selectedSuitor()) return;
+  const suitor = selectedSuitor();
+  if (!suitor) return false;
+  const revision = state.inputsRevision;
   const fallback = useOriginalArt();
-  const kimePng = fallback ? (blobs.get('preparedKimePng') ?? await rasterize(assetUrl(selectedSuitor().sourceImage), exportSize, true)) : blobs.get('kimePng');
+  let kimePng = blobs.get('kimePng');
+  if (fallback) {
+    try {
+      kimePng = blobs.get('preparedKimePng') ?? await rasterize(assetUrl(suitor.sourceImage), exportSize, true);
+    } catch {
+      showGlobal('予備の絵が読み込めませんでした。少し待ってからやり直してください。');
+      return false;
+    }
+  }
+  if (suitor.id !== state.suitorId || revision !== state.inputsRevision) return false;
   const person = {
     suitorId: state.suitorId, kimePng, ...(useTwoImages() ? {rejectedPng: blobs.get('rejectedPng')} : {}),
     stickPng: blobs.get('stickPng'), stickRejectedPng: blobs.get('stickRejectedPng'),
