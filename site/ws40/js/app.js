@@ -426,7 +426,8 @@ function setCourseOptOut(step) {
     if (state.skipFrom === first) return;
     verifyController?.abort();
     rejectedRequest++;
-    clearBrokerPreview();
+    // Stop an in-flight request without discarding a picture already previewed.
+    brokerJob?.abort();
     updateState({skipFrom: first, skipImageGeneration: first <= 4});
   } else if (state.skipFrom || state.skipImageGeneration) {
     // A/B resumes the preserved inputs. Clear old saves' destructive fallback flag.

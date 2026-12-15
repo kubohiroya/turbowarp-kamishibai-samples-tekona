@@ -1259,6 +1259,13 @@ test('OpenAIの任意経路はコードだけを中継へ送り、結果を画�
     assert.equal(calls, 1);
     assert.equal(new URL(page.url()).searchParams.get('openai'), '1');
     assert.equal(await page.evaluate(value => JSON.stringify(localStorage).includes(value), code), false);
+    const savedPreview = await page.locator('#openai-preview').getAttribute('src');
+    await page.click('#image-mode-fallback');
+    assert(await page.locator('#openai-preview').isHidden());
+    await page.click('#image-mode-basic');
+    assert(await page.locator('#openai-preview').isVisible());
+    assert.equal(await page.locator('#openai-preview').getAttribute('src'), savedPreview, 'やめるから戻っても未確定の生成画像を捨てない');
+    assert.equal(calls, 1, '切替時に画像生成を追加で依頼しない');
     await page.selectOption('#image-provider', 'copilot');
     assert(await page.locator('#copilot-panel').isVisible());
     await page.selectOption('#image-provider', 'openai');
