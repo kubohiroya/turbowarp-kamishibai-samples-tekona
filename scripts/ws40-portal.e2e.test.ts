@@ -155,6 +155,23 @@ async function checkLearningTip(page: any, id: string, copy: RegExp) {
   await explanation.waitFor({state: 'hidden'});
 }
 
+async function checkConnectedTabs(section: any) {
+  const geometry = await section.locator('.ws40-tabs').evaluate((tabs: HTMLElement) => {
+    const active = tabs.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!;
+    const inactive = tabs.querySelector<HTMLElement>('[role="tab"][aria-selected="false"]')!;
+    const body = tabs.querySelector<HTMLElement>('.ws40-tab-body')!;
+    const activePanel = document.getElementById(active.getAttribute('aria-controls')!)!;
+    const inactivePanel = document.getElementById(inactive.getAttribute('aria-controls')!)!;
+    return {
+      distinct: activePanel !== inactivePanel,
+      onePanel: !activePanel.hidden && inactivePanel.hidden,
+      attached: Math.abs(active.getBoundingClientRect().bottom - body.getBoundingClientRect().top) <= 1.5,
+      matchingBackground: getComputedStyle(active).backgroundColor === getComputedStyle(body).backgroundColor,
+    };
+  });
+  assert.deepEqual(geometry, {distinct: true, onePanel: true, attached: true, matchingBackground: true});
+}
+
 async function openTraining(page: any) {
   await page.locator('#step-nav a[href="#/train"]').click();
   const step = page.locator('#step-train:not([hidden])');
@@ -182,6 +199,7 @@ test('③ 基本と発展のタブで決めポーズを保持し、発展だけ�
     await kime.locator('#confirm').click();
     await page.locator('#stick-preview:not([hidden])').waitFor();
     const firstImage = await page.locator('#stick-preview').getAttribute('src');
+    await checkConnectedTabs(page.locator('#step-draw'));
     assert.equal(await basic.getAttribute('aria-selected'), 'true');
     assert(await page.locator('#draw-rejected').isHidden());
     await basic.focus();
@@ -260,6 +278,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await upload();
     await openTraining(page);
     assert(await train.getByRole('tab', {name: 'B. 発展', selected: true}).isEnabled());
+    await checkConnectedTabs(train);
     assert(await train.getByRole('tab', {name: 'A. 基本'}).isDisabled());
     await train.locator('#train-rejected-class').waitFor({state: 'visible'});
     await page.fill('#model-url', MODEL);

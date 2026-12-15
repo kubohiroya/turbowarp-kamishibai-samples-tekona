@@ -97,11 +97,14 @@
       <p>棒人間なら、服や顔を描き込まなくても、体の向きや腕の動きを伝えられます。この人物はどんな気持ちでしょう。腕や体の傾きだけで、その気持ちが伝わるか試してみましょう。</p>
     </details>
     <p>以下の「A. 基本」「B. 発展」のいずれかを選んで作業を進めてください。</p>
-    <div class="ws40-draw-tabs" role="tablist" aria-label="コース">
-      <button type="button" id="draw-mode-basic" role="tab" aria-selected="true" aria-controls="draw-mode-panel">A. 基本</button>
-      <button type="button" id="draw-mode-advanced" role="tab" aria-selected="false" aria-controls="draw-mode-panel" tabindex="-1">B. 発展</button>
+    <div class="ws40-tabs">
+    <div class="ws40-tablist" role="tablist" aria-label="コース">
+      <button type="button" id="draw-mode-basic" role="tab" aria-selected="true" aria-controls="draw-panel-basic">A. 基本</button>
+      <button type="button" id="draw-mode-advanced" role="tab" aria-selected="false" aria-controls="draw-panel-advanced" tabindex="-1">B. 発展</button>
     </div>
-    <div id="draw-mode-panel" role="tabpanel" aria-labelledby="draw-mode-basic">
+    <div class="ws40-tab-body">
+      <p id="draw-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="draw-mode-basic" tabindex="0">決めポーズだけを描きます。</p>
+      <p id="draw-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="draw-mode-advanced" tabindex="0" hidden>決めポーズと、断られたときのポーズを描きます。</p>
     <p>あなたが選んだ求婚者が手児奈に求婚をするときの「決めポーズ(kime)」を考えて、それを棒人間で表現してください。</p>
     <div class="ws40-columns">
       <figure class="ws40-figure">
@@ -143,6 +146,7 @@
         </div>
         <p id="stick-rejected-hint" class="ws40-message" role="status"></p>
       </section>
+    </div>
     </div>
     <p id="draw-next-hint" class="ws40-message" role="status">棒人間エディタを読み込んでいます。</p>
     <div class="ws40-actions">
@@ -240,11 +244,14 @@
     <h2 id="train-heading">AIにポーズを学習させる</h2>
     <p>学習は任意です。撮影・学習をしない場合は、そのまま次へ進めます。あとでクリックで進める紙芝居を作れます。</p>
     <p>③で選んだコースで学習します。変更するときは<a href="#/draw">③へ戻ってコースを選び直す</a>。</p>
-    <div class="ws40-draw-tabs" role="tablist" aria-label="学習するコース">
-      <button type="button" id="train-mode-basic" role="tab" aria-selected="true" aria-controls="tm-early-option">A. 基本</button>
-      <button type="button" id="train-mode-advanced" role="tab" aria-selected="false" aria-controls="tm-early-option" aria-disabled="true" tabindex="-1" disabled>B. 発展</button>
+    <div class="ws40-tabs">
+    <div class="ws40-tablist" role="tablist" aria-label="学習するコース">
+      <button type="button" id="train-mode-basic" role="tab" aria-selected="true" aria-controls="train-panel-basic">A. 基本</button>
+      <button type="button" id="train-mode-advanced" role="tab" aria-selected="false" aria-controls="train-panel-advanced" aria-disabled="true" tabindex="-1" disabled>B. 発展</button>
     </div>
-    <div class="ws40-card" id="tm-early-option" role="tabpanel" aria-labelledby="train-mode-basic">
+    <div class="ws40-tab-body" id="tm-early-option">
+      <p id="train-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-basic" tabindex="0">気をつけと決めポーズの2つを学習します。</p>
+      <p id="train-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-advanced" tabindex="0" hidden>気をつけ、決めポーズ、断られたポーズの3つを学習します。</p>
       <ol class="ws40-howto" id="tm-early-steps">
         <li>
           <p>紙芝居を演じるときに、パソコンがポーズを見分けられるように、自分でポーズをしてカメラで撮ります。</p>
@@ -272,6 +279,7 @@
         </form>
         </li>
       </ol>
+    </div>
     </div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/copilot">戻る</a>

@@ -322,8 +322,8 @@ function renderDrawMode() {
     const selected = tab === (state.advanced ? advanced : basic);
     tab.setAttribute('aria-selected', String(selected));
     tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
   }
-  $('#draw-mode-panel').setAttribute('aria-labelledby', state.advanced ? advanced.id : basic.id);
   $('#draw-rejected').hidden = !state.advanced;
   const preview = $('#stick-rejected-preview');
   const url = blobUrl('stickRejectedPng');
@@ -935,7 +935,7 @@ function enterTrain() {
     tab.setAttribute('aria-disabled', String(!selected));
     tab.disabled = !selected;
     tab.tabIndex = selected ? 0 : -1;
-    if (selected) $('#tm-early-option').setAttribute('aria-labelledby', tab.id);
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
   });
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
