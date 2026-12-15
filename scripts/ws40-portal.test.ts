@@ -142,7 +142,7 @@ test('保存状態を正規化し、壊れた値でも既定値で起動でき�
   assert.equal(restored.modelVerifiedUrl, '', '確認済みURLが入力と食い違う場合は未確認に戻す');
   assert.equal(normalizeState({...defaultState(), modelSkipped: true}).modelSkipped, true);
   const url = 'https://teachablemachine.withgoogle.com/models/A/';
-  assert.equal(normalizeState({...defaultState(), modelUrl: url, modelVerifiedUrl: url, modelSkipped: true}).modelSkipped, false, '確認済みのモデルがあればモデルなしにはしない');
+  assert.equal(normalizeState({...defaultState(), modelUrl: url, modelVerifiedUrl: url, modelSkipped: true}).modelSkipped, true, 'クリック進行を選んでも確認済みのモデルは消さない');
   assert.deepEqual(restored.modelLabels, []);
   assert.equal(restored.inputsRevision, 0);
   assert.equal('unknown' in restored, false);
