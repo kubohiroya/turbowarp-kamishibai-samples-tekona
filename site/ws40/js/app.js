@@ -1004,6 +1004,14 @@ function bind() {
     $('#description').addEventListener(event, renderPrompt);
   }
   const dropzone = $('#dropzone');
+  dropzone.addEventListener('paste', (event) => {
+    event.preventDefault();
+    const clipboard = event.clipboardData;
+    const file = Array.from(clipboard?.files ?? []).find((entry) => !entry.type || entry.type.startsWith('image/')) ??
+      Array.from(clipboard?.items ?? []).find((entry) => entry.kind === 'file' && entry.type.startsWith('image/'))?.getAsFile();
+    if (file) void importFile(file);
+    else showImportError('画像が貼り付けられませんでした。Copilotで「画像をコピー」するか、画像を保存してファイルを選んでください。');
+  });
   dropzone.addEventListener('dragover', (event) => {
     event.preventDefault();
     dropzone.dataset.over = 'true';
