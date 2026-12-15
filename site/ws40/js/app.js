@@ -64,6 +64,7 @@ function updateState(patch) {
   renderStepNav();
 }
 async function setBlob(key, blob) {
+  if (clearing) return false;
   if (blob) blobs.set(key, blob); else blobs.delete(key);
   try {
     if (blob) await store.set(key, blob); else await store.delete(key);
@@ -157,6 +158,17 @@ function renderSuitorFaces() {
     return item;
   }));
 }
+function isWorkshopEditorKey(key) {
+  return key === STICK_FIGURE_STORAGE_KEY ||
+    (key.endsWith(':state') && (key.startsWith('stick-figure-draw:' + kimeEditorWs('')) ||
+                               key.startsWith('stick-figure-draw:' + rejectedEditorWs(''))));
+}
+function renderResetButton() {
+  let hasEditorDraft = false;
+  try { hasEditorDraft = Object.keys(localStorage).some(isWorkshopEditorKey); }
+  catch { /* Storage is not always available. */ }
+  $('#clear-data').disabled = clearing || !(state.suitorId || blobs.size || drafts.size || roster.size || hasEditorDraft);
+}
 function renderStepNav() {
   if (switchingSuitor) return;
   const current = stepFromHash(location.hash);
@@ -199,6 +211,7 @@ function renderStepNav() {
     link.setAttribute('aria-description', !available ? link.title : skipped ? '省略' : completed ? '完了' : '未完了');
     if (active) $('#step-nav-current').textContent = link.textContent;
   });
+  if (current === 'portal') renderResetButton();
   if (currentStep === 'tm') renderTmChoice();
 }
 
@@ -353,7 +366,7 @@ async function checkNetwork() {
     try {
       const response = await fetch(url, {mode, cache: 'no-store', signal: AbortSignal.timeout(8000)});
       const ok = mode === 'no-cors' || response.ok;
-      addCheck(`通信（${label}）`, ok, ok ? 'つながりました。' : `応答 ${response.status}`);
+      addCheck(`通信（${label}）`, ok, ok ? (mode === 'no-cors' ? '応答あり（利用できるかは未確認）。' : '設定を取得できました。') : `応答 ${response.status}`);
       return ok;
     } catch {
       addCheck(`通信（${label}）`, false, 'つながりません。Wi-Fiやフィルタリングの設定をスタッフに確かめてもらってください。');
@@ -361,7 +374,7 @@ async function checkNetwork() {
     }
   }));
   const all = results.every(Boolean);
-  addCheck('通信', all, all ? 'すべてつながりました。' : 'つながらない相手があります。', 'network');
+  addCheck('通信', all, all ? '簡易確認は完了。外部サービスの利用可否は実際の操作で確認してください。' : '接続を確認できない相手があります。', 'network');
 }
 
 // ---- 求婚者選択 ----
@@ -778,6 +791,7 @@ function clearBrokerPreview() {
 function renderImageProvider() {
   const on = Boolean(openAiEndpoint) && $('#image-provider').value === 'openai';
   $('#image-provider-choice').hidden = !openAiEndpoint;
+  $('#image-no-broker-note').hidden = Boolean(openAiEndpoint);
   $('#openai-kime-panel').hidden = !on;
   $('#copilot-panel').hidden = on;
   const rejectedPanel = $('#openai-rejected-panel');
@@ -981,6 +995,12 @@ function renderImportControls() {
   $('#import-mode-panel').setAttribute('aria-labelledby', 'import-mode-' + mode);
   $('#import-fallback-panel').hidden = !prepared;
   $('#import-editing').hidden = prepared;
+  const suitor = selectedSuitor();
+  $('#import-person').hidden = !suitor || prepared;
+  if (suitor) {
+    $('#import-person-name').textContent = suitor.displayName;
+    $('#import-stand').src = assetUrl(suitor.standImage);
+  }
   $('#prepared-import-next').hidden = !prepared;
   $('#import-next').hidden = prepared;
   const first = blobs.has('kimePng');
@@ -1597,24 +1617,30 @@ function bind() {
   $('#check-camera').addEventListener('click', checkCamera);
   $('#check-audio').addEventListener('click', checkAudio);
   $('#check-network').addEventListener('click', checkNetwork);
-  $('#clear-data').addEventListener('click', async () => {
-    if (!confirm('このPCに保存した絵・入力をすべて消します。よろしいですか？')) return;
+  const resetDialog = $('#reset-confirmation');
+  $('#clear-data').addEventListener('click', () => {
+    if (clearing) return;
+    resetDialog.returnValue = '';
+    resetDialog.showModal();
+  });
+  resetDialog.addEventListener('close', async () => {
+    if (resetDialog.returnValue !== 'delete' || clearing) return;
     clearing = true;
-    clearBrokerPreview();
+    renderResetButton();
     clearTimeout(saveTimer);
-    state = defaultState();
-    blobs.clear();
-    roster.clear();
-    await store.clear().catch(() => {});
     try {
-      localStorage.removeItem(STICK_FIGURE_STORAGE_KEY);
-      localStorage.removeItem(STICK_FIGURE_STORAGE_KEY + ':migrated');
-      for (const person of suitors) localStorage.removeItem('stick-figure-draw:' + kimeEditorWs(person.id) + ':state');
-      for (const suitor of suitors) localStorage.removeItem('stick-figure-draw:' + rejectedEditorWs(suitor.id) + ':state');
+      await store.clear();
+      for (const key of Object.keys(localStorage)) {
+        if (isWorkshopEditorKey(key) || key === STICK_FIGURE_STORAGE_KEY + ':migrated') localStorage.removeItem(key);
+      }
     } catch {
-      // 保存領域を使えない環境では消すものもない
+      clearing = false;
+      renderResetButton();
+      showGlobal('保存データをすべて削除できませんでした。他に開いている教材のタブを閉じて、もう一度お試しください。');
+      return;
     }
-    location.hash = '#/portal';
+    clearBrokerPreview();
+    history.replaceState(null, '', '#/portal');
     location.reload();
   });
   function bindCourseTabs(tabs, select) {
