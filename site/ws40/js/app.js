@@ -106,25 +106,53 @@ function renderStepNav() {
     tm: fallback || Boolean((!useTwoImages() || blobs.has('rejectedPng')) && (hasPlaybackModel(state) || state.modelSkipped)),
     build: false,
   };
-  $('#step-nav').replaceChildren(...STEPS.map((step, index) => {
+  const list = $('#step-nav');
+  // 状態更新でリンクを置き換えると、キーボードのフォーカスが消える。
+  if (!list.childElementCount) list.replaceChildren(...STEPS.map((step, index) => {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.href = `#/${step.id}`;
     link.textContent = `${index + 1}. ${step.title}`;
-    if (step.id === current) link.setAttribute('aria-current', 'step');
-    if (done[step.id] && step.id !== 'portal') link.dataset.done = 'true';
     item.append(link);
     return item;
   }));
+  const assets = stepRequirementAssets();
+  STEPS.forEach((step, index) => {
+    const link = list.children[index].firstElementChild;
+    const active = step.id === current;
+    const completed = done[step.id] && step.id !== 'portal';
+    const available = checkStepRequirements(step.id, state, assets).ok;
+    if (active) link.setAttribute('aria-current', 'step');
+    else link.removeAttribute('aria-current');
+    if (completed) link.dataset.done = 'true';
+    else delete link.dataset.done;
+    link.dataset.stage = active ? 'current' : completed ? 'done' : available ? 'available' : 'blocked';
+    link.setAttribute('aria-description', completed ? '完了' : available ? '未完了' : '先のステップで準備が必要です');
+    if (active) $('#step-nav-current').textContent = link.textContent;
+  });
   if (currentStep === 'tm') renderTmChoice();
 }
 
 // ---- 画面遷移 ----
 let currentStep = '';
 let guardedStep = '';
+const narrowOutline = matchMedia('(max-width: 760px)');
+function setStepOutline(open) {
+  $('#step-nav-toggle').setAttribute('aria-expanded', String(open));
+  $('#step-nav').closest('nav').dataset.open = String(open);
+}
+function stepRequirementAssets() {
+  return {stickPng: blobs.has('stickPng'), stickRejectedPng: blobs.has('stickRejectedPng'), kimePng: blobs.has('kimePng'), rejectedPng: blobs.has('rejectedPng')};
+}
+function focusStepHeading(step) {
+  const heading = $(`#step-${step} h2`);
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus();
+}
 function route() {
   const step = stepFromHash(location.hash);
-  const check = checkStepRequirements(step, state, {stickPng: blobs.has('stickPng'), stickRejectedPng: blobs.has('stickRejectedPng'), kimePng: blobs.has('kimePng'), rejectedPng: blobs.has('rejectedPng')});
+  const check = checkStepRequirements(step, state, stepRequirementAssets());
   if (!check.ok) {
     showGlobal(check.message);
     guardedStep = check.redirect;
@@ -132,6 +160,7 @@ function route() {
     return;
   }
   if (currentStep && currentStep !== step && guardedStep !== step) showGlobal('');
+  const moveFocus = Boolean(currentStep && (currentStep !== step || guardedStep === step));
   guardedStep = '';
   if (currentStep === 'portal' && step !== 'portal') stopCameraCheck();
   if (currentStep === 'build' && step !== 'build') stopPlayer();
@@ -139,7 +168,10 @@ function route() {
   for (const section of $$('.ws40-step')) section.hidden = section.dataset.step !== step;
   updateState({step});
   ({portal: enterPortal, suitor: enterSuitor, draw: enterDraw, copilot: enterCopilot, train: enterTrain, import: enterImport, tm: enterTm, build: enterBuild})[step]?.();
-  $(`#step-${step} h2`)?.focus?.();
+  if (moveFocus) {
+    setStepOutline(false);
+    focusStepHeading(step);
+  }
 }
 
 // ---- 入口・環境確認 ----
@@ -1479,6 +1511,21 @@ async function main() {
   }
   // 復元：hashが無ければ前回の工程から再開する。
   if (!location.hash || location.hash === '#') location.replace(`#/${state.step}`);
+  $('#step-nav-toggle').addEventListener('click', (event) => {
+    setStepOutline(event.currentTarget.getAttribute('aria-expanded') !== 'true');
+  });
+  $('#step-nav').closest('nav').addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !narrowOutline.matches || $('#step-nav-toggle').getAttribute('aria-expanded') !== 'true') return;
+    event.preventDefault();
+    setStepOutline(false);
+    $('#step-nav-toggle').focus();
+  });
+  $('#step-nav').addEventListener('click', (event) => {
+    if (event.target.closest('a')?.getAttribute('aria-current') !== 'step' || !narrowOutline.matches) return;
+    event.preventDefault();
+    setStepOutline(false);
+    focusStepHeading(currentStep);
+  });
   route();
   document.documentElement.dataset.ready = 'true';
 }

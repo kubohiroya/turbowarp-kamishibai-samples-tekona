@@ -1295,3 +1295,52 @@ test('⑥のA/B/予備タブはキーボードで切り替え、実SB3に選ん�
   assert.equal(await page.inputValue('#model-url'), MODEL, '予備を選んでもモデルの確認情報は失わない');
   assert.deepEqual(errors, []);
 });
+test('縦の目次：広い画面とスマホで、キー操作・現在地・未準備の案内を保つ', async (t) => {
+  for (const width of [1280, 390]) {
+    const {context, page} = await newPage();
+    t.after(() => context.close());
+    await page.setViewportSize({width, height: 850});
+    await open(page);
+    const outline = page.getByRole('navigation', {name: '教材の目次'});
+    const current = outline.locator('[aria-current="step"]');
+    const toggle = outline.getByRole('button', {name: /^目次/u});
+    const build = outline.locator('a[href="#/build"]');
+    const portal = page.locator('#step-portal');
+    if (width > 760) {
+      assert(await toggle.isHidden());
+      const outlineBox = (await outline.boundingBox())!;
+      const portalBox = (await portal.boundingBox())!;
+      assert(outlineBox.x + outlineBox.width < portalBox.x, '作業欄の左に目次が並ぶ');
+      assert.equal((await current.boundingBox())?.x, (await build.boundingBox())?.x, '目次は縦一列');
+    } else {
+      assert(await build.isHidden());
+      await toggle.focus();
+      await toggle.press('Enter');
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      await page.keyboard.press('Tab');
+      assert(await current.evaluate((link) => link === document.activeElement));
+      await page.keyboard.press('Escape');
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      assert(await toggle.evaluate((button) => button === document.activeElement));
+      await toggle.press('Space');
+      assert(await build.isVisible());
+    }
+    assert.equal(await build.getAttribute('data-stage'), 'blocked');
+    await build.focus();
+    await build.press('Enter');
+    await page.waitForFunction(() => location.hash === '#/suitor');
+    assert.match(await page.textContent('#global-message'), /先に求婚者を選んで/u);
+    assert.equal(await current.getAttribute('href'), '#/suitor');
+    assert(await page.locator('#suitor-heading').evaluate((heading) => heading === document.activeElement));
+    if (width <= 760) assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByTestId('suitor-option-ryoshi').check();
+    assert.equal(await current.getAttribute('data-done'), 'true');
+    if (width <= 760) await toggle.click();
+    const back = outline.locator('a[href="#/portal"]');
+    await back.focus();
+    await back.press('Enter');
+    await portal.waitFor();
+    assert.equal(await current.getAttribute('href'), '#/portal');
+  }
+});
