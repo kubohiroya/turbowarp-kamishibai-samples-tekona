@@ -52,3 +52,20 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 .ws40-player { min-height: 120px; background: #fff; border: 1px solid var(--site-line, #dbc9bb); border-radius: 12px; padding: 1rem; }
 .ws40-player__caption { margin: 0 0 .5rem; }
 .ws40-player__frame { display: block; width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: 8px; background: #000; }
+
+/* 学習のねらいは任意。次へ進むボタンとは色と形を分ける。 */
+.ws40-learning { margin: .45rem 0 .85rem; }
+.ws40-learning > summary {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px;
+  box-sizing: border-box; padding: .3rem .7rem; border: 1px solid var(--site-line, #dbc9bb);
+  border-radius: 999px; color: var(--site-ink, #3f302b); background: var(--site-paper, #fffdf8);
+  font-size: .9rem; text-align: start; list-style: none; cursor: pointer;
+}
+.ws40-learning > summary::-webkit-details-marker { display: none; }
+.ws40-learning > summary:hover, .ws40-learning[open] > summary { background: var(--site-accent-soft, #f5e1d8); }
+.ws40-learning > summary:focus-visible { outline: 2px solid var(--site-accent, #963f2f); outline-offset: 2px; }
+.ws40-learning > p {
+  max-width: 52ch; margin: .45rem 0 0; padding: .55rem .8rem;
+  border-inline-start: 3px solid var(--site-accent, #963f2f);
+  background: var(--site-paper, #fffdf8);
+}
