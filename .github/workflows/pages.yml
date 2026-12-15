@@ -27,12 +27,19 @@ jobs:
         with:
           node-version-file: .nvmrc
       - id: pin
-        run: printf 'commit=%s\n' "$(node -p "require('./app-release.json').commit")" >> "$GITHUB_OUTPUT"
+        run: |
+          printf 'web=%s\n' "$(node -p "require('./site/app-release.json').commit")" >> "$GITHUB_OUTPUT"
+          printf 'commit=%s\n' "$(node -p "require('./app-release.json').commit")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
           repository: kubohiroya/turbowarp-kamishibai-app
           ref: ${{ steps.pin.outputs.commit }}
           path: .tmp/app
+      - uses: actions/checkout@v7
+        with:
+          repository: kubohiroya/turbowarp-kamishibai-app
+          ref: ${{ steps.pin.outputs.web }}
+          path: .tmp/web-app
       - uses: pnpm/action-setup@v6
       - run: pnpm install --frozen-lockfile
       - run: node --test scripts/thumbnail-gallery.test.ts scripts/previous-pages.test.ts scripts/latest-pages.test.ts scripts/tekona-ws40.test.ts scripts/ws40-portal.test.ts
@@ -45,11 +52,16 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm run build:lib
+      - working-directory: .tmp/web-app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build:lib
       - run: pnpm run fetch:inputs
       # Needs the workshop base SB3 fetched above to build a work with the vendored App browser entry.
       - run: node --test scripts/ws40-sb3.test.ts
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
+      - run: node --test scripts/tekona-remote-web.e2e.test.ts
       - run: pnpm test:ws40:e2e
       - run: node --test scripts/ws40-viewing.test.ts
       - name: Verify all eight personal works when the published builder is enabled

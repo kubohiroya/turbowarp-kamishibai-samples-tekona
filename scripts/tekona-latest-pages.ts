@@ -17,7 +17,7 @@ export async function publishTekonaLatestPages(
     mkdir(path.join(latest, 'downloads'), {recursive: true}),
   ]);
   await Promise.all([
-    copyFile(path.join(story, 'web-4.0/index.html'), path.join(latest, 'web/index.html')),
+    cp(path.join(story, 'web-4.0'), path.join(latest, 'web'), {recursive: true}),
     copyFile(path.join(story, 'tekona-blocks-4.0.sb3'), path.join(latest, 'downloads/blocks.sb3')),
     copyFile(path.join(pages, path.posix.basename(publication.edition), 'metadata.json'),
       path.join(latest, 'metadata.json')),

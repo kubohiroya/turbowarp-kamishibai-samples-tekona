@@ -76,7 +76,7 @@ export async function assertLatestProject(latest: string, project: string): Prom
     (webInput.path === sb3.path && webInput.sha256 === sb3.sha256 && webInput.size === sb3.size),
   `The Web player in latest/ was not built from ${project}.`);
   await assertArtifact(latest, webArtifact);
-  return {sb3: version, web: runtimeVersion(web?.runtime) ?? version};
+  return {sb3: version, web: runtimeVersion(web?.runtime, web?.builder) ?? version};
 }
 
 function redirect(label: string): string {

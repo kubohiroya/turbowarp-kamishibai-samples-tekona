@@ -8,16 +8,27 @@ TurboWarp 紙芝居の作品ソース、ビルド、GitHub Pages の公開設定
 
 - [作品の公開ページ](https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/)
 - [移行元の Samples コミット](https://github.com/kubohiroya/turbowarp-kamishibai-samples/tree/d316974f90b6bb3e57e20b83cbf6abada5b0597c)
-- [App 4.0.92 の公開版](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.92)
+- [Web 版の生成に使う App 4.0.99](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.99)
+- [配布・編集用 SB3 の App 4.0.98](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.98)
+
+## Web 版の再生
+
+Web 本編だけが `remote-cacheable` を使用します。ブラウザは上演前に GitHub Releases で互換性のある App 4.0 の公開安定版を探し、jsDelivr のファイル情報と照合してサイズ・SHA-256・拡張 ID・必要な機能を検証します。上演中の版は固定され、次の読み込みから新しい互換版を使えます。実際の選択結果はプレーヤーの `html` 要素の `data-runtime-version` で確認できます。
+
+初回は通信が必要です。保存に対応するブラウザでは同じ再生 URL を開くと、通信できない場合も保存したページと再検証したランタイムを利用できます。ブラウザの保存領域を消去した場合は再接続してください。ポーズ認識モデルの取得には別途通信が必要です。初回からオフラインで再生する場合は埋め込み版の SB3 を使います。
+
+切り戻す際は `site/publication.json` の `runtimeBinding` を `embedded` にし、版 ID、公開 URL、App 版、旧版一覧を直前の確認済みの組み合わせに戻します。版別の保存物は上書きしません。
 
 ## ローカルビルド
 
-`.nvmrc` の Node.js と `package.json` の pnpm を使います。`app-release.json` が指すコミットで App をチェックアウトし、App で `pnpm install --frozen-lockfile` と `pnpm run build:lib` を実行します。
+`.nvmrc` の Node.js と `package.json` の pnpm を使います。`app-release.json` が指すコミットで App を `.tmp/app` に、`site/app-release.json` が指す公開コミットを `.tmp/web-app` にチェックアウトします。両方の App で `pnpm install --frozen-lockfile` と `pnpm run build:lib` を実行します。
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm fetch:inputs
-TURBOWARP_KAMISHIBAI_APP_ROOT=/path/to/verified-app pnpm build
+TURBOWARP_KAMISHIBAI_APP_ROOT="$PWD/.tmp/app" TURBOWARP_KAMISHIBAI_BLOCK_AUTHORING_ROOT="$PWD/.tmp/app" pnpm build
+pnpm exec playwright install chromium
+node --test scripts/tekona-remote-web.e2e.test.ts
 ```
 
 `dist/pages/` が公開成果物です。公開中の版付きパスは `site/publication.json` にあります。
