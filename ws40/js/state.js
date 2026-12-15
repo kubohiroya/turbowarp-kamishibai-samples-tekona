@@ -38,13 +38,13 @@ export function defaultState() {
     step: 'portal',
     suitorId: null,
     description: '',
+    rejectedDescription: '',
     adjust: {...DEFAULT_ADJUST},
     advanced: false,
     stickFromFile: false,
     skipImageGeneration: false,
     skipFrom: null,
     preparedKime: false,
-    importMode: null,
     rosterSavedRevision: null,
     modelUrl: '',
     modelLabels: [],
@@ -97,6 +97,7 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
     step,
     suitorId: typeof input.suitorId === 'string' && input.suitorId ? input.suitorId : null,
     description: typeof input.description === 'string' ? input.description.slice(0, 1000) : '',
+    rejectedDescription: typeof input.rejectedDescription === 'string' ? input.rejectedDescription.slice(0, 1000) : '',
     adjust,
     advanced: input.advanced === true,
     stickFromFile: input.stickFromFile === true,
@@ -106,7 +107,6 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
       : input.skipImageGeneration === true ? 4
         : input.preparedKime === true || input.importMode === 'fallback' ? 6 : null,
     preparedKime: input.preparedKime === true,
-    importMode: ['basic', 'advanced', 'fallback'].includes(input.importMode) ? input.importMode : null,
     rosterSavedRevision: Number.isInteger(input.rosterSavedRevision) && input.rosterSavedRevision >= 0 ? input.rosterSavedRevision : null,
     modelUrl,
     modelLabels: modelVerifiedUrl && Array.isArray(input.modelLabels)
@@ -120,19 +120,21 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
   };
 }
 
+export function drawingCourse(state) {
+  return state.advanced ? 'advanced' : 'basic';
+}
+
 export function hasModelForMode(state) {
-  return Boolean(state.modelVerifiedUrl && hasOrderedClasses(state.modelLabels, state.advanced));
+  return Boolean(state.modelVerifiedUrl && state.modelTrainingMode === drawingCourse(state) &&
+    hasOrderedClasses(state.modelLabels, state.advanced));
 }
 
 export function selectedImportMode(state) {
-  if (state.skipFrom) return 'fallback';
-  return state.importMode ?? (state.preparedKime ? 'fallback' : state.advanced ? 'advanced' : 'basic');
+  return state.skipFrom || state.preparedKime ? 'fallback' : drawingCourse(state);
 }
 
 export function hasPlaybackModel(state) {
-  const mode = selectedImportMode(state);
-  return mode !== 'fallback' && state.modelTrainingMode === mode &&
-    state.advanced === (mode === 'advanced') && hasModelForMode(state);
+  return selectedImportMode(state) !== 'fallback' && hasModelForMode(state);
 }
 
 /**
@@ -156,14 +158,14 @@ export function checkStepRequirements(stepId, state, blobs) {
     case 'copilot':
       if (!state.suitorId) return needSuitor;
       if (state.skipFrom && state.skipFrom <= 4) return {ok: true};
-      if (!blobs.stickPng) return {ok: false, message: '先に棒人間を描いて「この棒人間で次へ」を押してください。', redirect: 'draw'};
-      if (state.advanced && !blobs.stickRejectedPng) return {ok: false, message: 'B. 発展では断られたときの棒人間も描いてください。', redirect: 'draw'};
+      if (!blobs.stickPng) return {ok: false, message: '先に棒人間を描いて「次へ」を押してください。', redirect: 'draw'};
+      if (state.advanced && !blobs.stickRejectedPng) return {ok: false, message: 'B. 発展では断られたときのポーズの棒人間も描いてください。', redirect: 'draw'};
       return {ok: true};
     case 'build':
       if (!state.suitorId) return needSuitor;
       if (selectedImportMode(state) === 'fallback') return {ok: true};
-      if (!blobs.kimePng) return {ok: false, message: '先に⑥で決めポーズの絵を選び、画面下のボタンで登録してください。', redirect: 'import'};
-      if (selectedImportMode(state) === 'advanced' && !blobs.rejectedPng) return {ok: false, message: '⑥のB. 発展で断られたときの絵も取り込んでください。', redirect: 'import'};
+      if (!blobs.kimePng) return {ok: false, message: '先に⑥で決めポーズの絵を選び、「決めポーズの絵を登録」を押してください。', redirect: 'import'};
+      if (selectedImportMode(state) === 'advanced' && !blobs.rejectedPng) return {ok: false, message: '⑥のB. 発展で断られたときのポーズの絵も取り込んでください。', redirect: 'import'};
       if (!hasPlaybackModel(state) && !state.modelSkipped) return {ok: false, message: '⑤でこの求婚者のモデルのURLを確認するか、⑦で「クリックで進める」を選んでください。', redirect: 'tm'};
       return {ok: true};
     default:
