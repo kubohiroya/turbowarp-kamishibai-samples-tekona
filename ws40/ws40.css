@@ -252,3 +252,9 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 .ws40-playback input:checked + strong::after { content: "✓"; position: absolute; right: .9rem; top: .9rem; }
 .ws40-playback label:has(:disabled) { color: #665d58; background: #f4f1ee; border-color: #d7ccc6; cursor: not-allowed; }
 .ws40-playback label:has(:focus-visible) { outline: 3px solid #186993; outline-offset: 3px; }
+
+.ws40-import-person:not([hidden]) { display: flex; align-items: center; gap: .8rem; }
+.ws40-import-person img { width: 80px; height: 80px; object-fit: contain; background: #fff; }
+.ws40-import-person p { margin: .15rem 0; }
+#reset-confirmation { width: min(34rem, calc(100% - 2rem)); margin: auto; }
+#reset-confirmation::backdrop { background: rgb(0 0 0 / .35); }

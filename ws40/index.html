@@ -45,7 +45,17 @@
     <h2 id="portal-heading">1. 入口</h2>
     <div class="ws40-actions">
       <a class="ws40-button ws40-button--primary" href="#/suitor">求婚者を選んで始める</a>
+      <button type="button" id="clear-data" data-testid="reset-all" disabled>保存データを消して最初から始める</button>
     </div>
+    <dialog id="reset-confirmation" class="ws40-card" aria-labelledby="reset-heading" aria-describedby="reset-description">
+      <h3 id="reset-heading">保存データを削除しますか？</h3>
+      <p id="reset-description">このブラウザに保存された、すべての求婚者の作業（棒人間・取り込んだ絵・モデルURLなど）を削除します。元に戻せません。保存済みのSB3や外部サービス上のデータは消えません。</p>
+      <p>共有PCでは、作品の保存を確認し、<a href="https://forms.cloud.microsoft/r/3K8MpTCBDZ?origin=lprLink" target="_blank" rel="noopener noreferrer">体験授業のアンケート（12/22まで）</a>を別タブで開いてから削除してください。</p>
+      <form method="dialog" class="ws40-actions">
+        <button value="cancel" autofocus>キャンセル</button>
+        <button value="delete">削除して最初から</button>
+      </form>
+    </dialog>
     <section class="ws40-card" aria-labelledby="environment-heading">
       <h3 id="environment-heading">必要なら：このPCの環境を確認する</h3>
       <p>このPCで、カメラ・音・通信が使えるか確かめます。カメラの映像はこのページの中で表示するだけで、保存も送信もしません。確認が終わるとカメラは自動で止まります。</p>
@@ -54,13 +64,14 @@
         <button type="button" id="check-audio">音を確認</button>
         <button type="button" id="check-network">通信を確認</button>
       </div>
+      <p class="ws40-note">通信確認は接続の目安です。ログイン・画像添付や生成・モデル取得ができるかは、実際の操作で確かめてください。</p>
       <video id="camera-preview" class="ws40-camera" muted playsinline hidden></video>
       <ul id="check-results" class="ws40-checks" aria-live="polite"></ul>
     </section>
     <div class="ws40-card">
       <h3>紙芝居を体験する</h3>
       <div class="ws40-actions" id="experience-links"></div>
-      <p class="ws40-note">ポーズ認識1回を15秒として計算した目安です。「まんじゅうこわい」は「カメラでポーズ参加」をオンにした場合です。</p>
+      <p class="ws40-note">ポーズ認識1回を15秒として計算した目安です。「まんじゅうこわい」は「カメラでポーズ参加」をオンにした場合です。授業では全編を終える必要はありません。先生の合図で体験のタブを閉じてください。</p>
     </div>
     <div class="ws40-card">
       <h3>「真間の手児奈」を鑑賞する</h3>
@@ -75,6 +86,7 @@
         <a href="handouts/research-notes.html" target="_blank" rel="noopener">考証メモ</a>
         <a href="handouts/README.html" target="_blank" rel="noopener">教材一覧</a>
         <a href="handouts.zip" download>教材をまとめて保存（ZIP）</a></p>
+      <p><a href="https://forms.cloud.microsoft/r/3K8MpTCBDZ?origin=lprLink" target="_blank" rel="noopener noreferrer">体験授業のアンケート（12/22まで）</a></p>
       <p><a href="portal-qr.svg" target="_blank" rel="noopener">この教材の配布用QRコードを表示</a></p>
     </details>
     <details class="ws40-card" id="data-notice">
@@ -86,7 +98,6 @@
         <li><strong>Teachable Machine（Google）</strong>：ポーズの撮影と学習は、Teachable Machineのページの中で行います。「クラウドモデルをアップロード」を押すと、学習済みモデル（撮影した写真そのものではありません）がGoogleに保存され、リンクを知っている人が使えるようになります。</li>
         <li><strong>このページは学習用の映像を集めません。</strong></li>
       </ul>
-      <button type="button" id="clear-data" data-testid="reset-all">このPCに保存したデータを消す</button>
     </details>
     <p class="ws40-note">次のステップ　② 求婚者を選ぶ</p>
     <div class="ws40-actions">
@@ -215,7 +226,9 @@
       <summary><span aria-hidden="true">💬</span> どうして絵を2枚渡すの？</summary>
       <p>元の絵は「誰を描くか」、棒人間は「どう動くか」の見本です。できた絵を見て、元の人物らしさは残っているか、変えたかったポーズになっているかを、別々に確かめましょう。</p>
     </details>
+    <p class="ws40-notice"><strong>Copilotを使う人へ：</strong> Copilotの利用プラン上の制約から、この授業中に行うことのできる画像生成の回数や内容に制限が設けられています。試行錯誤が最小限となるように工夫して作業をしてください。 添付する2枚と依頼文を送信前に確認しましょう。</p>
     <h3 id="image-kime-heading">決めポーズ（kime）</h3>
+    <p class="ws40-note" id="image-no-broker-note">絵を生成できないときは「やめる」を選び、元の絵とクリックで進められます。</p>
     <div id="image-provider-choice" hidden>
       <label for="image-provider">画像生成の方法</label>
       <select id="image-provider"><option value="copilot">Copilot</option><option value="openai">OpenAI画像生成</option></select>
@@ -410,6 +423,10 @@
       <p>この求婚者は元の絵とクリックで進めます。他の求婚者の登録は変わりません。作成した絵・モデル情報はこの端末に残ります。</p>
     </div>
     <div id="import-editing">
+      <div class="ws40-card ws40-import-person" id="import-person" hidden>
+        <img id="import-stand" alt="" width="80" height="80">
+        <div><p><strong id="import-person-name"></strong>の立ち絵</p><p>取り込む絵がこの求婚者のものか確認してください。</p></div>
+      </div>
       <p id="import-registration-count" role="status"></p>
       <section class="ws40-card" aria-labelledby="import-file-heading">
         <h3 id="import-file-heading">決めポーズ（kime）の絵を取り込む</h3>
@@ -512,6 +529,7 @@
     <h2 id="build-heading">8. 試演・保存</h2>
     <p>目次の➖は省略した工程です。✅が付いていない工程があっても、下の絵と進め方が希望どおりなら保存できます。</p>
     <dl id="build-summary" class="ws40-summary"></dl>
+    <p class="ws40-note">時間が足りないときは、試演を飛ばして作品を保存できます。</p>
     <div class="ws40-actions">
       <button type="button" class="ws40-button ws40-button--primary" id="download-sb3" data-testid="download-sb3">作品を保存（SB3）</button>
     </div>
@@ -547,9 +565,10 @@
     </div>
     <p>「選んだ求婚者の場面を試す」を押したら、再生画面で「紙芝居を始める」を押します。クリックまたは Enter で進みます。ポーズが認識されないときは「再生・生成を止める」→「戻る」→⑦「クリックで進める」→「次へ」の順に押して、試演し直します。</p>
     <div id="player" data-testid="play-stage" class="ws40-player" aria-label="再生"></div>
+    <p class="ws40-note">共有PCでは、作品を保存してアンケートを別タブで開いてから、①で保存データを消してください。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/tm">戻る</a>
-      <a class="ws40-button ws40-button--primary" href="https://forms.cloud.microsoft/r/3K8MpTCBDZ?origin=lprLink" target="_blank" rel="noopener noreferrer">体験授業のあとにアンケートに回答してください(12/22まで)</a>
+      <a class="ws40-button ws40-button--primary" href="https://forms.cloud.microsoft/r/3K8MpTCBDZ?origin=lprLink" target="_blank" rel="noopener noreferrer">体験授業のアンケート（12/22まで）</a>
     </div>
   </section>
   </div>
