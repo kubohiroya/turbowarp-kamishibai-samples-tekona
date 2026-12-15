@@ -1769,3 +1769,96 @@ test('⑤：確定した本人の棒人間をカメラ撮影の順に縦に並�
   await assertColumn(1);
   assert.deepEqual(errors, []);
 });
+
+test('③〜⑥の「やめる」は本人だけ起点から⑥まで➖、絵とモデルは復元でき、元の絵で実SB3を保存できる', {timeout: 120000}, async t => {
+  if (builderSkip) return t.skip(builderSkip);
+  const {context, page, errors} = await newPage({backend: 'real'});
+  t.after(() => context.close());
+  const ids = ['ryoshi', 'sato', 'utabito', 'hataori'];
+  const stepIds = ['draw', 'copilot', 'train', 'import'];
+  const step = async (id: string) => {
+    await page.locator('#step-nav a[href="#/' + id + '"]').click();
+    await page.locator('#step-' + id + ':not([hidden])').waitFor();
+  };
+  const marks = () => page.locator('#step-nav a[data-skipped="true"]').evaluateAll(links => links.map(link => ({
+    id: link.getAttribute('href')?.slice(2),
+    mark: getComputedStyle(link, '::after').content,
+    done: link.hasAttribute('data-done'),
+    label: link.getAttribute('aria-description'),
+  })));
+  await open(page, '#/suitor');
+  for (const [index, id] of ids.entries()) {
+    await page.getByTestId('suitor-option-' + id).check();
+    await page.locator('#step-suitors [data-suitor-id="' + id + '"][data-selected="true"]').waitFor();
+    assert.deepEqual(await marks(), [], '別の人物の➖を引き継がない');
+    let prior = '';
+    if (index === 1) {
+      await step('draw');
+      await page.click('#stick-export');
+      await page.locator('#step-copilot:not([hidden])').waitFor();
+      prior = 'draw';
+    } else {
+      await step(stepIds[index]);
+    }
+    if (index === 2) {
+      await page.fill('#model-url', MODEL);
+      await page.click('#model-verify');
+      await page.locator('#model-status[data-ok="true"]:has-text("確認できました")').waitFor();
+      assert(await page.locator('#train-mode-advanced').isDisabled());
+      assert(await page.locator('#train-mode-fallback').isEnabled());
+    } else if (index === 3) {
+      await page.getByTestId('kime-file-input').setInputFiles({name:'unused.png', mimeType:'image/png', buffer: await makeImage(page,'image/png')});
+      await page.locator('#adjust-panel').waitFor({state:'visible'});
+      await page.click('#kime-confirm');
+      await page.locator('#step-tm:not([hidden])').waitFor();
+      await step('import');
+    }
+    const section = page.locator('#step-' + stepIds[index]);
+    await section.getByRole('tab', {name:'やめる', exact:true}).click();
+    const expected = stepIds.slice(index);
+    const skipped = await marks();
+    assert.deepEqual(skipped.map(item => item.id), expected);
+    assert(skipped.every(item => item.mark.includes('➖') && !item.done && item.label === '省略'));
+    if (prior) assert.equal(await page.locator('#step-nav a[href="#/' + prior + '"]').getAttribute('data-done'), 'true', '前の完了✅は残す');
+
+    if (index === 0) await page.click('#draw-skip-next');
+    if (index === 1) { await next(page, 'copilot'); await next(page, 'train'); }
+    if (index === 2) {
+      assert.equal(await page.locator('#train-panel-fallback').innerText(), 'Teachable Machineでポーズ認識のモデルの学習を行わないことにします');
+      assert(await page.locator('#model-url').isHidden());
+      await next(page, 'train');
+    }
+    if (index > 0) {
+      await page.locator('#import-prepared-note').waitFor();
+      await page.click('#prepared-import-next');
+    }
+    await page.locator('#step-tm:not([hidden])').waitFor();
+    assert(await page.locator('#tm-choices').isHidden());
+    assert(await page.locator('#model-recognize').isDisabled());
+    const final = index === ids.length - 1;
+    await page.click(final ? '#tm-continue' : '#tm-add-suitor');
+    await page.locator('#step-' + (final ? 'build' : 'suitor') + ':not([hidden])').waitFor();
+  }
+
+  const [download] = await Promise.all([page.waitForEvent('download', {timeout: 70000}), page.click('#download-sb3')]);
+  const {text, project} = readProject((await readFile(await download.path())).toString('base64'));
+  for (const id of ids) assert(runtimeAsset(project, id + '-kime')?.data, id + ' uses original art in the combined SB3');
+  assert(!text.includes(MODEL), '省略済みのモデルは確認済みであっても含めない');
+  await step('suitor');
+  await page.getByTestId('suitor-option-utabito').check();
+  await page.locator('#step-suitors [data-suitor-id="utabito"][data-selected="true"]').waitFor();
+  await page.reload();
+  await page.locator('html[data-ready="true"]').waitFor();
+  assert.deepEqual((await marks()).map(item => item.id), ['train', 'import'], '途中の人物を選び直しても➖が復元される');
+  await step('train');
+  await page.locator('#train-mode-basic').click();
+  assert.equal(await page.inputValue('#model-url'), MODEL, 'Aへ戻ると登録済みモデルがそのまま使える');
+  assert.deepEqual(await marks(), []);
+  await step('suitor');
+  await page.getByTestId('suitor-option-hataori').check();
+  await page.locator('#step-suitors [data-suitor-id="hataori"][data-selected="true"]').waitFor();
+  await step('import');
+  await page.locator('#import-mode-basic').click();
+  assert.match(await page.locator('#import-registration-count').innerText(), /1 \/ 1/u, 'Aへ戻ると元の取り込み済み画像が復元される');
+  assert.deepEqual(errors, []);
+});
