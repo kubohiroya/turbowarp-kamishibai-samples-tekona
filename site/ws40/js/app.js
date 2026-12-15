@@ -1148,27 +1148,32 @@ function enterTrain() {
 }
 function enterTm() {
   stopAllMedia();
-  $('#model-recognize').checked = !useOriginalArt() && (state.playbackChoice === 'pose' || Boolean(!state.playbackChoice && state.modelVerifiedUrl && !state.modelSkipped));
+  $('#model-recognize').checked = hasPlaybackModel(state) &&
+    (state.playbackChoice === 'pose' || Boolean(!state.playbackChoice && !state.modelSkipped));
   $('#model-skip').checked = useOriginalArt() || state.playbackChoice === 'click' || (!state.playbackChoice && state.modelSkipped);
   renderTmChoice();
 }
 function renderTmChoice() {
   const original = useOriginalArt();
-  const recognize = !original && $('#model-recognize').checked;
+  const hasArt = blobs.has('kimePng') && (!useTwoImages() || blobs.has('rejectedPng'));
+  const canRecognize = !original && hasArt && hasPlaybackModel(state);
+  const recognizeInput = $('#model-recognize');
+  recognizeInput.disabled = !canRecognize;
+  if (!canRecognize) recognizeInput.checked = false;
+  const recognize = canRecognize && recognizeInput.checked;
   const click = original || $('#model-skip').checked;
   $('#tm-choices').hidden = original;
   $('#tm-fallback-note').hidden = !original;
-  $('#tm-learn').hidden = !recognize;
+  $('#tm-learn').hidden = original || click || (!recognize && canRecognize);
   const mismatch = state.advanced !== useTwoImages() || Boolean(state.modelVerifiedUrl && state.modelTrainingMode && state.modelTrainingMode !== selectedImportMode(state));
-  $('#tm-model-summary').textContent = hasPlaybackModel(state)
-    ? `⑤で確認済みです。使う欄の順番：${orderedClassGuide(useTwoImages())}。`
+  $('#tm-model-summary').textContent = !hasArt ? '先に⑥で使う絵を登録してください。'
+    : canRecognize ? `⑤で確認済みです。使う欄の順番：${orderedClassGuide(useTwoImages())}。`
     : mismatch ? '⑥と同じコースに③を合わせ、⑤でモデルのURLを確認してください。'
-      : 'ポーズで進めるには、⑤に戻ってモデルのURLを確認してください。';
+      : 'ポーズで進めるには、⑤に戻ってこの求婚者のモデルのURLを確認してください。';
   const hint = original ? ''
     : !blobs.has('kimePng') ? '⑥で使う絵を選び、登録してください。'
     : useTwoImages() && !blobs.has('rejectedPng') ? '⑥で断られたときの絵も登録してください。'
-    : !recognize && !click ? '進め方をどちらか選んでください。'
-    : recognize && !hasPlaybackModel(state) ? (mismatch ? '⑥で選んだコースに合わせてモデルを確認するか、クリックで進めてください。' : '⑤でモデルのURLを入力して「確認」を押してください。') : '';
+    : !recognize && !click ? (canRecognize ? '進め方をどちらか選んでください。' : '⑤でモデルを確認するか、クリックで進めるを選んでください。') : '';
   $('#tm-next-hint').textContent = hint;
   $('#tm-next-hint').hidden = !hint;
   $('#tm-continue').disabled = $('#tm-add-suitor').disabled = Boolean(hint);
