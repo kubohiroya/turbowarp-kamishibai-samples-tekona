@@ -31,7 +31,7 @@ export async function servePortal(root: string) {
   return {server, origin};
 }
 
-const order = ['portal', 'suitor', 'draw', 'copilot', 'import', 'tm', 'build'];
+const order = ['portal', 'suitor', 'draw', 'copilot', 'train', 'import', 'tm', 'build'];
 export async function next(page: Page, from: string) {
   await page.click(`#step-${from} [data-next]`);
   await page.waitForSelector(`#step-${order[order.indexOf(from) + 1]}:not([hidden])`);
