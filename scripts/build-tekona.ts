@@ -1,3 +1,4 @@
+import type {AppRelease} from './app-release.ts';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -228,8 +229,8 @@ export function tekonaWebConfig(story: {textStyles: {openingCaption: {color: str
 }
 
 /** Published builds use the pin; an explicit local preview writes only to .tmp. */
-export async function buildTekona({writeLock = false, outputDirectory, preview}: {
-  writeLock?: boolean; outputDirectory?: string; preview?: TekonaPreview;
+export async function buildTekona({writeLock = false, outputDirectory, preview, webRelease}: {
+  writeLock?: boolean; outputDirectory?: string; preview?: TekonaPreview; webRelease?: AppRelease;
 } = {}) {
   const release = await readAppRelease(storyRoot);
   const defaults = await readAppRelease();
@@ -258,12 +259,12 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
     assert.equal(createHash('sha256').update(base).digest('hex'), release.artifact.sha256);
   }
   const temporary = await mkdtemp(path.join(tmpdir(), 'kamishibai-tekona-'));
-  const run = (args: string[]) =>
-    execFileSync(process.execPath, [builder.cli, ...args], {
+  const run = (args: string[], cli = builder.cli) =>
+    execFileSync(process.execPath, [cli, ...args], {
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
     });
-  const build = (projectDirectory: string, base: string, output: string) =>
+  const build = (projectDirectory: string, base: string, output: string, webCli?: string) =>
     run([
       'build-dsl4', '--embedded-source-documents',
       '--base', base,
@@ -275,7 +276,8 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
       '--history-navigation-available',
       '--channel', 'bundled',
       '--replace-existing',
-    ]);
+      ...(webCli ? ['--runtime-binding', 'remote-cacheable', '--runtime-version', 'latest-compatible'] : []),
+    ], webCli);
   try {
     let released: ReturnType<typeof unzipSync> | undefined;
     const musicBytes = await Promise.all(musicCredit.tracks.map(async (track) => {
@@ -380,6 +382,15 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
     const yamlPath = path.join(temporary, tekonaYamlOutput);
     build(authoringRoot, storyBasePath, yamlPath);
     await arrangeSb3File(yamlPath);
+
+    // Build the Web carrier before the workshop step rewrites the source modules.
+    const carrier = path.join(temporary, 'tekona-remote.sb3');
+    if (webRelease) {
+      assert(outputDirectory && !preview && !writeLock);
+      const {verifiedWebCli} = await import('./tekona-remote-web.ts');
+      build(authoringRoot, yamlPath, carrier, await verifiedWebCli(webRelease));
+      await arrangeSb3File(carrier);
+    }
 
     // The participant template must still compose into a valid story.
     const submission = parseSubmission(sampleSubmission);
@@ -566,6 +577,12 @@ export async function buildTekona({writeLock = false, outputDirectory, preview}:
         tekonaBlockWorkshopOutput,
         'web-4.0/index.html',
       ]) await copy(temporary, name);
+    }
+    if (outputDirectory && webRelease) {
+      const {buildRemoteWeb} = await import('./tekona-remote-web.ts');
+      const remote = await buildRemoteWeb(carrier, outputDirectory, webConfig, webRelease);
+      const published = {...lock, web: {...remote, carrier: {sha256: remote.input.sha256, size: remote.input.size}, input: web.input}};
+      await writeFile(path.join(outputDirectory, 'dsl4-artifacts.lock.json'), JSON.stringify(published, null, 2) + '\n');
     }
     return lock;
   } finally {

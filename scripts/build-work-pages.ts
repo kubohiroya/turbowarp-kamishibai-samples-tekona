@@ -20,10 +20,17 @@ const publish = JSON.parse(await readFile(path.join(site, 'publication.json'), '
   story: string;
   edition: string;
   publicUrl: string;
+  runtimeBinding?: 'remote-cacheable' | 'embedded';
+  appVersion: string;
+  sb3AppVersion: string;
   samplesSourceCommit: string;
   workSourceCommit: string;
 };
-const appVersion = (await readAppRelease()).version;
+const sb3AppVersion = (await readAppRelease()).version;
+const webRelease = publish.runtimeBinding === 'remote-cacheable' ? await readAppRelease(site) : undefined;
+const appVersion = webRelease?.version ?? sb3AppVersion;
+assert.equal(publish.appVersion, appVersion);
+assert.equal(publish.sb3AppVersion, sb3AppVersion);
 assert.match(publish.samplesSourceCommit, /^[a-f0-9]{40}$/u);
 assert.match(publish.workSourceCommit, /^[a-f0-9]{40}$/u);
 assert.equal(
@@ -39,22 +46,26 @@ const thumbnails = await readThumbnailGallery(projectRoot);
 const pages = path.join(projectRoot, 'dist/pages');
 const edition = path.join(pages, publish.edition);
 const story = path.join(edition, 'stories', publish.story);
-const details = (await readFile(path.join(site, 'details.html'), 'utf8'))
+const template = async (name: string) => (await readFile(path.join(site, name), 'utf8'))
+  .replaceAll('{{sb3AppVersion}}', sb3AppVersion)
+  .replaceAll('{{playbackNote}}', webRelease
+    ? '初回はインターネット接続が必要です。上演ごとに互換性のある最新の App 4.0 を確認し、検証済みの再生プログラムを保存します。'
+    : '再生プログラムは埋め込み済みです。')
+  .replaceAll('{{appVersion}}', appVersion);
+const details = (await template('details.html'))
   .replaceAll('{{edition}}', publish.edition)
   .replaceAll('{{thumbnailPath}}', thumbnails.href)
   .replaceAll('{{editionPath}}', path.posix.basename(publish.edition) + '/')
   .replaceAll('{{storyPath}}', `${publish.edition}/stories/${publish.story}/`)
   .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl))
-  .replaceAll('{{appVersion}}', appVersion)
   .replaceAll('{{previousEditions}}', renderEditionHistory(previousEditions));
-const storyHtml = (await readFile(path.join(site, 'story.html'), 'utf8'))
-  .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl))
-  .replaceAll('{{appVersion}}', appVersion);
+const storyHtml = (await template('story.html'))
+  .replaceAll('{{encodedWorkUrl}}', encodeURIComponent(publish.publicUrl));
 const workshop = path.join(edition, 'resources/tekona-workshop');
 await rm(pages, {recursive: true, force: true});
 await cp(path.join(site, 'thumbnail-history'), path.join(pages, 'media'), {recursive: true});
 await thumbnails.publish(pages);
-await buildTekona({outputDirectory: story});
+await buildTekona({outputDirectory: story, webRelease});
 await mkdir(path.join(workshop, 'assistant'), {recursive: true});
 const handouts = [
   'README.md', 'pose-dataset-plan.md', 'research-notes.md', 'research-worksheet.md',

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import {publishLatestPages} from './latest-pages.ts';
+import {assertLatestProject, publishLatestPages} from './latest-pages.ts';
 
 const runtime = {repository: 'https://github.com/kubohiroya/turbowarp-kamishibai-app', version: '4.0.88'};
 
@@ -60,4 +60,17 @@ test('latest/ reads a separate DSL 4 Web lock linked to the SB3', async (t) => {
   await writeFile(path.join(directory, 'dsl4-web-artifacts.lock.json'),
     JSON.stringify({input: entry('work-4.0.sb3', 'sb3'), output: entry('web-4.0/index.html', 'web')}));
   await publishLatestPages(pages, story, ['work-4.0.sb3'], 'work');
+});
+
+test('latest/ records the Web builder separately from the embedded SB3 runtime', async t => {
+  const {pages, story} = await fixture();
+  t.after(() => rm(pages, {recursive: true, force: true}));
+  const root = path.join(pages, story);
+  const output = entry('work-4.0.sb3', 'sb3');
+  const web = {
+    input: output, output: entry('web-4.0/index.html', 'web'),
+    builder: {package: '@kubohiroya/turbowarp-kamishibai-app', version: '4.0.99'},
+  };
+  await writeFile(path.join(root, 'dsl4-artifacts.lock.json'), JSON.stringify({runtime, output, web}));
+  assert.deepEqual(await assertLatestProject(root, output.path), {sb3: runtime.version, web: '4.0.99'});
 });
