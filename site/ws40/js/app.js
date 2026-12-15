@@ -80,6 +80,11 @@ function showGlobal(message) {
 function selectedSuitor() {
   return suitors.find((suitor) => suitor.id === state.suitorId) ?? null;
 }
+function workshopEditorUrl() {
+  const url = new URL(STICK_FIGURE_DRAW_URL, location.href);
+  url.searchParams.set('lang', 'ja');
+  return url.href;
+}
 function assetUrl(relative) {
   return new URL(relative, assetsBase).href;
 }
@@ -391,7 +396,7 @@ async function loadRejectedEditor() {
   fallback.hidden = true;
   hint.textContent = '断られたときの棒人間エディタを読み込んでいます。';
   const current = () => rejectedEditorRevision === revision && state.suitorId === suitorId;
-  const editorUrl = new URL(STICK_FIGURE_DRAW_URL, location.href).href;
+  const editorUrl = workshopEditorUrl();
   try {
     if (!(await fetch(editorUrl, {method: 'HEAD', cache: 'no-cache'})).ok) throw Error();
     if (!current()) return;
@@ -412,7 +417,7 @@ async function loadRejectedEditor() {
     rejectedBridge = nextBridge;
     host.append(iframe);
     await nextBridge.ready;
-    if (current()) hint.textContent = blobs.has('stickRejectedPng') ? '断られたときのポーズを保存しました。' : '描いたら「このポーズで決定」を押してください。';
+    if (current()) hint.textContent = blobs.has('stickRejectedPng') ? '断られたときのポーズを保存しました。' : '描いたら「決定して画像をコピー」を押してください。';
   } catch {
     if (!current()) return;
     fallback.hidden = false;
@@ -454,7 +459,7 @@ async function enterDraw() {
   renderDrawMode();
   if (drawProbeStarted) return;
   drawProbeStarted = true;
-  const editorUrl = new URL(STICK_FIGURE_DRAW_URL, location.href).href;
+  const editorUrl = workshopEditorUrl();
   let available = false;
   try {
     available = (await fetch(editorUrl, {method: 'HEAD', cache: 'no-cache'})).ok;

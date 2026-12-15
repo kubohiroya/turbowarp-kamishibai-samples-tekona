@@ -196,7 +196,7 @@ test('③ 基本と発展のタブで決めポーズを保持し、発展だけ�
     const basic = page.getByRole('tab', {name: 'A. 基本'});
     const advanced = page.getByRole('tab', {name: 'B. 発展'});
     const kime = page.frameLocator('#stick-editor-host iframe');
-    await kime.locator('#confirm').click();
+    await kime.locator('#copy').click();
     await page.locator('#stick-preview:not([hidden])').waitFor();
     const firstImage = await page.locator('#stick-preview').getAttribute('src');
     await checkConnectedTabs(page.locator('#step-draw'));
@@ -209,7 +209,7 @@ test('③ 基本と発展のタブで決めポーズを保持し、発展だけ�
     assert.equal(await page.locator('#stick-preview').getAttribute('src'), firstImage);
     assert(await page.locator('#stick-export').isDisabled());
     await checkLearningTip(page, 'rejected', /肩や顔、手の向き/u);
-    await page.frameLocator('#stick-rejected-editor-host iframe').locator('#confirm').click();
+    await page.frameLocator('#stick-rejected-editor-host iframe').locator('#copy').click();
     await page.locator('#stick-rejected-preview:not([hidden])').waitFor();
     const secondImage = await page.locator('#stick-rejected-preview').getAttribute('src');
     assert.notEqual(secondImage, firstImage);
@@ -749,7 +749,7 @@ test('実エディタで確定直後に再読み込みしても工程3の求婚�
   await open(page, '#/suitor');
   await page.check('input[value="ryoshi"]');
   await next(page, 'suitor');
-  await page.frameLocator('#stick-editor-host iframe').locator('#confirm').click();
+  await page.frameLocator('#stick-editor-host iframe').locator('#copy').click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
   await page.reload();
   await page.waitForSelector('html[data-ready="true"]');
@@ -769,13 +769,11 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   assert.deepEqual([params.get('embed'), params.get('slots'), params.get('ws'), params.get('parentOrigin')], ['1', '1', 'tekona-ws40', origin]);
   const frame = page.frameLocator('[data-testid="stick-figure-frame"]');
   await frame.locator('#canvas').waitFor();
-  await frame.locator('#confirm').waitFor({state: 'visible'});
-  const language = frame.locator('#lang');
-  assert.deepEqual(await language.locator('option').allTextContents(), ['日本語', 'English']);
-  await language.selectOption('en');
-  assert.equal(await frame.locator('#confirm').innerText(), 'Confirm this pose');
-  await language.selectOption('ja');
-  assert.equal(await frame.locator('#confirm').innerText(), 'このポーズで決定');
+  await frame.locator('#copy').waitFor({state: 'visible'});
+  assert.equal(params.get('lang'), 'ja');
+  assert.equal(await frame.locator('html').getAttribute('lang'), 'ja');
+  assert.equal(await frame.locator('#copy').innerText(), '決定して画像をコピー');
+  assert(await frame.locator('#save').isVisible(), '右上に保存アイコンがある');
   // iframe の高さが中身に合い、中でスクロールしない（キャンバス上端＝棒人間の頭が切れない）
   await page.waitForFunction(() => {
     const element = document.querySelector('[data-testid="stick-figure-frame"]') as HTMLIFrameElement;
@@ -816,8 +814,10 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.5, {steps: 5});
   await page.mouse.up();
   await page.evaluate(() => delete (document.querySelector('#stick-preview') as HTMLElement).dataset.accepted);
-  await frame.locator('#confirm').click();
+  await page.evaluate(() => navigator.clipboard.writeText('waiting for the pose PNG'));
+  await frame.locator('#copy').click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
+  await page.waitForFunction(async () => (await navigator.clipboard.read()).some((item) => item.types.includes('image/png')));
   const saved = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state'));
   assert(saved, 'ws で分けたキーに保存される');
   assert.notEqual(saved, before);
@@ -828,7 +828,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.waitForSelector('html[data-ready="true"]');
   await page.waitForSelector('#stick-preview:not([hidden])');
   await page.frameLocator('[data-testid="stick-figure-frame"]').locator('#canvas').waitFor();
-  assert.equal(await frame.locator('#lang').inputValue(), 'ja');
+  assert.equal(await frame.locator('html').getAttribute('lang'), 'ja');
   assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state')), saved);
   await page.click('#stick-export');
   await page.locator('#step-copilot:not([hidden])').waitFor();
