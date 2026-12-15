@@ -1,4 +1,5 @@
 node_modules/
+.pnpm-store/
 dist/
 .tmp/
 /packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/music/

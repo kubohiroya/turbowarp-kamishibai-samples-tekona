@@ -32,9 +32,17 @@ test('配布ポータルから教材と鑑賞版を開く。鑑賞はカメラ�
   await page.locator('#workshop-materials > summary').click();
   const [archive] = await Promise.all([page.waitForEvent('download'), page.click('a[href="handouts.zip"]')]);
   const handouts = unzipSync(await readFile(await archive.path()));
-  for (const name of ['README.html', 'participant.html', 'reflection-worksheet.html', 'portal-qr.svg']) {
+  for (const name of ['README.html', 'participant.html', 'reflection-worksheet.html', 'research-notes.html', 'portal-qr.svg']) {
     assert(handouts[name]?.length, name);
   }
+  const [memo] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', {name: '考証メモ', exact: true}).click()]);
+  await memo.setViewportSize({width: 375, height: 720});
+  await memo.getByRole('heading', {level: 1, name: '手児奈 考証メモ（進行役用）'}).waitFor();
+  assert.equal(await memo.locator('h1').count(), 1);
+  assert(await memo.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await memo.getByRole('link', {name: '参考資料', exact: true}).click();
+  assert.match(memo.url(), /research-notes\.html#section-7$/u);
+  await memo.close();
   const [guide] = await Promise.all([page.waitForEvent('popup'), page.click('a[href="handouts/participant.html"]')]);
   await guide.getByRole('heading', {level: 1}).waitFor();
   await guide.getByRole('link', {name: '振り返り', exact: true}).click();

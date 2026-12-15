@@ -7,10 +7,24 @@ import {tekonaPackageRoot} from 'turbowarp-kamishibai-samples-tekona';
 
 import {appFavicon} from './app-favicon.ts';
 
-const names = ['README', 'participant', 'reflection-worksheet', 'privacy', 'staff', 'fallback', 'preflight-checklist', 'rehearsal-plan', 'e2e-test-plan'];
+const names = ['README', 'participant', 'reflection-worksheet', 'privacy', 'research-notes', 'staff', 'fallback', 'preflight-checklist', 'rehearsal-plan', 'e2e-test-plan'];
 const directory = 'resources/tekona-workshop-ws40';
 const repository = 'https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/';
 const portal = 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/';
+
+function formatNotes(html: string) {
+  const links: string[] = [];
+  const body = html.replace(/<h([1-5])>(.*?)<\/h\1>/gu, (heading, level, text, offset) => {
+    if (!offset) return heading;
+    const depth = Number(level) + 1;
+    if (depth !== 2) return '<h' + depth + '>' + text + '</h' + depth + '>';
+    const id = 'section-' + (links.length + 1);
+    links.push('<a href="#' + id + '">' + text + '</a>');
+    return '<h2 id="' + id + '">' + text + '</h2>';
+  });
+  return body.replace('<hr>', '<nav aria-label="目次">' + links.join('') + '</nav>')
+    .replaceAll('<table>', '<div class="scroll" tabindex="0"><table>').replaceAll('</table>', '</table></div>');
+}
 
 // Render only the checked-in handouts. Keep internal links and styles usable after unzipping.
 export async function stageWs40Handouts(outputDirectory: string) {
@@ -18,14 +32,17 @@ export async function stageWs40Handouts(outputDirectory: string) {
   await mkdir(output, {recursive: true});
   const files: Record<string, Uint8Array> = {'portal-qr.svg': await readFile(path.join(outputDirectory, 'portal-qr.svg'))};
   for (const name of names) {
-    const markdown = await readFile(path.join(tekonaPackageRoot, directory, name + '.md'), 'utf8');
+    const notes = name === 'research-notes';
+    const source = notes ? 'resources/tekona-workshop' : directory;
+    const markdown = await readFile(path.join(tekonaPackageRoot, source, name + '.md'), 'utf8');
     const title = markdown.split('\n')[0]!.replace(/^# /u, '');
     assert(!/[<>&]/u.test(title));
     const html = marked.parse(markdown, {async: false}).replace(/href="([^"]+)"/gu, (_, href: string) => {
       if (href === portal + 'portal-qr.svg') return 'href="portal-qr.svg"';
       if (href.startsWith('https://')) return 'href="' + href + '"';
-      if (href.startsWith('../')) {
-        const relative = path.posix.join('packages/turbowarp-kamishibai-samples-tekona', directory, href);
+      if (href === '../tekona-workshop/research-notes.md') return 'href="research-notes.html"';
+      if (notes || href.startsWith('../')) {
+        const relative = path.posix.join('packages/turbowarp-kamishibai-samples-tekona', source, href);
         assert(!relative.startsWith('../'));
         return 'href="' + repository + relative + '"';
       }
@@ -44,9 +61,9 @@ table{border-collapse:collapse;width:100%;font-size:.94em}td,th{border:1px solid
 th{background:#f6ecdf}tr,li{break-inside:avoid}pre{white-space:pre-wrap}
 footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #b59e89;font-size:.9em;text-align:center;word-break:keep-all;break-inside:avoid}
 @media print{nav{display:none}body{padding:0;color:black;background:white;font-size:10pt;line-height:1.5}a{color:inherit}}
-</style></head><body><nav aria-label="教材"><a href="${portal}">真間の手児奈 40分ワークショップ</a>
+${notes ? '@media screen{.scroll{overflow-x:auto}.scroll table{min-width:42rem}}' : ''}</style></head><body><nav aria-label="教材"><a href="${portal}">真間の手児奈 40分ワークショップ</a>
 <a href="README.html">教材一覧</a><a href="participant.html">参加者用手順</a><a href="reflection-worksheet.html">振り返り</a></nav>
-<main>${html}</main>
+<main>${notes ? formatNotes(html) : html}</main>
 <footer>千葉商科大学 総合政策学部 久保裕也</footer></body></html>`;
     files[name + '.html'] = Buffer.from(document);
   }
