@@ -41,7 +41,7 @@
   <p id="global-message" class="ws40-message" role="alert" hidden></p>
 
   <section id="step-portal" class="ws40-step" data-step="portal" aria-labelledby="portal-heading" hidden>
-    <h2 id="portal-heading">はじめに</h2>
+    <h2 id="portal-heading">1. 入口</h2>
     <div class="ws40-actions">
       <a class="ws40-button ws40-button--primary" href="#/suitor">求婚者を選んで始める</a>
     </div>
@@ -77,8 +77,9 @@
     <details class="ws40-card" id="data-notice">
       <summary>外部サービスに渡すデータと、このページが保存するデータ</summary>
       <ul>
-        <li><strong>このページ</strong>：選んだ求婚者・描いた棒人間・取り込んだ絵・モデルのURLを、このPCのブラウザの中（IndexedDB）にだけ保存します。サーバーへは送りません。カメラの映像は保存も送信もしません。</li>
+        <li><strong>このページ</strong>：選んだ求婚者・描いた棒人間・取り込んだ絵・モデルのURLを、下書きとしてこのPCのブラウザに保存します。モデルの確認や再生時にはモデルの配信元に接続します。このページはカメラ映像を保存・送信しません。</li>
         <li><strong>Copilot（Microsoft）</strong>：あなたが自分でアップロードした元の絵・棒人間の絵と、貼り付けた依頼文がMicrosoftに送られます。顔写真や名前など個人が分かる情報は入れないでください。</li>
+        <li><strong>OpenAI画像生成（学校が許可した場合のみ）</strong>：授業用の中継サーバーに利用コードと絵の材料を送ります。OpenAIには元の絵、棒人間の絵、補足文を送ります。断られたときの絵を作る補助機能では、画像は元の絵だけを送ります。</li>
         <li><strong>Teachable Machine（Google）</strong>：ポーズの撮影と学習は、Teachable Machineのページの中で行います。「クラウドモデルをアップロード」を押すと、学習済みモデル（撮影した写真そのものではありません）がGoogleに保存され、リンクを知っている人が使えるようになります。</li>
         <li><strong>このページは学習用の映像を集めません。</strong></li>
       </ul>
@@ -87,9 +88,9 @@
   </section>
 
   <section id="step-suitor" class="ws40-step" data-step="suitor" aria-labelledby="suitor-heading" hidden>
-    <h2 id="suitor-heading">求婚者を選ぶ</h2>
+    <h2 id="suitor-heading">2. 求婚者を選ぶ</h2>
     <p>基本コースでは、手児奈に求婚する人たちの中から1人を選び、その人の決めポーズ（<code>kime</code>）の絵1枚だけを取り替えます。立ち姿と断られたときの絵は元のまま使います。</p>
-    <p id="suitor-roster-hint" hidden>選び直しても、人物ごとの絵とモデルは残ります。✅は⑦で「自分のポーズで進める」を選んだ人です。</p>
+    <p id="suitor-roster-hint" hidden>選び直しても、人物ごとの絵とモデルは残ります。名前の✅と目次のカラーの顔は、⑦で「自分のポーズで進める」を選んだ人です。クリックで進める人も作品に入ります。</p>
     <div id="suitor-list" class="ws40-suitors" role="radiogroup" aria-labelledby="suitor-heading"></div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/portal">戻る</a>
@@ -98,7 +99,7 @@
   </section>
 
   <section id="step-draw" class="ws40-step" data-step="draw" aria-labelledby="draw-heading" hidden>
-    <h2 id="draw-heading">＜求婚＞のポーズを棒人間で表現する</h2>
+    <h2 id="draw-heading">3. 棒人間を描く</h2>
     <details class="ws40-learning" id="learning-pose">
       <summary><span aria-hidden="true">💬</span> どうして棒人間で描くの？</summary>
       <p>棒人間なら、服や顔を描き込まなくても、体の向きや腕の動きを伝えられます。この人物はどんな気持ちでしょう。腕や体の傾きだけで、その気持ちが伝わるか試してみましょう。</p>
@@ -112,13 +113,13 @@
     </div>
     <div class="ws40-tab-body">
       <p id="draw-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="draw-mode-basic" tabindex="0">決めポーズだけを描きます。</p>
-      <p id="draw-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="draw-mode-advanced" tabindex="0" hidden>決めポーズと、断られたときのポーズを描きます。</p>
+      <p id="draw-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="draw-mode-advanced" tabindex="0" hidden>決めポーズと断られたときのポーズを描きます。上下それぞれのエディタで「決定して画像をコピー」を押し、最後に「この棒人間で次へ」を押してください。</p>
       <div id="draw-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="draw-mode-fallback" tabindex="0" hidden>
         <p>棒人間は描かず、元の絵とクリックで進めます。ここまでの作業は消えません。</p>
         <a class="ws40-button ws40-button--primary" id="draw-skip-next" href="#/tm">次へ：紙芝居の進め方を選ぶ</a>
       </div>
       <div id="draw-workspace">
-    <p>あなたが選んだ求婚者が手児奈に求婚をするときの「決めポーズ(kime)」を考えて、それを棒人間で表現してください。</p>
+    <p>あなたが選んだ求婚者が手児奈に求婚をするときの「決めポーズ（kime）」を考えて、それを棒人間で表現してください。</p>
     <div class="ws40-columns">
       <figure class="ws40-figure">
         <img id="draw-source" data-testid="suitor-source-image" alt="選んだ求婚者の元の絵">
@@ -174,7 +175,7 @@
   </section>
 
   <section id="step-copilot" class="ws40-step" data-step="copilot" aria-labelledby="copilot-heading" hidden>
-    <h2 id="copilot-heading">＜求婚＞のポーズの絵を生成AIに描かせる</h2>
+    <h2 id="copilot-heading">4. AIに絵を描かせる</h2>
     <div class="ws40-tabs">
       <div class="ws40-tablist" role="tablist" aria-label="生成する絵のコース">
         <button type="button" id="image-mode-basic" role="tab" aria-selected="true" aria-controls="image-panel-basic">A. 基本</button>
@@ -184,7 +185,7 @@
       <div class="ws40-tab-body">
         <div id="image-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-basic" tabindex="0"><p>決めポーズの絵を1枚作ります。</p></div>
         <div id="image-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-advanced" tabindex="0" hidden><p>同じ人物で、決めポーズと断られたときの絵を1枚ずつ作ります。</p></div>
-        <p id="image-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-fallback" tabindex="0" hidden>求婚者のオリジナルの絵を使います。</p>
+        <p id="image-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-fallback" tabindex="0" hidden>この求婚者は元の絵とクリックで進めます。⑤と⑥も「やめる」のまま「次へ」を押し、⑦で「試演・保存へ」を押します。</p>
         <div id="image-generation-workspace">
     <p>「オリジナルの絵」と「棒人間の絵」をもとに、あなたが考えた「決めポーズ」を生成AIに描いてもらいましょう</p>
     <details class="ws40-learning" id="learning-reference">
@@ -209,13 +210,13 @@
     <div id="copilot-panel">
     <ol class="ws40-howto">
       <li>
-        生成AIに対して作業を指示します。ここでは、Microsoft 365のCopilotの画面を開きます。
+        学校から指定された入口があれば、そちらを使ってください。下のボタンはCopilotを別のタブで開きます。
         <div class="ws40-actions">
           <button type="button" id="copilot-open" data-testid="copilot-open">AIに絵を描かせる</button>
         </div>
       </li>
       <li>
-        2枚の絵それぞれを「コピー」し、Copilotの入力欄に「貼り付け」してください（順不同）
+        「オリジナルの絵」をコピーしてCopilotに貼り付けます。教材に戻り、「棒人間の絵」もコピーして同じ入力欄に貼り付けます。
         <div class="ws40-columns">
           <figure class="ws40-figure">
             <div class="ws40-reference-image">
@@ -249,7 +250,7 @@
         <textarea id="description" aria-describedby="description-hint" rows="3" maxlength="1000" placeholder="例：少し照れた笑顔で、手のひらをそっと開く。"></textarea>
       </li>
       <li>
-        依頼文をコピーしてCopilotに貼り付け、送信します。
+        「依頼文をコピー」を押してCopilotに貼り付けます。添付した絵が2枚あることと依頼文の内容を確認し、送信してください。
         <pre id="copilot-prompt" class="ws40-prompt"></pre>
         <button type="button" id="copy-prompt" data-testid="copilot-copy-prompt">依頼文をコピー</button>
       </li>
@@ -259,7 +260,7 @@
       <h4 id="image-rejected-heading">2枚目：断られたときの絵（rejected）</h4>
       <p id="image-rejected-missing" class="ws40-note" hidden>棒人間の絵がまだありません。<a href="#/draw">③で「B. 発展」を選び、断られたときのポーズを描いてください</a>。</p>
       <div id="image-rejected-materials" hidden>
-        <p>決めポーズの絵とは分けて作ります。この2枚をコピーし、Copilotの入力欄に順不同で貼り付けます。</p>
+        <p>決めポーズとは別に依頼します。下の2枚を1枚ずつコピーしてCopilotに貼り付け、「断られたポーズの依頼文をコピー」を押します。依頼文を貼り付け、添付2枚と内容を確認して送信します。</p>
         <button type="button" id="copilot-rejected-open">AIに断られたときの絵を描かせる</button>
         <div class="ws40-columns">
           <figure class="ws40-figure">
@@ -301,8 +302,8 @@
   </section>
 
   <section id="step-train" class="ws40-step" data-step="train" aria-labelledby="train-heading" hidden>
-    <h2 id="train-heading">AIにポーズを学習させる</h2>
-    <p>学習は任意です。撮影・学習をしない場合は、そのまま次へ進めます。あとでクリックで進める紙芝居を作れます。</p>
+    <h2 id="train-heading">5. AIにポーズを学習させる</h2>
+    <p><strong>ポーズ撮影せずに、作った絵を使う人へ</strong>　「A. 基本」または「B. 発展」のまま、画面下の「次へ：AI絵を取り込む」を押してください。⑥で絵を登録し、⑦で「クリックで進める」を選びます。</p>
     <p>③で選んだコースで学習します。変更するときは<a href="#/draw">③へ戻ってコースを選び直す</a>。</p>
     <div class="ws40-tabs">
     <div class="ws40-tablist" role="tablist" aria-label="学習するコース">
@@ -313,11 +314,11 @@
     <div class="ws40-tab-body" id="tm-early-option">
       <p id="train-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-basic" tabindex="0">気をつけと決めポーズの2つを学習します。</p>
       <p id="train-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-advanced" tabindex="0" hidden>気をつけ、決めポーズ、断られたポーズの3つを学習します。</p>
-      <p id="train-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-fallback" tabindex="0" hidden>Teachable Machineでポーズ認識のモデルの学習を行わないことにします</p>
+      <p id="train-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-fallback" tabindex="0" hidden>「やめる」を選ぶと⑥の絵の取り込みも省略し、元の絵とクリックで進めます。作った絵を使う場合は、③で選んだコースのタブに戻ってください。</p>
       <ol class="ws40-howto" id="tm-early-steps">
         <li>
           <p>紙芝居を演じるときに、パソコンがポーズを見分けられるように、自分でポーズをしてカメラで撮ります。</p>
-          <p>学校で撮影の許可を得た人だけ、下のボタンを押してください。撮影しない人は、この工程の「次へ」を押してください。</p>
+          <p>学校で撮影の許可を得て、撮影したい人だけ、下のボタンを押してください。</p>
           <div class="ws40-actions">
             <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
           </div>
@@ -350,7 +351,7 @@
               <summary><span aria-hidden="true">💬</span> どうして「気をつけ」も覚えさせるの？</summary>
               <p>決めポーズだけでなく、決めポーズではない例もあると、二つを見分ける練習ができます。同じ場所で両方を撮り、体の位置や向きを少しずつ変えましょう。背景だけが違うと、ポーズではなく背景を手がかりにすることがあります。</p>
             </details>
-          <p>学校でモデルを公開してよいと確認した人は、「モデルをエクスポートする」→「クラウドモデルをアップロード」を押し、表示されたURLを下の欄に貼って「確認」を押します。リンクを知っている人はモデルを使えます。</p>
+          <p>公開が許可され、公開したい人だけ、Teachable Machineのタブで「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。リンクを知っている人はモデルを使えます。共有リンクをコピーし、教材の⑤に戻って「モデルのURL」に貼り付け、「確認」を押します。公開しない人はプレビューまでで終えます。試演前にTeachable Machineのタブを保存せず閉じてください。</p>
         <form id="model-form" novalidate>
           <label for="model-url">モデルのURL</label>
           <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
@@ -368,7 +369,7 @@
   </section>
 
   <section id="step-import" class="ws40-step" data-step="import" aria-labelledby="import-heading" hidden>
-    <h2 id="import-heading">AI絵を取り込む</h2>
+    <h2 id="import-heading">6. AI絵を取り込む</h2>
     <div class="ws40-tabs">
     <div class="ws40-tablist" role="tablist" aria-label="取り込む絵のコース">
       <button type="button" id="import-mode-basic" role="tab" aria-selected="true" aria-controls="import-mode-panel">A. 基本</button>
@@ -378,14 +379,14 @@
     <div class="ws40-tab-body">
     <div id="import-mode-panel" class="ws40-tab-panel" role="tabpanel" aria-labelledby="import-mode-basic">
     <div id="import-fallback-panel" class="ws40-card" hidden>
-      <h3>オリジナルの絵で進める</h3>
-      <p id="import-prepared-note">ここでは作業の必要はありません、次のステップに進んでください。</p>
-      <p>自分で作った絵もポーズ認識のモデルも使わず、元の絵とクリックで進めます。作成した絵・モデル情報はこの端末に残ります。</p>
+      <h3>元の絵で進める</h3>
+      <p id="import-prepared-note">絵の取り込みを省略します。「次へ：紙芝居の進め方を選ぶ」を押してください。</p>
+      <p>この求婚者は元の絵とクリックで進めます。他の求婚者の登録は変わりません。作成した絵・モデル情報はこの端末に残ります。</p>
       <a class="ws40-button ws40-button--primary" id="prepared-import-next" href="#/tm">次へ：紙芝居の進め方を選ぶ</a>
     </div>
     <div id="import-editing">
       <p id="import-registration-count" role="status"></p>
-      <p id="import-model-mismatch" class="ws40-note" hidden>⑤で学習した内容と絵のコースが異なります。ポーズ認識を使う場合は<a href="#/draw">③で同じコースを選び</a>、<a href="#/train">⑤でモデルを確認し直します</a>。⑦でクリック進行を選ぶこともできます。</p>
+      <p id="import-model-mismatch" class="ws40-note" hidden>③のコースまたは⑤で確認したモデルと、絵のコースが異なります。ポーズ認識を使う場合は<a href="#/draw">③で同じコースを選び</a>、<a href="#/train">⑤でモデルを確認し直します</a>。⑦でクリック進行を選ぶこともできます。</p>
       <section class="ws40-card" aria-labelledby="import-file-heading">
         <h3 id="import-file-heading">決めポーズの絵（kime）を取り込む</h3>
         <p>Copilotで「画像をコピー」し、下の貼り付け欄で貼り付けます（Ctrl+V、Macは⌘V）。コピーできないときは「画像として保存」し、枠にドラッグするか、ファイルを選びます。</p>
@@ -395,7 +396,7 @@
           <p><label for="generated-file">画像をドロップ、またはファイルを選ぶ（PNG・JPEG・WebP）</label></p>
           <input type="file" id="generated-file" data-testid="kime-file-input" accept="image/png,image/jpeg,image/webp">
         </div>
-        <p>位置や大きさを確認し、「この絵で次へ」を押します。</p>
+        <p id="import-action-guide"></p>
       </section>
     <p id="import-error" data-testid="kime-error" class="ws40-error" role="alert" hidden></p>
     <div id="adjust-panel" class="ws40-columns" hidden>
@@ -413,6 +414,7 @@
         <button type="button" id="adjust-reset">配置を元に戻す</button>
         <details id="save-kime-options">
           <summary>絵だけ保存したい場合（任意）</summary>
+          <p>調整した決めポーズの絵を保存します。ファイル名の末尾は「-kime-art.png」です。作品に使うには、画面下のボタンで絵を登録してください。</p>
           <button type="button" id="save-kime" disabled>絵だけ保存（PNG）</button>
         </details>
       </fieldset>
@@ -431,7 +433,7 @@
         <button type="button" id="rejected-remove" hidden>追加した絵を外す</button>
         <p id="rejected-status" role="status"></p>
 
-        <p>ポーズ認識も使う場合は、Teachable Machineで「気をつけ」「決めポーズ」に続けて、3番目に「断られたポーズ」を学習します。クラス名は変える必要がありません。絵だけ追加して「クリックで進める」こともできます。絵の枚数を変えたい場合は、この画面のタブで選べます。</p>
+        <p>決めポーズの絵だけを使う場合は、この画面で「A. 基本」に切り替え、⑦で「クリックで進める」を選びます。ポーズ認識も使う場合は、③を同じコースに合わせ、⑤でモデルのURLを確認し直してください。</p>
       </div>
     </section>
     <p id="import-next-hint" class="ws40-message" role="status">絵を1枚選ぶと進めます。</p>
@@ -446,14 +448,14 @@
   </section>
 
   <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
-    <h2 id="tm-heading">紙芝居の進め方を選ぶ</h2>
+    <h2 id="tm-heading">7. 紙芝居の進め方を選ぶ</h2>
     <p id="tm-fallback-note" class="ws40-card" hidden>「やめる」を選んだので、元の絵とクリックで進めます。変更するときは「やめる」を選んだステップに戻ってください。</p>
     <fieldset class="ws40-card" id="tm-choices">
       <legend>どちらか一方だけ選んでください</legend>
       <p><label><input type="radio" name="tm-choice" id="model-recognize" value="recognize" aria-controls="tm-learn" aria-describedby="tm-recognize-description" disabled> 自分のポーズで進める</label><br>
-        <span id="tm-recognize-description">AIに描かせた絵とポーズを登録した場合に有効になります</span></p>
+        <span id="tm-recognize-description">同じ求婚者・同じコースで⑤のモデルのURLを確認し、⑥で必要な絵を登録すると選べます。</span></p>
       <p><label><input type="radio" name="tm-choice" id="model-skip" data-testid="model-skip" value="click" aria-describedby="tm-click-description"> クリックで進める</label><br>
-        <span id="tm-click-description">AIに描かせた絵やポーズを登録していない・登録したものを使わない場合に選択してください</span></p>
+        <span id="tm-click-description">⑥で登録した絵を使い、ポーズ認識は使いません。</span></p>
     </fieldset>
     <section class="ws40-card" id="tm-learn" aria-labelledby="tm-learn-heading" hidden>
       <h3 id="tm-learn-heading">自分のポーズで進める</h3>
@@ -469,7 +471,8 @@
   </section>
 
   <section id="step-build" class="ws40-step" data-step="build" aria-labelledby="build-heading" hidden>
-    <h2 id="build-heading">試演して保存する</h2>
+    <h2 id="build-heading">8. 試演・保存</h2>
+    <p>目次の➖は省略した工程です。✅が付いていない工程があっても、下の絵と進め方が希望どおりなら保存できます。</p>
     <dl id="build-summary" class="ws40-summary"></dl>
     <div class="ws40-actions">
       <button type="button" class="ws40-button ws40-button--primary" id="download-sb3" data-testid="download-sb3">作品を保存（SB3）</button>
@@ -492,7 +495,7 @@
     </section>
     <section class="ws40-card" id="build-roster-actions" aria-labelledby="roster-heading" hidden>
       <h3 id="roster-heading">別の求婚者も追加する（任意）</h3>
-      <p>今の求婚者を保存して②に戻り、別の求婚者を選べます。最大8人です。</p>
+      <p>今選んでいる求婚者と、他の登録済みの求婚者が本編に入ります（最大8人）。今の求婚者は登録を外しても、選んでいる間は本編に入ります。</p>
       <ul id="advanced-roster"></ul>
       <button type="button" id="build-add-suitor">②に戻って別の求婚者を選ぶ</button>
       <button type="button" id="build-register">この求婚者の登録だけ更新</button>
@@ -504,10 +507,11 @@
       <button type="button" id="build-retry">もう一度試す</button>
       <a id="build-error-fix" class="ws40-button" href="#/import">入力を見直す</a>
     </div>
-    <p>再生画面で「Start Kamishibai」を押してください。クリックまたは Enter で進みます。カメラが使えないときは工程⑦で「クリックで進める」を選びます。</p>
+    <p>「選んだ求婚者の場面を試す」を押したら、再生画面で「紙芝居を始める」を押します。クリックまたは Enter で進みます。ポーズが認識されないときは「再生・生成を止める」→「戻る」→⑦「クリックで進める」→「試演・保存へ」の順に押して、試演し直します。</p>
     <div id="player" data-testid="play-stage" class="ws40-player" aria-label="再生"></div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/tm">戻る</a>
+      <a class="ws40-button ws40-button--primary" href="https://forms.cloud.microsoft/r/3K8MpTCBDZ?origin=lprLink" target="_blank" rel="noopener noreferrer">体験授業のあとにアンケートに回答してください(12/22まで)</a>
     </div>
   </section>
   </div>

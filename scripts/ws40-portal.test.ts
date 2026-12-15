@@ -158,7 +158,7 @@ test('工程の前提が欠けていれば戻る工程を返す', () => {
   assert.equal((checkStepRequirements('build', chosen, {stickPng: true}) as {redirect: string}).redirect, 'import');
   assert.equal((checkStepRequirements('build', chosen, {kimePng: true}) as {redirect: string}).redirect, 'tm');
   assert.deepEqual(checkStepRequirements('build', {...chosen, modelVerifiedUrl: 'https://x/', modelTrainingMode: 'basic', modelLabels: ['Class 1', 'Class 2']}, {kimePng: true}), {ok: true});
-  assert.deepEqual(checkStepRequirements('build', {...chosen, modelSkipped: true}, {kimePng: true}), {ok: true}, 'モデルなしで進むを選べば試演へ進める');
+  assert.deepEqual(checkStepRequirements('build', {...chosen, modelSkipped: true}, {kimePng: true}), {ok: true}, '「クリックで進める」を選べば試演へ進める');
   assert.equal(stepFromHash('#/tm'), 'tm');
   assert.equal(stepFromHash('#/unknown'), 'portal');
   assert.equal(stepFromHash(''), 'portal');
@@ -314,6 +314,7 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
       const source = Buffer.from(contents).toString();
       assert.match(source, /<h1>/u);
       assert.match(source, credit, name);
+      assert.doesNotMatch(source, /予備の絵|「予備」|取り込むのをやめる|絵を描かせるのをやめる|「モデルなしで進む」|Start Kamishibai|「再生を止める」|「SB3をダウンロード」|7工程|4\.0\.96/u, name);
       for (const [, href] of source.matchAll(/href="([^"]+)"/gu)) {
         assert(href!.startsWith('https://') || Object.hasOwn(files, href!), name + ' links to ' + href);
       }
@@ -326,9 +327,15 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     }
     const html = await readFile(path.join(output, 'index.html'), 'utf8');
     assert.match(html, credit, 'ws40/index.html');
-    assert.match(html, /＜求婚＞のポーズを棒人間で表現する/u);
-    assert.match(html, /＜求婚＞のポーズの絵を生成AIに描かせる/u);
-    assert.match(html, /2枚の絵それぞれを「コピー」し、Copilotの入力欄に「貼り付け」してください（順不同）/u);
+    const {STEPS} = await import('../site/ws40/js/state.js');
+    for (const [index, step] of STEPS.entries()) {
+      assert(html.includes(`<h2 id="${step.id}-heading">${index + 1}. ${step.title}</h2>`), step.id);
+    }
+    for (const source of [html, participant]) {
+      assert.match(source, /ポーズ撮影せずに、作った絵を使う人へ.*「A. 基本」または「B. 発展」のまま.*次へ：AI絵を取り込む.*クリックで進める/u);
+      assert.match(source, /紙芝居を始める/u);
+    }
+    assert.match(html, /「オリジナルの絵」をコピーしてCopilotに貼り付け.*「棒人間の絵」もコピー/u);
     assert.match(html, /aria-label="撮影するポーズの見本"[^]*1番目「気をつけ」[^]*2番目「決めポーズ」[^]*3番目「断られたポーズ」/u);
     assert.equal([...html.matchAll(/id="model-form"/gu)].length, 1);
     assert.match(html, /id="step-train"[^]*id="model-form"[^]*id="step-import"/u);
