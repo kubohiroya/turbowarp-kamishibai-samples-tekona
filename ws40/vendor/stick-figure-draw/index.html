@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>棒人間ポーズメーカー</title>
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --ink: #222;
+        --accent: #1f6feb;
+        --accent-ink: #fff;
+        --panel: #fff;
+        --line: #d8d2c4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', 'Meiryo', system-ui, sans-serif;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        padding: 10px 16px;
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+      header p {
+        margin: 0;
+        font-size: 1rem;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        gap: 16px;
+        padding: 0 16px 16px;
+        min-height: 0;
+      }
+      .stage {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 0;
+      }
+      .editor {
+        position: relative;
+        width: min(100%, 720px, calc(100vh - 90px));
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #fff;
+        border: 2px solid var(--line);
+        border-radius: 8px;
+        touch-action: none;
+        aspect-ratio: 1 / 1;
+        cursor: default;
+      }
+      canvas.grab {
+        cursor: grab;
+      }
+      canvas.grabbing {
+        cursor: grabbing;
+      }
+      aside {
+        width: 300px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        padding-bottom: 4px;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+      }
+      section h2 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+      }
+      .tabs,
+      #presets,
+      .tools {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .tabs button {
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-size: 0.85rem;
+        white-space: nowrap;
+      }
+      .tabs img,
+      #presets img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        background: #fff;
+        border-radius: 6px;
+      }
+      .tabs img {
+        border: 1px solid var(--line);
+      }
+      .tabs button[aria-pressed='true'] {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      #presets button {
+        padding: 0;
+      }
+      .tools {
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 8px;
+      }
+      #save {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 44px;
+        min-height: 44px;
+        box-shadow: 0 2px 6px #0001;
+      }
+      button svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+        margin: auto;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      button {
+        font: inherit;
+        font-size: 1rem;
+        min-height: 48px;
+        padding: 6px 8px;
+        border: 2px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button[aria-label] {
+        position: relative;
+      }
+      button[aria-label]::after {
+        content: attr(aria-label);
+        position: absolute;
+        z-index: 1;
+        top: calc(100% + 6px);
+        left: 0;
+        width: max-content;
+        padding: 5px 9px;
+        border-radius: 5px;
+        background: var(--ink);
+        color: white;
+        font-size: 0.85rem;
+        pointer-events: none;
+        visibility: hidden;
+      }
+      #presets button:nth-child(2)::after {
+        left: -50%;
+      }
+      #presets button:nth-child(3)::after {
+        left: auto;
+        right: -50%;
+      }
+      #save::after,
+      #presets button:last-child::after,
+      .tools button:last-child::after {
+        right: 0;
+        left: auto;
+      }
+      #save::after {
+        max-width: min(75vw, 30ch);
+        overflow-wrap: anywhere;
+      }
+      .tools button::after {
+        top: auto;
+        bottom: calc(100% + 6px);
+      }
+      button[aria-label]:focus-visible::after {
+        visibility: visible;
+      }
+      @media (hover: hover) {
+        button[aria-label]:hover::after {
+          visibility: visible;
+        }
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+        font-weight: bold;
+        font-size: 1.15rem;
+        width: 100%;
+      }
+      .legend {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 0.9rem;
+        display: grid;
+        gap: 4px;
+      }
+      .dot {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        vertical-align: -2px;
+        margin-right: 6px;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px #888;
+      }
+      #message {
+        font-size: 0.95rem;
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      #message:not(:empty) {
+        margin-top: 6px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #copy-fallback {
+        font-size: 0.9rem;
+      }
+      #copy-fallback p {
+        margin: 0 0 6px;
+      }
+      #copy-fallback img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: #fff;
+      }
+      /* embed=1: shown inside an iframe of another page. */
+      body.embed header {
+        display: none;
+      }
+      body.embed main {
+        padding-top: 8px;
+      }
+      body.embed .editor {
+        width: min(100%, 720px, calc(100vh - 24px));
+      }
+      @media (max-width: 760px) {
+        header {
+          gap: 4px;
+          padding-block: 8px;
+        }
+        header p {
+          font-size: 0.875rem;
+        }
+        main {
+          flex-direction: column;
+          gap: 10px;
+        }
+        .stage {
+          flex: none;
+        }
+        aside {
+          width: auto;
+          overflow: visible;
+        }
+        .editor,
+        body.embed .editor {
+          width: 100%;
+        }
+        .tabs button {
+          font-size: 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 data-i18n="appTitle">棒人間ポーズメーカー</h1>
+      <p data-i18n="intro">色のついた丸をドラッグして、ポーズを作りましょう。</p>
+    </header>
+    <main>
+      <div class="stage">
+        <div class="editor">
+          <canvas id="canvas" width="720" height="720" data-i18n-aria="canvasLabel" aria-label="棒人間のポーズを編集するキャンバス"></canvas>
+          <button type="button" id="save" aria-label="pose1.png をダウンロード">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg>
+          </button>
+        </div>
+      </div>
+      <aside>
+        <section id="tabs-section">
+          <h2 data-i18n="sectionPose">どのポーズ？</h2>
+          <div class="tabs" id="tabs"></div>
+        </section>
+        <section>
+          <div id="presets"></div>
+          <div class="tools">
+            <button type="button" id="undo" data-i18n-aria="undo" aria-label="一つ戻す">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2" /></svg>
+            </button>
+            <button type="button" id="mirror" data-i18n-aria="mirror" aria-label="左右反転する">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 4v2m0 4v2m0 3v1M8 4 2 20h6zM16 4l6 16h-6z" /></svg>
+            </button>
+            <button type="button" id="reset" data-i18n-aria="reset" aria-label="最初のポーズに戻す">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7" /></svg>
+            </button>
+          </div>
+        </section>
+        <div>
+          <button type="button" class="primary" id="copy">画像をコピー</button>
+          <p id="message" role="status" aria-live="polite"></p>
+          <div id="copy-fallback" hidden>
+            <p data-i18n="copyFallbackText">
+              下の画像を右クリック（スマホ・タブレットは長押し）して「画像をコピー」を選ぶか、編集画面右上からダウンロードしてください。
+            </p>
+            <img id="copy-fallback-img" data-i18n-alt="copyFallbackAlt" alt="コピー用のポーズ画像" />
+          </div>
+        </div>
+        <section>
+          <h2 data-i18n="sectionHow">動かし方</h2>
+          <ul class="legend">
+            <li><span class="dot" style="background: #8e44ad"></span><span data-i18n="legendHip">腰：体全体を動かす</span></li>
+            <li><span class="dot" style="background: #f1c40f"></span><span data-i18n="legendHead">頭・首：上半身を傾ける</span></li>
+            <li><span class="dot" style="background: #e67e22"></span><span data-i18n="elbow">肘</span>　<span class="dot" style="background: #e74c3c"></span><span data-i18n="hand">手</span></li>
+            <li><span class="dot" style="background: #27ae60"></span><span data-i18n="knee">膝</span>　<span class="dot" style="background: #2980b9"></span><span data-i18n="foot">足</span></li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+    <script>
+      'use strict';
+
+      const SIZE = 720;
+      // The saved state always keeps 4 poses; `slots` only limits how many are shown.
+      const POSE_COUNT = 4;
+
+      // ---------- query parameters (no query = standalone app, unchanged) ----------
+      const params = new URLSearchParams(location.search);
+      const EMBED = params.get('embed') === '1';
+      function downloadName(raw) {
+        const name = raw?.trim();
+        // Accept a single portable filename, never a path.
+        if (!name || /^[.]|[.]$|[<>:"/\\|?*\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/u.test(name)) return null;
+        if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(name)) return null;
+        const png = /\.png$/i.test(name) ? name : name + '.png';
+        return new TextEncoder().encode(png).length <= 255 ? png : null;
+      }
+      const DOWNLOAD_NAME = downloadName(params.get('filename'));
+      const SLOTS = (() => {
+        const raw = params.get('slots');
+        if (!/^[1-4]$/.test(raw || '')) return POSE_COUNT;
+        return Number(raw);
+      })();
+      const WS = params.get('ws');
+      const WS_VALID = WS === null || /^[A-Za-z0-9_.-]{1,64}$/.test(WS);
+      // Standalone without ws keeps the original key, so its data stays where it was.
+      // Embedded without ws uses its own key, so a parent can never overwrite standalone data.
+      // An invalid ws is not persisted at all, so it can never overwrite other data.
+      const STORAGE_KEY =
+        WS === null
+          ? EMBED
+            ? 'stick-figure-draw:default:state'
+            : 'stickman-pose-maker-v1'
+          : WS_VALID
+            ? 'stick-figure-draw:' + WS + ':state'
+            : null;
+      function parseParentOrigin() {
+        const raw = params.get('parentOrigin');
+        if (raw === null) return location.origin === 'null' ? null : location.origin;
+        try {
+          const u = new URL(raw);
+          const ok = (u.protocol === 'https:' || u.protocol === 'http:') && (u.origin === raw || u.origin + '/' === raw);
+          return ok ? u.origin : null;
+        } catch (e) {
+          return null; // '*' and other non-URLs are rejected
+        }
+      }
+      const PARENT_ORIGIN = EMBED ? parseParentOrigin() : null;
+      const CAN_MESSAGE = EMBED && window.parent !== window && PARENT_ORIGIN !== null;
+      const LINE_WIDTH = 10;
+      const HEAD_RADIUS = 48;
+
+      // ---------- language (i18n) ----------
+      // 'ja': 日本語（漢字かな混じり） / 'en': English / 'ja-hira': ひらがな表示
+      // Choice order: ?lang= query, then the last choice saved in this browser,
+      // then the browser's language (Japanese -> 'ja', otherwise 'en').
+      // Keep previous browser preferences. Hiragana is link-only.
+      const LOCALES = ['ja', 'en'];
+      const LINK_ONLY_LOCALES = ['ja-hira'];
+      const LEGACY_SAVED = { 'ja-hira': 'ja' };
+      const LOCALE_KEY = 'stick-figure-draw:lang';
+      function browserLocale() {
+        const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+        for (const lang of langs) {
+          const base = String(lang).toLowerCase().split('-')[0];
+          if (base === 'ja') return 'ja';
+          if (base === 'en') return 'en';
+        }
+        return 'en';
+      }
+      function resolveLocale() {
+        const fromQuery = params.get('lang');
+        if (LOCALES.includes(fromQuery) || LINK_ONLY_LOCALES.includes(fromQuery)) return fromQuery;
+        try {
+          const saved = localStorage.getItem(LOCALE_KEY);
+          if (LOCALES.includes(saved)) return saved;
+          if (LEGACY_SAVED[saved]) return LEGACY_SAVED[saved];
+        } catch (e) {
+          /* storage may be unavailable */
+        }
+        return browserLocale();
+      }
+      const locale = resolveLocale();
+
+      // Each value is a string, or a function that takes arguments.
+      const I18N = {
+        'ja-hira': {
+          appTitle: 'ぼうにんげんポーズメーカー',
+          intro: 'いろのついたまるをドラッグして、ポーズをつくりましょう。',
+          canvasLabel: 'ぼうにんげんのポーズをへんしゅうするキャンバス',
+          sectionPose: 'どのポーズ？',
+          pose: (n) => 'ポーズ' + n,
+          confirm: 'けっていしてがぞうをコピー',
+          save: (file) => file + ' をダウンロード',
+          saved: (file) => '「' + file + '」をほぞんしました（ダウンロードフォルダ）。',
+          copy: 'がぞうをコピー',
+          copyFallbackText:
+            'したのがぞうをみぎクリック（スマホ・タブレットはながおし）して「がぞうをコピー」をえらぶか、へんしゅうがめんのみぎうえからダウンロードしてください。',
+          copyFallbackAlt: 'コピーようのポーズがぞう',
+          undo: 'ひとつもどす',
+          mirror: 'さゆうをはんてんする',
+          reset: 'さいしょのポーズにもどす',
+          sectionHow: 'うごかしかた',
+          legendHip: 'こし：からだぜんたいをうごかす',
+          legendHead: 'あたま・くび：じょうはんしんをかたむける',
+          elbow: 'ひじ',
+          hand: 'て',
+          knee: 'ひざ',
+          foot: 'あし',
+          presetStand: '「きをつけ」のポーズにする',
+          presetHandsUp: '「ばんざい」のポーズにする',
+          presetArmsOut: '「りょうてよこ」のポーズにする',
+          presetRun: '「はしる」のポーズにする',
+          undoNone: 'これいじょうもどせません。',
+          copied: 'がぞうをコピーしました。',
+          copyFailed: 'がぞうをコピーできませんでした。',
+          confirmed: 'けっていしました。',
+          confirmFailed: 'がぞうをつくれませんでした。もういちどおしてください。',
+          warnEmbed: 'おやページとつうしんできません（parentOrigin をかくにんしてください）。',
+          warnWs: 'ws のしていがただしくないため、ポーズはほぞんされません。',
+        },
+        ja: {
+          appTitle: '棒人間ポーズメーカー',
+          intro: '色のついた丸をドラッグして、ポーズを作りましょう。',
+          canvasLabel: '棒人間のポーズを編集するキャンバス',
+          sectionPose: 'どのポーズ？',
+          pose: (n) => 'ポーズ' + n,
+          confirm: '決定して画像をコピー',
+          save: (file) => file + ' をダウンロード',
+          saved: (file) => '「' + file + '」を保存しました（ダウンロードフォルダ）。',
+          copy: '画像をコピー',
+          copyFallbackText:
+            '下の画像を右クリック（スマホ・タブレットは長押し）して「画像をコピー」を選ぶか、編集画面右上からダウンロードしてください。',
+          copyFallbackAlt: 'コピー用のポーズ画像',
+          undo: '一つ戻す',
+          mirror: '左右反転する',
+          reset: '最初のポーズに戻す',
+          sectionHow: '動かし方',
+          legendHip: '腰：体全体を動かす',
+          legendHead: '頭・首：上半身を傾ける',
+          elbow: '肘',
+          hand: '手',
+          knee: '膝',
+          foot: '足',
+          presetStand: '「気をつけ」のポーズにする',
+          presetHandsUp: '「万歳」のポーズにする',
+          presetArmsOut: '「両手横」のポーズにする',
+          presetRun: '「走る」のポーズにする',
+          undoNone: 'これ以上戻せません。',
+          copied: '画像をコピーしました。',
+          copyFailed: '画像をコピーできませんでした。',
+          confirmed: '決定しました。',
+          confirmFailed: '画像を作れませんでした。もう一度押してください。',
+          warnEmbed: '親ページと通信できません（parentOrigin を確認してください）。',
+          warnWs: 'ws の指定が正しくないため、ポーズは保存されません。',
+        },
+        en: {
+          appTitle: 'Stick Figure Pose Maker',
+          intro: 'Drag the colored circles to make a pose.',
+          canvasLabel: 'Canvas for editing the stick figure pose',
+          sectionPose: 'Which pose?',
+          pose: (n) => 'Pose ' + n,
+          confirm: 'Confirm & copy image',
+          save: (file) => 'Download ' + file,
+          saved: (file) => 'Saved "' + file + '" to your Downloads folder.',
+          copy: 'Copy image',
+          copyFallbackText:
+            'Right-click the image below (long-press on a phone or tablet) and choose "Copy image", or download it from the top right of the canvas.',
+          copyFallbackAlt: 'Pose image to copy',
+          undo: 'Undo',
+          mirror: 'Flip horizontally',
+          reset: 'Reset pose',
+          sectionHow: 'How to move',
+          legendHip: 'Hip: move the whole body',
+          legendHead: 'Head and neck: tilt the upper body',
+          elbow: 'Elbow',
+          hand: 'Hand',
+          knee: 'Knee',
+          foot: 'Foot',
+          presetStand: 'Switch to Stand',
+          presetHandsUp: 'Switch to Hands up',
+          presetArmsOut: 'Switch to Arms out',
+          presetRun: 'Switch to Run',
+          undoNone: 'Nothing more to undo.',
+          copied: 'Image copied.',
+          copyFailed: 'Could not copy the image.',
+          confirmed: 'Confirmed.',
+          confirmFailed: 'Could not create the image. Please try again.',
+          warnEmbed: 'Cannot communicate with the parent page (check parentOrigin).',
+          warnWs: 'The ws value is invalid, so the pose will not be saved.',
+        },
+      };
+      function t(key, ...args) {
+        const entry = I18N[locale][key] ?? I18N.ja[key];
+        return typeof entry === 'function' ? entry(...args) : entry;
+      }
+
+      // Bone lengths (canvas pixels).
+      const LEN = {
+        spine: 190, // hip -> neck
+        shoulderDrop: 22, // neck -> shoulder, along the spine
+        head: HEAD_RADIUS + 8, // neck -> head center
+        upperArm: 112,
+        forearm: 104,
+        thigh: 125,
+        shin: 120,
+      };
+
+      // A pose stores the hip position and angles in degrees.
+      // spine, thigh: absolute angle (0 = right, 90 = down).
+      // head, upper arm: relative to spine. forearm: relative to upper arm. shin: relative to thigh.
+      // Keys are ids; their labels come from I18N (PRESET_KEYS).
+      const PRESETS = {
+        stand: { x: 360, y: 400, spine: -90, head: 0, armL: [195, 0], armR: [165, 0], legL: [97, 0], legR: [83, 0] },
+        handsUp: { x: 360, y: 400, spine: -90, head: 0, armL: [35, 10], armR: [-35, -10], legL: [100, 0], legR: [80, 0] },
+        armsOut: { x: 360, y: 400, spine: -90, head: 0, armL: [90, 0], armR: [-90, 0], legL: [105, 0], legR: [75, 0] },
+        run: { x: 360, y: 410, spine: -80, head: -5, armL: [140, -100], armR: [210, 80], legL: [135, -50], legR: [60, 70] },
+      };
+      const PRESET_KEYS = { stand: 'presetStand', handsUp: 'presetHandsUp', armsOut: 'presetArmsOut', run: 'presetRun' };
+      const DEFAULT_PRESET = 'stand';
+
+      const JOINT_COLORS = {
+        hip: '#8e44ad',
+        neck: '#f1c40f',
+        head: '#f1c40f',
+        elbowL: '#e67e22',
+        elbowR: '#e67e22',
+        handL: '#e74c3c',
+        handR: '#e74c3c',
+        kneeL: '#27ae60',
+        kneeR: '#27ae60',
+        footL: '#2980b9',
+        footR: '#2980b9',
+      };
+
+      const rad = (deg) => (deg * Math.PI) / 180;
+      const deg = (r) => (r * 180) / Math.PI;
+      const clone = (p) => JSON.parse(JSON.stringify(p));
+      const step = (from, angle, length) => ({
+        x: from.x + Math.cos(rad(angle)) * length,
+        y: from.y + Math.sin(rad(angle)) * length,
+      });
+
+      // Forward kinematics: pose -> joint positions.
+      function solve(p) {
+        const hip = { x: p.x, y: p.y };
+        const neck = step(hip, p.spine, LEN.spine);
+        const shoulder = step(hip, p.spine, LEN.spine - LEN.shoulderDrop);
+        const head = step(neck, p.spine + p.head, LEN.head);
+        const j = { hip, neck, shoulder, head };
+        for (const side of ['L', 'R']) {
+          const [upper, lower] = p['arm' + side];
+          const elbow = step(shoulder, p.spine + upper, LEN.upperArm);
+          j['elbow' + side] = elbow;
+          j['hand' + side] = step(elbow, p.spine + upper + lower, LEN.forearm);
+          const [thigh, shin] = p['leg' + side];
+          const knee = step(hip, thigh, LEN.thigh);
+          j['knee' + side] = knee;
+          j['foot' + side] = step(knee, thigh + shin, LEN.shin);
+        }
+        return j;
+      }
+
+      function drawFigure(ctx, p, scale) {
+        const j = solve(p);
+        ctx.save();
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, SIZE, SIZE);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = LINE_WIDTH;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const path = (...pts) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (const pt of pts.slice(1)) ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        };
+        // Neck line stops at the bottom of the head circle.
+        const headBottom = step(j.head, p.spine + p.head + 180, HEAD_RADIUS);
+        path(j.hip, j.neck, headBottom);
+        path(j.shoulder, j.elbowL, j.handL);
+        path(j.shoulder, j.elbowR, j.handR);
+        path(j.hip, j.kneeL, j.footL);
+        path(j.hip, j.kneeR, j.footR);
+        ctx.beginPath();
+        ctx.arc(j.head.x, j.head.y, HEAD_RADIUS, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        return j;
+      }
+
+      function drawHandles(ctx, j, active, hover) {
+        for (const [name, color] of Object.entries(JOINT_COLORS)) {
+          const pt = j[name];
+          const big = name === 'hip' || name === active || name === hover;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, big ? 20 : 15, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.globalAlpha = name === active ? 1 : 0.85;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#fff';
+          ctx.stroke();
+        }
+      }
+
+      // ---------- state ----------
+      function loadState() {
+        try {
+          const saved = STORAGE_KEY && JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && Array.isArray(saved.poses) && saved.poses.length === POSE_COUNT) {
+            return { current: Math.min(Math.max(saved.current | 0, 0), SLOTS - 1), poses: saved.poses };
+          }
+        } catch (e) {
+          /* ignore broken storage */
+        }
+        return { current: 0, poses: Array.from({ length: POSE_COUNT }, () => clone(PRESETS[DEFAULT_PRESET])) };
+      }
+      const state = loadState();
+      const history = Array.from({ length: POSE_COUNT }, () => []);
+      const pose = () => state.poses[state.current];
+      function persist() {
+        if (!STORAGE_KEY) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          /* storage may be unavailable */
+        }
+      }
+      function remember() {
+        const h = history[state.current];
+        h.push(clone(pose()));
+        if (h.length > 50) h.shift();
+      }
+
+      // ---------- rendering ----------
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      let dragging = null;
+      let hovering = null;
+
+      function render() {
+        const j = drawFigure(ctx, pose(), 1);
+        drawHandles(ctx, j, dragging && dragging.name, hovering);
+      }
+
+      const tabsEl = document.getElementById('tabs');
+      const thumbs = [];
+      for (let i = 0; i < SLOTS; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const img = document.createElement('img');
+        img.alt = '';
+        const label = document.createElement('span');
+        b.append(img, label);
+        b.addEventListener('click', () => {
+          state.current = i;
+          persist();
+          refresh();
+        });
+        tabsEl.append(b);
+        thumbs.push({ button: b, img, label });
+      }
+      const thumbCanvas = document.createElement('canvas');
+      thumbCanvas.width = thumbCanvas.height = 120;
+      function thumbnail(p) {
+        drawFigure(thumbCanvas.getContext('2d'), p, thumbCanvas.width / SIZE);
+        return thumbCanvas.toDataURL();
+      }
+      function updateThumb(i) {
+        thumbs[i].img.src = thumbnail(state.poses[i]);
+      }
+
+      const fileName = () => DOWNLOAD_NAME ?? 'pose' + (state.current + 1) + '.png';
+      const saveBtn = document.getElementById('save');
+      const message = document.getElementById('message');
+      // Setup warnings stay visible: an empty say() shows them again instead of clearing them.
+      // They are stored as keys, so they are shown in the current language.
+      const warnings = [];
+      function say(text) {
+        message.textContent = text || warnings.map((key) => t(key)).join(' ');
+      }
+
+      const copyFallback = document.getElementById('copy-fallback');
+      const copyFallbackImg = document.getElementById('copy-fallback-img');
+      let copyFallbackUrl = null;
+      let pendingCopy = null;
+      function hideCopyFallback() {
+        pendingCopy = null;
+        copyFallback.hidden = true;
+        copyFallbackImg.removeAttribute('src');
+        if (copyFallbackUrl) URL.revokeObjectURL(copyFallbackUrl);
+        copyFallbackUrl = null;
+      }
+
+      function refresh() {
+        thumbs.forEach((tab, i) => tab.button.setAttribute('aria-pressed', String(i === state.current)));
+        saveBtn.setAttribute('aria-label', t('save', fileName()));
+        say('');
+        hideCopyFallback();
+        for (let i = 0; i < SLOTS; i++) updateThumb(i);
+        render();
+      }
+
+      // ---------- dragging ----------
+      function toCanvas(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: ((e.clientX - r.left) / r.width) * SIZE, y: ((e.clientY - r.top) / r.height) * SIZE };
+      }
+      function hitTest(pt) {
+        const j = solve(pose());
+        const r = canvas.getBoundingClientRect();
+        // Keep the touch target at least ~22 CSS px wide even on small screens.
+        const radius = Math.max(26, (22 * SIZE) / r.width);
+        let best = null;
+        let bestD = radius;
+        for (const name of Object.keys(JOINT_COLORS)) {
+          const d = Math.hypot(j[name].x - pt.x, j[name].y - pt.y);
+          if (d < bestD) {
+            best = name;
+            bestD = d;
+          }
+        }
+        return best;
+      }
+      const angleTo = (from, pt) => deg(Math.atan2(pt.y - from.y, pt.x - from.x));
+
+      function applyDrag(name, pt) {
+        const p = pose();
+        const j = solve(p);
+        const side = name.slice(-1);
+        if (name === 'hip') {
+          p.x = Math.min(Math.max(pt.x - dragging.offset.x, 0), SIZE);
+          p.y = Math.min(Math.max(pt.y - dragging.offset.y, 0), SIZE);
+        } else if (name === 'neck') {
+          p.spine = angleTo(j.hip, pt);
+        } else if (name === 'head') {
+          p.head = angleTo(j.neck, pt) - p.spine;
+        } else if (name.startsWith('elbow')) {
+          p['arm' + side][0] = angleTo(j.shoulder, pt) - p.spine;
+        } else if (name.startsWith('hand')) {
+          p['arm' + side][1] = angleTo(j['elbow' + side], pt) - p.spine - p['arm' + side][0];
+        } else if (name.startsWith('knee')) {
+          p['leg' + side][0] = angleTo(j.hip, pt);
+        } else if (name.startsWith('foot')) {
+          p['leg' + side][1] = angleTo(j['knee' + side], pt) - p['leg' + side][0];
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pt = toCanvas(e);
+        const name = hitTest(pt);
+        if (!name) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        hideCopyFallback();
+        remember();
+        const hip = solve(pose()).hip;
+        dragging = { name, id: e.pointerId, offset: { x: pt.x - hip.x, y: pt.y - hip.y } };
+        canvas.className = 'grabbing';
+        render();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = toCanvas(e);
+        if (dragging && e.pointerId === dragging.id) {
+          applyDrag(dragging.name, pt);
+          render();
+          return;
+        }
+        const h = hitTest(pt);
+        if (h !== hovering) {
+          hovering = h;
+          canvas.className = h ? 'grab' : '';
+          render();
+        }
+      });
+      function endDrag(e) {
+        if (!dragging || e.pointerId !== dragging.id) return;
+        dragging = null;
+        canvas.className = hovering ? 'grab' : '';
+        persist();
+        updateThumb(state.current);
+        render();
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerleave', () => {
+        if (!dragging && hovering) {
+          hovering = null;
+          canvas.className = '';
+          render();
+        }
+      });
+
+      // ---------- buttons ----------
+      function setPose(next) {
+        remember();
+        state.poses[state.current] = next;
+        persist();
+        refresh();
+      }
+
+      const presetsEl = document.getElementById('presets');
+      for (const key of Object.keys(PRESETS)) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', t(PRESET_KEYS[key]));
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = thumbnail(PRESETS[key]);
+        b.append(img);
+        b.addEventListener('click', () => setPose(clone(PRESETS[key])));
+        presetsEl.append(b);
+      }
+
+      document.getElementById('reset').addEventListener('click', () => setPose(clone(PRESETS[DEFAULT_PRESET])));
+
+      document.getElementById('undo').addEventListener('click', () => {
+        const prev = history[state.current].pop();
+        if (!prev) {
+          say(t('undoNone'));
+          return;
+        }
+        state.poses[state.current] = prev;
+        persist();
+        refresh();
+      });
+
+      document.getElementById('mirror').addEventListener('click', () => {
+        const p = pose();
+        const flipArm = ([a, b]) => [-a, -b];
+        const flipLeg = ([a, b]) => [180 - a, -b];
+        setPose({
+          x: SIZE - p.x,
+          y: p.y,
+          spine: 180 - p.spine,
+          head: -p.head,
+          armL: flipArm(p.armR),
+          armR: flipArm(p.armL),
+          legL: flipLeg(p.legR),
+          legR: flipLeg(p.legL),
+        });
+      });
+
+      // The exported image has the figure only (no colored handles).
+      function exportCanvas(p = pose()) {
+        const out = document.createElement('canvas');
+        out.width = out.height = SIZE;
+        drawFigure(out.getContext('2d'), p, 1);
+        return out;
+      }
+      const toBlob = (c) =>
+        new Promise((resolve, reject) =>
+          c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG encode failed'))), 'image/png'),
+        );
+
+      saveBtn.addEventListener('click', async () => {
+        const name = fileName();
+        const blob = await toBlob(exportCanvas());
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        say(t('saved', name));
+      });
+
+      // Start the write during the click, while user activation is still available.
+      async function copyPng(png) {
+        try {
+          const item = new ClipboardItem({ 'image/png': png });
+          await navigator.clipboard.write([item]);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      const copyBtn = document.getElementById('copy');
+      copyBtn.textContent = t(CAN_MESSAGE ? 'confirm' : 'copy');
+      copyBtn.addEventListener('click', async () => {
+        hideCopyFallback();
+        const slot = state.current + 1;
+        const image = toBlob(exportCanvas());
+        pendingCopy = image;
+        const copied = copyPng(image);
+        let png;
+        try {
+          png = await image;
+        } catch {
+          if (pendingCopy === image) say(t('confirmFailed'));
+          return;
+        }
+        // Confirmation must not depend on clipboard permissions.
+        post('confirm', pngPayload(slot, png));
+        const success = await copied;
+        // The user may have edited the pose while a permission prompt was open.
+        if (pendingCopy !== image) return;
+        pendingCopy = null;
+        const prefix = CAN_MESSAGE ? t('confirmed') + ' ' : '';
+        if (success) {
+          say(prefix + t('copied'));
+        } else {
+          say(prefix + t('copyFailed'));
+          copyFallbackUrl = URL.createObjectURL(png);
+          copyFallbackImg.src = copyFallbackUrl;
+          copyFallback.hidden = false;
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+          e.preventDefault();
+          document.getElementById('undo').click();
+        }
+      });
+
+      function applyLocale() {
+        document.documentElement.lang = locale === 'en' ? 'en' : 'ja';
+        document.title = t('appTitle');
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = t(el.dataset.i18n);
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          el.setAttribute('aria-label', t(el.dataset.i18nAria));
+        });
+        document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+          el.setAttribute('alt', t(el.dataset.i18nAlt));
+        });
+        thumbs.forEach((tab, i) => {
+          tab.label.textContent = t('pose', i + 1);
+        });
+      }
+
+      // ---------- embed mode: postMessage contract v1 (see README) ----------
+      const PROTOCOL = 'stick-figure-draw';
+      const PROTOCOL_VERSION = 1;
+      const CAPABILITIES = ['export', 'get-state', 'set-state', 'reset', 'confirm'];
+
+      function post(type, payload, requestId) {
+        if (!CAN_MESSAGE) return;
+        const msg = { protocol: PROTOCOL, version: PROTOCOL_VERSION, type };
+        if (requestId !== undefined) msg.requestId = requestId;
+        if (payload !== undefined) msg.payload = payload;
+        window.parent.postMessage(msg, PARENT_ORIGIN); // explicit targetOrigin, never '*'
+      }
+
+      const isNum = (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1e6;
+      const isPair = (v) => Array.isArray(v) && v.length === 2 && isNum(v[0]) && isNum(v[1]);
+      // Returns a clean copy of a pose, or null when the input is not a valid pose.
+      function sanitizePose(p) {
+        if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+        if (![p.x, p.y, p.spine, p.head].every(isNum)) return null;
+        if (p.x < 0 || p.x > SIZE || p.y < 0 || p.y > SIZE) return null;
+        if (![p.armL, p.armR, p.legL, p.legR].every(isPair)) return null;
+        return {
+          x: p.x,
+          y: p.y,
+          spine: p.spine,
+          head: p.head,
+          armL: [p.armL[0], p.armL[1]],
+          armR: [p.armR[0], p.armR[1]],
+          legL: [p.legL[0], p.legL[1]],
+          legR: [p.legR[0], p.legR[1]],
+        };
+      }
+      // Slots are 1-based in messages (slot 1 = ポーズ1 = pose1.png).
+      const publicState = () => ({ current: state.current + 1, poses: state.poses.slice(0, SLOTS).map(clone) });
+
+      function pngPayload(slot, png) {
+        return { slot, png, width: SIZE, height: SIZE };
+      }
+
+      function handleMessage(m, requestId) {
+        const fail = (code, text) => post('error', { code, message: text }, requestId);
+        const payload = m.payload === undefined ? {} : m.payload;
+        if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
+          return fail('invalid-message', 'payload must be an object');
+        }
+        switch (m.type) {
+          case 'export': {
+            const slot = payload.slot === undefined ? state.current + 1 : payload.slot;
+            if (!Number.isInteger(slot) || slot < 1 || slot > SLOTS) {
+              return fail('invalid-slot', 'slot must be an integer from 1 to ' + SLOTS);
+            }
+            return toBlob(exportCanvas(state.poses[slot - 1])).then(
+              (png) => post('exported', pngPayload(slot, png), requestId),
+              () => fail('export-failed', 'could not encode PNG'),
+            );
+          }
+          case 'get-state':
+            return post('state', { state: publicState() }, requestId);
+          case 'set-state': {
+            dragging = null; // a drag in progress must not overwrite the state the parent sent
+            const next = payload.state;
+            if (!next || typeof next !== 'object' || !Array.isArray(next.poses)) {
+              return fail('invalid-state', 'payload.state.poses must be an array');
+            }
+            if (next.poses.length < 1 || next.poses.length > SLOTS) {
+              return fail('invalid-state', 'payload.state.poses must have 1 to ' + SLOTS + ' poses');
+            }
+            const poses = next.poses.map(sanitizePose);
+            if (poses.includes(null)) return fail('invalid-state', 'payload.state.poses contains an invalid pose');
+            const current = next.current === undefined ? state.current + 1 : next.current;
+            if (!Number.isInteger(current) || current < 1 || current > SLOTS) {
+              return fail('invalid-state', 'payload.state.current must be an integer from 1 to ' + SLOTS);
+            }
+            poses.forEach((p, i) => {
+              history[i].push(clone(state.poses[i])); // the user can still undo it
+              if (history[i].length > 50) history[i].shift();
+              state.poses[i] = p;
+            });
+            state.current = current - 1;
+            persist();
+            refresh();
+            return post('state', { state: publicState() }, requestId);
+          }
+          case 'reset':
+            dragging = null;
+            for (let i = 0; i < SLOTS; i++) {
+              state.poses[i] = clone(PRESETS[DEFAULT_PRESET]);
+              history[i].length = 0;
+            }
+            state.current = 0;
+            persist();
+            refresh();
+            return post('state', { state: publicState() }, requestId);
+          default:
+            return fail('invalid-message', 'unknown type: ' + m.type);
+        }
+      }
+
+      if (EMBED) document.body.classList.add('embed');
+      if (SLOTS === 1) document.getElementById('tabs-section').hidden = true;
+
+      if (CAN_MESSAGE) {
+        window.addEventListener('message', (e) => {
+          // Anything not from the parent window at parentOrigin is dropped silently.
+          if (e.origin !== PARENT_ORIGIN || e.source !== window.parent) return;
+          const m = e.data;
+          const requestId =
+            m && typeof m === 'object' && typeof m.requestId === 'string' && m.requestId.length > 0 && m.requestId.length <= 200
+              ? m.requestId
+              : undefined;
+          if (!m || typeof m !== 'object' || m.protocol !== PROTOCOL || m.version !== PROTOCOL_VERSION || typeof m.type !== 'string' || !requestId) {
+            post('error', { code: 'invalid-message', message: 'expected { protocol: "stick-figure-draw", version: 1, type, requestId }' }, requestId);
+            return;
+          }
+          handleMessage(m, requestId);
+        });
+      }
+
+      applyLocale();
+      refresh();
+
+      if (EMBED && !CAN_MESSAGE) warnings.push('warnEmbed');
+      if (!WS_VALID) warnings.push('warnWs');
+      say('');
+      post('ready', { slots: SLOTS, capabilities: CAPABILITIES });
+      if (!WS_VALID) post('error', { code: 'invalid-ws', message: 'ws must match [A-Za-z0-9_.-]{1,64}; state is not persisted' });
+    </script>
+  </body>
+</html>

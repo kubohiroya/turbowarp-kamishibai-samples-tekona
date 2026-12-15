@@ -1,0 +1,209 @@
+{
+  "formatVersion": 1,
+  "runtime": {
+    "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
+    "version": "4.0.100",
+    "commit": "a0782cfd33eae4509f28545b9a64c1469b83dfb8",
+    "basePath": "app-base/kamishibai-4.0.100.sb3",
+    "baseSourceIdentity": "sha256:df484545d873cd6d2ff514fe5f1c725965601330c2b1845854e06f3ece373ebc",
+    "baseSize": 1779243,
+    "baseSha256": "a0f6e67f529f2ed5303ebe8f1e7a8bb917a873e4c086888efa44e4e11fb1ca96"
+  },
+  "builder": {
+    "package": "@kubohiroya/turbowarp-kamishibai-app",
+    "version": "4.0.100",
+    "commit": "a0782cfd33eae4509f28545b9a64c1469b83dfb8"
+  },
+  "sources": [
+    {
+      "path": "tekona.k4.yml",
+      "size": 129184,
+      "sha256": "741fc348245038b327c853c652323a222c9a24a8cb57ff23112142fcdef5de94"
+    },
+    {
+      "path": "project-assets-dsl4.yml",
+      "size": 102775,
+      "sha256": "00c43e92c2bb05da61c3ebe1a9f336a2755846704bd8b562c53707d5b7d19b6d"
+    },
+    {
+      "path": "app-release.json",
+      "size": 601,
+      "sha256": "cb2fb4f6acdae6417e71005cec31ccde34e80ec6dcf163bb5db3f98e21d0ae86"
+    },
+    {
+      "path": "music-credit.json",
+      "size": 2393,
+      "sha256": "a2f3255a40c2762dfccca02acfac64aabba4c5804dae43fffa26156adcad8a16"
+    },
+    {
+      "path": "assets/dialogue/next-a.svg",
+      "size": 190,
+      "sha256": "4f25f813f590a704b1f31ea6ffad7c77b1c4999ab4bb42741deb802f7ceb8855"
+    },
+    {
+      "path": "assets/dialogue/next-b.svg",
+      "size": 190,
+      "sha256": "d108389380e5ee3389b0260ba8f6514d491ac018ddf4a7e533e7e70a8f6e74b4"
+    },
+    {
+      "path": "assets/opening/moon-approach.mp4",
+      "size": 388381,
+      "sha256": "dbf2a7d4e2bdebfe4d9f4639fec017c19b5ff7b720d115ea42516d72c0b2c070"
+    },
+    {
+      "path": "resources/tekona-workshop/assistant/compose-participants.js",
+      "size": 11151,
+      "sha256": "786dd59cdd4f21c9a02609de155f439192c1fbb961f3357f78d71f0791f400f1"
+    },
+    {
+      "path": "resources/tekona-workshop/assistant/compose.template.html",
+      "size": 10258,
+      "sha256": "2729462d81e63dd0ef4545460564806215e2be25147323c552017445714abba2"
+    },
+    {
+      "path": "workshop.config.json",
+      "size": 472,
+      "sha256": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
+    },
+    {
+      "path": "source-modules.js",
+      "size": 1071,
+      "sha256": "d536fb4dfe47ada8d68010307c6b6b226081ae7276dc2af74bfd08d2296ad2a7"
+    },
+    {
+      "path": "source-modules-core.js",
+      "size": 3626,
+      "sha256": "d7b09a439aa4567444a4e323859e7ec84319f426fbd47211ecc721a57d7a2784"
+    }
+  ],
+  "outputs": {
+    "workshop": {
+      "path": "tekona-workshop-4.0.sb3",
+      "size": 15974574,
+      "sha256": "dffb50728570b1050d63db70311ad7adf9526d5812431aff30d3bf2657b6c53e"
+    },
+    "yaml": {
+      "path": "tekona-4.0.sb3",
+      "size": 16267785,
+      "sha256": "589a91f5efbe8836d6ba07cf59fe7d702ababb8688cb45f7ca760502a204a308"
+    },
+    "blocks": {
+      "path": "tekona-blocks-4.0.sb3",
+      "size": 16506595,
+      "sha256": "85873e90e8f5b54bb2d81668d30479ec73c32e311f12a16901c43720ab742025"
+    },
+    "blockWorkshop": {
+      "path": "tekona-workshop-blocks-4.0.sb3",
+      "size": 16506595,
+      "sha256": "85873e90e8f5b54bb2d81668d30479ec73c32e311f12a16901c43720ab742025"
+    }
+  },
+  "web": {
+    "enabled": true,
+    "publicPath": "web-4.0/",
+    "input": {
+      "profile": "dsl4-offline",
+      "path": "tekona-4.0.sb3",
+      "size": 16267785,
+      "sha256": "589a91f5efbe8836d6ba07cf59fe7d702ababb8688cb45f7ca760502a204a308"
+    },
+    "output": {
+      "path": "web-4.0/index.html",
+      "contentType": "text/html",
+      "size": 20248373,
+      "sha256": "400401c0e2c2cc318080fa100d2e2c7439b997d30f7419d87760e662ae6a5f8a"
+    },
+    "packager": {
+      "package": "@turbowarp/packager",
+      "version": "3.13.0",
+      "options": {
+        "target": "html",
+        "autoplay": true,
+        "app": {
+          "windowTitle": "市川市国府台の伝承物語　真間の手児奈 | TurboWarp紙芝居"
+        },
+        "cloudVariables": {
+          "mode": "disabled"
+        },
+        "bakeExtensions": true,
+        "packagedRuntime": false
+      },
+      "projectExtensions": [],
+      "scratchRender": {
+        "repository": "kubohiroya/scratch-render",
+        "commit": "1fa6cc7d23e12aabf8db16e8e3ce400538f44165",
+        "upstreamPullRequest": 21,
+        "readbackContext": "willReadFrequently"
+      }
+    },
+    "scriptMode": "embedded",
+    "assets": "embedded",
+    "audioUnlock": {
+      "enabled": true,
+      "events": [
+        "pointerdown",
+        "pointerup",
+        "touchend",
+        "mousedown",
+        "click",
+        "keydown"
+      ],
+      "lifecycleEvents": [
+        "visibilitychange",
+        "pageshow"
+      ],
+      "verification": {
+        "strategy": "state-and-clock",
+        "clockCheckDelayMs": 250,
+        "primesOutput": true
+      }
+    },
+    "allowedOnlineDependencies": [
+      {
+        "urlPrefix": "https://api.github.com/repos/kubohiroya/turbowarp-kamishibai-app/releases",
+        "purpose": "公開安定版の確認"
+      },
+      {
+        "urlPrefix": "https://data.jsdelivr.com/v1/packages/npm/",
+        "purpose": "サイズと SHA-256 の確認"
+      },
+      {
+        "urlPrefix": "https://cdn.jsdelivr.net/npm/",
+        "purpose": "再生ランタイムの取得"
+      }
+    ],
+    "runtimeCapabilities": [],
+    "reproducibility": {
+      "runs": 2,
+      "identical": true
+    },
+    "builder": {
+      "package": "@kubohiroya/turbowarp-kamishibai-app",
+      "version": "4.0.99",
+      "commit": "3973e3db8dc86ae1e5da7f18a690edab02c4a210",
+      "sourceIdentity": "sha256:4fdbb87891d50977fbb1688e16df2df3890bc0d7b582d85bd0dd14c32f561e38"
+    },
+    "contract": {
+      "schemaVersion": 1,
+      "dsl": "4.0",
+      "extensionId": "kubohiroyakamishibai4",
+      "binding": "remote-cacheable",
+      "version": "latest-compatible",
+      "requiredCapabilities": [
+        "direct-story-start-v1",
+        "simple-speech-v1",
+        "story-presentation-v1",
+        "narration-v1",
+        "presentation-effects-v1",
+        "script-license-v1",
+        "narrative-control-v1",
+        "invalidate-source-v1",
+        "invalidate-model-preload-v1"
+      ]
+    },
+    "carrier": {
+      "sha256": "34ee53f0b51f70faec72beb243bcb5445c5bcc1c2b9df38a4522a21653712104",
+      "size": 14687645
+    }
+  }
+}

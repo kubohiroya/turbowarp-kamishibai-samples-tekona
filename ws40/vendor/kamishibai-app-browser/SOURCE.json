@@ -1,0 +1,552 @@
+{
+  "package": "@kubohiroya/turbowarp-kamishibai-app",
+  "version": "4.0.100",
+  "export": "./browser",
+  "release": {
+    "formatVersion": 1,
+    "repository": "kubohiroya/turbowarp-kamishibai-app",
+    "version": "4.0.100",
+    "tag": "v4.0.100",
+    "commit": "a0782cfd33eae4509f28545b9a64c1469b83dfb8",
+    "publishedAt": "2026-12-15T10:46:06Z",
+    "sourceIdentity": "sha256:df484545d873cd6d2ff514fe5f1c725965601330c2b1845854e06f3ece373ebc",
+    "artifact": {
+      "filename": "kamishibai-4.0.100.sb3",
+      "sha256": "a0f6e67f529f2ed5303ebe8f1e7a8bb917a873e4c086888efa44e4e11fb1ca96",
+      "size": 1779243,
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/download/v4.0.100/kamishibai-4.0.100.sb3"
+    }
+  },
+  "registry": {
+    "tarball": "https://registry.npmjs.org/@kubohiroya/turbowarp-kamishibai-app/-/turbowarp-kamishibai-app-4.0.100.tgz",
+    "integrity": "sha512-BadvW9N4olXpFfUfD0CvOA+RTBkceYZKNBztwR8ORv4f4sLKQv0tK5oBAq7NDtpT9OEr9CnCjrZWHTISwIaDrg==",
+    "shasum": "6d76e768d6ae0f79a9ae62cedce654d6791e050d",
+    "tarballSha256": "b3e3e18c2489f70597409a1837f34bb622ab3a3f3618fabf66ee0fa5d64d52e2"
+  },
+  "build": {
+    "tool": "esbuild@0.28.2",
+    "command": "node scripts/ws40-vendor-app-browser.ts --version 4.0.100",
+    "options": {
+      "bundle": true,
+      "format": "esm",
+      "platform": "browser",
+      "target": "es2022",
+      "minify": true,
+      "keepNames": true,
+      "charset": "utf8",
+      "legalComments": "none",
+      "sourcemap": false
+    },
+    "entry": "dist/browser/index.js",
+    "inputs": {
+      "dist/browser/index.js": {
+        "size": 1958,
+        "sha256": "9b57d00a5939980fd7fd9dd24932447baebf26ed3b7a9db072a8abc8f07ff33e"
+      },
+      "dist/builder/constants.js": {
+        "size": 657,
+        "sha256": "d26c0e52841fc280cb96561cb17c4d3b4496564cee0165de7a275570cb78d70c"
+      },
+      "dist/builder/dsl4-binary-entry-sb3.js": {
+        "size": 17916,
+        "sha256": "400c3629373cdc3bdb93ccb2682152161d9afa7374cf35a33122be9fcc85a007"
+      },
+      "dist/builder/dsl4-build-core.js": {
+        "size": 35771,
+        "sha256": "6554586f9800f81e09d16f9934c7dc7e3b69190226e3a5edd541bcc9bf23186e"
+      },
+      "dist/builder/dsl4-build-feature-flags.js": {
+        "size": 1096,
+        "sha256": "012422db682684151705b1e68e310d263a0045a22ccb1d2c070a907e482e178e"
+      },
+      "dist/builder/dsl4-cli-default-limits.js": {
+        "size": 197,
+        "sha256": "202183cf608b633f6afbb1991a89c646b7d9379e950cfd85f1e156e1fbbf8b88"
+      },
+      "dist/builder/dsl4-compiled-profile.js": {
+        "size": 241,
+        "sha256": "fb2bb8a2008fe30121d41581a033e07494d79f191418e86037ab9e07179cbea9"
+      },
+      "dist/builder/dsl4-external-source-core.js": {
+        "size": 9640,
+        "sha256": "c36e278f58d3a1d45aeb7dd2ac33d132f3028c47837e496806036d7012431a8a"
+      },
+      "dist/builder/dsl4-image-targets-core.js": {
+        "size": 9620,
+        "sha256": "819337612dc13e9b3e95f3484f74a2dda3779b2b265daecda7db78ccd7127faa"
+      },
+      "dist/builder/dsl4-local-assets-core.js": {
+        "size": 15173,
+        "sha256": "eca4b7f84942c7a58a2f6c7231a49e252674eb61400645b7c38856ec8aa0057b"
+      },
+      "dist/builder/dsl4-memory-file-system.js": {
+        "size": 5295,
+        "sha256": "1b92ee851e965e2bb502866b2722eb40db55e965763b795638b2dc7bea742939"
+      },
+      "dist/builder/dsl4-project-json-core.js": {
+        "size": 6183,
+        "sha256": "33c1bf9c78af58eb0460034682ca959799a80c87f6dc3a9f0f06471df4d2ff7c"
+      },
+      "dist/builder/dsl4-source-graph-core.js": {
+        "size": 7555,
+        "sha256": "a372d4b4e51c4353dab4356aaf08df47c39dfb6a3f2ac32b98fdcc3d9392c194"
+      },
+      "dist/builder/dsl4-source-limits.js": {
+        "size": 3168,
+        "sha256": "859215cc38c456baf84626d4cf35c436603341d5f847157c43c519f49eb5a913"
+      },
+      "dist/builder/dsl4-source.js": {
+        "size": 15410,
+        "sha256": "f62b0d6ec03cabe76ba52c9f4e4fc6881ce1c859fbbedf2aadbd5c5f45b26705"
+      },
+      "dist/builder/errors.js": {
+        "size": 1050,
+        "sha256": "be7d6a7a6d8a8d88799231085e18b3924a245f7f75a75246320da50f698431cb"
+      },
+      "dist/builder/portable-bytes.js": {
+        "size": 2331,
+        "sha256": "9f31e2791cb1f778b947a0c480dc1476792fa6e13bf114666c76e278751b551c"
+      },
+      "dist/builder/portable-md5.js": {
+        "size": 2985,
+        "sha256": "a40bddd646bc657dc236d123011e41042b67f7415819c852f913c723eab9afb0"
+      },
+      "dist/builder/portable-path.js": {
+        "size": 4499,
+        "sha256": "882a084ef2ecef77faf38d603092ed3f349c79ea103c27802bd4d1fbf0e1d541"
+      },
+      "dist/builder/sb3-core.js": {
+        "size": 2700,
+        "sha256": "1308383634fa0ffbcfd643e8e4b6681027eaa440025619cf5c4695aca6fc7e09"
+      },
+      "dist/dsl4/action-macros.js": {
+        "size": 8356,
+        "sha256": "a5e0be0450cc254960300b6fabd4a020d8ce94043209173dd9c30aabe6687cdc"
+      },
+      "dist/dsl4/action-registry.js": {
+        "size": 9612,
+        "sha256": "2cde10946659f8f97110f8eb731e4bf62f40869065d0365ed396582049e31651"
+      },
+      "dist/dsl4/app-screen-backdrops.js": {
+        "size": 7186,
+        "sha256": "4e07b2e94d3ab34d635f6258d888477736f266a36b9d28745a063c00d7e958dd"
+      },
+      "dist/dsl4/asset-bundle-descriptor.js": {
+        "size": 22647,
+        "sha256": "d789b15ab061f0fff2133fc204d9a61751e57c5c035b1c0600e9345e06925ac1"
+      },
+      "dist/dsl4/asset-bundle-references.js": {
+        "size": 6709,
+        "sha256": "cd0014f8ef482bfeb88591f667f97b2ee9c7f3720ae23455e38b8894584dbbab"
+      },
+      "dist/dsl4/asset-distribution-profile.js": {
+        "size": 32976,
+        "sha256": "5645a3d11c3d02bcc5764d2498d95496067b98ff690c245e039423a7897cf9b1"
+      },
+      "dist/dsl4/authoring-icon.js": {
+        "size": 343,
+        "sha256": "8b2220906e36f3ae6e386c035c163dd1ffd6cbe96cd1624cb33b1675303b38ee"
+      },
+      "dist/dsl4/binary-entry-provider.js": {
+        "size": 25162,
+        "sha256": "9941aff5537f8dfa313eb14ba3dfbfb3c8489dda5973851d7bc2beacdfaf8d70"
+      },
+      "dist/dsl4/block-palette-i18n.js": {
+        "size": 25034,
+        "sha256": "5d937d4b08a719081704cd09c149c1291a8c2e846bf35674e0100bae67f7ac2a"
+      },
+      "dist/dsl4/block-source-export.js": {
+        "size": 10267,
+        "sha256": "866fbca08b8f3924a487cebbb2fb0d8efefa30c739b29aac7365a4a196aeb413"
+      },
+      "dist/dsl4/block-source-section-state.js": {
+        "size": 6413,
+        "sha256": "99b21e8744ea2b4b3ca75c61f6edea1c17734fe1ed68db3193b83fd044047a6e"
+      },
+      "dist/dsl4/block-source-shared.js": {
+        "size": 9323,
+        "sha256": "013c883cc9cea950b23161748b03888f5e1dbd844fc8e0b6331a28bacd6a3f96"
+      },
+      "dist/dsl4/bubble-style.js": {
+        "size": 3556,
+        "sha256": "1c38ad6b00803d0fb7925175436bb3fb5e8930a8a7997d4d88b1c446f5725cb3"
+      },
+      "dist/dsl4/cache-identity.js": {
+        "size": 1686,
+        "sha256": "09d320508ad0efce1feb1f9a2fb31bcf5441af54dacc2d1174daba5de8511e29"
+      },
+      "dist/dsl4/canonical-document.js": {
+        "size": 3223,
+        "sha256": "b8c20e593fbdd47ce1295e657c0faacdd0f92ee10fa76d9cc915e641f0e2492d"
+      },
+      "dist/dsl4/compiled-project.js": {
+        "size": 6443,
+        "sha256": "840e889e7dc6e79a2de5c038b52b925ea61274a9eab55cee3513e08e857654b9"
+      },
+      "dist/dsl4/compiled-story-artifact.js": {
+        "size": 17188,
+        "sha256": "9bf837c700deb86de1b0869f2162bd5561fa97bfb5d7d2fb12a38d0079559060"
+      },
+      "dist/dsl4/content-run.js": {
+        "size": 4566,
+        "sha256": "d065a3ac8c7362c9c485d1bcce946ec9620deae9f41da1be70cdd2daae5f6dd8"
+      },
+      "dist/dsl4/control-profile-resolver.js": {
+        "size": 4857,
+        "sha256": "132ff347de785c37ee28271421b5d9e961486ba9a3ef0c2d2617c1f93d953fd2"
+      },
+      "dist/dsl4/core-action-block-codec.js": {
+        "size": 22263,
+        "sha256": "134036058d2e7127fdf541f35391a2054f1e0459c75a31f8fa8d3d6c04a8707c"
+      },
+      "dist/dsl4/core-action-manifest.js": {
+        "size": 4407,
+        "sha256": "5cff985530bbf513b3cc6458d4e91356109a467827698d30f8213a20e1f41a15"
+      },
+      "dist/dsl4/definition-references.js": {
+        "size": 15077,
+        "sha256": "70251e74b7c7bed9ecc986d545b066f2140f812541f190f60a6ab0f43aad4b4b"
+      },
+      "dist/dsl4/diagnostic-sequence-policy.js": {
+        "size": 12416,
+        "sha256": "8597d0e0188599ef4f06aa6e51f40b2435efef7db9870a86201709e39bbb3785"
+      },
+      "dist/dsl4/embedded-yaml-document-owner.js": {
+        "size": 1200,
+        "sha256": "48597610f02eee54fbdb91bd088437deafb08ebf5383c981b28b2ef2b389c905"
+      },
+      "dist/dsl4/embedded-yaml-graph-views.js": {
+        "size": 56043,
+        "sha256": "3919dfb8203161bc8c810f126cec20e1946530b9200cf7298a20beb4a27aeb63"
+      },
+      "dist/dsl4/embedded-yaml-hat.js": {
+        "size": 8195,
+        "sha256": "f7d38d6d64448f82568ba346e4232e3bc83b7a5a7c625af5c41bcc8358376733"
+      },
+      "dist/dsl4/embedded-yaml-identity.js": {
+        "size": 2120,
+        "sha256": "beccc0f5e8370b5ef91926da81e4e2186ae31d426abab2de74b2a2553caf2e0b"
+      },
+      "dist/dsl4/embedded-yaml-include-views.js": {
+        "size": 17588,
+        "sha256": "517a5637fea54d6dcbb551fd129365bb4cc48bf2a7ff674056d39e858f37f2ee"
+      },
+      "dist/dsl4/embedded-yaml-project-clone.js": {
+        "size": 2105,
+        "sha256": "1a29eb51997d86e8f735e554ed43ee70ac1bd0c927ef76ecde19b294de93659c"
+      },
+      "dist/dsl4/embedded-yaml-project-views.js": {
+        "size": 18622,
+        "sha256": "c440036d6a412e4ca7322d5dc55557ecb7eadf9396355d99b5e6ae1b942f3efc"
+      },
+      "dist/dsl4/embedded-yaml-representations.js": {
+        "size": 11969,
+        "sha256": "6d3a472801af6b8ce83cf790fb3e3825e824699b8490f95a075968ec7b0f6667"
+      },
+      "dist/dsl4/embedded-yaml-root-validation.js": {
+        "size": 8467,
+        "sha256": "5d53ce0278c7beb6f29b9709e24e35a0a1e2ac07ac8dbc6c53b7e9476ff4bf09"
+      },
+      "dist/dsl4/embedded-yaml-schema-comments.js": {
+        "size": 17254,
+        "sha256": "630eb0082de65e2ff31370bc4df9002eb19e968d1279dd34bc1e1bdd08d991c2"
+      },
+      "dist/dsl4/embedded-yaml-source-graph.js": {
+        "size": 17411,
+        "sha256": "122fc28520c0c69acdabb8d631eecadfb4520aba8e8ad28e4f546736534a5921"
+      },
+      "dist/dsl4/embedded-yaml-syntax-patch.js": {
+        "size": 5593,
+        "sha256": "63ffce965002f37a2640cf9da83b913d570e4e6aecfe77d47015ed4f086a5675"
+      },
+      "dist/dsl4/embedded-yaml-view-state.js": {
+        "size": 3351,
+        "sha256": "0fbc749c4f4f00fe2a43b2c20137d090bcba8d378f521ff36cdfd8a4e68b7337"
+      },
+      "dist/dsl4/external-source-manifest.js": {
+        "size": 8981,
+        "sha256": "98e94feb2c8c7bac0ce3b1cf504baf09791f6996e007ffcfa488cf554386ad5c"
+      },
+      "dist/dsl4/feature-flags.js": {
+        "size": 12316,
+        "sha256": "b37626e92718a1d7ec352d49962b24cb27b70b6e40d4d4091d4dbfbe58e77a78"
+      },
+      "dist/dsl4/format-versions.js": {
+        "size": 5651,
+        "sha256": "d992546fc58e724c1b76cb607dfddfd61fcb911d41a75bfb41adc01a90110649"
+      },
+      "dist/dsl4/implicit-project-assets.js": {
+        "size": 9909,
+        "sha256": "73c2c6eeadba9b634c52f1c287f96c94b0b0d689df5e300f2f4c672337d98e0c"
+      },
+      "dist/dsl4/localized-story-validation.js": {
+        "size": 11677,
+        "sha256": "62d22fe5f6551a2d5d08e6b52df26c6173b7b98341478b175fe0f080c65d9f96"
+      },
+      "dist/dsl4/localized-story.js": {
+        "size": 1655,
+        "sha256": "58e9f9906588dacb3a0dda1165b2d3bc8f93c50d75de2ae3e5a8e58e7f924d61"
+      },
+      "dist/dsl4/narration-capability.js": {
+        "size": 994,
+        "sha256": "b4138f384b09cf99e2df8f77fea9c9ca7f5e4a7147ee23f2e9293ec82e45ba5f"
+      },
+      "dist/dsl4/narrative-blocks.js": {
+        "size": 5651,
+        "sha256": "e6a511631b2163b622fa091eab1b771260ab6f12fcf2c98ff217597e2639821a"
+      },
+      "dist/dsl4/narrative-control.js": {
+        "size": 25612,
+        "sha256": "04ee1b19c9fa5e186efe22dc35910a54e57aff17c4520c9b73e5c6105168f2ac"
+      },
+      "dist/dsl4/platform/pose-archive-extractor.js": {
+        "size": 340,
+        "sha256": "9a3f6f249a45ee406b9ae795a3dd688f21f77b05b5723e75c1fba9abe59eb77d"
+      },
+      "dist/dsl4/platform/posenet-bundle.js": {
+        "size": 6122,
+        "sha256": "2bacd0376a84285a9c7d6990ce24320d5e4056380b2281772f7b6a9ddd6208c7"
+      },
+      "dist/dsl4/platform/posenet-remote.js": {
+        "size": 8358,
+        "sha256": "83d501d64237ee9e1e264d416038a29769eeff91d48a9f04f6e3dbd50f9163f5"
+      },
+      "dist/dsl4/platform/tm-runtime-owner.js": {
+        "size": 10865,
+        "sha256": "7aae633b2a764e2df2457720de8290e375090c1427a95c55063a07779ee4fb75"
+      },
+      "dist/dsl4/playback-controls.js": {
+        "size": 1444,
+        "sha256": "2c0d8d53b90b29fa63d60dfd814162039183475e9ccd5aa14f9b2346ac199322"
+      },
+      "dist/dsl4/pose-archive-extractor.js": {
+        "size": 11011,
+        "sha256": "9c6236e1d8ebad207e7074c162d2050ca2e90e328b14d9e5cd739ab1e1c3fc27"
+      },
+      "dist/dsl4/pose-archive-locator.js": {
+        "size": 365,
+        "sha256": "bd943a5dfd9970644ac4594c664e2afee3944af60a2b9267ecf1d7689bd2c84c"
+      },
+      "dist/dsl4/pose-cycle.js": {
+        "size": 3273,
+        "sha256": "90c98841dadc4088e1140daa47e4c74ac48d38c686f4eaa386bb9d1c95ce0df5"
+      },
+      "dist/dsl4/presentation-effects-gate.js": {
+        "size": 1984,
+        "sha256": "9e3b1915c28621872ca095e885bbcb73b189a8613a667902ce068fb038b00386"
+      },
+      "dist/dsl4/production-source-frontend.js": {
+        "size": 1760,
+        "sha256": "c2c3a2650515f121e2360f44971c3d913cb34783bdb8be4af99698ca1b026bab"
+      },
+      "dist/dsl4/recognition-actions.js": {
+        "size": 1013,
+        "sha256": "93bc16bc81a345d83c2936ff5b00749985e05c213028698fa908757bdf9d1c83"
+      },
+      "dist/dsl4/runtime-artifact-descriptor.js": {
+        "size": 7378,
+        "sha256": "6cd4173695af8f53e57488d4abc8e86074cf0f44da78b23d2699c6c4fa70051c"
+      },
+      "dist/dsl4/runtime-artifact-loader.js": {
+        "size": 19882,
+        "sha256": "0b6d6c5549addaeffca8f0b177677bccc5be854ec33482e20df52363c4d3a61e"
+      },
+      "dist/dsl4/runtime-contract.js": {
+        "size": 2866,
+        "sha256": "7c5192bf479b0834c3a58eaf0ae298321a8f8dfe59d9ebdae8c6284bdba94708"
+      },
+      "dist/dsl4/runtime-variable-surface.js": {
+        "size": 9643,
+        "sha256": "49edfcc0be6c5a0df31bb1ef34828366b770a0a5e9ff8e9e1641e869ffdb2e08"
+      },
+      "dist/dsl4/scene-relation-declarations.js": {
+        "size": 2991,
+        "sha256": "7dcc8c232c5fa40e7d10249a3a870e54daf00b69bbbbafcccb8e99c6bded92f5"
+      },
+      "dist/dsl4/schema-validation-detail.js": {
+        "size": 929,
+        "sha256": "021ec5af874bfd179d0d1ec478ee8452735c2b96e0b8af7ccaabf2c71aad3142"
+      },
+      "dist/dsl4/semantic-validator.js": {
+        "size": 35601,
+        "sha256": "fb95db73cbcf88f4aed5fb106fa0860ca20496a66d4725f30dcbd0c9fe3def86"
+      },
+      "dist/dsl4/source-canonicalizer.js": {
+        "size": 297,
+        "sha256": "e8fa6c06b338f05f6a5ba96d9567984f051b8c400bf07011862734f636b8d3e3"
+      },
+      "dist/dsl4/source-descriptor.js": {
+        "size": 11883,
+        "sha256": "dd2c4a3de3f656c72a914a43b24217c0bc2f7bfdc8fd7bb4953f7f3bde2168a5"
+      },
+      "dist/dsl4/source-filename.js": {
+        "size": 394,
+        "sha256": "eeea28cebf3d02826f2d2d31f2da6a26dcf70ce0b0bcdd0e29b2a9c1173ce549"
+      },
+      "dist/dsl4/source-frontend.js": {
+        "size": 48202,
+        "sha256": "2d4450dbcedff24790b94739586d1c44bc27867414089f87beeda1428f8e5c89"
+      },
+      "dist/dsl4/source-graph-frontend.js": {
+        "size": 19127,
+        "sha256": "9d2aa607a10f4b041cb05b0ac4f2587efad72fa6703a81bf2a9d74e15f3fd422"
+      },
+      "dist/dsl4/source-graph.js": {
+        "size": 40215,
+        "sha256": "c607bd7730f9b3177e8896ed2aa6b2d424a1990ec3b5a4963cfff092012c2c4c"
+      },
+      "dist/dsl4/source-include-detection.js": {
+        "size": 1246,
+        "sha256": "f142d2d18becb75017a04b8b8e712d799ebe76efd268b3009c51973e2e75138f"
+      },
+      "dist/dsl4/source-include-entries.js": {
+        "size": 6750,
+        "sha256": "5542a67f93767caa02be92cabcad264084bf065a696c00a588d53f804ac7a1e1"
+      },
+      "dist/dsl4/source-origin-descriptor.js": {
+        "size": 9965,
+        "sha256": "9d4ef208996b769f38dad76102362c44304b2deec651228cc7c454fe072a22f2"
+      },
+      "dist/dsl4/story-constants.js": {
+        "size": 10561,
+        "sha256": "e1e46f50219357bdeaadabeb4d27427dfd1163bf491de64767c49e03dd5ed41a"
+      },
+      "dist/dsl4/story-document.js": {
+        "size": 27095,
+        "sha256": "4ca9b58154bc85c6a3fcb8f4fb4703657fd9c9c1b55e25044fa63a6d34686790"
+      },
+      "dist/dsl4/story-path.js": {
+        "size": 1560,
+        "sha256": "9e9624e1046c2eaeed49f0c7857195feb476ca6de09f717d69c32255ca813637"
+      },
+      "dist/dsl4/story-presentation-capability.js": {
+        "size": 1683,
+        "sha256": "80129fa7c9e36f5b66eb4e24f4c701e0a0e2c1b470928fbb297136b08d4c2c07"
+      },
+      "dist/dsl4/structured-block-source-codec.js": {
+        "size": 92593,
+        "sha256": "20cb7fa8e621f7316e359bd92351f03cd4584d2cf90232c6761e6132a3db2d73"
+      },
+      "dist/dsl4/text-interpolation.js": {
+        "size": 10825,
+        "sha256": "2a9557e0d960059530b1c94d9cb1107e63e0f06ce653a95eaf9ead63d3b52465"
+      },
+      "dist/dsl4/transition-spec.js": {
+        "size": 7459,
+        "sha256": "b783e8772b64ae4f9fcc2464308edc5d0e4b9aff6a1e9ec392f4a27b00e7441c"
+      },
+      "dist/dsl4/turbowarp-yaml-json-block-source.js": {
+        "size": 20141,
+        "sha256": "4ce4f05340ce13b1132744bc5961e0de0b2bf7d7005600b55f46a1f818fea9f7"
+      },
+      "dist/dsl4/video-source.js": {
+        "size": 1219,
+        "sha256": "ead11c8f427007998023c3ae6302c31e9d7247c84dab3348ddd63b9065de843e"
+      },
+      "dist/dsl4/viewport.js": {
+        "size": 6367,
+        "sha256": "65111d234017d823352e8ed18d74cf856c25d652170ac9fa3b0501cc6398185a"
+      },
+      "schema/dsl-4-narrative-control.schema.json": {
+        "size": 8918,
+        "sha256": "7774e2fc5da4c6b300e20979cbb8a652bb27b3d2237245c083a3830d139436d2"
+      },
+      "schema/dsl-4.schema.json": {
+        "size": 106940,
+        "sha256": "6e875aba47b3df61482355be2ff6498f1017a42775a6ad563024e31f0a0dc4f2"
+      }
+    },
+    "bundledPackages": {
+      "node_modules/@kubohiroya/turbowarp-asset-cache": {
+        "version": "0.10.3",
+        "license": "MPL-2.0"
+      },
+      "node_modules/@kubohiroya/turbowarp-document-data": {
+        "version": "0.8.3",
+        "license": "MPL-2.0"
+      },
+      "node_modules/@kubohiroya/turbowarp-document-data/node_modules/@kubohiroya/turbowarp-yaml-json": {
+        "version": "0.12.2",
+        "license": "MPL-2.0"
+      },
+      "node_modules/@kubohiroya/turbowarp-document-source": {
+        "version": "0.4.1",
+        "license": "MPL-2.0"
+      },
+      "node_modules/@kubohiroya/turbowarp-runtime-adapter": {
+        "version": "0.6.1",
+        "license": "MPL-2.0"
+      },
+      "node_modules/@kubohiroya/turbowarp-runtime-expression": {
+        "version": "0.13.2",
+        "license": "MPL-2.0"
+      },
+      "node_modules/@kubohiroya/turbowarp-teachable-machine": {
+        "version": "4.6.1",
+        "license": "MPL-2.0"
+      },
+      "node_modules/@kubohiroya/turbowarp-yaml-json": {
+        "version": "0.12.3",
+        "license": "MPL-2.0"
+      },
+      "node_modules/ajv": {
+        "version": "8.20.0",
+        "license": "MIT"
+      },
+      "node_modules/base64-js": {
+        "version": "1.5.1",
+        "license": "MIT"
+      },
+      "node_modules/fast-deep-equal": {
+        "version": "3.1.3",
+        "license": "MIT"
+      },
+      "node_modules/fast-uri": {
+        "version": "3.1.9",
+        "license": "BSD-3-Clause"
+      },
+      "node_modules/fflate": {
+        "version": "0.8.3",
+        "license": "MIT"
+      },
+      "node_modules/json-schema-traverse": {
+        "version": "1.0.0",
+        "license": "MIT"
+      },
+      "node_modules/jsonc-parser": {
+        "version": "3.3.1",
+        "license": "MIT"
+      },
+      "node_modules/yaml": {
+        "version": "2.9.1",
+        "license": "ISC"
+      }
+    }
+  },
+  "runtimeExtension": {
+    "export": "./browser/dsl4-narrative-playback-runtime-extension.js",
+    "from": "dist/builder/generated/dsl4-narrative-playback-runtime-extension.js"
+  },
+  "files": {
+    "LICENSE": {
+      "size": 16726,
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    },
+    "THIRD_PARTY_LICENSES.txt": {
+      "size": 127151,
+      "sha256": "b0dcdd55628ee8e72e107cc683514c37d22dd65941b726d1c045d2f19b1ce2c4"
+    },
+    "dsl4-narrative-playback-runtime-extension.js": {
+      "size": 3672964,
+      "sha256": "b3c9f959afa03992071639f017a66c0b940647f7f1035b4eb343d5d047a4e16b"
+    },
+    "kamishibai-app-browser.js": {
+      "size": 1034336,
+      "sha256": "0fc2d3936670eb264f9665ed484ab3e30fd2f4435ce3bc0358434cf9e88b79c1"
+    },
+    "package-lock.json": {
+      "size": 36974,
+      "sha256": "4bf97911d274d59eb936d6b2d432fcab2c5e1ef106a8a8f3ecd04e7e0ac43d59"
+    }
+  }
+}

@@ -1,0 +1,259 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
+<title>40分ワークショップのリハーサル記録 | 真間の手児奈</title>
+<style>
+body{max-width:55rem;margin:auto;padding:1.5rem;color:#362b25;background:#fffcf6;font:1rem/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
+nav{display:flex;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #9f412f;padding-bottom:1rem}
+a{color:#853623}h1,h2,h3{line-height:1.45;break-after:avoid}h1{font-size:1.75rem}h2{font-size:1.3rem;margin-top:2em}
+table{border-collapse:collapse;width:100%;font-size:.94em}td,th{border:1px solid #b59e89;vertical-align:top;padding:.45em}
+th{background:#f6ecdf}tr,li{break-inside:avoid}pre{white-space:pre-wrap}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #b59e89;font-size:.9em;text-align:center;word-break:keep-all;break-inside:avoid}
+@media print{nav{display:none}body{padding:0;color:black;background:white;font-size:10pt;line-height:1.5}a{color:inherit}}
+</style></head><body><nav aria-label="教材"><a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">真間の手児奈 40分ワークショップ</a>
+<a href="README.html">教材一覧</a><a href="participant.html">参加者用手順</a><a href="reflection-worksheet.html">振り返り</a></nav>
+<main><h1>40分ワークショップのリハーサル記録</h1>
+<p>目標は合図から最後の人が振り返りを終えるまで<strong>35分以内</strong>、上限は<strong>40分</strong>。数字は計画と実測を分ける。空欄は未測定、利用しない工程は「対象外」、中断は「中断・理由」を記入する。参加者の名前、撮影例、モデルURL、認証情報は記録しない。</p>
+<h2>1. 段階ごとの判定</h2>
+<table>
+<thead>
+<tr>
+<th>段階</th>
+<th>どう試すか</th>
+<th>次へ進む条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R0 手順の通し</td>
+<td><a href="e2e-test-plan.html">E2E</a>の結果を確認。配布先で<a href="participant.html">参加者資料</a>どおりに1人で操作。元の絵とクリック、ポーズ撮影を省いて作った絵を使う場合も試す</td>
+<td>画面の文言と手順が一致し、実際にSB3を試演・保存できる</td>
+</tr>
+<tr>
+<td>R1 端末別</td>
+<td>Windows・macOS・Chromebook各1台以上。学校の端末管理とブラウザで、実際の画像生成、採用した学習・公開手順、試演、再読込、カメラ停止を確認</td>
+<td><a href="preflight-checklist.html">事前確認表</a>の各OSの結果と利用可能な経路が明らか</td>
+</tr>
+<tr>
+<td>R2 複数端末</td>
+<td>会場のゲストWi-Fiで、想定人数に近い台数から、同じ合図で教材を取得。生成、モデル公開、試演を一斉に行い、失敗台数と待ち時間を記録。次に班ごとに時間をずらして比較</td>
+<td>当日予定の台数で<a href="staff.html">時間枠</a>に収まる。足りない台数と確認できなかった機能は明記</td>
+</tr>
+<tr>
+<td>R3 初心者</td>
+<td>本番に近い参加者の同意を取り、事前練習なしで合図から振り返りまで通す。スタッフが説明を足した箇所、代替を選んだ人数と理由を記録</td>
+<td>35分以内が目標。超過時は教材・順序を調整して再度計測。40分超過または必須工程が未完了なら実施方法を再検討</td>
+</tr>
+</tbody></table>
+<p><a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/61">既存の測定記録</a>では、鑑賞版全編は約558秒、認識なしの個別試演は17〜32秒。今回は鑑賞を抜粋にする。これらの値を現地での実測欄に転記しない。</p>
+<h2>2. 記録の取り方</h2>
+<ul>
+<li>同じ時計で合図の時刻をそろえ、全員が完了するまでを計る。体験・鑑賞は読み込みと実際の上映を分ける。授業で使う抜粋の長さ、全編を別途計測した場合はその長さも記録する。</li>
+<li>Copilotは送信から画像表示まで。並行学習で表示の瞬間を見ていなければ「初回確認までの上限」と明記する。TM学習は開始からプレビュー、公開はアップロード開始から共有URL表示まで。同時公開台数も記録する。</li>
+<li>⑤のURL確認は「モデルのURL」への貼り付けから「確認」の処理が終わるまで。⑥の絵の登録は最初の画像選択から⑦の表示まで。モデルなしは⑤のURL確認を「対象外」とし、⑥を別集計する。</li>
+<li>SB3生成は画面に出る生成秒数を記録。試演開始は「選んだ求婚者の場面を試す」から「紙芝居を始める」の表示までを測り、押すと最初の場面が始まることを確認する。暫定目標は絵の登録60秒以内、生成と試演開始は各15秒以内。</li>
+<li>認識を使う人は1番目「気をつけ」で待ち、2番目「決めポーズ」で進むことを確認する。断られた場面ではA. 基本は認識を待たず、B. 発展は3番目「断られたポーズ」で進む。クリックを選んだ人物では認識を待たない。試演停止後と撮影タブを閉じた後にカメラの使用表示が消えるか確認する。</li>
+</ul>
+<h2>3. 記録票（1回ごとに複製）</h2>
+<p>段階＿＿　日時・会場＿＿＿＿　記録担当＿＿＿＿　回線の種別＿＿＿＿　想定＿＿台／同時接続＿＿台</p>
+<p>配布先URL・コミット＿＿＿＿　App版・生成記録＿＿＿＿　端末数　Windows＿＿　macOS＿＿　Chromebook＿＿</p>
+<table>
+<thead>
+<tr>
+<th>工程</th>
+<th>計画（分）</th>
+<th>開始時刻</th>
+<th>終了時刻</th>
+<th>実測（分）</th>
+<th>遅れ・対応</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>接続</td>
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>体験</td>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>鑑賞と人物紹介</td>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>選択・設計</td>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>生成指示</td>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>TM学習と公開</td>
+<td>8</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>組み込み</td>
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>試演と保存</td>
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>振り返り</td>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>予備・片付け</td>
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>参加者別の所要は秒で記入し、人数分だけ行を足す。</p>
+<table>
+<thead>
+<tr>
+<th>番号</th>
+<th>OS・ブラウザ版</th>
+<th>求婚者</th>
+<th>画像生成</th>
+<th>TM学習</th>
+<th>公開</th>
+<th>⑤ URL確認</th>
+<th>⑥ 絵の登録</th>
+<th>SB3生成</th>
+<th>試演開始</th>
+<th>代替手順・未完了工程</th>
+<th>終了時刻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>集計</th>
+<th>実測・記入欄</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>接続成功台数／同時接続台数、失敗した工程と台数</td>
+<td></td>
+</tr>
+<tr>
+<td>鑑賞の読込、抜粋上映時間、別途の全編上映時間</td>
+<td></td>
+</tr>
+<tr>
+<td>画像生成の中央値・最大、初回確認までの上限の件数</td>
+<td></td>
+</tr>
+<tr>
+<td>学習と公開の中央値・最大、同時公開台数</td>
+<td></td>
+</tr>
+<tr>
+<td>⑤ URL確認・⑥ 絵の登録・SB3生成・試演開始の中央値・最大</td>
+<td></td>
+</tr>
+<tr>
+<td>実モデルの認識、カメラ解放、音声、再読込</td>
+<td></td>
+</tr>
+<tr>
+<td>代替手順を使った人数・理由、未完了工程</td>
+<td></td>
+</tr>
+<tr>
+<td>最後の人の振り返り完了、片付け後の終了</td>
+<td></td>
+</tr>
+<tr>
+<td>次回の変更点、担当、再測定日</td>
+<td></td>
+</tr>
+</tbody></table>
+<h2>4. 見直し</h2>
+<p>回線が混むときは班ごとの時間差と講師の一斉上映を比較する。23分時点で絵やモデルがそろわない人が多ければ、<a href="fallback.html">代替手順への切替</a>を早める。35分を超えたら体験・鑑賞を短くし、試演と振り返りを残す。実際に行った段階、条件、集計値、変更した時間枠と未解決事項を <a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/63">#63</a> に記録する。</p>
+</main>
+<footer>千葉商科大学 総合政策学部 久保裕也</footer></body></html>

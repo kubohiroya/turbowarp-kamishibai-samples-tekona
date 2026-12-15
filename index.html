@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="千葉県市川市真間に伝わる「真間の手児奈」を再話した、参加型紙芝居のワークショップ用半完成品です。カメラの前で求婚者のポーズを決めると、ポーズ認識AIが認めて物語が進みます。">
+  <title>市川市国府台の伝承物語　真間の手児奈 | TurboWarp紙芝居 作品ライブラリ</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
+  <link rel="stylesheet" href="editions/app-4.0.99-39deb26/site-shell.css">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; --ink: #243247; --muted: #526176; --paper: #fff; --canvas: #f5f7fa; --accent: #963f2f; --line: #d8e0e8; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    main { max-width: 1320px; margin: auto; padding: 40px clamp(16px, 4vw, 24px) 72px; line-height: 1.65; }
+    main h2 { margin-block: 0 .5rem; }
+    main a { color: var(--accent); }
+    main li { margin-block: .45rem; }
+    code { overflow-wrap: anywhere; }
+    .local-nav { margin-bottom: 24px; }
+    .work-meta { display: grid; gap: .5rem; margin-block: .75rem; }
+    .work-meta div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: .35rem 1rem; }
+    .work-meta dt { color: var(--muted); font-weight: 700; }
+    .work-meta dd { margin: 0; overflow-wrap: anywhere; }
+    .artifact-group { margin-block: 18px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .artifact-group h3 { margin-top: 0; }
+    .artifact-sizes { margin: 16px 0; padding-left: 1.4rem; color: var(--muted); }
+    .artifact-sizes data { color: var(--ink); font-weight: 700; }
+    .button { display: inline-block; padding: 10px 14px; border-radius: 8px; background: var(--accent); color: white; text-decoration: none; }
+    .button.secondary { border: 1px solid var(--accent); background: white; color: var(--accent); }
+    #work-generation { overflow-wrap: anywhere; }
+    #work-generation summary { cursor: pointer; font-weight: 700; }
+    @media (max-width: 480px) { .work-meta div { grid-template-columns: 1fr; gap: 0; } }
+    .work-formats { margin: .75rem 0; }
+    .work-formats h3 { margin: 0 0 .25rem; font-size: .95rem; }
+    .work-formats ul { margin: 0; padding-left: 1.2rem; font-size: .9rem; }
+    .work-formats__note { display: block; opacity: .8; }
+    .previous-editions { margin: .5rem 0; padding-left: 1.2rem; font-size: .9rem; }
+    .work-formats__unavailable { opacity: .8; }
+    .capability-note { margin: .5rem 0; font-size: .9rem; }
+    .capability-gate { width: min(440px, calc(100vw - 48px)); padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper, white); color: var(--ink); box-sizing: border-box; }
+    .capability-gate::backdrop { background: rgb(15 23 42 / 45%); }
+    .capability-gate h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .capability-gate p { margin: 0 0 20px; line-height: 1.7; }
+    .capability-gate__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .capability-gate .button { min-height: 44px; box-sizing: border-box; font: inherit; font-weight: 700; cursor: pointer; }
+
+    .work-layout { display: grid; gap: 24px clamp(24px, 4vw, 56px); align-items: start; }
+    .work-layout > * { min-width: 0; }
+    .work-content > :first-child, .work-content > :first-child > h2 { margin-top: 0; }
+    .work-content > * + * { margin-block: 28px 0; }
+    @media (min-width: 840px) {
+      .work-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+      .work-media { grid-column: 1; grid-row: 1 / span 2; }
+    }
+    .work-media { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 8px 24px rgb(89 61 43 / 8%); }
+    .work-media__animation { min-width: 0; margin: 0; }
+    .work-media__animation-frame { display: block; width: 100%; padding: 0; aspect-ratio: 16 / 9; overflow: hidden; border: 0; border-radius: 10px; background: #111; cursor: zoom-in; }
+    .work-media__animation picture, .work-media__animation img { display: block; width: 100%; height: 100%; }
+    .work-media__animation img { object-fit: cover; object-position: center 55%; }
+    .work-media__animation figcaption { padding-top: .65rem; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+    .work-media__animation figcaption a { color: inherit; }
+    .work-gallery { box-sizing: border-box; width: min(1000px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: clamp(10px, 2vw, 20px); border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); }
+    .work-gallery::backdrop { background: rgb(20 13 10 / 82%); }
+    .work-gallery__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .work-gallery__header h3 { margin: 0; font-size: 1.15rem; }
+    .work-gallery__close { min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 1.5rem; cursor: pointer; }
+    .work-media__animation-frame:focus-visible, .work-gallery__close:focus-visible { outline: 3px solid #b86810; outline-offset: 2px; }
+    .work-carousel { min-width: 0; }
+    .work-carousel__stage { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; overflow: hidden; border-radius: 10px; background: #171311; color: white; }
+    .work-carousel__slide { display: grid; min-width: 0; margin: 0; grid-template-rows: auto minmax(2.8rem, auto); }
+    .work-carousel__image { display: block; width: 100%; aspect-ratio: 16 / 9; background: #050505; max-height: 60dvh; object-fit: contain; }
+    .work-carousel__caption { display: flex; justify-content: space-between; gap: 16px; padding: .7rem .8rem .8rem; color: #f4eee8; line-height: 1.45; }
+    .work-carousel__counter { flex: 0 0 auto; color: #c8b8ac; font-variant-numeric: tabular-nums; }
+    .work-carousel__nav { width: 36px; height: 54px; margin: 4px; padding: 0; border: 1px solid rgb(255 255 255 / 35%); border-radius: 9px; background: rgb(255 255 255 / 10%); color: white; cursor: pointer; font-size: 1.8rem; line-height: 1; }
+    .work-carousel__nav:hover { background: rgb(255 255 255 / 20%); }
+    .work-carousel__nav:focus-visible, .work-carousel__tab:focus-visible { outline: 3px solid #f2a33a; outline-offset: 2px; }
+    .work-carousel__tabs { display: flex; gap: 8px; margin-top: 10px; padding: 3px 2px; overflow-x: auto; }
+    .work-carousel__tab { width: 88px; min-width: 64px; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 7px; background: #171311; cursor: pointer; opacity: .62; }
+    .work-carousel__tab[aria-selected="true"] { border-color: var(--accent); opacity: 1; }
+    .work-carousel__tab img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .work-carousel__status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 720px) {
+      .work-carousel__tab { width: 78px; }
+    }
+    @media (max-width: 460px) {
+      .work-carousel__stage { grid-template-columns: 38px minmax(0, 1fr) 38px; }
+      .work-carousel__nav { width: 32px; height: 48px; margin: 3px; }
+      .work-carousel__caption { display: block; font-size: .9rem; }
+      .work-carousel__counter { display: block; margin-top: .2rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .work-carousel { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">本文へ移動</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-brand" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/">
+      <img class="site-brand__symbol" src="editions/app-4.0.99-39deb26/favicon.png" width="40" height="40" alt="">
+      <span>TurboWarp紙芝居</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション" data-navigation-contract-version="2.0.0">
+      <a class="site-nav__link" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/">トップ</a>
+      <a class="site-nav__link" href="https://kubohiroya.github.io/turbowarp-kamishibai-docs/">ドキュメント</a>
+      <a class="site-nav__link" href="https://kubohiroya.github.io/turbowarp-kamishibai-docs/workshops/">ワークショップ</a>
+      <a class="site-nav__link" href="https://kubohiroya.github.io/turbowarp-kamishibai-samples/" aria-current="page">作品</a>
+      <a class="site-nav__link" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/downloads/">ダウンロード</a>
+    </nav>
+    <a class="site-repository" href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona" target="_blank" rel="noopener" aria-label="turbowarp-kamishibai-samples-tekonaをGitHubで開く" title="turbowarp-kamishibai-samples-tekonaをGitHubで開く">
+      <svg class="site-repository__icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/>
+      </svg>
+    </a>
+  </div>
+</header>
+<main id="main-content">
+  <nav class="local-nav" aria-label="作品内ナビゲーション"><a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples/">作品一覧へ戻る</a></nav>
+  <h1>市川市国府台の伝承物語　真間の手児奈</h1>
+  <div class="work-layout">
+    <section aria-labelledby="work-overview">
+      <h2 id="work-overview">作品概要</h2>
+      <p>千葉県市川市真間に伝わる「真間の手児奈」を再話した、参加型紙芝居のワークショップ用半完成品です。カメラの前で求婚者のポーズを決めると、ポーズ認識AIが認めて物語が進みます。</p>
+    </section>
+    <section class="work-media" aria-labelledby="tekona-media-heading">
+      <h2 id="tekona-media-heading">作品の場面紹介</h2>
+      <figure class="work-media__animation">
+        <button class="work-media__animation-frame" type="button" aria-haspopup="dialog" aria-controls="work-gallery" data-work-gallery-open aria-label="場面画像を拡大して見る">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="media/card-scenes-926249cb7a4c569d/card-scenes/01.webp">
+            <img src="media/card-scenes-926249cb7a4c569d/card-scenes.gif" alt="月夜の真間の入江、井で水をくむ手児奈、求婚の決めポーズ、継橋" loading="lazy" decoding="async">
+          </picture>
+        </button>
+        <figcaption>GIFアニメ：Hiroya Kubo（<a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples/CARD_SCENES.md">利用条件</a>）</figcaption>
+      </figure>
+      <ul>
+        <li><a href="suitors/tekona-suitor-stand-v3.png">求婚者8人の立ち姿一覧（PNG）</a></li>
+        <li><a href="suitors/tekona-suitor-poses-v18.png">求婚者8人の決めポーズ・断られたポーズ一覧（PNG）</a></li>
+      </ul>
+      <dialog class="work-gallery" id="work-gallery" aria-labelledby="work-gallery-title">
+        <div class="work-gallery__header">
+          <h3 id="work-gallery-title">作品の場面紹介</h3>
+          <button class="work-gallery__close" type="button" data-work-gallery-close aria-label="カルーセルを閉じる" autofocus>×</button>
+        </div>
+        <div class="work-carousel" data-work-carousel="tekona" role="region" aria-roledescription="カルーセル" aria-label="市川市国府台の伝承物語　真間の手児奈のスクリーンショット">
+          <div class="work-carousel__stage">
+            <button class="work-carousel__nav" type="button" data-work-carousel-previous aria-label="前の場面">‹</button>
+            <figure class="work-carousel__slide" id="tekona-carousel-slide" role="tabpanel" aria-labelledby="tekona-carousel-tab-1">
+              <img class="work-carousel__image" data-work-carousel-image src="media/card-scenes-926249cb7a4c569d/card-scenes/01.webp" alt="月夜の真間の入江" decoding="async">
+              <figcaption class="work-carousel__caption">
+                <span data-work-carousel-caption>月夜の真間の入江</span>
+                <span class="work-carousel__counter" aria-hidden="true" data-work-carousel-counter>1 / 4</span>
+              </figcaption>
+            </figure>
+            <button class="work-carousel__nav" type="button" data-work-carousel-next aria-label="次の場面">›</button>
+          </div>
+          <div class="work-carousel__tabs" role="tablist" aria-label="スクリーンショットを選択">
+          <button class="work-carousel__tab" id="tekona-carousel-tab-1" type="button" role="tab" aria-controls="tekona-carousel-slide" aria-selected="true" tabindex="0" data-work-carousel-index="0" aria-label="1枚目：月夜の真間の入江">
+            <img src="media/card-scenes-926249cb7a4c569d/card-scenes/01.webp" alt="" loading="lazy" decoding="async">
+          </button>
+          <button class="work-carousel__tab" id="tekona-carousel-tab-2" type="button" role="tab" aria-controls="tekona-carousel-slide" aria-selected="false" tabindex="-1" data-work-carousel-index="1" aria-label="2枚目：真間の井の手児奈">
+            <img src="media/card-scenes-926249cb7a4c569d/card-scenes/02.webp" alt="" loading="lazy" decoding="async">
+          </button>
+          <button class="work-carousel__tab" id="tekona-carousel-tab-3" type="button" role="tab" aria-controls="tekona-carousel-slide" aria-selected="false" tabindex="-1" data-work-carousel-index="2" aria-label="3枚目：求婚の決めポーズ">
+            <img src="media/card-scenes-926249cb7a4c569d/card-scenes/03.webp" alt="" loading="lazy" decoding="async">
+          </button>
+          <button class="work-carousel__tab" id="tekona-carousel-tab-4" type="button" role="tab" aria-controls="tekona-carousel-slide" aria-selected="false" tabindex="-1" data-work-carousel-index="3" aria-label="4枚目：継橋">
+            <img src="media/card-scenes-926249cb7a4c569d/card-scenes/04.webp" alt="" loading="lazy" decoding="async">
+          </button>
+          </div>
+          <span class="work-carousel__status" role="status" aria-live="polite" data-work-carousel-status>1 / 4：月夜の真間の入江</span>
+          <script type="application/json" data-work-carousel-data>[{"src":"media/card-scenes-926249cb7a4c569d/card-scenes/01.webp","alt":"月夜の真間の入江","caption":"月夜の真間の入江"},{"src":"media/card-scenes-926249cb7a4c569d/card-scenes/02.webp","alt":"真間の井で水をくむ手児奈","caption":"真間の井の手児奈"},{"src":"media/card-scenes-926249cb7a4c569d/card-scenes/03.webp","alt":"求婚の決めポーズをとる里の若者","caption":"求婚の決めポーズ"},{"src":"media/card-scenes-926249cb7a4c569d/card-scenes/04.webp","alt":"入江にかかった継橋","caption":"継橋"}]</script>
+        </div>
+      </dialog>
+    </section>
+    <div class="work-content">
+      <section aria-labelledby="work-info">
+        <h2 id="work-info">作品情報</h2>
+        <dl class="work-meta">
+          <div><dt>著作権者(ライセンス)</dt><dd>Hiroya Kubo (<a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a>)</dd></div>
+          <div><dt>素材データの著作権者・ライセンス</dt><dd>BGM 「<a href="https://pixabay.com/music/ambient-nature-643452/">Nature</a>」・「<a href="https://pixabay.com/music/lofi-downtempo-chill-643461/">Downtempo Chill</a>」・「<a href="https://pixabay.com/music/corporate-soft-amp-relax-corporate-background-643428/">Soft &amp; Relax Corporate Background</a>」・「<a href="https://pixabay.com/music/abstract-cinematic-glitch-technology-643418/">Cinematic Glitch Technology</a>」・「<a href="https://pixabay.com/music/ambient-soundscape-643451/">Soundscape</a>」 — <a href="https://pixabay.com/users/berrydeep-54750654/">BerryDeep</a> (<a href="https://pixabay.com/service/license-summary/">Pixabay Content License</a>)。<br><a href="editions/app-4.0.99-39deb26/stories/tekona/LICENSES.md">素材ごとの利用条件</a></dd></div>
+          <div><dt>更新日</dt><dd><time datetime="2026-12-11">2026年12月11日</time></dd></div>
+          <div><dt>対応DSL</dt><dd>4.0</dd></div>
+          <div><dt>掲載区分</dt><dd>公式サンプル</dd></div>
+          <div><dt>掲載形態</dt><dd>当サイトで配布</dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="work-distribution">
+        <h2 id="work-distribution">再生・編集・ダウンロード</h2>
+        <section class="work-formats">
+          <h3>提供形式</h3>
+          <ul>
+          <li><a href="editions/app-4.0.99-39deb26/stories/tekona/tekona.k4.yml">DSL4.0 YAML台本</a></li>
+          <li><a href="editions/app-4.0.99-39deb26/stories/tekona/tekona-4.0.sb3">台本埋め込みSB3</a><br><a class="twpe-edit-button" href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&amp;twPlusYamlEditor=1&amp;project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-kamishibai-samples-tekona%2Feditions%2Fapp-4.0.99-39deb26%2Fstories%2Ftekona%2Ftekona-4.0.sb3" target="_blank" rel="noopener noreferrer"><img src="https://kubohiroya.github.io/turbowarp-plus-editor/assets/icon.svg" width="32" height="32" alt="" aria-hidden="true">TurboWarp-Plus-Editorで編集</a><span class="work-formats__note">文書アイコンから原文YAML・共通YAMLブロック・台本ブロックを表示できます。</span></li>
+          <li><a href="editions/app-4.0.99-39deb26/stories/tekona/tekona-blocks-4.0.sb3">ブロック台本SB3</a><br><a class="twpe-edit-button" href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&amp;twPlusYamlEditor=1&amp;project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-kamishibai-samples-tekona%2Feditions%2Fapp-4.0.99-39deb26%2Fstories%2Ftekona%2Ftekona-blocks-4.0.sb3" target="_blank" rel="noopener noreferrer"><img src="https://kubohiroya.github.io/turbowarp-plus-editor/assets/icon.svg" width="32" height="32" alt="" aria-hidden="true">TurboWarp-Plus-Editorで編集</a><span class="work-formats__note">「この部分を使う［オン／オフ］」も追加できます。<a href="https://kubohiroya.github.io/turbowarp-kamishibai-docs/4.0/block-author-guides/dsl-4.0-block-author-guide/#use-section">図版付きの使い方</a></span></li>
+          <li><a href="editions/app-4.0.99-39deb26/stories/tekona/web-4.0/">Web版</a></li>
+          </ul>
+        </section>
+
+        <ul>
+          <li>DSL 4.0 YAML台本：<a href="editions/app-4.0.99-39deb26/stories/tekona/web-4.0/">Web版でプレイ</a>（初回はインターネット接続が必要です。上演ごとに互換性のある最新の App 4.0 を確認し、検証済みの再生プログラムを保存します。ポーズ認識モデルは配信元から取得します）</li>
+          <li><a href="editions/app-4.0.99-39deb26/stories/tekona/tekona-4.0.sb3" download>YAML版SB3</a> ／ <a href="editions/app-4.0.99-39deb26/stories/tekona/tekona-blocks-4.0.sb3" download>ブロック台本SB3</a></li>
+          <li>ワークショップ用：<a href="editions/app-4.0.99-39deb26/stories/tekona/tekona-workshop-blocks-4.0.sb3" download>ブロック台本版</a>（参加者の枠を登録済み） ／ <a href="editions/app-4.0.99-39deb26/stories/tekona/tekona-workshop-4.0.sb3" download>外部YAML版</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="work-guide">
+        <h2 id="work-guide">使い方・関連資料</h2>
+        <p><a href="ws40/">40分版　8人から選んで決めポーズを描きかえる</a>。自分の作品を試演し、紙芝居全体を保存できます。</p>
+        <p>旧教材では、用意済みの求婚者8人のあとに、参加者が作った求婚者の場面を加えて完成させます。</p>
+        <p>ポーズ認識モデルは運営側で撮影・学習したものに差し替えて使います。差し替え前は求婚者の場面がポーズ認識で止まります。Pキーでポーズ待ちを進められます。スペースキーは再生・一時停止を切り替えます。</p>
+        <p>ソースは<a href="editions/app-4.0.99-39deb26/stories/tekona/tekona.k4.yml" download>台本</a>、<a href="editions/app-4.0.99-39deb26/stories/tekona/project-assets-dsl4.yml" download>素材の宣言</a>、<a href="editions/app-4.0.99-39deb26/stories/tekona/workshop.config.json" download>ワークショップ設定</a>です。</p>
+        <p><a href="https://kubohiroya.github.io/turbowarp-kamishibai-docs/4.0/dsl-author-guides/dsl-4.0-author-guide/">作者ガイド</a> ／ <a href="editions/app-4.0.99-39deb26/stories/tekona/README.md">旧教材の使い方・手順</a> ／ <a href="editions/app-4.0.99-39deb26/resources/tekona-workshop/README.md">旧教材（新しい求婚者を追加する授業）</a></p>
+        <p><a href="camera-notes/">冒頭のカメラワーク演出メモ</a></p>
+        <section aria-labelledby="tekona-references-heading">
+        <h3 id="tekona-references-heading">参考資料</h3>
+        <ul>
+          <li>奈良県立万葉文化館「<a href="https://manyo-hyakka.pref.nara.jp/">万葉百科</a>」巻9-1807 ほか</li>
+          <li>市川市「<a href="https://www.city.ichikawa.lg.jp/page/4573.html">真間の手児奈</a>」（出典『市川のむかし話』市川民話の会編）</li>
+          <li>市川市「<a href="https://www.city.ichikawa.lg.jp/common/000109940.pdf">市史コラム（下総国葛飾郡の戸籍）</a>」</li>
+          <li>コトバンク「<a href="https://kotobank.jp/word/%E4%BD%8D%E8%A2%8D-435713">位袍</a>」「<a href="https://kotobank.jp/word/%E5%BD%93%E8%89%B2-580376">当色</a>」</li>
+          <li>国立歴史民俗博物館「<a href="https://www.i-rekihaku.jp/school/rekihako/documents/p_nara.pdf">れきはく 奈良時代の衣服（教材）</a>」</li>
+          <li>篠原浩恵「<a href="https://sitereports.nabunken.go.jp/en/article/96139">奈良時代の『百姓』衣　出土遺物から見た復元衣服</a>」</li>
+        </ul>
+        </section>
+      </section>
+      <details id="work-generation">
+        <summary>生成情報</summary>
+    <p>Web 版の生成には <a href="https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.99">App 4.0.99</a>、配布・編集用 SB3 には App 4.0.100 を使用しています。<a href="editions/app-4.0.99-39deb26/stories/tekona/dsl4-artifacts.lock.json">生成記録</a></p>
+        <p><a href="app-4.0.99-39deb26/">現在の版の公開ページ</a></p>
+        <p>過去の版ごとの案内ページで、保存版 ZIP の入手手順と公開記録を確認できます。（<a href="editions/app-4.0.99-39deb26/previous-pages.json">保存記録の一覧</a>）</p>
+        <ul class="previous-editions">
+          <li><a href="app-4.0.98-39deb26/">app-4.0.98-39deb26</a><span class="work-formats__note">ZIP 85 MB・SHA-256 f299b9fdb82d…</span></li>
+          <li><a href="app-4.0.93-5ee71a2/">app-4.0.93-5ee71a2</a><span class="work-formats__note">ZIP 85 MB・SHA-256 ab6260dba52c…</span></li>
+          <li><a href="app-4.0.88-ea1a7e4/">app-4.0.88-ea1a7e4</a><span class="work-formats__note">ZIP 85 MB・SHA-256 8366f2b0e9e2…</span></li>
+          <li><a href="app-4.0.88-1c38a9f/">app-4.0.88-1c38a9f</a><span class="work-formats__note">ZIP 45 MB・SHA-256 0644104b8ace…</span></li>
+          <li><a href="app-4.0.86-b289299/">app-4.0.86-b289299</a><span class="work-formats__note">ZIP 45 MB・SHA-256 d93fccbdd9f1…</span></li>
+          <li><a href="app-4.0.86-380586b/">app-4.0.86-380586b</a><span class="work-formats__note">ZIP 44 MB・SHA-256 b71802a9fa2e…</span></li>
+          <li><a href="app-4.0.86-400ca65/">app-4.0.86-400ca65</a><span class="work-formats__note">ZIP 43 MB・SHA-256 1e2342ee239d…</span></li>
+          <li><a href="app-4.0.86-e65ecae/">app-4.0.86-e65ecae</a><span class="work-formats__note">ZIP 40 MB・SHA-256 b4ffb6fb73a0…</span></li>
+          <li><a href="app-4.0.86-5babf71/">app-4.0.86-5babf71</a><span class="work-formats__note">ZIP 36 MB・SHA-256 40f4e47e6887…</span></li>
+          <li><a href="app-4.0.86-6765898/">app-4.0.86-6765898</a><span class="work-formats__note">ZIP 36 MB・SHA-256 bb5ec703c11e…</span></li>
+          <li><a href="app-4.0.85-32a59c7/">app-4.0.85-32a59c7</a><span class="work-formats__note">ZIP 36 MB・SHA-256 9a8644368904…</span></li>
+          <li><a href="app-4.0.83-f600890/">app-4.0.83-f600890</a><span class="work-formats__note">ZIP 35 MB・SHA-256 0281c1cc9621…</span></li>
+          <li><a href="app-4.0.83-fa50c12/">app-4.0.83-fa50c12</a><span class="work-formats__note">ZIP 35 MB・SHA-256 4812524ca249…</span></li>
+          <li><a href="app-4.0.82-f654ab6/">app-4.0.82-f654ab6</a><span class="work-formats__note">ZIP 35 MB・SHA-256 d388fc2fa6c1…</span></li>
+          <li><a href="app-4.0.77-5626d0d/">app-4.0.77-5626d0d</a><span class="work-formats__note">ZIP 35 MB・SHA-256 c2048bb56f10…</span></li>
+          <li><a href="app-4.0.77-fc2e2f4/">app-4.0.77-fc2e2f4</a><span class="work-formats__note">ZIP 35 MB・SHA-256 5567034f6e96…</span></li>
+          <li><a href="app-4.0.76-3fd723b/">app-4.0.76-3fd723b</a><span class="work-formats__note">ZIP 35 MB・SHA-256 bd541aab68c4…</span></li>
+          <li><a href="app-4.0.76-4f9ca2a/">app-4.0.76-4f9ca2a</a><span class="work-formats__note">ZIP 35 MB・SHA-256 260db0904e90…</span></li>
+          <li><a href="app-4.0.76-31f9fa7/">app-4.0.76-31f9fa7</a><span class="work-formats__note">ZIP 35 MB・SHA-256 b6dcfc8d07a1…</span></li>
+          <li><a href="app-4.0.74-78e6d3a/">app-4.0.74-78e6d3a</a><span class="work-formats__note">ZIP 35 MB・SHA-256 46493c5e35d2…</span></li>
+          <li><a href="app-4.0.74-390ad4a/">app-4.0.74-390ad4a</a><span class="work-formats__note">ZIP 35 MB・SHA-256 54f69d008018…</span></li>
+          <li><a href="samples-7995ebb/">samples-7995ebb</a><span class="work-formats__note">ZIP 35 MB・SHA-256 7579ff93200a…</span></li>
+          <li><a href="samples-d316974/">samples-d316974</a><span class="work-formats__note">ZIP 35 MB・SHA-256 1f3915f9d256…</span></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</main>
+  <script>
+    (() => {
+      const root = document.querySelector('[data-work-carousel="tekona"]');
+      const dialog = document.querySelector('#work-gallery');
+      const opener = document.querySelector('[data-work-gallery-open]');
+      const slides = JSON.parse(root.querySelector('[data-work-carousel-data]').textContent);
+      const image = root.querySelector('[data-work-carousel-image]');
+      const caption = root.querySelector('[data-work-carousel-caption]');
+      const counter = root.querySelector('[data-work-carousel-counter]');
+      const status = root.querySelector('[data-work-carousel-status]');
+      const panel = root.querySelector('[role="tabpanel"]');
+      const tabs = [...root.querySelectorAll('[data-work-carousel-index]')];
+      let activeIndex = 0;
+
+      function render(index, focusTab = false) {
+        activeIndex = (index + slides.length) % slides.length;
+        const slide = slides[activeIndex];
+        image.src = slide.src;
+        image.alt = slide.alt;
+        caption.textContent = slide.caption;
+        counter.textContent = String(activeIndex + 1) + ' / ' + String(slides.length);
+        status.textContent = String(activeIndex + 1) + ' / ' + String(slides.length) + '：' + slide.caption;
+        for (const [tabIndex, tab] of tabs.entries()) {
+          const selected = tabIndex === activeIndex;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected) panel.setAttribute('aria-labelledby', tab.id);
+          if (selected && focusTab) tab.focus();
+        }
+      }
+
+      opener.addEventListener('click', () => {
+        render(0);
+        dialog.showModal();
+      });
+      dialog.querySelector('[data-work-gallery-close]').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => opener.focus({preventScroll: true}));
+      root.querySelector('[data-work-carousel-previous]').addEventListener('click', () => render(activeIndex - 1));
+      root.querySelector('[data-work-carousel-next]').addEventListener('click', () => render(activeIndex + 1));
+      for (const [index, tab] of tabs.entries()) tab.addEventListener('click', () => render(index));
+      dialog.addEventListener('keydown', (event) => {
+        const destinations = {
+          ArrowLeft: activeIndex - 1,
+          ArrowRight: activeIndex + 1,
+          Home: 0,
+          End: slides.length - 1,
+        };
+        if (!Object.hasOwn(destinations, event.key)) return;
+        event.preventDefault();
+        render(destinations[event.key], true);
+      });
+    })();
+  </script>
+
+<footer class="site-footer" data-site-footer-version="1">
+  <div class="site-footer__inner">
+    <a class="site-footer__brand" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/">
+      <img class="site-footer__symbol" src="editions/app-4.0.99-39deb26/favicon.png" width="36" height="36" alt="">
+      <span>TurboWarp紙芝居</span>
+    </a>
+    <div class="site-footer__legal">
+      <p>© 2026 Hiroya Kubo</p>
+      <p class="site-footer__notice">各文書・作品・素材には個別の利用条件が適用されます。</p>
+      <a class="site-footer__rights" href="https://kubohiroya.github.io/turbowarp-kamishibai-samples/licenses/">ライセンス・権利表示</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

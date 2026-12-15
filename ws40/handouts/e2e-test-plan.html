@@ -1,0 +1,107 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
+<title>40分ポータルのブラウザ検証 | 真間の手児奈</title>
+<style>
+body{max-width:55rem;margin:auto;padding:1.5rem;color:#362b25;background:#fffcf6;font:1rem/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
+nav{display:flex;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #9f412f;padding-bottom:1rem}
+a{color:#853623}h1,h2,h3{line-height:1.45;break-after:avoid}h1{font-size:1.75rem}h2{font-size:1.3rem;margin-top:2em}
+table{border-collapse:collapse;width:100%;font-size:.94em}td,th{border:1px solid #b59e89;vertical-align:top;padding:.45em}
+th{background:#f6ecdf}tr,li{break-inside:avoid}pre{white-space:pre-wrap}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #b59e89;font-size:.9em;text-align:center;word-break:keep-all;break-inside:avoid}
+@media print{nav{display:none}body{padding:0;color:black;background:white;font-size:10pt;line-height:1.5}a{color:inherit}}
+</style></head><body><nav aria-label="教材"><a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">真間の手児奈 40分ワークショップ</a>
+<a href="README.html">教材一覧</a><a href="participant.html">参加者用手順</a><a href="reflection-worksheet.html">振り返り</a></nav>
+<main><h1>40分ポータルのブラウザ検証</h1>
+<p><a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/packages/turbowarp-kamishibai-samples-tekona/stories/tekona/ws40/suitors.json">台本の設定</a>と<a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/site/ws40/index.html">入口を含む8工程の画面</a>を対象にする。単体、画面、実際の配布用ファイルの3段階で確認する。学校のアカウント、実写、実際の共有URLは自動テストに使わない。</p>
+<h2>実行</h2>
+<p>依存関係とブラウザを準備したリポジトリのルートで実行する。</p>
+<pre><code class="language-sh">pnpm fetch:inputs
+pnpm test:ws40
+pnpm test:ws40:e2e
+pnpm build
+node --test scripts/ws40-viewing.test.ts
+# 公開版のブラウザ生成を有効にした環境で実行
+pnpm test:ws40-e2e
+</code></pre>
+<ul>
+<li><a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/scripts/ws40-viewing.test.ts">鑑賞版のテスト</a>は、配布ページから教材と鑑賞用SB3を開き、16区間の認識がオフで、カメラの要求なしに冒頭が始まることを確認する。</li>
+<li><a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/scripts/ws40-portal.e2e.test.ts">画面のテスト</a>は <code>pnpm test:ws40:e2e</code>。未提供画面、エラー、入力の境界、実エディタを含む。実物を使うテストがスキップされていないか確認する。</li>
+<li><a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/scripts/ws40-e2e.test.ts">生成から試演までのテスト</a>は <code>pnpm test:ws40-e2e</code>。既定でビルドした <code>dist/pages/ws40/</code> を配信する。配信済みの環境には <code>WS40_BASE_URL=https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/ pnpm test:ws40-e2e</code> を使う。</li>
+<li>公開版Appのブラウザ向けAPIと <code>ws40/build/materials.json</code> が未提供なら、8人の実生成は未検証として扱う。未提供時の案内のテストだけで、生成や再生の合格とはしない。</li>
+</ul>
+<h2>検証範囲</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>主な確認先</th>
+<th>確認する結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E01 環境</td>
+<td>画面</td>
+<td>カメラ・音・通信が表示され、確認後にカメラが停止。実際の音は人が聞く</td>
+</tr>
+<tr>
+<td>E02 全員</td>
+<td>配布用ファイル</td>
+<td>選択可能な8人で棒人間の確定、モデル確認、画像登録、再読込、生成、試演を行い、「紙芝居を始める」で設定と同じ場面が始まる</td>
+</tr>
+<tr>
+<td>E03 画像</td>
+<td>単体・画面</td>
+<td>PNG・JPEG・WebPの読み込み、ファイル選択とドロップ、透過・配置、偽装や上限超過の拒否</td>
+</tr>
+<tr>
+<td>E04 モデル</td>
+<td>単体・画面</td>
+<td>HTTPS、許可先、パス、モデル種別、必須クラス、取得失敗、不正な入力からの復帰。エラーは日本語</td>
+</tr>
+<tr>
+<td>E05 2クラス</td>
+<td>単体・画面・配布用ファイル</td>
+<td>Class 1、Class 2の初期名のまま、1番目「気をつけ」、2番目「決めポーズ」のポーズモデルを登録できる。入江の漁師では疑似カメラ、PoseNetと常に <code>kime</code> を返す代用の分類器を使い、認識状態が <code>completed</code> に達するかを確認。公開しない場合は認識なしにできる</td>
+</tr>
+<tr>
+<td>E06 復元</td>
+<td>画面・配布用ファイル</td>
+<td>再読込で人物・画像・URLが復元。消去後は棒人間も残らない。壊れた保存値から復帰</td>
+</tr>
+<tr>
+<td>E07 SB3再読込</td>
+<td>配布用ファイル</td>
+<td>入江の漁師の本編をダウンロードし、埋め込み台本と端末に保存された720×720のPNGを照合。選んだ人物の <code>kime</code> だけが認識対象。保存したバイト列を新しいプレイヤーで読める</td>
+</tr>
+<tr>
+<td>E08 試演</td>
+<td>画面・配布用ファイル</td>
+<td>個別場面と本編の開始、停止、作り直し、中止・再試行。本編開始は代表1人で確認</td>
+</tr>
+<tr>
+<td>E09 カメラ解放</td>
+<td>画面・配布用ファイル</td>
+<td>停止、工程移動、非表示を分担して確認。疑似カメラのトラックが終了し、使用中の件数が0になる</td>
+</tr>
+<tr>
+<td>E10 通信</td>
+<td>配布用ファイル</td>
+<td>検証した工程で、配信元の読込と認識用の素材・モデル取得以外の予期しない通信がない</td>
+</tr>
+<tr>
+<td>E11 Copilot</td>
+<td>画面</td>
+<td>別タブへのリンク、依頼文のコピー、画像保存。サービスへの実際の送信は行わない</td>
+</tr>
+<tr>
+<td>E12 棒人間</td>
+<td>画面・配布用ファイル</td>
+<td>同梱エディタから720×720のPNGを受信し、再編集・復元ができる。不正な送信元は<a href="https://github.com/kubohiroya/stick-figure-draw/issues/1">エディタ側の検証記録</a>も照合</td>
+</tr>
+</tbody></table>
+<h2>判定と記録</h2>
+<p>実行先、コミット、OS・ブラウザ、成功・失敗・スキップ件数と理由、各人の登録・生成・試演開始の時間を記録する。生成を含む試演ボタンからタイトル表示までの総時間と、生成単体の時間を区別する。実行時の例外と想定外の通信には該当工程を添える。</p>
+<p>Chromiumの疑似カメラと代用のモデル応答では、実写の認識率や会場の通信を評価できない。公開先からのモデル取得、実際のポーズで進むこと、カメラを使わない鑑賞、Copilotの画像生成、各OS、同時接続、初心者の時間は<a href="rehearsal-plan.html">現地の記録表</a>で検証する。</p>
+</main>
+<footer>千葉商科大学 総合政策学部 久保裕也</footer></body></html>

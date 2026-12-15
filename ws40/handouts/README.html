@@ -1,0 +1,63 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
+<title>真間の手児奈　40分で求婚者の決めポーズを描きかえる | 真間の手児奈</title>
+<style>
+body{max-width:55rem;margin:auto;padding:1.5rem;color:#362b25;background:#fffcf6;font:1rem/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
+nav{display:flex;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #9f412f;padding-bottom:1rem}
+a{color:#853623}h1,h2,h3{line-height:1.45;break-after:avoid}h1{font-size:1.75rem}h2{font-size:1.3rem;margin-top:2em}
+table{border-collapse:collapse;width:100%;font-size:.94em}td,th{border:1px solid #b59e89;vertical-align:top;padding:.45em}
+th{background:#f6ecdf}tr,li{break-inside:avoid}pre{white-space:pre-wrap}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #b59e89;font-size:.9em;text-align:center;word-break:keep-all;break-inside:avoid}
+@media print{nav{display:none}body{padding:0;color:black;background:white;font-size:10pt;line-height:1.5}a{color:inherit}}
+</style></head><body><nav aria-label="教材"><a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">真間の手児奈 40分ワークショップ</a>
+<a href="README.html">教材一覧</a><a href="participant.html">参加者用手順</a><a href="reflection-worksheet.html">振り返り</a></nav>
+<main><h1>真間の手児奈　40分で求婚者の決めポーズを描きかえる</h1>
+<p>高校生が自分のノートPCで、8人の求婚者から1人を選ぶ。ポーズを棒人間で設計し、決めポーズの絵と認識モデルを差し替える。自分で試演し、紙芝居全体をSB3ファイルで持ち帰る。</p>
+<p><strong>実施前に確認</strong>　<a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">ポータル</a>の試演・保存にはブラウザ用APIを含む公開版が必要です。使用中のApp版は配布先の<a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/build/materials.json">生成情報</a>の <code>app.version</code> で確認してください。<a href="fallback.html">元の絵とクリックで試演・保存</a>できることを事前に確かめ、生成機能がない場合は設計・実演を中心とする代替授業に切り替えます。</p>
+<table>
+<thead>
+<tr>
+<th>使う人</th>
+<th>資料</th>
+<th>使い方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>参加者</td>
+<td><a href="participant.html">手順</a>・<a href="reflection-worksheet.html">振り返りシート</a></td>
+<td>事前配布または印刷。終了時は必須3問だけでよい</td>
+</tr>
+<tr>
+<td>参加者・保護者・学校</td>
+<td><a href="privacy.html">写真とデータの扱い</a></td>
+<td>参加方法、撮影・公開する範囲を事前に選ぶ</td>
+</tr>
+<tr>
+<td>運営</td>
+<td><a href="preflight-checklist.html">事前確認</a>・<a href="rehearsal-plan.html">リハーサル記録</a></td>
+<td>本番の端末・回線で検証。時間割は35分＋予備5分の計画</td>
+</tr>
+<tr>
+<td>当日スタッフ</td>
+<td><a href="staff.html">進行表</a>・<a href="fallback.html">代替策</a></td>
+<td>鑑賞は抜粋。絵の生成中にポーズ学習を進める</td>
+</tr>
+<tr>
+<td>開発</td>
+<td><a href="e2e-test-plan.html">E2Eテスト</a></td>
+<td>ブラウザでの自動検証と現地での検証を区別する</td>
+</tr>
+</tbody></table>
+<h2>この教材で変更する範囲</h2>
+<p><a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/packages/turbowarp-kamishibai-samples-tekona/stories/tekona/ws40/suitors.json">求婚者設定</a>と<a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/packages/turbowarp-kamishibai-samples-tekona/ws40.js">台本アダプター</a>を使う。選べる人物は入江の漁師、里の若者、歌の上手な若者、機織りの名人の若者、国府の役人、郡司の息子、都の貴族、防人に出る若者。</p>
+<ul>
+<li><strong>基本：作る絵は1枚。</strong> 選んだ人物の決めポーズ（<code>kime</code>）だけを描きかえる。立ち姿と断られたときの絵は元のまま使う。</li>
+<li><strong>基本：認識モデルは2クラス。</strong> ⑤で上から1番目「気をつけ」、2番目「決めポーズ」を学習する。クラス名は変えない。選んだ人物の決めポーズの場面だけで認識を待つ。</li>
+<li><strong>発展（任意）</strong>　③で「B. 発展」を選び、2つの姿勢を確定する。④で2枚を別々に依頼する。認識も使う場合は⑤で3番目に「断られたポーズ」を加えて学習する。⑥で2枚を登録し、⑦で進め方を選ぶ。最大8人を個別に登録し、本編・保存時に1つのSB3にまとめる。</li>
+<li>「選んだ求婚者の場面を試す」は1人分の試演。「本編を通して見る」と「作品を保存（SB3）」には選択中の人物と他の登録済みの人物が入る。「クリックで進める」はその人物だけに適用される。鑑賞版は全員の場面でポーズを待たない。</li>
+<li><a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/main/packages/turbowarp-kamishibai-samples-tekona/resources/tekona-workshop/README.md">旧教材（新しい求婚者を追加する授業）</a>は、参加者を新しい求婚者として共有作品に追加する別の授業。旧教材の3クラス・3枚の絵・共有作品への提出はこの40分版では不要。</li>
+</ul>
+<p>関連する作業は <a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/61">#61 台本</a>、<a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/62">#62 ポータル</a>、<a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/63">#63 教材・検証</a>、<a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/64">Epic #64</a> で管理する。</p>
+</main>
+<footer>千葉商科大学 総合政策学部 久保裕也</footer></body></html>

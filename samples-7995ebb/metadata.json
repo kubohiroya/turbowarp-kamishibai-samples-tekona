@@ -1,0 +1,21 @@
+{
+  "versionId": "samples-7995ebb",
+  "work": {
+    "id": "tekona",
+    "title": "真間の手児奈"
+  },
+  "publicUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/samples-7995ebb/",
+  "status": "archived",
+  "archive": {
+    "name": "pages-samples-7995ebb.zip",
+    "size": 34682380,
+    "sha256": "7579ff93200ac4aaef40b614546b3dc248698e53962e83c647ed116c2cf093c1",
+    "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/pages-20261208-74d0dcfa/pages-samples-7995ebb.zip",
+    "entryPoint": "editions/samples-7995ebb/stories/tekona/web-4.0/index.html"
+  },
+  "snapshot": {
+    "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona.git",
+    "commit": "4dee84ec3feba10ecd280df1a3da623b124c4e4e",
+    "publicationUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/4dee84ec3feba10ecd280df1a3da623b124c4e4e/editions/samples-7995ebb/publication.json"
+  }
+}

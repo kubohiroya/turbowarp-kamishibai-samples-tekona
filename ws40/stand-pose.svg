@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title">
+  <title id="title">両腕を体の横に下ろしてまっすぐ立つ棒人間</title>
+  <rect width="240" height="240" fill="#fff"/>
+  <g fill="none" stroke="#222" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="120" cy="46" r="21"/>
+    <path d="M120 67v81 M94 156l5-42 4-35h34l4 35 5 42 M120 148l-10 39-3 28H92 M120 148l10 39 3 28h15"/>
+  </g>
+</svg>

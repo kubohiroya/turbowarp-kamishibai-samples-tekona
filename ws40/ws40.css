@@ -1,0 +1,223 @@
+/* 40分WSポータル。紙芝居サイトの配色（site-shell.css の変数）に合わせる。 */
+body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink, #3f302b); font-family: system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; line-height: 1.6; }
+.ws40 { width: min(1320px, calc(100% - 32px)); margin: 0 auto; padding: 1.5rem 0 3rem; }
+.ws40-credit { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 1rem 0 1.5rem; border-top: 1px solid var(--site-line, #dbc9bb); font-size: .9rem; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+.ws40__title { font-size: clamp(1.4rem, 3.5vw, 2.1rem); line-height: 1.3; margin: 0 0 .8rem; }
+/* PCでは縦の目次と作業欄、狭い画面では同じ目次を開閉する。 */
+.ws40-layout { display: grid; grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
+.ws40-workspace { min-width: 0; }
+.ws40-steps { position: sticky; inset-block-start: 1rem; max-block-size: calc(100vh - 2rem); overflow: auto; align-self: start;
+  background: var(--site-paper, #fffdf8); border: 1px solid var(--site-line, #dbc9bb); border-radius: 12px; padding: .85rem; }
+.ws40-steps__title { font-size: 1rem; margin: .1rem .45rem .5rem; }
+.ws40 #step-nav-toggle { display: none; }
+.ws40-steps ol { list-style: none; padding: 0; margin: 0; }
+.ws40-steps li a { display: block; border-inline-start: 3px solid transparent; padding: .5rem .55rem;
+  color: inherit; text-decoration: none; font-size: .92rem; line-height: 1.35; overflow-wrap: anywhere; }
+.ws40-steps li a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.ws40-steps li a:focus-visible, .ws40 #step-nav-toggle:focus-visible { outline: 2px solid var(--site-accent, #963f2f); outline-offset: -2px; }
+.ws40-steps li a[aria-current="step"] { border-inline-start-color: var(--site-accent, #963f2f);
+  background: var(--site-accent-soft, #f5e1d8); font-weight: 700; }
+.ws40-steps li a[data-done="true"]::after { content: " ✅"; }
+.ws40-steps li a[data-stage="current"]::after { content: " 現在"; }
+.ws40-steps li a[data-stage="current"][data-done="true"]::after { content: " ✅"; }
+.ws40-steps li a[data-skipped="true"]::after { content: " ➖"; }
+.ws40-steps li a[data-stage="blocked"]::after { content: " 要準備"; }
+.ws40-steps li a[data-stage="current"]::after, .ws40-steps li a[data-stage="blocked"]::after {
+  display: inline-block; margin-inline-start: .35em; font-size: .74rem; color: var(--site-muted, #756960); }
+.ws40-workspace h2[tabindex="-1"]:focus-visible { outline: 2px solid var(--site-accent, #963f2f); outline-offset: 4px; }
+@media (max-width: 760px) {
+  .ws40-layout { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .ws40-steps { position: static; max-block-size: none; overflow: visible; padding: .35rem; }
+  .ws40-steps__title { display: none; }
+  .ws40 #step-nav-toggle { display: flex; align-items: center; gap: .6rem; inline-size: 100%; min-block-size: 44px; text-align: start; padding: .45rem .55rem; }
+  #step-nav-current { flex: 1; color: var(--site-ink, #3f302b); font-size: .85rem; }
+  #step-nav-toggle::after { content: "▾"; }
+  #step-nav-toggle[aria-expanded="true"]::after { content: "▴"; }
+  .ws40-steps[data-open="false"] ol, .ws40-steps[data-open="false"] #step-suitors { display: none; }
+  .ws40-steps[data-open="true"] ol { margin-block-start: .35rem; }
+  .ws40-steps li a { display: flex; min-block-size: 44px; align-items: center; box-sizing: border-box; }
+}
+.ws40-card { background: var(--site-paper, #fffdf8); border: 1px solid var(--site-line, #dbc9bb); border-radius: 12px; padding: 1rem 1.2rem; margin: 0 0 1rem; }
+.ws40-card h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.ws40-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
+.ws40 button, .ws40-button { font: inherit; padding: .55rem 1rem; border-radius: 8px; border: 1px solid var(--site-accent, #963f2f); background: var(--site-paper, #fffdf8); color: var(--site-accent, #963f2f); cursor: pointer; text-decoration: none; display: inline-block; }
+.ws40 button:disabled { opacity: .5; cursor: not-allowed; }
+.ws40 button[hidden] { display: none; }
+.ws40 .ws40-button--primary { background: var(--site-accent, #963f2f); color: #fff !important; font-weight: 700; }
+.ws40-button[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.ws40-message:empty { display: none; }
+.ws40-message { padding: .6rem .9rem; border-radius: 8px; background: var(--site-accent-soft, #f5e1d8); }
+.ws40-error { padding: .6rem .9rem; border-radius: 8px; background: #fde8e8; color: #8a1c1c; border: 1px solid #e3a5a5; }
+.ws40-notice { padding: .4rem .8rem; border-radius: 8px; background: #fff3c4; border: 1px solid #e5cf6d; font-size: .9rem; }
+.ws40-note { font-size: .9rem; color: var(--site-muted, #756960); }
+.ws40-checks { list-style: none; padding: 0; }
+.ws40-checks li[data-ok="true"]::before { content: "○ "; color: #176f56; font-weight: 700; }
+.ws40-checks li[data-ok="false"]::before { content: "× "; color: #a12222; font-weight: 700; }
+.ws40-camera { width: min(320px, 100%); border-radius: 8px; background: #000; }
+.ws40-suitors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; } /* 8人を4列×2行 */
+@media (max-width: 560px) { .ws40-suitors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ws40-suitor { display: block; background: var(--site-paper, #fffdf8); border: 2px solid var(--site-line, #dbc9bb); border-radius: 12px; padding: .6rem; cursor: pointer; }
+.ws40-suitor:has(input:checked) { border-color: var(--site-accent, #963f2f); box-shadow: 0 0 0 3px var(--site-accent-soft, #f5e1d8); }
+.ws40-suitor:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+.ws40-suitor img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; }
+.ws40-columns:not([hidden]) { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+.ws40-figure { margin: 0; flex: 0 1 220px; text-align: center; }
+.ws40-figure img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px; }
+.ws40-editor { flex: 1 1 380px; min-width: min(300px, 100%); }
+.ws40-editor iframe { display: block; width: 100%; height: 1400px; /* 中身を読めないときの高さ。読めるときは app.js が中身に合わせる */ border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px; background: #fff; }
+.ws40-prompt mark { background: #ffedaf; color: inherit; font-weight: 700; }
+.ws40-prompt { white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px; padding: .8rem; font-size: .9rem; }
+.ws40 textarea, .ws40 input[type="url"] { width: 100%; font: inherit; padding: .5rem; border-radius: 8px; border: 1px solid var(--site-line, #dbc9bb); box-sizing: border-box; }
+.ws40-howto > li { margin: 0 0 1rem; }
+.ws40-options { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); column-gap: 1rem; }
+.ws40-dropzone input { max-width: 100%; }
+.ws40-dropzone { border: 2px dashed var(--site-line, #dbc9bb); border-radius: 12px; padding: 1.4rem; text-align: center; background: var(--site-paper, #fffdf8); }
+.ws40-dropzone[data-over="true"] { border-color: var(--site-accent, #963f2f); background: var(--site-accent-soft, #f5e1d8); }
+.ws40-canvas { width: min(480px, 100%); height: auto; border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 24px 24px; }
+.ws40-adjust { flex: 1 1 260px; border: 1px solid var(--site-line, #dbc9bb); border-radius: 12px; }
+.ws40-adjust label { display: block; margin: .3rem 0; }
+.ws40-adjust input[type="range"] { width: 100%; }
+.ws40-summary { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+.ws40-summary dd { margin: 0; overflow-wrap: anywhere; }
+.ws40-player { min-height: 120px; background: #fff; border: 1px solid var(--site-line, #dbc9bb); border-radius: 12px; padding: 1rem; }
+.ws40-player__caption { margin: 0 0 .5rem; }
+.ws40-player__frame { display: block; width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: 8px; background: #000; }
+
+/* 学習のねらいは任意。次へ進むボタンとは色と形を分ける。 */
+.ws40-learning { margin: .45rem 0 .85rem; }
+.ws40-learning > summary {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px;
+  box-sizing: border-box; padding: .3rem .7rem; border: 1px solid var(--site-line, #dbc9bb);
+  border-radius: 999px; color: var(--site-ink, #3f302b); background: var(--site-paper, #fffdf8);
+  font-size: .9rem; text-align: start; list-style: none; cursor: pointer;
+}
+.ws40-learning > summary::-webkit-details-marker { display: none; }
+.ws40-learning > summary:hover, .ws40-learning[open] > summary { background: var(--site-accent-soft, #f5e1d8); }
+.ws40-learning > summary:focus-visible { outline: 2px solid var(--site-accent, #963f2f); outline-offset: 2px; }
+.ws40-learning > p {
+  max-width: 52ch; margin: .45rem 0 0; padding: .55rem .8rem;
+  border-inline-start: 3px solid var(--site-accent, #963f2f);
+  background: var(--site-paper, #fffdf8);
+}
+
+.ws40-material-actions { justify-content: center; margin: .35rem 0 0; }
+
+.ws40-reference-image { position: relative; }
+.ws40-reference-image img { display: block; box-sizing: border-box; }
+.ws40-reference-image .ws40-download-icon {
+  position: absolute; inset-block-start: .35rem; inset-inline-end: .35rem;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  color: var(--site-ink, #3f302b); background: #fff;
+  border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px;
+}
+.ws40-download-icon:focus-visible { outline: 2px solid var(--site-accent, #963f2f); outline-offset: 2px; }
+
+.ws40 a[hidden] { display: none; }
+
+.ws40-tabs {
+  --ws40-tab-line: var(--site-line, #dbc9bb);
+  --ws40-tab-paper: #fff;
+  margin-block: .9rem 1rem;
+}
+
+.ws40 .ws40-tablist {
+  display: flex;
+  gap: 2px;
+  padding-inline: .65rem;
+  border-bottom: 1px solid var(--ws40-tab-line);
+}
+
+.ws40 .ws40-tablist [role="tab"] {
+  position: relative;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin-block-end: -1px;
+  padding: .62rem clamp(.65rem, 3vw, 1.5rem);
+  border: 1px solid var(--ws40-tab-line);
+  border-radius: 8px 8px 0 0;
+  background: #f2eae4;
+  color: var(--site-ink, #3f302b);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ws40 .ws40-tablist [aria-selected="true"] {
+  z-index: 1;
+  border-block-start: 3px solid var(--site-accent, #963f2f);
+  border-block-end-color: var(--ws40-tab-paper);
+  background: var(--ws40-tab-paper);
+  color: var(--site-accent, #963f2f);
+  font-weight: 700;
+}
+
+.ws40 .ws40-tablist [role="tab"]:disabled {
+  opacity: 1;
+  color: #726763;
+  background: #f5f2f0;
+  border-color: #ded6d1;
+  border-block-end-color: var(--ws40-tab-line);
+}
+
+.ws40 .ws40-tablist [role="tab"]:focus-visible, .ws40 .ws40-tab-panel:focus-visible {
+  outline: 2px solid var(--site-accent, #963f2f);
+  outline-offset: -4px;
+}
+
+.ws40-tab-body {
+  padding: clamp(.7rem, 2vw, 1.25rem);
+  border: 1px solid var(--ws40-tab-line);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--ws40-tab-paper);
+}
+
+.ws40 .ws40-tab-panel[hidden] { display: none; }
+.ws40-tab-panel { margin-block: 0 .6rem; font-weight: 600; }
+#image-generation-workspace { font-weight: normal; }
+
+#draw-rejected {
+  border-top: 1px solid currentColor;
+  margin-block: 1rem;
+  padding-top: 1rem;
+}
+
+#tm-early-steps, #tm-early-steps ol { list-style: none; padding-inline-start: 0; }
+
+
+.ws40-steps #step-suitors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem;
+  padding: .65rem 0 0; margin: .45rem 0 0; border-block-start: 1px solid var(--site-line, #dbc9bb);
+  list-style: none; max-inline-size: 14rem; }
+.ws40-step-face { aspect-ratio: 1; overflow: hidden; border: 2px solid transparent; border-radius: 50%;
+  background: var(--site-paper, #fffdf8); }
+.ws40-step-face[data-selected="true"] { border-color: #ae291e; }
+.ws40-step-face img { inline-size: 100%; block-size: 100%; display: block; object-fit: cover; object-position: 50% 0;
+  transform: scale(2.45); transform-origin: 50% 11%; }
+.ws40-step-face[data-done="false"] img { filter: grayscale(1); }
+
+@media (max-width: 480px) {
+  .ws40 :is(#step-copilot, #step-import) .ws40-tablist { padding-inline: .3rem; }
+  .ws40 :is(#step-copilot, #step-import) .ws40-tablist [role="tab"] {
+    font-size: clamp(.75rem, 3.4vw, .9rem);
+    padding-inline: clamp(.25rem, 1.5vw, .65rem);
+  }
+}
+
+.ws40-training-poses > li + li {
+  margin-block-start: .85rem;
+}
+.ws40-training-poses figure {
+  margin: 0;
+}
+.ws40-training-poses figcaption {
+  font-weight: 650;
+}
+.ws40-training-poses img:not([hidden]) {
+  display: block;
+  inline-size: min(100%, 10rem);
+  block-size: auto;
+  margin-block-start: .35rem;
+  border: 1px solid #a5b2be;
+  border-radius: .4rem;
+  background: white;
+}

@@ -1,0 +1,92 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
+<title>使えない機能があるときの進め方 | 真間の手児奈</title>
+<style>
+body{max-width:55rem;margin:auto;padding:1.5rem;color:#362b25;background:#fffcf6;font:1rem/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
+nav{display:flex;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #9f412f;padding-bottom:1rem}
+a{color:#853623}h1,h2,h3{line-height:1.45;break-after:avoid}h1{font-size:1.75rem}h2{font-size:1.3rem;margin-top:2em}
+table{border-collapse:collapse;width:100%;font-size:.94em}td,th{border:1px solid #b59e89;vertical-align:top;padding:.45em}
+th{background:#f6ecdf}tr,li{break-inside:avoid}pre{white-space:pre-wrap}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #b59e89;font-size:.9em;text-align:center;word-break:keep-all;break-inside:avoid}
+@media print{nav{display:none}body{padding:0;color:black;background:white;font-size:10pt;line-height:1.5}a{color:inherit}}
+</style></head><body><nav aria-label="教材"><a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">真間の手児奈 40分ワークショップ</a>
+<a href="README.html">教材一覧</a><a href="participant.html">参加者用手順</a><a href="reflection-worksheet.html">振り返り</a></nav>
+<main><h1>使えない機能があるときの進め方</h1>
+<p><strong>準備時の通し確認</strong>　<a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">専用ページ</a>で1人選び、③で棒人間を確定する。④「やめる」→「次へ：AIにポーズを学習させる」→⑤「次へ：AI絵を取り込む」→⑥「次へ：紙芝居の進め方を選ぶ」→⑦「試演・保存へ」（元の絵でクリック進行に固定）→「選んだ求婚者の場面を試す」→「紙芝居を始める」→「再生・生成を止める」→「作品を保存（SB3）」。この操作にはCopilotアカウント、撮影、モデル公開が不要。<strong>ポータルや生成用の素材を読み込む通信は必要</strong>。</p>
+<h2>いつ何に切り替えるか</h2>
+<table>
+<thead>
+<tr>
+<th>状況</th>
+<th>切替目安</th>
+<th>対応</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>QR・短縮URLを開けない</td>
+<td>すぐ</td>
+<td><a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">フルURL</a>を使う。スマホから開いてしまった場合はPCで開き直す</td>
+</tr>
+<tr>
+<td>ゲストWi-Fiにつながらない</td>
+<td>開始3分</td>
+<td>学校が認めた予備回線、講師の画面、紙の設計課題の順で切り替える</td>
+</tr>
+<tr>
+<td>カメラが使えない・撮影を望まない</td>
+<td>すぐ</td>
+<td>作った絵を使う人は⑤で「A. 基本」または「B. 発展」のまま「次へ：AI絵を取り込む」。⑥で絵を登録し、⑦で「クリックで進める」。元の絵を使う人は⑥で「やめる」を選び、⑦でそのまま「試演・保存へ」</td>
+</tr>
+<tr>
+<td>体験・鑑賞の読込が遅い</td>
+<td>1分</td>
+<td>スクリーンで抜粋を見せる。ダウンロード済みの鑑賞版と、再生できることを確認した端末を使う</td>
+</tr>
+<tr>
+<td>Copilotの年齢・学校規程・利用上限・生成失敗</td>
+<td>利用不可ならすぐ、待ち時間は開始23分まで</td>
+<td>④で「やめる」。選んだ求婚者の元の絵で進める</td>
+</tr>
+<tr>
+<td>画像を読み込めない</td>
+<td>1分</td>
+<td>PNG・JPEG・WebP、10 MiB以内か確認。拡張子だけを変えない。難しければ⑥で「やめる」を選ぶ</td>
+</tr>
+<tr>
+<td>モデルを公開できない・したくない</td>
+<td>すぐ</td>
+<td>学習できたらプレビューで比較し、保存せず閉じる。⑥で絵を登録し、⑦で「クリックで進める」</td>
+</tr>
+<tr>
+<td>学習・公開が止まる、共有URLが無効</td>
+<td>開始23分、URL入力は1分まで</td>
+<td>予備モデルが使えれば⑤でURLを確認。使えなければ⑥で絵を登録し、⑦で「クリックで進める」。生成直前の再確認に失敗したときも認識なしになるので画面の表示を読む</td>
+</tr>
+<tr>
+<td>試演で認識されない</td>
+<td>1分</td>
+<td>TMなど別タブのカメラを止め、明るさと姿勢を確認。だめなら「再生・生成を止める」→「戻る」→⑦「クリックで進める」→「試演・保存へ」→「選んだ求婚者の場面を試す」</td>
+</tr>
+<tr>
+<td>生成時に一時的なエラー</td>
+<td>1分</td>
+<td>「もう一度試す」。材料未提供の表示が出る場合は繰り返さず、下記の代替授業へ</td>
+</tr>
+<tr>
+<td>ダウンロードが禁止されている</td>
+<td>すぐ</td>
+<td>学校の管理設定は変えず、試演を見て振り返る。持ち帰れなかった旨を記録</td>
+</tr>
+</tbody></table>
+<h2>予備モデルの扱い</h2>
+<p>教材が標準で用意するのは「クリックで進める」方法。「A. 基本」で運営が予備モデルを提供する場合は、同意を得た撮影者による上から1番目「気をつけ」、2番目「決めポーズ」のモデルで、会場で取得・認識を確認したURLとポーズ見本を一緒に渡す。「B. 発展」で認識を使うには、3番目「断られたポーズ」も学習したモデルが必要。予備モデルでも試演時にはカメラと通信が必要。撮影ができない人には使わない。旧教材のモデルや設定ファイルの仮URLを代用しない。</p>
+<h2>通信が止まったとき・生成機能が未提供のときの代替授業</h2>
+<ol>
+<li>事前に用意した鑑賞版か印刷した人物一覧から1人選ぶ。</li>
+<li>棒人間エディタまたは紙で「決めポーズ」だけを描く。ペアで気をつけの姿勢と見比べ、どこで区別できるか話す。</li>
+<li>最初の絵と変えた絵を並べ、せりふと動きで1場面を演じ、<a href="reflection-worksheet.html">振り返り</a>に答える。</li>
+</ol>
+<p>個人作品のSB3生成・試演を実施できなかった場合は<a href="rehearsal-plan.html">記録表</a>の未完了工程に残す。</p>
+</main>
+<footer>千葉商科大学 総合政策学部 久保裕也</footer></body></html>

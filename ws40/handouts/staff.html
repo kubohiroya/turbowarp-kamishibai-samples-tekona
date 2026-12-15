@@ -1,0 +1,113 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
+<title>スタッフ進行表　高校生向け40分ワークショップ | 真間の手児奈</title>
+<style>
+body{max-width:55rem;margin:auto;padding:1.5rem;color:#362b25;background:#fffcf6;font:1rem/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
+nav{display:flex;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #9f412f;padding-bottom:1rem}
+a{color:#853623}h1,h2,h3{line-height:1.45;break-after:avoid}h1{font-size:1.75rem}h2{font-size:1.3rem;margin-top:2em}
+table{border-collapse:collapse;width:100%;font-size:.94em}td,th{border:1px solid #b59e89;vertical-align:top;padding:.45em}
+th{background:#f6ecdf}tr,li{break-inside:avoid}pre{white-space:pre-wrap}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #b59e89;font-size:.9em;text-align:center;word-break:keep-all;break-inside:avoid}
+@media print{nav{display:none}body{padding:0;color:black;background:white;font-size:10pt;line-height:1.5}a{color:inherit}}
+</style></head><body><nav aria-label="教材"><a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">真間の手児奈 40分ワークショップ</a>
+<a href="README.html">教材一覧</a><a href="participant.html">参加者用手順</a><a href="reflection-worksheet.html">振り返り</a></nav>
+<main><h1>スタッフ進行表　高校生向け40分ワークショップ</h1>
+<p>目標は<strong>35分で全員が振り返りまで終えること</strong>。残り5分は予備、上限は40分。<a href="rehearsal-plan.html">リハーサル記録</a>に基づき配分を調整する。所要欄は計画で、当日の実測値を表すものではない。</p>
+<p><strong>基本コースでの声かけ：</strong>「絵にするのは決めポーズ（<code>kime</code>）の1枚だけ。カメラで学習する人は、上から1番目が気をつけ、2番目が決めポーズです。クラス名は変えません」。立ち姿と断られたときの絵は差し替えず、<code>rejected</code> は学習に加えない。</p>
+<h2>開始前</h2>
+<ul>
+<li><strong>進行役</strong>　<a href="portal-qr.svg">配布用QR</a>、短縮URL、SSID、時計を映す。<a href="participant.html">参加者資料</a>と<a href="reflection-worksheet.html">振り返りシート</a>を配る。学校の許可に応じて撮影・モデル公開・画像生成の可否を掲示する。</li>
+<li><strong>フロア担当</strong>　カメラと音、他人の映り込み、周囲とぶつからない動作を確認。撮影しない人にも同じ時間で取り組める設計課題を案内する。</li>
+<li><strong>回線・記録担当</strong>　<a href="preflight-checklist.html">事前確認表</a>で本番URLからの試演・保存を確認する。生成機能が出ていない場合は、初めから<a href="fallback.html">代替授業</a>を案内する。</li>
+<li><strong>鑑賞準備</strong>　入口の「ポーズ待ちなしで鑑賞する」を開き、スクリーンの音を確認する。<a href="https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/61">#61の鑑賞版の実測</a>は22場面で約558秒（9分18秒）。全編は授業前後に回す。当日は冒頭を約1分見せ、続けて選択画面で8人の絵を見せる。特定の求婚場面を見せる場合は、事前にその場面の手前まで進めておく。</li>
+</ul>
+<h2>35分の進行と予備5分</h2>
+<table>
+<thead>
+<tr>
+<th>開始から</th>
+<th>所要</th>
+<th>作業と声かけ</th>
+<th>スタッフの判断・記録</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0〜4分</td>
+<td>4分</td>
+<td><strong>接続</strong>　QRか短縮URLから開く。「撮影も公開も選べます。顔写真や名前は送りません。モデルを公開するとリンクを知る人が使えます」</td>
+<td>全員の接続時刻。カメラを使わない選択を尊重する</td>
+</tr>
+<tr>
+<td>4〜7分</td>
+<td>3分</td>
+<td><strong>体験</strong>　浦島太郎かまんじゅうこわいの一部を試す</td>
+<td>回線が混めば一斉実演。終了時に体験のタブを閉じる</td>
+</tr>
+<tr>
+<td>7〜10分</td>
+<td>3分</td>
+<td><strong>鑑賞</strong>　手児奈の抜粋と8人の絵。「手と顔の向きを見て、誰を変えるか考えてください」</td>
+<td>上映開始と停止の時刻。10分で選択へ</td>
+</tr>
+<tr>
+<td>10〜13分</td>
+<td>3分</td>
+<td><strong>設計</strong>　1人選び、③で決めポーズを描く。B. 発展は下のエディタで断られたポーズも描く。使うエディタごとに「決定して画像をコピー」を押し、最後に「この棒人間で次へ」を押す</td>
+<td>気をつけと上半身で区別できるか。自分の席でできるか</td>
+</tr>
+<tr>
+<td>13〜15分</td>
+<td>2分</td>
+<td><strong>生成指示</strong>　学校指定の入口からCopilotを開く。指定がなければ「AIに絵を描かせる」を押す。「オリジナルの絵」をコピーして貼り、次に「棒人間の絵」をコピーして貼る。「依頼文をコピー」で文を貼り、添付2枚と文を確認して送信。B. 発展は下の2枚と「断られたポーズの依頼文をコピー」で別の依頼を送る</td>
+<td>1回に1枚。送信時刻を記録。コピーできなければ画像を保存して添付。元の絵で進む人は④で「やめる」を選ぶ</td>
+</tr>
+<tr>
+<td>15〜23分</td>
+<td>8分</td>
+<td><strong>学習</strong>　「ポーズ撮影せずに作った絵を使う人は、⑤で今のコースのまま『次へ：AI絵を取り込む』を押してください。⑥で絵を登録し、⑦で『クリックで進める』を選びます」。撮影する人は⑤からTeachable Machineを開き、上から「気をつけ」「決めポーズ」、B. 発展は3番目に「断られたポーズ」を撮影。クラス名はそのままで学習とプレビュー。Teachable Machineでモデルを公開し、共有リンクをコピー。教材の⑤に戻り「モデルのURL」に貼って「確認」を押す。撮影タブは保存せず閉じる</td>
+<td>⑤の「やめる」は絵の取り込みも省略する。公開の開始・完了を記録</td>
+</tr>
+<tr>
+<td>23〜28分</td>
+<td>5分</td>
+<td><strong>組み込み</strong>　⑥でAは1枚、Bは「決めポーズの絵を登録」→2枚目を取り込み「2 / 2 枚を登録済み」を確認。どちらも「この絵で次へ」→⑦で進め方を選ぶ。元の絵で進む人は⑦に選択欄が出ない。全員「試演・保存へ」</td>
+<td>生成結果の確認時刻と登録の所要。画像がなければ⑥で「やめる」。モデルURLだけがなければ絵を登録し、⑦で「クリックで進める」</td>
+</tr>
+<tr>
+<td>28〜32分</td>
+<td>4分</td>
+<td><strong>試演と保存</strong>　「選んだ求婚者の場面を試す」→「紙芝居を始める」→「再生・生成を止める」→「作品を保存（SB3）」</td>
+<td>生成と試演開始の所要、保存の成否。認識できなければ「再生・生成を止める」→「戻る」→⑦「クリックで進める」→「試演・保存へ」→「選んだ求婚者の場面を試す」</td>
+</tr>
+<tr>
+<td>32〜35分</td>
+<td>3分</td>
+<td><strong>振り返り</strong>　必須3問。どんな姿勢が伝わったか、何を外部に送ったか</td>
+<td>最後の人が書き終えた時刻。カメラ停止を確認</td>
+</tr>
+<tr>
+<td>35〜40分</td>
+<td>5分</td>
+<td><strong>予備・片付け</strong>　遅れている人を支援。データの扱いを確認</td>
+<td>未完了工程、予備の使用理由、終了時刻を記録</td>
+</tr>
+</tbody></table>
+<h2>進行を止めない工夫</h2>
+<ul>
+<li><strong>15分で切り替える。</strong> 画像生成を待つ間に、別タブで学習を進める。学習中はTMを前面に置く。Copilotでの生成完了を直接観測できなかった場合は、結果を初めて確認した時刻として記録する。</li>
+<li><strong>23分で絵とモデルの状況を別々に確認する。</strong> ポーズの撮影だけ、学習だけでもよい。モデルを使わず進む場合、公開は不要。試演前にTMタブを閉じてカメラを空ける。</li>
+<li><strong>時間が押したら</strong>体験を講師の実演にまとめ、鑑賞を1場面と人物一覧に絞る。画像生成やモデル公開のやり直しを繰り返さない。試演、持ち帰りと振り返りの時間を残す。</li>
+<li><strong>終了時</strong>はカメラ停止、TMの未保存終了、共有端末の入力消去、ファイルの扱いを確認。<a href="privacy.html">データの扱い</a>に従い、個人情報を含まない計測結果だけを集計する。</li>
+</ul>
+<p>③〜⑥で「やめる」を選ぶと、その工程から⑥まで➖となり、元の絵とクリックで進む。既存の絵・モデルや別の求婚者の入力は残る。</p>
+<h2>発展モード（余裕のある人だけ）</h2>
+<ul>
+<li>③で「B. 発展」を選んだ生徒は上下で2つの姿勢を確定し、④で2枚を別々に依頼する。認識も使う場合は⑤で3番目に「断られたポーズ」を加えて学習する。⑥で2枚を登録し、⑦で進め方を選ぶ。</li>
+<li>時間が足りなければ⑥で「A. 基本」を選び、決めポーズの絵だけを登録して⑦で「クリックで進める」。認識も使う場合は③を「A. 基本」にし、⑤でモデルのURLを再確認し、⑥も「A. 基本」に合わせる。</li>
+<li>⑦「別の求婚者を選ぶ」で②に戻り、人物ごとにコースを選べる（最大8人）。名前の✅とカラーの顔は「自分のポーズで進める」を選んだ人。目次の✅は完了、➖は省略。✅がなくても⑧で絵と進め方を確認できれば保存できる。個別試演は1人、本編と保存には選択中の人と他の登録済みの人が入る。時間内の完了条件は1人。</li>
+</ul>
+<h3>Copilotが使えないとき</h3>
+<p>学校がOpenAI API経由の生成を認め、中継サーバーを事前にテストできた場合だけ、通常の教材URLに <code>?openai=1</code> を付けた案内用リンクを配布し、④の「OpenAI画像生成」を案内します。中継URLが未設定の場合、パラメータを付けても選択肢は表示されません。授業用の期限付きコードを個別に渡し、APIキーは配布しません。中継が使えない場合や利用上限に達したときは、再試行は繰り返しません。元の絵を使う場合は④で「やめる」を選びます。</p>
+</main>
+<footer>千葉商科大学 総合政策学部 久保裕也</footer></body></html>

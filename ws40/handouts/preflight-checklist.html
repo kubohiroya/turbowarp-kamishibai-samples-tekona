@@ -1,0 +1,178 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
+<title>実施前の確認表 | 真間の手児奈</title>
+<style>
+body{max-width:55rem;margin:auto;padding:1.5rem;color:#362b25;background:#fffcf6;font:1rem/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
+nav{display:flex;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #9f412f;padding-bottom:1rem}
+a{color:#853623}h1,h2,h3{line-height:1.45;break-after:avoid}h1{font-size:1.75rem}h2{font-size:1.3rem;margin-top:2em}
+table{border-collapse:collapse;width:100%;font-size:.94em}td,th{border:1px solid #b59e89;vertical-align:top;padding:.45em}
+th{background:#f6ecdf}tr,li{break-inside:avoid}pre{white-space:pre-wrap}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #b59e89;font-size:.9em;text-align:center;word-break:keep-all;break-inside:avoid}
+@media print{nav{display:none}body{padding:0;color:black;background:white;font-size:10pt;line-height:1.5}a{color:inherit}}
+</style></head><body><nav aria-label="教材"><a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">真間の手児奈 40分ワークショップ</a>
+<a href="README.html">教材一覧</a><a href="participant.html">参加者用手順</a><a href="reflection-worksheet.html">振り返り</a></nav>
+<main><h1>実施前の確認表</h1>
+<p>実施日＿＿＿＿　会場＿＿＿＿　学校＿＿＿＿　責任者＿＿＿＿　同時利用予定＿＿台</p>
+<p>空欄は未確認。各行に担当・日付と「可／不可／代替」を記入する。学校の規程や利用条件が未確認の機能は使わず、<a href="fallback.html">代替策</a>を案内する。個別の年齢、アカウント、パスワード、モデルURLはこの表に書かない。</p>
+<h2>1. 教材と回線</h2>
+<p><a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/">配布先の専用ページ</a>・<a href="portal-qr.svg">QRコード</a>・学校指定の短縮URL＿＿＿＿＿＿＿＿</p>
+<table>
+<thead>
+<tr>
+<th>確認すること</th>
+<th>方法</th>
+<th>担当・日付</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本番の教材</td>
+<td>参加者用手順と振り返りシートを事前配布。実際の配布先から開き、ダウンロードしてオフラインで読めるか確認。印刷も用意</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>短縮URLとQR</td>
+<td>教室後方から読み、両方が同じ専用ページに到達するか確認。短縮URLが使えない場合は上記フルURLとQRを掲示</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>SSID・認証方式・登録手順・同時接続上限・学校指定の予備回線を確認。本番相当の台数で一斉に開く</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>外部サービス</td>
+<td>学校のゲスト回線で <code>kubohiroya.github.io</code>、学校指定のCopilot、サインイン先、<code>teachablemachine.withgoogle.com</code>、モデル配信元を開く。棒人間は専用ページと同じ配信元</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>実際の読み込み</td>
+<td>「通信を確認」は接続の目安。学校のフィルタ、CDN、CORS、モデルの重みの取得可否は、配布先で実際に撮影・認識・試演まで動かして確認</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>鑑賞と保存</td>
+<td>入口の「ポーズ待ちなしで鑑賞する」、<a href="https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/appreciation.sb3">鑑賞版SB3</a>、元の絵とクリックで生成した作品を開く。公開版で生成できるかを必ず確認</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<h2>2. 利用条件と学校の判断</h2>
+<p>以下は2026年12月15日に公式資料を確認した内容。実施前に再確認し、<a href="privacy.html">データの扱い</a>を本人・学校・保護者に案内する。</p>
+<table>
+<thead>
+<tr>
+<th>確認すること</th>
+<th>根拠と判断</th>
+<th>担当・日付</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>個人用Copilot</td>
+<td><a href="https://www.microsoft.com/en-us/copilot/termsofuse">個人用規約</a>では、Microsoftアカウントでのサインインが必要で、最低年齢は原則13歳、地域で異なる。<a href="https://support.microsoft.com/en-us/accounts-billing/manage/list-of-countries-or-regions-that-have-statutory-age-limits-for-children">地域別のアカウント管理条件</a>では日本の16歳未満は保護者管理。これだけで個別の利用可否は決まらない。学校が許可した範囲で、該当の本人アカウントで確認</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>学校用Copilot Chat</td>
+<td><a href="https://learn.microsoft.com/en-us/microsoft-365/education/guide/2-baseline/setup/baseline-setup-set-student-age-group">Microsoft 365 Educationの年齢属性</a>はK–12で <code>NotAdult</code>（通常13〜17歳）・<code>Adult</code> が対象。<code>Minor</code> は不可。学校管理者にライセンス、入口、画像添付・生成可否を確認</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>画像生成</td>
+<td><a href="https://support.microsoft.com/en-us/privacy/microsoft-copilot/young-people">保護者による制限</a>や契約で機能が変わる。全員共通の生成回数は保証しない。使用予定のアカウント種別で、許可済みの資料2枚を添付し1回の生成と保存を試す</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>画像の権利</td>
+<td>教材画像の送信・生成物の利用が可能か確認。個人用規約では生成元を示す印やコンテンツ資格情報の削除・変更等を禁止。画像変換を含む利用条件を確認できない場合は元の絵を使う</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Teachable Machine</td>
+<td><a href="https://policies.google.com/terms?hl=ja">Googleの利用規約</a>と<a href="https://support.google.com/accounts/answer/1350409?hl=ja">アカウント年齢条件</a>では、日本で個人のGoogleアカウントを自分で管理できるのは原則13歳から。TM固有の最低年齢や公開時のログイン要否は<a href="https://teachablemachine.withgoogle.com/faq">FAQ</a>で確定できず、当日の画面と学校の利用許可を確認</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>撮影と公開</td>
+<td>私物PCでの生成AI利用、カメラ撮影、クラウド公開、必要な保護者同意、作品持ち帰りを別々に確認。公開モデルの保持期間と削除方法が不明でも公開できるか学校が判断</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<h2>3. 端末ごとの通し操作</h2>
+<p>各欄に担当・日付・結果を記入。学校の端末管理（MDM）の制限を変えずに試す。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>Windows</th>
+<th>macOS</th>
+<th>Chromebook</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS、使用ブラウザ名と版、ブラウザの保存領域を確認</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>カメラの許可後に自分だけが映り、確認後に止まる。拒否した場合はモデルなしで進める</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>「音を確認」でテスト音が聞こえ、鑑賞中の音声も届く</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>棒人間の編集・コピーまたは保存、画像の選択とドロップができる</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>許可された範囲でTM撮影、学習、公開、リンク確認、タブを閉じて試演できる</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>再読み込みで画像・URLが戻り、消去後は残らない</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>SB3がダウンロードでき、保存先が分かり、対応プレイヤーで再読込できる</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<h2>4. 代替手順と実施判断</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 全員分の元の絵を表示した。④で「やめる」を選んで⑦まで「次へ」で進み、選択欄が出ないことを確認した。「試演・保存へ」を押し、元の絵とクリックで試演・保存した。</li>
+<li><input disabled="" type="checkbox"> ⑤で撮影せず、選んだコースのまま「次へ：AI絵を取り込む」を押した。⑥で絵を登録し、⑦で「クリックで進める」を選び、⑧で「取り込み済み」と「なし（ポーズ認識はしない）」を確認して試演・保存した。</li>
+<li><input disabled="" type="checkbox"> 予備モデルを使う場合は、撮影者の同意、公開範囲と期限、対応するポーズの見本、1番目「気をつけ」、2番目「決めポーズ」（B. 発展では3番目「断られたポーズ」も）の順番、会場での実認識を確認した。</li>
+<li><input disabled="" type="checkbox"> 回線停止時に使える手元の鑑賞素材と紙の教材を用意した。</li>
+<li><input disabled="" type="checkbox"> <a href="rehearsal-plan.html">リハーサル</a>で初心者の完了時刻、代替手順への切替、未完了工程を記録した。</li>
+</ul>
+<p>実施判断（通常／一部代替／代替授業／延期）＿＿＿＿　未解決事項と担当＿＿＿＿</p>
+</main>
+<footer>千葉商科大学 総合政策学部 久保裕也</footer></body></html>

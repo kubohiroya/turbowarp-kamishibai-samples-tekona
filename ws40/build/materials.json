@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "app": {
+    "package": "@kubohiroya/turbowarp-kamishibai-app",
+    "version": "4.0.100",
+    "bundle": "vendor/kamishibai-app-browser/kamishibai-app-browser.js",
+    "runtimeExtension": {
+      "path": "vendor/kamishibai-app-browser/dsl4-narrative-playback-runtime-extension.js",
+      "size": 3672964,
+      "sha256": "b3c9f959afa03992071639f017a66c0b940647f7f1035b4eb343d5d047a4e16b"
+    }
+  },
+  "base": {
+    "path": "build/tekona-workshop-4.0.sb3",
+    "size": 15974574,
+    "sha256": "dffb50728570b1050d63db70311ad7adf9526d5812431aff30d3bf2657b6c53e"
+  },
+  "story": {
+    "path": "build/story/tekona.k4.yml",
+    "size": 129184,
+    "sha256": "741fc348245038b327c853c652323a222c9a24a8cb57ff23112142fcdef5de94"
+  },
+  "suitors": {
+    "path": "build/story/ws40/suitors.json",
+    "size": 7582,
+    "sha256": "98ed85ad6482caabdedf9456ebf7dff24c8a103d1db8735fb7e6969b31b848b1"
+  },
+  "workshop": {
+    "path": "build/story/workshop.config.json",
+    "size": 472,
+    "sha256": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
+  },
+  "storyAdapter": "build/ws40-story.js",
+  "storyFiles": {
+    "assets/dialogue/next-a.svg": {
+      "path": "build/story/assets/dialogue/next-a.svg",
+      "size": 190,
+      "sha256": "4f25f813f590a704b1f31ea6ffad7c77b1c4999ab4bb42741deb802f7ceb8855"
+    },
+    "assets/dialogue/next-b.svg": {
+      "path": "build/story/assets/dialogue/next-b.svg",
+      "size": 190,
+      "sha256": "d108389380e5ee3389b0260ba8f6514d491ac018ddf4a7e533e7e70a8f6e74b4"
+    },
+    "assets/opening/moon-approach.mp4": {
+      "path": "build/story/assets/opening/moon-approach.mp4",
+      "size": 388381,
+      "sha256": "dbf2a7d4e2bdebfe4d9f4639fec017c19b5ff7b720d115ea42516d72c0b2c070"
+    }
+  }
+}
