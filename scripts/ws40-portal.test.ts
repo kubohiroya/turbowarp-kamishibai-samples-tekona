@@ -296,6 +296,12 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     }
     const files = unzipSync(await readFile(path.join(output, 'handouts.zip')));
     assert.equal(Object.keys(files).length, 10);
+    const participant = Buffer.from(files['participant.html']!).toString();
+    assert.match(participant, /絵を作るのは決めポーズ（<code>kime<\/code>）の1枚だけ/u);
+    assert.match(participant, /<code>stand<\/code>（気をつけ）と <code>kime<\/code>（決めポーズ）の2クラスを撮影/u);
+    const staff = Buffer.from(files['staff.html']!).toString();
+    assert.match(staff, /絵にするのは決めポーズ（<code>kime<\/code>）の1枚だけ/u);
+    assert.match(staff, /<code>rejected<\/code> は学習に加えない/u);
     const credit = /<footer(?: class="ws40-credit")?>千葉商科大学 総合政策学部 久保裕也<\/footer>/u;
     for (const [name, contents] of Object.entries(files)) {
       assert(Buffer.from(contents).equals(await readFile(path.join(output, 'handouts', name))));
@@ -315,6 +321,8 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     }
     const html = await readFile(path.join(output, 'index.html'), 'utf8');
     assert.match(html, credit, 'ws40/index.html');
+    assert.match(html, /Copilotで新しく作るのは決めポーズ（<code>kime<\/code>）の絵1枚だけ/u);
+    assert.match(html, /クラスは <code id="tm-classes">stand・kime<\/code> の2つだけ/u);
     assert.doesNotMatch(html, /turbowarp-plus-(site-)?header/u, 'AGENTS.md: 共有ヘッダーを組み込まない');
     for (const match of html.matchAll(/(?:href|src)="([a-z0-9./-]+)"/giu)) {
       if (['../', 'appreciation/web-4.0/', 'appreciation.sb3'].includes(match[1]!)) continue;
