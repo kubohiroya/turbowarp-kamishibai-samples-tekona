@@ -1139,6 +1139,10 @@ test('④予備の絵→⑤任意学習→⑥作業なしを再読込しても�
     await next(page, 'suitor');
     await page.click('#stick-export');
     await page.locator('#step-copilot:not([hidden])').waitFor();
+    assert.deepEqual((await page.locator('#step-nav a').allTextContents()).map(text => text.replace(/ ✅$/u, '')).slice(3), [
+      '4. AIに絵を描かせる', '5. AIにポーズを学習させる', '6. AIに描かせた絵を取り込む',
+      '7. 紙芝居の進め方を選ぶ', '8. 試演・保存',
+    ]);
     const original = await page.locator('#copilot-source').evaluate((image: HTMLImageElement) => image.src);
     await page.click('#prepared-image');
     await page.locator('#step-train:not([hidden])').waitFor();
