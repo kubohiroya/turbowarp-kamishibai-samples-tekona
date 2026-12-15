@@ -172,8 +172,18 @@
       <summary><span aria-hidden="true">💬</span> どうして絵を2枚渡すの？</summary>
       <p>元の絵は「誰を描くか」、棒人間は「どう動くか」の見本です。できた絵を見て、元の人物らしさは残っているか、変えたかったポーズになっているかを、別々に確かめましょう。</p>
     </details>
+    <div class="ws40-tabs">
+      <div class="ws40-tablist" role="tablist" aria-label="生成する絵のコース">
+        <button type="button" id="image-mode-basic" role="tab" aria-selected="true" aria-controls="image-panel-basic">A. 基本</button>
+        <button type="button" id="image-mode-advanced" role="tab" aria-selected="false" aria-controls="image-panel-advanced" tabindex="-1">B. 発展</button>
+      </div>
+      <div class="ws40-tab-body">
+        <p id="image-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-basic" tabindex="0">決めポーズの絵を1枚作ります。</p>
+        <p id="image-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-advanced" tabindex="0" hidden>同じ人物で、決めポーズと断られたときの絵を1枚ずつ作ります。</p>
+        <p id="image-course-mismatch" class="ws40-note" role="status" hidden>③で選んだコースと異なります。このコースの作品にするには、<a href="#/draw">③で選び直してください</a>。作成済みの絵や確認したURLは残ります。</p>
     <section class="ws40-card" aria-labelledby="create-image-heading">
     <h3 id="create-image-heading">選択肢1：生成AIで絵を作る</h3>
+    <h4 id="image-kime-heading">決めポーズの絵（kime）</h4>
     <div id="image-provider-choice" hidden>
       <label for="image-provider">画像生成の方法</label>
       <select id="image-provider"><option value="copilot">Copilot</option><option value="openai">OpenAI画像生成</option></select>
@@ -236,6 +246,41 @@
       </li>
     </ol>
     </div>
+    <section id="image-rejected" class="ws40-card" aria-labelledby="image-rejected-heading" hidden>
+      <h4 id="image-rejected-heading">2枚目：断られたときの絵（rejected）</h4>
+      <p id="image-rejected-missing" class="ws40-note" hidden>棒人間の絵がまだありません。<a href="#/draw">③で「B. 発展」を選び、断られたときのポーズを描いてください</a>。</p>
+      <div id="image-rejected-materials" hidden>
+        <p>決めポーズの絵とは分けて作ります。この2枚をコピーし、Copilotの入力欄に順不同で貼り付けます。</p>
+        <button type="button" id="copilot-rejected-open">AIに断られたときの絵を描かせる</button>
+        <div class="ws40-columns">
+          <figure class="ws40-figure">
+            <div class="ws40-reference-image">
+              <img id="copilot-rejected-source" alt="断られたときのオリジナルの絵">
+              <button type="button" class="ws40-download-icon" data-save="rejected-source" title="ダウンロード" aria-label="断られたときのオリジナルの絵をダウンロード"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg></button>
+            </div>
+            <figcaption><strong>断られたときのオリジナルの絵</strong><div class="ws40-actions ws40-material-actions"><button type="button" class="ws40-button--primary" data-copy-image="rejected-source" aria-label="断られたときのオリジナルの絵をコピー">コピー</button></div></figcaption>
+          </figure>
+          <figure class="ws40-figure">
+            <div class="ws40-reference-image">
+              <img id="copilot-rejected-stick" alt="断られたときの棒人間の絵">
+              <button type="button" class="ws40-download-icon" data-save="rejected-stick" title="ダウンロード" aria-label="断られたときの棒人間の絵をダウンロード"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg></button>
+            </div>
+            <figcaption><strong>断られたときの棒人間の絵</strong><div class="ws40-actions ws40-material-actions"><button type="button" class="ws40-button--primary" data-copy-image="rejected-stick" aria-label="断られたときの棒人間の絵をコピー">コピー</button></div></figcaption>
+          </figure>
+        </div>
+        <pre id="copilot-rejected-prompt" class="ws40-prompt"></pre>
+        <button type="button" id="copy-rejected-prompt">断られたポーズの依頼文をコピー</button>
+        <p>できた絵は、⑤を経て⑥の「B. 発展」で決めポーズと別々に取り込みます。</p>
+      </div>
+        <details id="openai-rejected-panel" hidden>
+          <summary>OpenAIで断られたときの絵を作る</summary>
+          <p>学校が許可した人だけ使います。この方法ではオリジナルの絵だけを送ります。棒人間の姿勢まで指定するには上のCopilotを使ってください。</p>
+          <label for="openai-rejected-code">授業の利用コード</label>
+          <input id="openai-rejected-code" type="password" autocomplete="off" maxlength="37">
+          <button type="button" id="openai-rejected">OpenAIで絵を作って取り込む</button>
+          <p id="openai-rejected-status" role="status"></p>
+        </details>
+    </section>
     <p class="ws40-note">学校で利用を許可された場合だけ、絵と依頼文を送ります。顔写真や名前は入れないでください。</p>
     <div class="ws40-actions">
       <button type="button" class="ws40-button--primary" id="generate-next" data-next>次へ：AIにポーズを学習させる</button>
@@ -243,10 +288,12 @@
     </section>
     <section class="ws40-card" aria-labelledby="prepared-image-heading">
       <h3 id="prepared-image-heading">選択肢2：予備の絵を使う</h3>
-      <p>画像生成を使わない場合は、選んだ求婚者のオリジナルの決めポーズを使えます。</p>
+      <p>A・Bどちらでも、生成しない場合は選んだ求婚者のオリジナルの絵を使えます。</p>
       <button type="button" id="prepared-image">予備の絵を使う</button>
       <p id="prepared-image-error" class="ws40-error" role="alert" hidden></p>
     </section>
+      </div>
+    </div>
     <a class="ws40-button" href="#/draw">戻る</a>
   </section>
 
@@ -368,14 +415,7 @@
         <input type="file" id="rejected-file" accept="image/png,image/jpeg,image/webp"></p>
         <button type="button" id="rejected-remove" hidden>追加した絵を外す</button>
         <p id="rejected-status" role="status"></p>
-        <details id="openai-rejected-panel" hidden>
-          <summary>OpenAIで断られたときの絵を作る</summary>
-          <p>学校が許可した人だけ使います。元の絵を中継サーバー経由でOpenAIへ送ります。</p>
-          <label for="openai-rejected-code">授業の利用コード</label>
-          <input id="openai-rejected-code" type="password" autocomplete="off" maxlength="37">
-          <button type="button" id="openai-rejected">OpenAIで絵を作って取り込む</button>
-          <p id="openai-rejected-status" role="status"></p>
-        </details>
+
         <p>ポーズ認識も使う場合は、Teachable Machineで「気をつけ」「決めポーズ」に続けて、3番目に「断られたポーズ」を学習します。クラス名は変える必要がありません。絵だけ追加して「クリックで進める」こともできます。絵の枚数を変えたい場合は、この画面のタブで選べます。</p>
       </div>
     </section>

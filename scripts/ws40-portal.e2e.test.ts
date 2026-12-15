@@ -323,6 +323,74 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
   }
 });
 
+test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し、予備は両方で選べる', {timeout: 30000}, async () => {
+  const {context, page, errors} = await newPage({editor:'real'});
+  const endpoint = 'https://ws40-broker.example.test/api/ws40/image';
+  let calls = 0;
+  let output: Buffer;
+  await context.route('**/ws40/image-broker.json', (route: any) => route.fulfill({json: {endpoint}}));
+  await context.route(endpoint, (route: any) => {
+    calls++;
+    const payload = route.request().postDataJSON();
+    assert.equal(payload.pose, 'rejected');
+    assert.match(payload.reference, /^iVBORw0KGgo/u);
+    assert.equal(payload.stick, undefined, '現在の中継は rejected の棒人間を受け付けない');
+    return route.fulfill({status: 200, contentType: 'image/png', body: output});
+  });
+  try {
+    await open(page, '?openai=1#/suitor');
+    await page.getByTestId('suitor-option-ryoshi').check();
+    await next(page, 'suitor');
+    const draw = page.locator('#step-draw:not([hidden])');
+    await draw.getByRole('tab', {name: 'B. 発展'}).click();
+    await page.frameLocator('#stick-rejected-editor-host iframe').locator('#copy').click();
+    await page.locator('#stick-rejected-preview:not([hidden])').waitFor();
+    await page.click('#stick-export');
+    const step = page.locator('#step-copilot:not([hidden])');
+    await step.waitFor();
+    const basic = step.getByRole('tab', {name: 'A. 基本'});
+    const advanced = step.getByRole('tab', {name: 'B. 発展', selected: true});
+    await advanced.waitFor();
+    await checkConnectedTabs(step);
+    const kime = page.locator('#copilot-panel');
+    const rejected = page.locator('#image-rejected-materials');
+    const kimeSource = await kime.locator('#copilot-source').getAttribute('src');
+    assert.notEqual(await rejected.locator('#copilot-rejected-source').getAttribute('src'), kimeSource);
+    assert.notEqual(await rejected.locator('#copilot-rejected-stick').getAttribute('src'), await kime.locator('#copilot-stick').getAttribute('src'));
+    assert.match(await kime.locator('#copilot-prompt').innerText(), /人物：入江の漁師。[^]*手児奈に求婚するとき/u);
+    assert.match(await rejected.locator('#copilot-rejected-prompt').innerText(), /人物：入江の漁師。[^]*白黒の棒人間[^]*求婚を断られたとき/u);
+    assert(await step.getByRole('button', {name: '予備の絵を使う', exact: true}).isEnabled());
+    await basic.click();
+    assert(await rejected.isHidden());
+    assert(await step.locator('#generate-next').isDisabled());
+    assert(await step.getByRole('link', {name: '③で選び直してください'}).isVisible());
+    assert(await step.getByRole('button', {name: '予備の絵を使う', exact: true}).isEnabled());
+    await basic.press('ArrowRight');
+    await advanced.waitFor();
+    assert.equal(await kime.locator('#copilot-source').getAttribute('src'), kimeSource);
+    assert(await step.locator('#generate-next').isEnabled());
+    assert.equal(calls, 0, 'タブ切り替えでは生成を依頼しない');
+    const ai = step.locator('#openai-rejected-panel');
+    await ai.locator('summary').click();
+    await ai.locator('#openai-rejected-code').fill('ws40_' + 'x'.repeat(32));
+    output = await makeImage(page, 'image/png');
+    await ai.locator('#openai-rejected').click();
+    await ai.locator('#openai-rejected-status:has-text("取り込みました")').waitFor();
+    assert.equal(calls, 1);
+    await step.locator('#generate-next').click();
+    await next(page, 'train');
+    await page.locator('#step-import:not([hidden]) #rejected-preview').waitFor({state:'visible'});
+    await page.locator('#step-nav a[href="#/copilot"]').click();
+    await step.getByRole('button', {name: '予備の絵を使う', exact: true}).click();
+    await page.locator('#step-train:not([hidden]) #train-mode-advanced[aria-selected="true"]').waitFor();
+    await next(page, 'train');
+    await page.locator('#import-prepared-note').waitFor({state: 'visible'});
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test('入口：環境確認のカメラは確認後と画面移動時に必ず止まる', async () => {
   const {context, page, errors} = await newPage();
   await open(page);

@@ -188,6 +188,9 @@ test('Copilotの依頼文は元の絵の人物と服装を保ち、表情や動�
   assert.match(prompt, /#00FF00/u);
   assert.doesNotMatch(prompt, /[12]枚目/u);
   assert.doesNotMatch(buildCopilotPrompt({suitor, description: ' '}), /表情や動作：|〔|身分|人物像/u);
+  const rejected = buildCopilotPrompt({suitor, description: '', pose: 'rejected'});
+  assert.match(rejected, /入江の漁師[^]*白黒の棒人間[^]*求婚を断られたとき[^]*背景は透明/u);
+  assert.doesNotMatch(rejected, /求婚するとき|#00FF00/u);
 });
 
 test('回転中心が書き出し画像の中央に来るよう配置する', () => {

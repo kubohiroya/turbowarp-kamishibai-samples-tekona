@@ -322,6 +322,7 @@ function enterSuitor() {
 
 async function selectWorkingSuitor(id) {
   clearBrokerPreview();
+  imageCourse = null;
   rejectedRequest++;
   verifyController?.abort();
   sourceBitmap?.close();
@@ -380,6 +381,7 @@ async function setDrawMode(advanced) {
   verifyController?.abort();
   rejectedRequest++;
   updateState({advanced});
+  imageCourse = null;
   invalidateBuild();
   $('#rejected-status').textContent = '';
   renderDrawMode();
@@ -569,7 +571,7 @@ function renderImageProvider() {
   $('#image-provider-choice').hidden = !openAiEndpoint;
   $('#openai-kime-panel').hidden = !on;
   $('#copilot-panel').hidden = on;
-  $('#openai-rejected-panel').hidden = !openAiEndpoint;
+  $('#openai-rejected-panel').hidden = !openAiEndpoint || activeImageCourse() !== 'advanced' || drawingCourse() !== 'advanced';
 }
 async function readImageBrokerConfig() {
   // An opt-in link controls visibility, not access to the broker.
@@ -585,6 +587,7 @@ async function readImageBrokerConfig() {
 async function requestBrokerArt(pose) {
   const suitor = selectedSuitor();
   if (!suitor || !openAiEndpoint || brokerJob) return;
+  if (pose === 'rejected' && (currentStep !== 'copilot' || !state.advanced || activeImageCourse() !== 'advanced')) return;
   const kime = pose === 'kime';
   const button = $(kime ? '#openai-kime' : '#openai-rejected');
   const codeBox = $(kime ? '#openai-code' : '#openai-rejected-code');
@@ -625,13 +628,47 @@ async function requestBrokerArt(pose) {
 }
 
 // ---- Copilot ----
+let imageCourse = null;
+const drawingCourse = () => state.advanced ? 'advanced' : 'basic';
+const activeImageCourse = () => imageCourse ?? drawingCourse();
+function renderImageCourse() {
+  const mode = activeImageCourse();
+  for (const name of ['basic', 'advanced']) {
+    const tab = $('#image-mode-' + name);
+    const selected = name === mode;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $('#image-panel-' + name).hidden = !selected;
+  }
+  const advanced = mode === 'advanced';
+  const mismatch = mode !== drawingCourse();
+  $('#image-course-mismatch').hidden = !mismatch;
+  $('#generate-next').disabled = mismatch;
+  $('#openai-accept').disabled = mismatch;
+  $('#image-kime-heading').textContent = advanced ? '1枚目：決めポーズの絵（kime）' : '決めポーズの絵（kime）';
+  $('#image-rejected').hidden = !advanced;
+  renderImageProvider();
+  if (!advanced) return;
+  const suitor = selectedSuitor();
+  const stick = blobUrl('stickRejectedPng');
+  $('#image-rejected-missing').hidden = Boolean(stick);
+  $('#image-rejected-materials').hidden = !stick || !suitor;
+  if (!suitor || !stick) return;
+  $('#copilot-rejected-source').src = assetUrl(suitor.rejectedImage);
+  $('#copilot-rejected-stick').src = stick;
+  $('#copilot-rejected-prompt').textContent = buildCopilotPrompt({suitor, description: '', pose: 'rejected'});
+}
+function pickImageCourse(mode) {
+  imageCourse = mode;
+  renderImageCourse();
+}
 function enterCopilot() {
   if (stickStorageWarning) showGlobal('このPCに棒人間を保存できませんでした。ページを閉じると入力が消えます。');
   const suitor = selectedSuitor();
   if (suitor) $('#copilot-source').src = assetUrl(suitor.sourceImage);
   $('#copilot-stick').src = blobUrl('stickPng');
   $('#description').value = state.description;
-  renderImageProvider();
+  renderImageCourse();
   renderPrompt();
 }
 function renderPrompt() {
@@ -653,13 +690,16 @@ function renderPrompt() {
 }
 async function imageFor(kind) {
   if (kind === 'stick') return blobs.get('stickPng');
+  if (kind === 'rejected-stick') return blobs.get('stickRejectedPng');
   const suitor = selectedSuitor();
-  return suitor ? rasterize(assetUrl(suitor.sourceImage)) : undefined;
+  return suitor ? rasterize(assetUrl(kind === 'rejected-source' ? suitor.rejectedImage : suitor.sourceImage)) : undefined;
 }
 async function saveImage(kind) {
   try {
     const blob = await imageFor(kind);
-    if (blob) download(blob, kind === 'stick' ? 'bouningen.png' : `motono-e-${state.suitorId}.png`);
+    const name = kind === 'rejected-stick' ? 'rejected-bouningen.png' : kind === 'stick' ? 'bouningen.png' :
+      kind === 'rejected-source' ? `motono-e-${state.suitorId}-rejected.png` : `motono-e-${state.suitorId}.png`;
+    if (blob) download(blob, name);
   } catch {
     showGlobal('画像を保存できませんでした。画像を右クリックして保存してください。');
   }
@@ -672,10 +712,11 @@ async function copyImage(kind) {
     showGlobal('このブラウザでは画像をコピーできません。絵の右上の「ダウンロード」で保存し、Copilotの入力欄の「＋」からアップロードしてください。');
   }
 }
-async function copyPrompt() {
-  renderPrompt();
+async function copyPrompt(pose = 'kime') {
+  if (pose === 'kime') renderPrompt();
   try {
-    await navigator.clipboard.writeText($('#copilot-prompt').textContent);
+    const selector = pose === 'rejected' ? '#copilot-rejected-prompt' : '#copilot-prompt';
+    await navigator.clipboard.writeText($(selector).textContent);
     showGlobal('依頼文をコピーしました。');
   } catch {
     showGlobal('コピーできませんでした。依頼文を選んでコピーしてください。');
@@ -1304,6 +1345,7 @@ function bind() {
   $('#openai-kime').addEventListener('click', () => { void requestBrokerArt('kime'); });
   $('#openai-rejected').addEventListener('click', () => { void requestBrokerArt('rejected'); });
   $('#openai-accept').addEventListener('click', async () => {
+    if (activeImageCourse() !== drawingCourse()) return;
     const preview = brokerPreview;
     if (!preview || preview.suitorId !== state.suitorId || preview.stick !== blobs.get('stickPng')) return;
     const button = $('#openai-accept');
@@ -1311,15 +1353,32 @@ function bind() {
     try {
       if (await importFile(preview.image)) {
         if (useOriginalArt()) updateState({preparedKime: false, importMode: null});
-        clearBrokerPreview(); location.hash = '#/train';
+        clearBrokerPreview();
+        if (activeImageCourse() === 'advanced') {
+          $('#openai-kime-status').textContent = '決めポーズの絵を用意しました。断られたときの絵も作ってから次へ進みます。';
+        } else location.hash = '#/train';
       }
       else $('#openai-kime-status').textContent = '画像を取り込めませんでした。';
     } finally { button.disabled = false; }
   });
-  $('#copilot-open').addEventListener('click', () => {
-    window.open(COPILOT_URL, '_blank', 'noopener,noreferrer');
+  for (const selector of ['#copilot-open', '#copilot-rejected-open']) {
+    $(selector).addEventListener('click', () => { window.open(COPILOT_URL, '_blank', 'noopener,noreferrer'); });
+  }
+  $('#copy-prompt').addEventListener('click', () => copyPrompt());
+  $('#copy-rejected-prompt').addEventListener('click', () => copyPrompt('rejected'));
+  const imageModes = ['basic', 'advanced'];
+  imageModes.forEach((mode, index) => {
+    const tab = $('#image-mode-' + mode);
+    tab.addEventListener('click', () => pickImageCourse(mode));
+    tab.addEventListener('keydown', (event) => {
+      const target = event.key === 'Home' ? 0 : event.key === 'End' ? 1 :
+        ['ArrowLeft', 'ArrowRight'].includes(event.key) ? 1 - index : -1;
+      if (target < 0) return;
+      event.preventDefault();
+      pickImageCourse(imageModes[target]);
+      $('#image-mode-' + imageModes[target]).focus();
+    });
   });
-  $('#copy-prompt').addEventListener('click', copyPrompt);
   for (const event of ['input', 'change', 'compositionend']) {
     $('#description').addEventListener(event, renderPrompt);
   }
@@ -1359,6 +1418,7 @@ function bind() {
     });
   });
   $('#generate-next').addEventListener('click', async () => {
+    if (activeImageCourse() !== drawingCourse()) return;
     if (useOriginalArt()) {
       updateState({preparedKime: false, importMode: null});
       invalidateBuild();
