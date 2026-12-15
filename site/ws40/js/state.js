@@ -13,7 +13,7 @@ export const STEPS = Object.freeze([
   {id: 'draw', title: '棒人間を描く'},
   {id: 'copilot', title: 'AIに絵を描かせる'},
   {id: 'train', title: 'AIにポーズを学習させる'},
-  {id: 'import', title: 'AIに描かせた絵を取り込む'},
+  {id: 'import', title: 'AI絵を取り込む'},
   {id: 'tm', title: '紙芝居の進め方を選ぶ'},
   {id: 'build', title: '試演・保存'},
 ]);
