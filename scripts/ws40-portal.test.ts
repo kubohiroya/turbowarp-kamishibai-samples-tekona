@@ -322,7 +322,9 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     }
     const html = await readFile(path.join(output, 'index.html'), 'utf8');
     assert.match(html, credit, 'ws40/index.html');
-    assert.match(html, /Copilotで新しく作るのは決めポーズ（<code>kime<\/code>）の絵1枚だけ/u);
+    assert.match(html, /＜求婚＞のポーズを棒人間で表現する/u);
+    assert.match(html, /＜求婚＞のポーズの絵を生成AIに描かせる/u);
+    assert.match(html, /2枚の絵それぞれを「コピー」し、Copilotの入力欄に「貼り付け」してください（順不同）/u);
     assert.match(html, /クラスは <code>stand・kime<\/code> の2つだけ/u);
     assert.doesNotMatch(html, /turbowarp-plus-(site-)?header/u, 'AGENTS.md: 共有ヘッダーを組み込まない');
     for (const match of html.matchAll(/(?:href|src)="([a-z0-9./-]+)"/giu)) {
