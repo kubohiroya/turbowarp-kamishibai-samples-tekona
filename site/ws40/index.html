@@ -89,6 +89,10 @@
 
   <section id="step-draw" class="ws40-step" data-step="draw" aria-labelledby="draw-heading" hidden>
     <h2 id="draw-heading">棒人間で決めポーズを描く</h2>
+    <details class="ws40-learning" id="learning-pose">
+      <summary><span aria-hidden="true">💬</span> どうして棒人間で描くの？</summary>
+      <p>棒人間なら、服や顔を描き込まなくても、体の向きや腕の動きを伝えられます。この人物はどんな気持ちでしょう。腕や体の傾きだけで、その気持ちが伝わるか試してみましょう。</p>
+    </details>
     <p>描くのは決めポーズ（<code>kime</code>）だけです。気をつけの棒人間は描きません。</p>
     <div class="ws40-columns">
       <figure class="ws40-figure">
@@ -118,6 +122,10 @@
 
   <section id="step-copilot" class="ws40-step" data-step="copilot" aria-labelledby="copilot-heading" hidden>
     <h2 id="copilot-heading">決めポーズの絵を作る</h2>
+    <details class="ws40-learning" id="learning-reference">
+      <summary><span aria-hidden="true">💬</span> どうして絵を2枚渡すの？</summary>
+      <p>元の絵は「誰を描くか」、棒人間は「どう動くか」の見本です。できた絵を見て、元の人物らしさは残っているか、変えたかったポーズになっているかを、別々に確かめましょう。</p>
+    </details>
     <div id="image-provider-choice" hidden>
       <label for="image-provider">画像生成の方法</label>
       <select id="image-provider"><option value="copilot">Copilot</option><option value="openai">OpenAI画像生成</option></select>
@@ -257,7 +265,12 @@
               <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
             </div>
           </li>
-          <li><span id="tm-basic-instruction">クラスは <code>stand・kime</code> の2つだけです。</span><span id="tm-advanced-instruction" hidden>クラスは <code>stand・kime・rejected</code> の3つです。</span>それぞれ半角小文字で入力し、それぞれの姿勢を撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
+          <li><span id="tm-basic-instruction">クラスは <code>stand・kime</code> の2つだけです。</span><span id="tm-advanced-instruction" hidden>クラスは <code>stand・kime・rejected</code> の3つです。</span>それぞれ半角小文字で入力し、それぞれの姿勢を撮影します。撮影した写真は自分のPCのブラウザの中で使われます。
+            <details class="ws40-learning" id="learning-model">
+              <summary><span aria-hidden="true">💬</span> どうして「気をつけ」も覚えさせるの？</summary>
+              <p>決めポーズだけでなく、決めポーズではない例もあると、二つを見分ける練習ができます。同じ場所で両方を撮り、体の位置や向きを少しずつ変えましょう。背景だけが違うと、ポーズではなく背景を手がかりにすることがあります。</p>
+            </details>
+          </li>
           <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
           <li>表示されたリンクを下に貼り付けて「確認」を押します。確認できたら「試演・保存へ」を押します。</li>
         </ol>
@@ -273,6 +286,10 @@
       <p>基本コースの決めポーズはそのままに、断られたときの絵（<code>rejected</code>）を1枚足せます。</p>
       <label><input type="checkbox" id="advanced-mode"> 発展モードを使う</label>
       <div id="advanced-inputs" hidden>
+        <details class="ws40-learning" id="learning-rejected">
+          <summary><span aria-hidden="true">💬</span> 断られる前と後で、気持ちをどう描き分ける？</summary>
+          <p>同じ人物のまま、肩や顔、手の向きで気持ちの変化を見せてみましょう。認識も使う人は、決めポーズ（kime）と断られたときのポーズ（rejected）が、見分けられるほど違うか試します。</p>
+        </details>
         <p>がっかりした姿勢などを考え、絵を自分で描くか、学校が許可した画像生成ツールで作ります。立ち姿は作り直しません。</p>
         <div class="ws40-columns">
           <figure class="ws40-figure"><img id="rejected-source" alt="断られたときの元の絵">
@@ -312,6 +329,10 @@
     </div>
     <section class="ws40-card" aria-labelledby="trial-heading">
       <h3 id="trial-heading">保存前に試す（任意）</h3>
+      <details class="ws40-learning" id="learning-test">
+        <summary><span aria-hidden="true">💬</span> 何ができたら成功？</summary>
+        <p>決めポーズで進むことと、気をつけでは進まないことの両方を試しましょう。認識を使わない人は、クリックで進めて、絵だけで人物の気持ちが伝わるか見てみましょう。気づいたことを一つ、振り返りに書きます。</p>
+      </details>
       <div class="ws40-actions">
         <button type="button" id="play-scene" data-testid="play-scene">選んだ求婚者の場面を試す</button>
         <button type="button" id="play-full" data-testid="play-full">本編を通して見る</button>

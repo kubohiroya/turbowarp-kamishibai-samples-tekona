@@ -138,6 +138,21 @@ async function open(page: any, hash = '') {
   await page.goto(`${origin}/ws40/${hash}`);
   await page.waitForSelector('html[data-ready="true"]');
 }
+async function checkLearningTip(page: any, id: string, copy: RegExp) {
+  const note = page.locator('#learning-' + id);
+  const summary = note.locator('summary');
+  const explanation = note.locator('p');
+  assert(await summary.isVisible());
+  assert(await explanation.isHidden());
+  await summary.focus();
+  await summary.press('Enter');
+  await explanation.waitFor({state: 'visible'});
+  assert.match(await explanation.innerText(), copy);
+  assert.equal(await summary.evaluate((node: Element) => node === document.activeElement), true);
+  await summary.press('Space');
+  await explanation.waitFor({state: 'hidden'});
+}
+
 async function useClickMode(page: any) {
   await page.locator('#model-skip').check();
   assert(await page.locator('#tm-learn').isHidden());
@@ -173,10 +188,12 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     assert(await page.locator('#tm-continue').isDisabled());
     await page.locator('#model-recognize').check();
     assert(await page.locator('#tm-basic-instruction').isVisible());
+    await checkLearningTip(page, 'model', /背景を手がかり/u);
     assert(await page.locator('#advanced-inputs').isHidden());
     await page.locator('#advanced-options > summary').click();
     await page.locator('#advanced-mode').check();
     assert(await page.locator('#tm-advanced-instruction').isVisible());
+    await checkLearningTip(page, 'rejected', /肩や顔、手の向き/u);
     await upload();
     await page.fill('#model-url', MODEL);
     await page.click('#model-verify');
@@ -346,6 +363,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await open(page, '#/suitor');
   await page.check('input[value="ryoshi"]');
   await next(page, 'suitor');
+  await checkLearningTip(page, 'pose', /腕や体の傾き/u);
 
   // 棒人間（契約1の模擬エディタ）
   const frame = page.frameLocator('#stick-editor-host iframe');
@@ -361,6 +379,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await frame.locator('#confirm').click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
   await next(page, 'draw');
+  await checkLearningTip(page, 'reference', /「誰を描くか」/u);
 
   // Copilot
   assert.doesNotMatch(await page.textContent('#copilot-prompt'), /表情や動作：|〔/u);
@@ -533,6 +552,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.locator('#step-build:not([hidden])').waitFor();
 
   // 試演・保存・エラー復帰
+  await checkLearningTip(page, 'test', /気をつけでは進まない/u);
   await page.click('#play-scene');
   await page.waitForSelector('#play-scene:disabled');
   await page.click('#play-stop');
