@@ -299,7 +299,7 @@ function enterPortal() {
       anchor.target = '_blank';
       anchor.rel = 'noopener';
       const seconds = link.storySeconds + link.poses * 15;
-      anchor.textContent = `${link.title}を体験する（約${seconds}秒）`;
+      anchor.textContent = `${link.title}を体験する（約${Math.floor(seconds / 60)}分${seconds % 60}秒）`;
       return anchor;
     }));
   }

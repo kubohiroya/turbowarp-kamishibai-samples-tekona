@@ -482,8 +482,8 @@ test('入口：環境確認のカメラは確認後と画面移動時に必ず�
   assert.equal(await page.locator('#step-portal .ws40-button--primary:not([data-next])').innerText(), '求婚者を選んで始める');
   assert(await page.locator('#workshop-materials a[download]').isHidden());
   assert(await page.locator('#tekona-viewing').isVisible());
-  for (const [title, slug, seconds] of [['浦島太郎', 'urashima', 363], ['まんじゅうこわい', 'manju-kowai', 275]] as const) {
-    const link = page.locator('#experience-links').getByRole('link', {name: title + 'を体験する（約' + seconds + '秒）', exact: true});
+  for (const [title, slug, duration] of [['浦島太郎', 'urashima', '6分3秒'], ['まんじゅうこわい', 'manju-kowai', '4分35秒']] as const) {
+    const link = page.locator('#experience-links').getByRole('link', {name: title + 'を体験する（約' + duration + '）', exact: true});
     assert(await link.evaluate(el => el.classList.contains('ws40-button')));
     assert.equal(await link.getAttribute('href'), 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-' + slug + '/latest/web-4.0/');
   }
