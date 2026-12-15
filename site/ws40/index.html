@@ -79,7 +79,7 @@
   <section id="step-suitor" class="ws40-step" data-step="suitor" aria-labelledby="suitor-heading" hidden>
     <h2 id="suitor-heading">求婚者を選ぶ</h2>
     <p>基本コースでは、手児奈に求婚する人たちの中から1人を選び、その人の決めポーズ（<code>kime</code>）の絵1枚だけを取り替えます。立ち姿と断られたときの絵は元のまま使います。</p>
-    <p id="suitor-roster-hint" hidden>登録済みの人物を選ぶと、その絵とモデルを開き直せます。別の人物に移る前に、⑥で現在の作業を登録してください。</p>
+    <p id="suitor-roster-hint" hidden>登録済みの人物を選ぶと、その絵とモデルを開き直せます。別の人物を加えるときは、⑦の「今の求婚者を登録して、別の求婚者を選ぶ」を使います。</p>
     <div id="suitor-list" class="ws40-suitors" role="radiogroup" aria-labelledby="suitor-heading"></div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/portal">戻る</a>
@@ -201,13 +201,13 @@
           <p><label for="generated-file">画像をドロップ、またはファイルを選ぶ（PNG・JPEG・WebP）</label></p>
           <input type="file" id="generated-file" data-testid="kime-file-input" accept="image/png,image/jpeg,image/webp">
         </div>
-        <p>位置や大きさを確認し、「この絵で決定」を押します。</p>
+        <p>位置や大きさを確認し、「この絵で次へ」を押します。</p>
       </section>
       <section class="ws40-card" aria-labelledby="import-fallback-heading">
         <h3 id="import-fallback-heading">選択肢2：予備の絵を使う</h3>
         <p>Copilotを使わないときや、絵が間に合わないときは、選んだ求婚者の元の決めポーズを使えます。</p>
         <button type="button" id="fallback-image" data-testid="fallback-image">予備の絵を使う</button>
-        <p>ボタンを押すと、この絵で決定します。位置や大きさを変えた場合だけ、「この絵で決定」を押してください。</p>
+        <p>プレビューを確認し、必要なら位置や大きさを調整して「この絵で次へ」を押します。</p>
       </section>
     </div>
     <p id="import-error" data-testid="kime-error" class="ws40-error" role="alert" hidden></p>
@@ -224,18 +224,50 @@
         <label><input type="checkbox" data-adjust="chromaKey"> 緑の背景を透明にする</label>
         <label>透明にする強さ <input type="range" data-adjust="tolerance" min="0" max="255" step="1"></label>
         <button type="button" id="adjust-reset">配置を元に戻す</button>
+        <details id="save-kime-options">
+          <summary>絵だけ保存したい場合（任意）</summary>
+          <button type="button" id="save-kime" disabled>絵だけ保存（PNG）</button>
+        </details>
       </fieldset>
     </div>
+    <p id="import-next-hint" class="ws40-message" role="status">絵を1枚選ぶと進めます。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/copilot">戻る</a>
-      <button type="button" id="kime-confirm" data-testid="kime-confirm" disabled>この絵で決定</button>
-      <button type="button" id="save-kime" disabled>調整した絵を保存</button>
-      <a class="ws40-button ws40-button--primary" href="#/tm" data-next>次へ：紙芝居の進め方を選ぶ</a>
+      <button type="button" class="ws40-button ws40-button--primary" id="kime-confirm" data-testid="kime-confirm" aria-describedby="import-next-hint" disabled>この絵で次へ</button>
     </div>
   </section>
 
   <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
     <h2 id="tm-heading">紙芝居の進め方を選ぶ</h2>
+    <fieldset class="ws40-card" id="tm-choices">
+      <legend>どちらか一方だけ選んでください</legend>
+      <p><label><input type="radio" name="tm-choice" id="model-recognize" value="recognize" aria-controls="tm-learn"> 自分のポーズで進める</label><br>
+        学校から撮影とモデル公開の許可がある場合に選びます。</p>
+      <p><label><input type="radio" name="tm-choice" id="model-skip" data-testid="model-skip" value="click"> クリックで進める（モデルなし）</label><br>
+        カメラ・撮影・モデルの公開は不要です。</p>
+    </fieldset>
+    <section class="ws40-card" id="tm-learn" aria-labelledby="tm-learn-heading" hidden>
+        <h3 id="tm-learn-heading">Teachable Machineでポーズを学習させる</h3>
+        <p>自分の決めポーズで紙芝居を進めます。学校で撮影とモデル公開の許可を得た人だけが選べます。リンクを知る人は誰でもモデルを使えます。</p>
+        <p>絵を待つ間に学習を終えた人は、開いてあるタブで手順3の「モデルをエクスポートする」から続けます。</p>
+        <ol class="ws40-howto">
+          <li>
+            下のボタンを押すと、このページのカメラが止まり、ポーズを学習させる画面が開きます。
+            <div class="ws40-actions">
+              <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
+            </div>
+          </li>
+          <li><span id="tm-basic-instruction">クラスは <code>stand・kime</code> の2つだけです。</span><span id="tm-advanced-instruction" hidden>クラスは <code>stand・kime・rejected</code> の3つです。</span>それぞれ半角小文字で入力し、それぞれの姿勢を撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
+          <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
+          <li>表示されたリンクを下に貼り付けて「確認」を押します。確認できたら「試演・保存へ」を押します。</li>
+        </ol>
+        <form id="model-form" novalidate>
+          <label for="model-url">モデルのURL</label>
+          <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
+          <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
+          <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
+        </form>
+    </section>
     <details class="ws40-card" id="advanced-options">
       <summary>余裕がある人へ：断られたときのポーズを追加</summary>
       <p>基本コースの決めポーズはそのままに、断られたときの絵（<code>rejected</code>）を1枚足せます。</p>
@@ -262,74 +294,49 @@
           <button type="button" id="openai-rejected">OpenAIで絵を作って取り込む</button>
           <p id="openai-rejected-status" role="status"></p>
         </details>
-        <p>ポーズ認識も使う場合は、Teachable Machineで <code>stand</code>・<code>kime</code>・<code>rejected</code> の3クラスを学習します。絵だけ追加して「モデルなしで進む」こともできます。時間がなければ発展モードをオフに戻せます。</p>
-        <h3>完成した求婚者を登録</h3>
-        <p>今の求婚者の絵2枚とモデルを登録すると、別の人に移っても本編に残ります。登録は最大8人です。</p>
-        <ul id="advanced-roster"></ul>
-        <button type="button" id="advanced-register">この求婚者を登録・更新</button>
-        <a class="ws40-button" href="#/suitor">別の求婚者を選ぶ</a>
-        <p id="advanced-roster-status" role="status"></p>
+        <p>ポーズ認識も使う場合は、Teachable Machineで <code>stand</code>・<code>kime</code>・<code>rejected</code> の3クラスを学習します。絵だけ追加して「クリックで進める」こともできます。時間がなければ発展モードをオフに戻せます。</p>
       </div>
     </details>
-    <p>次の2つの方法から、<strong>どちらか一方だけ</strong>を選んでください。</p>
-    <div class="ws40-options">
-      <section class="ws40-card" aria-labelledby="tm-learn-heading">
-        <h3 id="tm-learn-heading">選択肢1：Teachable Machineでポーズを学習させる</h3>
-        <p>自分の決めポーズで紙芝居を進めます。学校で撮影とモデル公開の許可を得た人だけが選べます。リンクを知る人は誰でもモデルを使えます。</p>
-        <p>絵を待つ間に学習を終えた人は、開いてあるタブで手順3の「モデルをエクスポートする」から続けます。</p>
-        <ol class="ws40-howto">
-          <li>
-            下のボタンを押すと、このページのカメラが止まり、ポーズを学習させる画面が開きます。
-            <div class="ws40-actions">
-              <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
-            </div>
-          </li>
-          <li><span id="tm-basic-instruction">クラスは <code>stand・kime</code> の2つだけです。</span><span id="tm-advanced-instruction" hidden>クラスは <code>stand・kime・rejected</code> の3つです。</span>それぞれ半角小文字で入力し、それぞれの姿勢を撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
-          <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
-          <li>表示されたリンクを下に貼り付けて「確認」を押します。確認できたら「次へ：試演・保存」に進みます。</li>
-        </ol>
-        <form id="model-form" novalidate>
-          <label for="model-url">モデルのURL</label>
-          <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
-          <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
-          <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
-        </form>
-      </section>
-      <section class="ws40-card" aria-labelledby="tm-skip-heading">
-        <h3 id="tm-skip-heading">選択肢2：モデルなしで進む</h3>
-        <p>決めポーズの絵はそのまま使い、クリックで紙芝居を進めます。撮影やモデルの公開、URLの入力は不要です。</p>
-        <p>許可がないときや、学習が間に合わないときも、下のボタンで「試演・保存」に進めます。</p>
-        <button type="button" id="model-skip" data-testid="model-skip">モデルなしで進む</button>
-      </section>
-    </div>
+    <p id="tm-next-hint" class="ws40-message" role="status">進め方をどちらか選んでください。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/import">戻る</a>
-      <a class="ws40-button ws40-button--primary" href="#/build" data-next>次へ：試演・保存</a>
+      <button type="button" class="ws40-button ws40-button--primary" id="tm-continue" aria-describedby="tm-next-hint" disabled>試演・保存へ</button>
     </div>
   </section>
 
   <section id="step-build" class="ws40-step" data-step="build" aria-labelledby="build-heading" hidden>
     <h2 id="build-heading">試演して保存する</h2>
     <dl id="build-summary" class="ws40-summary"></dl>
-    <div id="build-roster-actions" class="ws40-actions" hidden>
-      <button type="button" id="build-register">この求婚者を登録・更新</button>
-      <a class="ws40-button" href="#/suitor">別の求婚者を選ぶ</a>
-      <p id="build-roster-status" role="status"></p>
-    </div>
     <div class="ws40-actions">
-      <button type="button" id="play-scene" data-testid="play-scene">選んだ求婚者の場面を試す</button>
-      <button type="button" id="play-full" data-testid="play-full">本編を通して見る</button>
-      <button type="button" id="download-sb3" data-testid="download-sb3">SB3をダウンロード</button>
-      <button type="button" id="rebuild" data-testid="build-sb3">作品をつくる（作り直す）</button>
-      <button type="button" id="play-stop" data-testid="play-stop">再生を止める</button>
+      <button type="button" class="ws40-button ws40-button--primary" id="download-sb3" data-testid="download-sb3">作品を保存（SB3）</button>
     </div>
+    <section class="ws40-card" aria-labelledby="trial-heading">
+      <h3 id="trial-heading">保存前に試す（任意）</h3>
+      <div class="ws40-actions">
+        <button type="button" id="play-scene" data-testid="play-scene">選んだ求婚者の場面を試す</button>
+        <button type="button" id="play-full" data-testid="play-full">本編を通して見る</button>
+        <button type="button" id="play-stop" data-testid="play-stop" hidden>再生・生成を止める</button>
+      </div>
+      <details id="rebuild-options">
+        <summary>作品を作り直す（任意）</summary>
+        <button type="button" id="rebuild" data-testid="build-sb3">作品を作り直す</button>
+      </details>
+    </section>
+    <section class="ws40-card" id="build-roster-actions" aria-labelledby="roster-heading" hidden>
+      <h3 id="roster-heading">別の求婚者も追加する（発展・任意）</h3>
+      <p>今の求婚者を登録すると、別の人に移っても本編に残ります。最大8人です。</p>
+      <ul id="advanced-roster"></ul>
+      <button type="button" id="build-add-suitor">今の求婚者を登録して、別の求婚者を選ぶ</button>
+      <button type="button" id="build-register">この求婚者の登録だけ更新</button>
+      <p id="build-roster-status" role="status"></p>
+    </section>
     <p id="build-status" class="ws40-message" role="status" aria-live="polite"></p>
     <div id="build-error" data-testid="build-error" class="ws40-error" role="alert" hidden>
       <p id="build-error-text"></p>
       <button type="button" id="build-retry">もう一度試す</button>
       <a id="build-error-fix" class="ws40-button" href="#/import">入力を見直す</a>
     </div>
-    <p>再生画面で「Start Kamishibai」を押してください。クリックまたは Enter で進みます。カメラが使えないときは工程6で「モデルなしで進む」を選びます。</p>
+    <p>再生画面で「Start Kamishibai」を押してください。クリックまたは Enter で進みます。カメラが使えないときは工程⑥で「クリックで進める」を選びます。</p>
     <div id="player" data-testid="play-stage" class="ws40-player" aria-label="再生"></div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/tm">戻る</a>

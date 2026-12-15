@@ -127,9 +127,9 @@ export function checkStepRequirements(stepId, state, blobs) {
       return blobs.stickPng ? {ok: true} : {ok: false, message: '先に棒人間を描いて「この棒人間を使う」を押してください。', redirect: 'draw'};
     case 'build':
       if (!state.suitorId) return needSuitor;
-      if (!blobs.kimePng) return {ok: false, message: '先にCopilotで作った絵を取り込み、「この絵で決定」を押してください。', redirect: 'import'};
+      if (!blobs.kimePng) return {ok: false, message: '先に⑤で絵を選び、「この絵で次へ」を押してください。', redirect: 'import'};
       if (state.advanced && !blobs.rejectedPng) return {ok: false, message: '断られたときの絵を取り込むか、発展モードをオフにしてください。', redirect: 'tm'};
-      if (!hasModelForMode(state) && !state.modelSkipped) return {ok: false, message: '先にポーズのモデルのURLを確認するか、「モデルなしで進む」を選んでください。', redirect: 'tm'};
+      if (!hasModelForMode(state) && !state.modelSkipped) return {ok: false, message: '⑥でモデルのURLを確認するか、「クリックで進める」を選んでください。', redirect: 'tm'};
       return {ok: true};
     default:
       return {ok: false, message: 'その画面はありません。', redirect: 'portal'};

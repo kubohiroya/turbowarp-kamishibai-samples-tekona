@@ -19,7 +19,7 @@
 - **基本：作る絵は1枚。** 選んだ人物の決めポーズ（`kime`）だけを描きかえる。立ち姿と断られたときの絵は元のまま使う。
 - **基本：認識モデルは2クラス。** `stand`（気をつけ）と `kime`（決めポーズ）だけを学習する。`rejected` は学習しない。選んだ人物の決めポーズの場面だけで認識を待つ。
 - **発展（任意）：** ⑥で `rejected` の絵を1枚追加する。認識を使う場合は `stand`・`kime`・`rejected` の3クラスで学習する。絵だけ足すこともできる。最大8人を個別に登録し、本編・保存時に1つのSB3にまとめる。
-- 試演は選んだ人物の場面だけ。ダウンロードは本編。鑑賞版と「モデルなしで進む」では、どの場面でもポーズを待たない。
+- 試演は選んだ人物の場面だけ。ダウンロードは本編。鑑賞版と「クリックで進める」では、どの場面でもポーズを待たない。
 - [旧教材](../tekona-workshop/README.md)は、参加者を新しい求婚者として共有作品に追加する別の授業。旧教材の3クラス・3枚の絵・共有作品への提出はこの40分版では不要。
 
 関連する作業は [#61 台本](https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/61)、[#62 ポータル](https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/62)、[#63 教材・検証](https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/63)、[Epic #64](https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/64) で管理する。
