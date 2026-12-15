@@ -408,6 +408,24 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.setInputFiles('#generated-file', {name: 'copilot.webp', mimeType: 'image/webp', buffer: await makeImage(page, 'image/webp')});
   await page.waitForSelector('#adjust-panel[data-source-type="image/webp"]');
   assert.equal(await page.locator('#step-nav a[href="#/import"][data-done="true"]').count(), 0);
+  const paste = page.getByRole('textbox', {name: '画像を貼り付け'});
+  await page.evaluate(() => navigator.clipboard.writeText('https://example.test/image.png'));
+  await paste.focus();
+  await paste.press('ControlOrMeta+v');
+  await page.waitForSelector('#import-error:has-text("画像が貼り付けられませんでした")');
+  assert.equal(await paste.inputValue(), '');
+  assert.equal(await page.locator('#adjust-panel').getAttribute('data-source-type'), 'image/webp');
+
+  const png = (await makeImage(page, 'image/png')).toString('base64');
+  await page.evaluate((data: string) => {
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    return navigator.clipboard.write([new ClipboardItem({'image/png': new Blob([bytes], {type: 'image/png'})})]);
+  }, png);
+  await paste.press('ControlOrMeta+v');
+  await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
+  assert.equal(await page.locator('#import-error').isHidden(), true);
+  assert.equal(await page.locator('#step-nav a[href="#/import"][data-done="true"]').count(), 0);
+
   const jpeg = (await makeImage(page, 'image/jpeg')).toString('base64');
   await page.evaluate((data: string) => {
     const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
