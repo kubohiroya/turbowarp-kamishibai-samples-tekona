@@ -18,7 +18,7 @@ export const STEPS = Object.freeze([
 ]);
 
 /** IndexedDBに保存する画像のキー。 */
-export const BLOB_KEYS = Object.freeze(['stickPng', 'generatedImage', 'kimePng', 'rejectedPng']);
+export const BLOB_KEYS = Object.freeze(['stickPng', 'stickRejectedPng', 'generatedImage', 'kimePng', 'rejectedPng']);
 
 export const DEFAULT_ADJUST = Object.freeze({
   offsetX: 0,
@@ -114,7 +114,7 @@ export function hasModelForMode(state) {
  * その工程へ進めるか判定する。進めない場合は日本語の理由と戻る工程を返す。
  * @param {string} stepId
  * @param {ReturnType<typeof defaultState>} state
- * @param {{stickPng?: boolean, kimePng?: boolean, rejectedPng?: boolean}} blobs 保存済みの画像
+ * @param {{stickPng?: boolean, stickRejectedPng?: boolean, kimePng?: boolean, rejectedPng?: boolean}} blobs 保存済みの画像
  * @returns {{ok: true} | {ok: false, message: string, redirect: string}}
  */
 export function checkStepRequirements(stepId, state, blobs) {
@@ -130,11 +130,13 @@ export function checkStepRequirements(stepId, state, blobs) {
       return state.suitorId ? {ok: true} : needSuitor;
     case 'copilot':
       if (!state.suitorId) return needSuitor;
-      return blobs.stickPng ? {ok: true} : {ok: false, message: '先に棒人間を描いて「この棒人間で次へ」を押してください。', redirect: 'draw'};
+      if (!blobs.stickPng) return {ok: false, message: '先に棒人間を描いて「この棒人間で次へ」を押してください。', redirect: 'draw'};
+      if (state.advanced && !blobs.stickRejectedPng) return {ok: false, message: 'B. 発展では断られたときの棒人間も描いてください。', redirect: 'draw'};
+      return {ok: true};
     case 'build':
       if (!state.suitorId) return needSuitor;
       if (!blobs.kimePng) return {ok: false, message: '先に⑥で絵を選び、「この絵で次へ」を押してください。', redirect: 'import'};
-      if (state.advanced && !blobs.rejectedPng) return {ok: false, message: '断られたときの絵を取り込むか、発展モードをオフにしてください。', redirect: 'tm'};
+      if (state.advanced && !blobs.rejectedPng) return {ok: false, message: '断られたときの絵を取り込むか、③で「A. 基本」を選んでください。', redirect: 'tm'};
       if (!hasModelForMode(state) && !state.modelSkipped) return {ok: false, message: '⑦でモデルのURLを確認するか、「クリックで進める」を選んでください。', redirect: 'tm'};
       return {ok: true};
     default:

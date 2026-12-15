@@ -337,6 +337,14 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
   }
 });
 
+test('③から④へ進むとき、発展だけ2つ目の棒人間を要求する', () => {
+  const state = {...defaultState(), suitorId: 'ryoshi'};
+  assert.deepEqual(checkStepRequirements('copilot', state, {stickPng: true}), {ok: true});
+  const advanced = {...state, advanced: true};
+  assert.equal(checkStepRequirements('copilot', advanced, {stickPng: true}).ok, false);
+  assert.deepEqual(checkStepRequirements('copilot', advanced, {stickPng: true, stickRejectedPng: true}), {ok: true});
+});
+
 test('発展モードは別の絵と3クラスを要求し、オフなら基本へ戻れる', () => {
   const picked = {...defaultState(), suitorId: 'ryoshi', modelVerifiedUrl: 'https://example.test/', modelLabels: ['stand', 'kime']};
   const inputs = {kimePng: true, rejectedPng: true};

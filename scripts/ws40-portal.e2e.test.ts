@@ -161,6 +161,54 @@ async function useClickMode(page: any) {
   await page.locator('#step-build:not([hidden])').waitFor();
 }
 
+test('③ 基本と発展のタブで決めポーズを保持し、発展だけ断られたポーズを描く', async () => {
+  const {context, page, errors} = await newPage({editor: 'real'});
+  try {
+    await open(page, '#/suitor');
+    await page.getByTestId('suitor-option-ryoshi').check();
+    await next(page, 'suitor');
+    const basic = page.getByRole('tab', {name: 'A. 基本'});
+    const advanced = page.getByRole('tab', {name: 'B. 発展'});
+    const kime = page.frameLocator('#stick-editor-host iframe');
+    await kime.locator('#confirm').click();
+    await page.locator('#stick-preview:not([hidden])').waitFor();
+    const firstImage = await page.locator('#stick-preview').getAttribute('src');
+    assert.equal(await basic.getAttribute('aria-selected'), 'true');
+    assert(await page.locator('#draw-rejected').isHidden());
+    await basic.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await advanced.getAttribute('aria-selected'), 'true');
+    assert.equal(await advanced.evaluate(button => document.activeElement === button), true);
+    assert.equal(await page.locator('#stick-preview').getAttribute('src'), firstImage);
+    assert(await page.locator('#stick-export').isDisabled());
+    await checkLearningTip(page, 'rejected', /肩や顔、手の向き/u);
+    await page.frameLocator('#stick-rejected-editor-host iframe').locator('#confirm').click();
+    await page.locator('#stick-rejected-preview:not([hidden])').waitFor();
+    const secondImage = await page.locator('#stick-rejected-preview').getAttribute('src');
+    assert.notEqual(secondImage, firstImage);
+    await basic.click();
+    assert(await page.locator('#draw-rejected').isHidden());
+    await advanced.click();
+    assert.equal(await page.locator('#stick-preview').getAttribute('src'), firstImage);
+    assert.equal(await page.locator('#stick-rejected-preview').getAttribute('src'), secondImage);
+    await page.waitForFunction(async () => (await (await import('./js/store.js')).store.get('state'))?.advanced === true);
+    await page.reload();
+    await page.waitForSelector('html[data-ready="true"]');
+    assert.equal(await advanced.getAttribute('aria-selected'), 'true');
+    assert(await page.locator('#stick-rejected-preview').isVisible());
+    await page.click('#stick-export');
+    await page.locator('#step-copilot:not([hidden])').waitFor();
+    await page.locator('#step-nav a[href="#/train"]').click();
+    await page.locator('#train-rejected-class').waitFor({state: 'visible'});
+    await page.locator('#step-nav a[href="#/tm"]').click();
+    await page.locator('#rejected-stick-reference:not([hidden])').waitFor();
+    assert.match(await page.locator('#rejected-prompt').innerText(), /白黒の棒人間と同じ姿勢/u);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test('発展モードで2人を登録し、再読込しても絵と認識の設定が混ざらない', {timeout: 30000}, async () => {
   const {context, page, errors} = await newPage();
   const advancedModel = 'https://teachablemachine.withgoogle.com/models/Advanced123/';
@@ -190,10 +238,13 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     assert(await page.locator('#tm-basic-instruction').isVisible());
     await checkLearningTip(page, 'model', /背景を手がかり/u);
     assert(await page.locator('#advanced-inputs').isHidden());
-    await page.locator('#advanced-options > summary').click();
-    await page.locator('#advanced-mode').check();
-    assert(await page.locator('#tm-advanced-instruction').isVisible());
-    await checkLearningTip(page, 'rejected', /肩や顔、手の向き/u);
+    await page.locator('#step-nav a[href="#/draw"]').click();
+    await page.getByRole('tab', {name: 'B. 発展', selected: false}).click();
+    await page.getByRole('tab', {name: 'B. 発展', selected: true}).waitFor();
+    await page.locator('#step-nav a[href="#/tm"]').click();
+    await page.locator('#step-tm:not([hidden])').waitFor();
+    await page.locator('#model-recognize').check();
+    await page.locator('#tm-advanced-instruction').waitFor({state: 'visible'});
     await upload();
     await page.fill('#model-url', MODEL);
     await page.click('#model-verify');
@@ -224,7 +275,9 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await page.waitForFunction(url => document.querySelector<HTMLInputElement>('#model-url')?.value === url, advancedModel);
     assert.equal(await page.inputValue('#model-url'), advancedModel);
     assert(await page.locator('#rejected-preview').isVisible());
-    await page.locator('#advanced-mode').uncheck();
+    await page.locator('#step-nav a[href="#/draw"]').click();
+    await page.getByRole('tab', {name: 'A. 基本'}).click();
+    await page.locator('#step-nav a[href="#/tm"]').click();
     await page.click('#tm-continue');
     await page.locator('#step-build:not([hidden])').waitFor();
     assert.doesNotMatch(await page.textContent('#build-summary'), /里の若者|断られたときの絵/u);
