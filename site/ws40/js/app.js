@@ -80,11 +80,6 @@ function showGlobal(message) {
 function selectedSuitor() {
   return suitors.find((suitor) => suitor.id === state.suitorId) ?? null;
 }
-function workshopEditorUrl() {
-  const url = new URL(STICK_FIGURE_DRAW_URL, location.href);
-  url.searchParams.set('lang', 'ja');
-  return url.href;
-}
 function assetUrl(relative) {
   return new URL(relative, assetsBase).href;
 }
@@ -342,6 +337,16 @@ async function selectWorkingSuitor(id) {
 }
 
 // ---- 棒人間 ----
+const KIME_STICK_FILENAME = 'kime.png';
+const REJECTED_STICK_FILENAME = 'rejected.png';
+
+function stickEditorUrl(filename) {
+  const url = new URL(STICK_FIGURE_DRAW_URL, location.href);
+  url.searchParams.set('filename', filename);
+  url.searchParams.set('lang', 'ja');
+  return url.href;
+}
+
 /** @type {StickFigureBridge | null} */
 let bridge = null;
 let bridgeAvailable = false;
@@ -400,7 +405,7 @@ async function loadRejectedEditor() {
   fallback.hidden = true;
   hint.textContent = '断られたときの棒人間エディタを読み込んでいます。';
   const current = () => rejectedEditorRevision === revision && state.suitorId === suitorId;
-  const editorUrl = workshopEditorUrl();
+  const editorUrl = stickEditorUrl(REJECTED_STICK_FILENAME);
   try {
     if (!(await fetch(editorUrl, {method: 'HEAD', cache: 'no-cache'})).ok) throw Error();
     if (!current()) return;
@@ -463,7 +468,7 @@ async function enterDraw() {
   renderDrawMode();
   if (drawProbeStarted) return;
   drawProbeStarted = true;
-  const editorUrl = workshopEditorUrl();
+  const editorUrl = stickEditorUrl(KIME_STICK_FILENAME);
   let available = false;
   try {
     available = (await fetch(editorUrl, {method: 'HEAD', cache: 'no-cache'})).ok;
@@ -659,7 +664,7 @@ async function imageFor(kind) {
 async function saveImage(kind) {
   try {
     const blob = await imageFor(kind);
-    if (blob) download(blob, kind === 'stick' ? 'bouningen.png' : `motono-e-${state.suitorId}.png`);
+    if (blob) download(blob, kind === 'stick' ? KIME_STICK_FILENAME : `motono-e-${state.suitorId}.png`);
   } catch {
     showGlobal('画像を保存できませんでした。画像を右クリックして保存してください。');
   }
@@ -1294,7 +1299,7 @@ function bind() {
   });
   $('#rejected-stick-save').addEventListener('click', () => {
     const png = blobs.get('stickRejectedPng');
-    if (png) download(png, 'rejected-bouningen.png');
+    if (png) download(png, REJECTED_STICK_FILENAME);
   });
   $('#stick-export').addEventListener('click', exportStick);
   $('#stick-file').addEventListener('change', (event) => event.target.files[0] && chooseStickFile(event.target.files[0]));
