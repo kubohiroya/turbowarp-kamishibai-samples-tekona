@@ -62,6 +62,7 @@ function updateState(patch) {
   renderStepNav();
 }
 async function setBlob(key, blob) {
+  if (clearing) return false;
   if (blob) blobs.set(key, blob); else blobs.delete(key);
   try {
     if (blob) await store.set(key, blob); else await store.delete(key);
@@ -139,6 +140,20 @@ function renderSuitorFaces(current) {
     return item;
   }));
 }
+function isWorkshopEditorKey(key) {
+  return key === STICK_FIGURE_STORAGE_KEY ||
+    (key.endsWith(':state') && (key.startsWith('stick-figure-draw:' + kimeEditorWs('')) ||
+                               key.startsWith('stick-figure-draw:' + rejectedEditorWs(''))));
+}
+function renderResetButton() {
+  let hasEditorDraft = false;
+  try {
+    hasEditorDraft = Object.keys(localStorage).some(isWorkshopEditorKey);
+  } catch {
+    // エディタの保存領域が利用できない環境でも教材は利用できる。
+  }
+  $('#clear-data').disabled = clearing || !(state.suitorId || blobs.size || drafts.size || roster.size || hasEditorDraft);
+}
 function renderStepNav() {
   const current = stepFromHash(location.hash);
   const done = personProgress(state, personBlobs());
@@ -170,6 +185,7 @@ function renderStepNav() {
     link.setAttribute('aria-description', skipped ? '省略' : completed ? '完了' : available ? '未完了' : '先のステップで準備が必要です');
     if (active) $('#step-nav-current').textContent = link.textContent;
   });
+  if (current === 'portal') renderResetButton();
   if (currentStep === 'tm') renderTmChoice();
 }
 
@@ -1519,24 +1535,32 @@ function bind() {
   $('#check-camera').addEventListener('click', checkCamera);
   $('#check-audio').addEventListener('click', checkAudio);
   $('#check-network').addEventListener('click', checkNetwork);
-  $('#clear-data').addEventListener('click', async () => {
-    if (!confirm('このPCに保存した絵・入力をすべて消します。よろしいですか？')) return;
+  const resetDialog = $('#reset-confirmation');
+  $('#clear-data').addEventListener('click', () => {
+    if (clearing) return;
+    resetDialog.returnValue = '';
+    resetDialog.showModal();
+  });
+  resetDialog.addEventListener('close', async () => {
+    if (resetDialog.returnValue !== 'delete' || clearing) return;
     clearing = true;
-    clearBrokerPreview();
+    $('#clear-data').disabled = true;
     clearTimeout(saveTimer);
-    state = defaultState();
-    blobs.clear();
-    roster.clear();
-    await store.clear().catch(() => {});
     try {
-      localStorage.removeItem(STICK_FIGURE_STORAGE_KEY);
-      localStorage.removeItem(STICK_FIGURE_STORAGE_KEY + ':migrated');
-      for (const person of suitors) localStorage.removeItem('stick-figure-draw:' + kimeEditorWs(person.id) + ':state');
-      for (const suitor of suitors) localStorage.removeItem('stick-figure-draw:' + rejectedEditorWs(suitor.id) + ':state');
+      await store.clear();
+      for (const key of Object.keys(localStorage)) {
+        if (isWorkshopEditorKey(key) || key === STICK_FIGURE_STORAGE_KEY + ':migrated') {
+          localStorage.removeItem(key);
+        }
+      }
     } catch {
-      // 保存領域を使えない環境では消すものもない
+      clearing = false;
+      $('#clear-data').disabled = false;
+      showGlobal('保存データをすべて削除できませんでした。他に開いている教材のタブを閉じて、もう一度お試しください。');
+      return;
     }
-    location.hash = '#/portal';
+    clearBrokerPreview();
+    history.replaceState(null, '', '#/portal');
     location.reload();
   });
   function bindCourseTabs(tabs, select) {

@@ -970,11 +970,23 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   // 保存データの消去でエディタの保存も消える
   await page.goto(`${origin}/ws40/#/portal`);
   await page.waitForSelector('html[data-ready="true"]');
-  page.once('dialog', (dialog: any) => dialog.accept());
-  await page.click('#data-notice summary');
-  await Promise.all([page.waitForEvent('load'), page.click('[data-testid="reset-all"]')]);
+  const reset = page.getByRole('button', {name: '保存データを消して最初から始める'});
+  assert.equal(await reset.isEnabled(), true);
+  await page.evaluate(() => localStorage.setItem('other-workshop:state', 'keep'));
+  await reset.click();
+  const dialog = page.getByRole('dialog', {name: '保存データを削除しますか？'});
+  await dialog.waitFor();
+  assert.equal(await dialog.getByRole('button', {name: 'キャンセル'}).evaluate(button => button === document.activeElement), true);
+  await dialog.getByRole('button', {name: 'キャンセル'}).click();
+  await dialog.waitFor({state: 'hidden'});
+  assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state')), saved);
+  await reset.click();
+  await Promise.all([page.waitForEvent('load'), dialog.getByRole('button', {name: '削除して最初から'}).click()]);
   await page.waitForSelector('html[data-ready="true"]');
   await page.waitForFunction(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state') === null);
+  assert.equal(new URL(page.url()).hash, '#/portal');
+  assert.equal(await reset.isDisabled(), true);
+  assert.equal(await page.evaluate(() => localStorage.getItem('other-workshop:state')), 'keep');
   await page.goto(`${origin}/ws40/#/draw`);
   await page.waitForFunction(() => location.hash === '#/suitor');
   assert.deepEqual(errors, []);

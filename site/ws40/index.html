@@ -44,7 +44,16 @@
     <h2 id="portal-heading">1. 入口</h2>
     <div class="ws40-actions">
       <a class="ws40-button ws40-button--primary" href="#/suitor">求婚者を選んで始める</a>
+      <button type="button" id="clear-data" data-testid="reset-all" disabled>保存データを消して最初から始める</button>
     </div>
+    <dialog id="reset-confirmation" aria-labelledby="reset-heading" aria-describedby="reset-description">
+      <h3 id="reset-heading">保存データを削除しますか？</h3>
+      <p id="reset-description">このブラウザに保存された、すべての求婚者の作業（棒人間・取り込んだ絵・モデルURLなど）を削除します。元に戻せません。ダウンロード済みの作品（.sb3）は削除されません。</p>
+      <form method="dialog" class="ws40-actions">
+        <button value="cancel" autofocus>キャンセル</button>
+        <button value="delete" class="ws40-button--primary">削除して最初から</button>
+      </form>
+    </dialog>
     <section class="ws40-card" aria-labelledby="environment-heading">
       <h3 id="environment-heading">必要なら：このPCの環境を確認する</h3>
       <p>このPCで、カメラ・音・通信が使えるか確かめます。カメラの映像はこのページの中で表示するだけで、保存も送信もしません。確認が終わるとカメラは自動で止まります。</p>
@@ -83,7 +92,6 @@
         <li><strong>Teachable Machine（Google）</strong>：ポーズの撮影と学習は、Teachable Machineのページの中で行います。「クラウドモデルをアップロード」を押すと、学習済みモデル（撮影した写真そのものではありません）がGoogleに保存され、リンクを知っている人が使えるようになります。</li>
         <li><strong>このページは学習用の映像を集めません。</strong></li>
       </ul>
-      <button type="button" id="clear-data" data-testid="reset-all">このPCに保存したデータを消す</button>
     </details>
   </section>
 
