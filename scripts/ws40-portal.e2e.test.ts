@@ -1344,3 +1344,37 @@ test('縦の目次：広い画面とスマホで、キー操作・現在地・�
     assert.equal(await current.getAttribute('href'), '#/portal');
   }
 });
+
+test('③ Bに選んだ求婚者の元の断られた絵を表示し、別の絵を取り込んでも変えない', async (t) => {
+  const {context, page} = await newPage({editor: 'real'});
+  t.after(() => context.close());
+  await open(page, '#/suitor');
+  await page.getByTestId('suitor-option-ryoshi').check();
+  await next(page, 'suitor');
+  const original = page.locator('#draw-rejected-source');
+  assert(await original.isHidden(), 'A. 基本には表示しない');
+  assert.equal(await original.getAttribute('src'), null);
+  await page.locator('#draw-mode-advanced').click();
+  await original.waitFor();
+  await original.evaluate((image: HTMLImageElement) => image.decode());
+  const ryoshi = await original.getAttribute('src');
+  assert.match(ryoshi!, /\/ryoshi-rejected\.svg$/u);
+  assert(await page.getByText('オリジナルの「断られたとき」のポーズ', {exact: true}).isVisible());
+  assert.notEqual(ryoshi, await page.locator('#draw-source').getAttribute('src'));
+  await page.locator('#step-nav a[href="#/import"]').click();
+  await page.locator('#rejected-file').setInputFiles({name: 'rejected.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
+  await page.locator('#rejected-preview').waitFor();
+  await page.locator('#step-nav a[href="#/draw"]').click();
+  assert.equal(await original.getAttribute('src'), ryoshi);
+  await page.reload();
+  await page.waitForSelector('html[data-ready="true"]');
+  assert(await original.isVisible());
+  assert.equal(await original.getAttribute('src'), ryoshi);
+  await page.locator('#step-nav a[href="#/suitor"]').click();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByTestId('suitor-option-sato').check();
+  await next(page, 'suitor');
+  await original.waitFor();
+  await original.evaluate((image: HTMLImageElement) => image.decode());
+  assert.match((await original.getAttribute('src'))!, /\/sato-rejected\.svg$/u);
+});

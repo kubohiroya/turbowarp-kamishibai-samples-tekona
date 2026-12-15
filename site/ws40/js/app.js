@@ -363,6 +363,10 @@ function renderDrawMode() {
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
   }
   $('#draw-rejected').hidden = !state.advanced;
+  const rejectedSource = $('#draw-rejected-source');
+  const suitor = state.advanced ? selectedSuitor() : null;
+  if (suitor) rejectedSource.src = assetUrl(suitor.rejectedImage);
+  else rejectedSource.removeAttribute('src');
   const preview = $('#stick-rejected-preview');
   const url = blobUrl('stickRejectedPng');
   preview.hidden = !url;
