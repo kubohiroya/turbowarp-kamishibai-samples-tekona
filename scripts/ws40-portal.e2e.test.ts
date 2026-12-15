@@ -198,6 +198,8 @@ test('③ 基本と発展のタブで決めポーズを保持し、発展だけ�
     assert(await page.locator('#stick-rejected-preview').isVisible());
     await page.click('#stick-export');
     await page.locator('#step-copilot:not([hidden])').waitFor();
+    await page.locator('#step-nav a[href="#/train"]').click();
+    await page.locator('#train-rejected-class').waitFor({state: 'visible'});
     await page.locator('#step-nav a[href="#/tm"]').click();
     await page.locator('#rejected-stick-reference:not([hidden])').waitFor();
     assert.match(await page.locator('#rejected-prompt').innerText(), /白黒の棒人間と同じ姿勢/u);

@@ -133,7 +133,7 @@ function route() {
   currentStep = step;
   for (const section of $$('.ws40-step')) section.hidden = section.dataset.step !== step;
   updateState({step});
-  ({portal: enterPortal, suitor: enterSuitor, draw: enterDraw, copilot: enterCopilot, import: enterImport, tm: enterTm, build: enterBuild})[step]?.();
+  ({portal: enterPortal, suitor: enterSuitor, draw: enterDraw, copilot: enterCopilot, train: enterTrain, import: enterImport, tm: enterTm, build: enterBuild})[step]?.();
   $(`#step-${step} h2`)?.focus?.();
 }
 
@@ -924,6 +924,11 @@ async function importRejected(file) {
 function openTeachableMachine() {
   stopAllMedia();
   window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
+}
+function enterTrain() {
+  $('#train-basic-count').hidden = state.advanced;
+  $('#train-advanced-count').hidden = !state.advanced;
+  $('#train-rejected-class').hidden = !state.advanced;
 }
 function enterTm(keepChoice = false) {
   stopAllMedia();
