@@ -9,13 +9,14 @@ export function brokerEndpoint(value) {
     return '';
   }
 }
+export const imageAlternatives = '手元の画像は⑥で取り込めます。元の絵を使う場合は④で「やめる」を選びます。';
 const messages = {
   workshop_code: '利用コードを確認してください。期限切れの場合は先生に相談してください。',
-  code_limit: 'この利用コードの上限に達しました。Copilotか予備の絵を使えます。',
-  event_limit: '授業全体の利用上限に達しました。Copilotか予備の絵を使えます。',
-  busy: 'ほかの人が画像を生成中です。少し待つか予備の絵を使ってください。',
-  provider_limit: 'OpenAIが混み合っています。Copilotか予備の絵を使えます。',
-  timeout: '画像生成の待ち時間を超えました。自動では再送しません。',
+  code_limit: 'この利用コードの上限に達しました。' + imageAlternatives,
+  event_limit: '授業全体の利用上限に達しました。' + imageAlternatives,
+  busy: 'ほかの人が画像を生成中です。' + imageAlternatives,
+  provider_limit: 'OpenAIが混み合っています。' + imageAlternatives,
+  timeout: '画像生成の待ち時間を超えました。自動では再送しません。' + imageAlternatives,
   input: '元の絵と棒人間の画像を確認してください。',
   size: '画像が大きすぎます。小さくしてもう一度選んでください。',
 };
@@ -30,11 +31,12 @@ export async function generateWorkshopImage({endpoint, code, pose, details, refe
   });
   if (!r.ok) {
     const result = await r.json().catch(() => null);
-    throw Error(messages[result?.error] || 'OpenAI画像生成が使えません。Copilotか予備の絵を使えます。');
+    if (pose === 'rejected' && result?.error === 'input') throw Error('元の絵を確認してください。' + imageAlternatives);
+    throw Error(messages[result?.error] || 'OpenAI画像生成が使えません。' + imageAlternatives);
   }
-  if (!(r.headers.get('content-type') || '').startsWith('image/png')) throw Error('画像生成の結果を読み込めませんでした。');
+  if (!(r.headers.get('content-type') || '').startsWith('image/png')) throw Error('画像生成の結果を読み込めませんでした。' + imageAlternatives);
   const image = await r.blob();
-  if (!image.size || image.size > 5 * 1024 * 1024) throw Error('画像生成の結果を読み込めませんでした。');
+  if (!image.size || image.size > 5 * 1024 * 1024) throw Error('画像生成の結果を読み込めませんでした。' + imageAlternatives);
   return image;
 }
 export async function pngInput(blob) {

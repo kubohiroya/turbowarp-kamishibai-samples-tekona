@@ -125,6 +125,7 @@ test('生成の失敗を日本語にし、モデルの誤りはTMの工程（「
   assert.match(message(coded('WS40-MODEL-URL', 'WS40-MODEL-URL: the model URL must use https')), /モデルのURL/u);
   assert.match(message(new Ws40BuildError('WS40-KIME-PNG', 'x')), /^決めポーズの絵/u);
   assert.doesNotMatch(message(new Ws40BuildError('WS40-KIME-PNG', 'x')), /モデル|model/iu);
+  assert.match(message(new Ws40BuildError('WS40-REJECTED-PNG', 'x')), /⑥.*B\. 発展.*2枚目.*断られたときの絵/u);
   assert.match(message(coded('WS40-SUITOR', 'unknown suitor')), /求婚者を選び直して/u);
   const schema = coded('K4-SCHEMA-001', 'Invalid story', {
     name: 'Dsl4BuildError', stage: 'dsl4-schema',
@@ -216,6 +217,23 @@ test('同梱した App ./browser で、Node でも実際に作品SB3を1つ組�
     .find((file: {assetId: string}) => file.assetId === 'hataori-kime');
   assert.equal(asset?.data, Buffer.from(kime).toString('base64'));
   assert(JSON.stringify(project).includes(model));
+});
+
+test('別の求婚者の画像が壊れている場合は人物名と取り込み先を案内する', async () => {
+  const png = new Blob([rehearsalKimePng(config.kimeImage.width, 0x204020ff)]);
+  for (const [field, expected] of [['kimePng', /決めポーズの絵/u], ['rejectedPng', /B\. 発展.*2枚目/u]] as const) {
+    await assert.rejects(buildWs40Sb3({
+      app: {}, ws40StoryModules, materials: {storyText: source, config, workshop},
+      request: {suitorId: 'sato', mode: 'full', modelUrl: '', kimePng: png,
+        participants: [{suitorId: 'ryoshi', modelUrl: '', kimePng: png, [field]: new Blob(['bad'])}]}
+    }), (error: unknown) => {
+      const record = describeBuildError(error);
+      assert.equal(record.code, 'WS40-ROSTER-PNG');
+      assert.match(japaneseBuildMessage(record), /②.*入江の漁師.*⑥/u);
+      assert.match(japaneseBuildMessage(record), expected);
+      return true;
+    });
+  }
 });
 
 test('発展：全8人の絵と別々のモデルを1つのSB3に保存する', {timeout: 120_000}, async (t) => {

@@ -44,7 +44,7 @@ const portalRoot = new URL('../', import.meta.url);
 
 /** 作品をつくる仕組みをまだ置いていない（Appのブラウザ向けエントリーの公開版を同梱する前）。 */
 export const BUILDER_UNAVAILABLE_MESSAGE =
-  'このページでは、まだ作品をつくれません（作品をつくる仕組みの準備ができていません）。ブロック版のSB3をTurboWarpで開く従来の手順を使ってください。';
+  'このページでは、まだ作品をつくれません（作品をつくる仕組みの準備ができていません）。③の棒人間を保存し、先生と一緒に鑑賞版を見て振り返りに進んでください。';
 
 /** 失敗を日本語のメッセージにした Error（app.js の showBuildError が表示する）。 */
 function buildError(record) {
@@ -65,7 +65,7 @@ function loadMaterials() {
     try {
       response = await fetch(listUrl, {cache: 'no-cache'});
     } catch {
-      throw new Error('作品の材料を読み込めませんでした。回線を確かめて「もう一度」を押してください。');
+      throw new Error('作品の材料を読み込めませんでした。回線を確かめて「もう一度試す」を押してください。');
     }
     if (response.status === 404) throw Object.assign(new Error(BUILDER_UNAVAILABLE_MESSAGE), {code: 'WS40-BUILDER-UNAVAILABLE'});
     if (!response.ok) throw new Error(`作品の材料の一覧を読み込めませんでした（HTTP ${response.status}）。`);

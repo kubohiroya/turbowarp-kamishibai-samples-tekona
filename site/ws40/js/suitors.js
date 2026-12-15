@@ -1,6 +1,6 @@
 // 求婚者設定（契約3: suitors.json formatVersion 1）の読み込みと検証。
 
-const STRING_FIELDS = ['id', 'displayName', 'sprite', 'kimeCostume', 'kimeAsset', 'standAsset', 'rejectedAsset', 'sourceImage'];
+const STRING_FIELDS = ['id', 'displayName', 'sprite', 'kimeCostume', 'kimeAsset', 'standAsset', 'rejectedAsset', 'sourceImage', 'standImage'];
 
 /**
  * @param {unknown} json

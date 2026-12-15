@@ -162,9 +162,9 @@ export function checkStepRequirements(stepId, state, blobs) {
     case 'build':
       if (!state.suitorId) return needSuitor;
       if (selectedImportMode(state) === 'fallback') return {ok: true};
-      if (!blobs.kimePng) return {ok: false, message: '先に⑥で絵を選び、「この絵で次へ」を押してください。', redirect: 'import'};
+      if (!blobs.kimePng) return {ok: false, message: '先に⑥で決めポーズの絵を選び、画面下のボタンで登録してください。', redirect: 'import'};
       if (selectedImportMode(state) === 'advanced' && !blobs.rejectedPng) return {ok: false, message: '⑥のB. 発展で断られたときの絵も取り込んでください。', redirect: 'import'};
-      if (!hasPlaybackModel(state) && !state.modelSkipped) return {ok: false, message: '⑦でモデルのURLを確認するか、「クリックで進める」を選んでください。', redirect: 'tm'};
+      if (!hasPlaybackModel(state) && !state.modelSkipped) return {ok: false, message: '⑤でこの求婚者のモデルのURLを確認するか、⑦で「クリックで進める」を選んでください。', redirect: 'tm'};
       return {ok: true};
     default:
       return {ok: false, message: 'その画面はありません。', redirect: 'portal'};
