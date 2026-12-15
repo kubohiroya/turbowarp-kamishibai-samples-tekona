@@ -6,6 +6,6 @@
   "samplesSourceCommit": "823acd9856551302ce2d3835b9bc652c046cf46d",
   "appVersion": "4.0.99",
   "workSourceCommit": "39deb266c11ebdf7512d2ce97867d489c5c1aa55",
-  "sb3AppVersion": "4.0.98",
+  "sb3AppVersion": "4.0.100",
   "runtimeBinding": "remote-cacheable"
 }

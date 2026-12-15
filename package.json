@@ -33,7 +33,7 @@
     "@kubohiroya/turbowarp-kamishibai-site-navigation": "^0.4.1",
     "@kubohiroya/turbowarp-kamishibai-ws": "https://codeload.github.com/kubohiroya/turbowarp-kamishibai-ws/tar.gz/02126f7eac17b5917b623a11be4366aa1f88d4c2",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",
-    "@kubohiroya/turbowarp-teachable-machine": "4.5.1",
+    "@kubohiroya/turbowarp-teachable-machine": "4.6.1",
     "@turbowarp/packager": "3.13.0",
     "@types/node": "26.6.11",
     "marked": "18.4.1",
