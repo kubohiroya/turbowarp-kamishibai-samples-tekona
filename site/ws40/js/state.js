@@ -1,7 +1,7 @@
 // 工程と入力状態。IndexedDBへ保存する前後で必ず normalizeState を通し、壊れた保存値でも起動できるようにする。
 
 import {ALLOWED_MODEL_HOSTS} from './config.js';
-import {normalizeModelUrl} from './model-url.js';
+import {normalizeModelUrl} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 
 export const STATE_VERSION = 1;
 

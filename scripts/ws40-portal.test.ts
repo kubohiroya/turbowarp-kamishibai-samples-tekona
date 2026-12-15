@@ -8,12 +8,12 @@ import {fileURLToPath} from 'node:url';
 
 import {ALLOWED_MODEL_HOSTS, REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, WORKSHOP_ID} from '../site/ws40/js/config.js';
 import {buildCopilotPrompt} from '../site/ws40/js/copilot.js';
-import {detectImageFormat, validateImageFile} from '../site/ws40/js/image-format.js';
-import {applyChromaKey, computeKimeLayout} from '../site/ws40/js/image-layout.js';
-import {ModelUrlError, normalizeModelUrl, validateModelMetadata, verifyTeachableMachineModel} from '../site/ws40/js/model-url.js';
+import {detectImageFormat, validateImageFile} from '@kubohiroya/turbowarp-kamishibai-ws/image-format.js';
+import {applyChromaKey, computeImageLayout} from '@kubohiroya/turbowarp-kamishibai-ws/image-layout.js';
+import {ModelUrlError, normalizeModelUrl, validateModelMetadata, verifyTeachableMachineModel} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 import {validateBuildRequest} from '../site/ws40/js/sb3-adapter.js';
 import {DEFAULT_ADJUST, checkStepRequirements, defaultState, normalizeState, stepFromHash} from '../site/ws40/js/state.js';
-import {ERROR_MESSAGES, buildEmbedUrl, describeChildError, isStickState, parseChildMessage} from '../site/ws40/js/stick-figure-bridge.js';
+import {ERROR_MESSAGES, buildEmbedUrl, describeChildError, isStickState, parseChildMessage} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
 import {loadSuitors, parseSuitors} from '../site/ws40/js/suitors.js';
 import {unzipSync} from 'fflate';
 import {stageWs40Handouts} from './ws40-handouts.ts';
@@ -190,13 +190,13 @@ test('Copilotの依頼文は元の絵の人物と服装を保ち、表情や動�
 
 test('回転中心が書き出し画像の中央に来るよう配置する', () => {
   const adjust = {...DEFAULT_ADJUST, padding: 40, pivotX: 240, pivotY: 240};
-  const centered = computeKimeLayout({imageWidth: 800, imageHeight: 400, canvasSize: 480, adjust});
+  const centered = computeImageLayout({imageWidth: 800, imageHeight: 400, canvasSize: 480, adjust});
   assert.deepEqual(centered.preview, {dx: 40, dy: 140, dw: 400, dh: 200});
   assert.deepEqual(centered.export, centered.preview);
-  const moved = computeKimeLayout({imageWidth: 800, imageHeight: 400, canvasSize: 480, adjust: {...adjust, offsetX: 10, pivotX: 200, pivotY: 300}});
+  const moved = computeImageLayout({imageWidth: 800, imageHeight: 400, canvasSize: 480, adjust: {...adjust, offsetX: 10, pivotX: 200, pivotY: 300}});
   assert.deepEqual(moved.preview, {dx: 50, dy: 140, dw: 400, dh: 200});
   assert.deepEqual(moved.export, {dx: 90, dy: 80, dw: 400, dh: 200});
-  assert.throws(() => computeKimeLayout({imageWidth: 0, imageHeight: 1, canvasSize: 480, adjust}), /大きさ/u);
+  assert.throws(() => computeImageLayout({imageWidth: 0, imageHeight: 1, canvasSize: 480, adjust}), /大きさ/u);
 });
 
 test('緑の背景を透明にし、境界はなめらかにする', () => {
@@ -281,13 +281,28 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
   try {
     const staged = await stageWs40Portal({projectRoot, packageRoot, outputDirectory: output});
     await stageWs40Handouts(output);
+    const shared = path.dirname(fileURLToPath(import.meta.resolve('@kubohiroya/turbowarp-kamishibai-ws/worker.js')));
+    for (const name of await readdir(shared)) {
+      assert.deepEqual(await readFile(path.join(output, 'vendor/kamishibai-ws', name)), await readFile(path.join(shared, name)), name);
+    }
+    const scripts = path.join(output, 'js');
+    for (const file of await readdir(scripts)) {
+      if (!file.endsWith('.js')) continue;
+      const source = await readFile(path.join(scripts, file), 'utf8');
+      assert(!source.includes('@kubohiroya/turbowarp-kamishibai-ws/'), file);
+      for (const [, dependency] of source.matchAll(/from ['"](\.\.\/vendor\/kamishibai-ws\/[\w.-]+)['"]/gu)) {
+        assert((await stat(path.resolve(scripts, dependency!))).isFile(), file);
+      }
+    }
     const files = unzipSync(await readFile(path.join(output, 'handouts.zip')));
     assert.equal(Object.keys(files).length, 10);
+    const credit = /<footer(?: class="ws40-credit")?>千葉商科大学 総合政策学部 久保裕也<\/footer>/u;
     for (const [name, contents] of Object.entries(files)) {
       assert(Buffer.from(contents).equals(await readFile(path.join(output, 'handouts', name))));
       if (!name.endsWith('.html')) continue;
       const source = Buffer.from(contents).toString();
       assert.match(source, /<h1>/u);
+      assert.match(source, credit, name);
       for (const [, href] of source.matchAll(/href="([^"]+)"/gu)) {
         assert(href!.startsWith('https://') || Object.hasOwn(files, href!), name + ' links to ' + href);
       }
@@ -299,6 +314,7 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
       assert((await stat(path.join(output, file))).isFile(), file);
     }
     const html = await readFile(path.join(output, 'index.html'), 'utf8');
+    assert.match(html, credit, 'ws40/index.html');
     assert.doesNotMatch(html, /turbowarp-plus-(site-)?header/u, 'AGENTS.md: 共有ヘッダーを組み込まない');
     for (const match of html.matchAll(/(?:href|src)="([a-z0-9./-]+)"/giu)) {
       if (['../', 'appreciation/web-4.0/', 'appreciation.sb3'].includes(match[1]!)) continue;

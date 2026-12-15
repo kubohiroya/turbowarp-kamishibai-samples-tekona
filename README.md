@@ -30,3 +30,18 @@ TURBOWARP_KAMISHIBAI_APP_ROOT=/path/to/verified-app pnpm build
 pnpm previous-pages:status
 pnpm previous-pages:publish
 ```
+
+## 40分ワークショップの構成
+
+[体験ページ](https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/) の台本、求婚者の設定、画像、工程、配布教材はこのリポジトリで管理します。画像の処理、棒人間エディターとの通信、モデルの確認、端末内保存、SB3 のビルドと再生に使う共通処理は [turbowarp-kamishibai-ws](https://github.com/kubohiroya/turbowarp-kamishibai-ws) で管理します。SB3 を生成するのは従来と同じ App のブラウザー API です。
+
+共通処理は `package.json` でコミットを、`pnpm-lock.yaml` で取得物のハッシュを固定します。更新時は共通側の CI とマージを確認し、次の手順で手児奈に取り込みます。
+
+```sh
+pnpm add -Dw "@kubohiroya/turbowarp-kamishibai-ws@https://codeload.github.com/kubohiroya/turbowarp-kamishibai-ws/tar.gz/${WS_COMMIT}"
+pnpm fetch:inputs
+pnpm test:ws40
+pnpm test:ws40:e2e
+```
+
+`WS_COMMIT` にはマージ後の完全なコミット SHA を設定します。公開用ビルドでは `stageWs40Portal` が共通モジュールとライセンスを `ws40/vendor/kamishibai-ws/` に配置し、画面と Worker の両方から相対パスで読み込めるようにします。参加者のブラウザーから GitHub に取りに行く必要はありません。手児奈の保存領域は従来と同じ `tekona-ws40` です。

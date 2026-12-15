@@ -21,6 +21,9 @@ importers:
       '@kubohiroya/turbowarp-kamishibai-site-navigation':
         specifier: ^0.4.1
         version: 0.4.1
+      '@kubohiroya/turbowarp-kamishibai-ws':
+        specifier: https://codeload.github.com/kubohiroya/turbowarp-kamishibai-ws/tar.gz/02126f7eac17b5917b623a11be4366aa1f88d4c2
+        version: https://codeload.github.com/kubohiroya/turbowarp-kamishibai-ws/tar.gz/02126f7eac17b5917b623a11be4366aa1f88d4c2
       '@kubohiroya/turbowarp-sb3-save-format':
         specifier: 0.8.6
         version: 0.8.6
@@ -149,6 +152,10 @@ packages:
   '@kubohiroya/turbowarp-kamishibai-site-navigation@0.4.1':
     resolution: {integrity: sha512-kWHx9cN5HMiwkcpGTiCdCrFiEej1bBsTqdWtKRn5ZIbr23QuqzppgPgxjbuYZ3K+rvd5LzoGURBeNMNxq9icXw==}
     engines: {node: ^22.18.0 || >=24}
+
+  '@kubohiroya/turbowarp-kamishibai-ws@https://codeload.github.com/kubohiroya/turbowarp-kamishibai-ws/tar.gz/02126f7eac17b5917b623a11be4366aa1f88d4c2':
+    resolution: {gitHosted: true, integrity: sha512-zZR9RrwG8KmB9h2FbiDUp12DqSxoeQsvo8pOLzMSAxtPGoG1H+uIFHqVNMEkcWkKHXkNURcfbtPl0o/0ZEbF8w==, tarball: https://codeload.github.com/kubohiroya/turbowarp-kamishibai-ws/tar.gz/02126f7eac17b5917b623a11be4366aa1f88d4c2}
+    version: 0.1.0
 
   '@kubohiroya/turbowarp-plus-editor-test@0.6.4':
     resolution: {integrity: sha512-i6rkgbIcYG1s0sktgPoD7fBZHZivQcSvG0+p13hmrqsnC+qNAkSo/0gnBvknBymboHZRJRTP4YpygOPq4ngEHw==}
@@ -1041,6 +1048,8 @@ snapshots:
       - '@kubohiroya/turbowarp-runtime-expression'
 
   '@kubohiroya/turbowarp-kamishibai-site-navigation@0.4.1': {}
+
+  '@kubohiroya/turbowarp-kamishibai-ws@https://codeload.github.com/kubohiroya/turbowarp-kamishibai-ws/tar.gz/02126f7eac17b5917b623a11be4366aa1f88d4c2': {}
 
   '@kubohiroya/turbowarp-plus-editor-test@0.6.4': {}
 
