@@ -351,7 +351,7 @@
     <div class="ws40-tablist" role="tablist" aria-label="取り込む絵のコース">
       <button type="button" id="import-mode-basic" role="tab" aria-selected="true" aria-controls="import-mode-panel">A. 基本</button>
       <button type="button" id="import-mode-advanced" role="tab" aria-selected="false" aria-controls="import-mode-panel" tabindex="-1">B. 発展</button>
-      <button type="button" id="import-mode-fallback" role="tab" aria-selected="false" aria-controls="import-mode-panel" tabindex="-1">予備</button>
+      <button type="button" id="import-mode-fallback" role="tab" aria-selected="false" aria-controls="import-mode-panel" tabindex="-1">取り込むのをやめる</button>
     </div>
     <div class="ws40-tab-body">
     <div id="import-mode-panel" class="ws40-tab-panel" role="tabpanel" aria-labelledby="import-mode-basic">
@@ -425,13 +425,13 @@
 
   <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
     <h2 id="tm-heading">紙芝居の進め方を選ぶ</h2>
-    <p id="tm-fallback-note" class="ws40-card" hidden>⑥で予備を選んだので、元の絵とクリックで進めます。変更するには⑥のタブで選び直してください。</p>
+    <p id="tm-fallback-note" class="ws40-card" hidden>⑥で「取り込むのをやめる」を選んだので、元の絵とクリックで進めます。変更するには⑥のタブで選び直してください。</p>
     <fieldset class="ws40-card" id="tm-choices">
       <legend>どちらか一方だけ選んでください</legend>
-      <p><label><input type="radio" name="tm-choice" id="model-recognize" value="recognize" aria-controls="tm-learn"> 自分のポーズで進める</label><br>
-        学校から撮影とモデル公開の許可がある場合に選びます。</p>
-      <p><label><input type="radio" name="tm-choice" id="model-skip" data-testid="model-skip" value="click"> クリックで進める（モデルなし）</label><br>
-        カメラ・撮影・モデルの公開は不要です。</p>
+      <p><label><input type="radio" name="tm-choice" id="model-recognize" value="recognize" aria-controls="tm-learn" aria-describedby="tm-recognize-description" disabled> 自分のポーズで進める</label><br>
+        <span id="tm-recognize-description">AIに描かせた絵とポーズを登録した場合に有効になります</span></p>
+      <p><label><input type="radio" name="tm-choice" id="model-skip" data-testid="model-skip" value="click" aria-describedby="tm-click-description"> クリックで進める</label><br>
+        <span id="tm-click-description">AIに描かせた絵やポーズを登録していない・登録したものを使わない場合に選択してください</span></p>
     </fieldset>
     <section class="ws40-card" id="tm-learn" aria-labelledby="tm-learn-heading" hidden>
       <h3 id="tm-learn-heading">自分のポーズで進める</h3>
@@ -470,9 +470,9 @@
     </section>
     <section class="ws40-card" id="build-roster-actions" aria-labelledby="roster-heading" hidden>
       <h3 id="roster-heading">別の求婚者も追加する（任意）</h3>
-      <p>今の求婚者を登録すると、別の人に移っても本編に残ります。最大8人です。</p>
+      <p>今の求婚者を保存して②に戻り、別の求婚者を選べます。最大8人です。</p>
       <ul id="advanced-roster"></ul>
-      <button type="button" id="build-add-suitor">今の求婚者を登録して、別の求婚者を選ぶ</button>
+      <button type="button" id="build-add-suitor">②に戻って別の求婚者を選ぶ</button>
       <button type="button" id="build-register">この求婚者の登録だけ更新</button>
       <p id="build-roster-status" role="status"></p>
     </section>

@@ -289,7 +289,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await upload();
     await page.click('#kime-confirm');
     await page.locator('#step-tm:not([hidden])').waitFor();
-    await page.locator('#model-recognize').check();
+    assert(await page.locator('#model-recognize').isDisabled(), 'モデル未確認なら認識を選べない');
     await openTraining(page);
     assert(await train.getByRole('tab', {name: 'B. 発展', selected: true}).isEnabled());
     await checkConnectedTabs(train);
@@ -706,7 +706,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(await page.locator('#step-nav a[data-done="true"]').count(), 4);
   await page.click('#kime-confirm');
   await page.locator('#step-tm:not([hidden])').waitFor();
-  await page.locator('#model-recognize').check();
+  assert(await page.locator('#model-recognize').isDisabled());
   assert(await page.locator('#tm-continue').isDisabled());
   const learn = await openTraining(page);
   assert(await learn.getByTestId('model-url-input').isVisible());
@@ -1402,8 +1402,7 @@ test('⑥のA/B/予備タブはキーボードで切り替え、実SB3に選ん�
   assert.match(await page.locator('#import-registration-count').innerText(), /2 \/ 2/u);
   if (shots) await page.locator('#step-import').screenshot({path: shots + '/06-B.png'});
   await page.click('#kime-confirm');
-  await page.locator('#model-recognize').check();
-  assert(await page.locator('#tm-continue').isDisabled(), '⑤と型の異なるモデルを黙って使わない');
+  assert(await page.locator('#model-recognize').isDisabled(), '⑤と型の異なるモデルは選べない');
   await useClickMode(page);
   async function sb3() {
     const [download] = await Promise.all([page.waitForEvent('download', {timeout: 70000}), page.click('#download-sb3')]);
@@ -1429,12 +1428,21 @@ test('⑥のA/B/予備タブはキーボードで切り替え、実SB3に選ん�
   await train.getByTestId('model-url-ok').waitFor();
   await page.locator('#step-nav a[href="#/import"]').click();
   await selected().press('End');
-  assert.equal(await selected().innerText(), '予備');
+  assert.equal(await selected().innerText(), '取り込むのをやめる');
+  const wide = page.viewportSize()!;
+  await page.setViewportSize({width: 320, height: 760});
+  assert(await tabs.evaluate(list => {
+    const tab = list.querySelector('#import-mode-fallback')!;
+    const rect = tab.getBoundingClientRect();
+    return rect.right <= list.getBoundingClientRect().right && tab.scrollWidth <= tab.clientWidth;
+  }), '320px幅でも長い取り込み中止タブがはみ出さない');
+  await page.setViewportSize(wide);
   assert.equal(await panel.getAttribute('aria-labelledby'), 'import-mode-fallback');
   assert(await page.locator('#generated-file').isHidden());
   if (shots) await page.locator('#step-import').screenshot({path: shots + '/06-fallback.png'});
   await page.click('#prepared-import-next');
   assert(await page.locator('#tm-choices').isHidden());
+  assert(await page.locator('#model-recognize').isDisabled(), '取り込みをやめた場合、過去の確認済みモデルを使わない');
   await page.click('#tm-continue');
   const original = await sb3();
   assert.notEqual(runtimeAsset(original.project, 'ryoshi-kime').data, kime);
@@ -1592,6 +1600,11 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
   await open(page, '#/suitor');
   assert.equal(await page.locator('#step-suitors li').count(), 8);
   await choose('ryoshi');
+  await step('tm');
+  assert(await page.locator('#model-recognize').isDisabled());
+  assert.equal(await page.locator('#tm-recognize-description').textContent(), 'AIに描かせた絵とポーズを登録した場合に有効になります');
+  assert(await page.getByRole('radio', {name: 'クリックで進める', exact: true}).isEnabled());
+  assert.equal(await page.locator('#tm-click-description').textContent(), 'AIに描かせた絵やポーズを登録していない・登録したものを使わない場合に選択してください');
   await step('draw');
   await page.click('#draw-mode-advanced');
   await finish(advanced, 'orangered', true);
@@ -1605,6 +1618,8 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
   assert.equal(await face('sato').getAttribute('data-done'), 'false');
   assert.equal(await face('sato').locator('img').evaluate(image => getComputedStyle(image).filter), 'grayscale(1)');
   assert.equal(await page.locator('#step-nav a[href="#/import"]').getAttribute('data-done'), null);
+  await step('tm');
+  assert(await page.locator('#model-recognize').isDisabled(), '前に登録した人のモデルでは有効にならない');
   await finish(basic, 'royalblue');
   await page.click('#tm-add-suitor');
   await page.locator('#step-suitor:not([hidden])').waitFor();
@@ -1623,7 +1638,8 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
   assert(runtimeAsset(project, 'ryoshi-rejected')?.data, 'Bだけ断られた絵が入る');
   assert.equal(runtimeAsset(project, 'sato-rejected'), undefined);
 
-  await step('suitor');
+  await page.getByRole('button', {name: '②に戻って別の求婚者を選ぶ', exact: true}).click();
+  await page.locator('#step-suitor:not([hidden])').waitFor();
   await choose('ryoshi');
   await step('train');
   assert.equal(await page.inputValue('#model-url'), advanced);

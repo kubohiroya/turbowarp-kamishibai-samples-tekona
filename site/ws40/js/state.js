@@ -123,7 +123,7 @@ export function selectedImportMode(state) {
 
 export function hasPlaybackModel(state) {
   const mode = selectedImportMode(state);
-  return mode !== 'fallback' && (!state.modelTrainingMode || state.modelTrainingMode === mode) &&
+  return mode !== 'fallback' && state.modelTrainingMode === mode &&
     state.advanced === (mode === 'advanced') && hasModelForMode(state);
 }
 

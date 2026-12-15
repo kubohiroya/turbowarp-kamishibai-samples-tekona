@@ -192,3 +192,11 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 .ws40-step-face img { inline-size: 100%; block-size: 100%; display: block; object-fit: cover; object-position: 50% 0;
   transform: scale(2.45); transform-origin: 50% 11%; }
 .ws40-step-face[data-done="false"] img { filter: grayscale(1); }
+
+@media (max-width: 480px) {
+  .ws40 #step-import .ws40-tablist { padding-inline: .3rem; }
+  .ws40 #step-import .ws40-tablist [role="tab"] {
+    font-size: clamp(.75rem, 3.4vw, .9rem);
+    padding-inline: clamp(.25rem, 1.5vw, .65rem);
+  }
+}

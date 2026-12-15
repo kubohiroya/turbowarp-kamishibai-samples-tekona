@@ -157,7 +157,7 @@ test('工程の前提が欠けていれば戻る工程を返す', () => {
   assert.equal((checkStepRequirements('copilot', chosen, {}) as {redirect: string}).redirect, 'draw');
   assert.equal((checkStepRequirements('build', chosen, {stickPng: true}) as {redirect: string}).redirect, 'import');
   assert.equal((checkStepRequirements('build', chosen, {kimePng: true}) as {redirect: string}).redirect, 'tm');
-  assert.deepEqual(checkStepRequirements('build', {...chosen, modelVerifiedUrl: 'https://x/', modelLabels: ['Class 1', 'Class 2']}, {kimePng: true}), {ok: true});
+  assert.deepEqual(checkStepRequirements('build', {...chosen, modelVerifiedUrl: 'https://x/', modelTrainingMode: 'basic', modelLabels: ['Class 1', 'Class 2']}, {kimePng: true}), {ok: true});
   assert.deepEqual(checkStepRequirements('build', {...chosen, modelSkipped: true}, {kimePng: true}), {ok: true}, 'モデルなしで進むを選べば試演へ進める');
   assert.equal(stepFromHash('#/tm'), 'tm');
   assert.equal(stepFromHash('#/unknown'), 'portal');
@@ -355,12 +355,12 @@ test('③から④へ進むとき、発展だけ2つ目の棒人間を要求す�
 });
 
 test('発展モードは別の絵と3クラスを要求し、オフなら基本へ戻れる', () => {
-  const picked = {...defaultState(), suitorId: 'ryoshi', modelVerifiedUrl: 'https://example.test/', modelLabels: ['stand', 'kime']};
+  const picked = {...defaultState(), suitorId: 'ryoshi', modelVerifiedUrl: 'https://example.test/', modelTrainingMode: 'basic', modelLabels: ['stand', 'kime']};
   const inputs = {kimePng: true, rejectedPng: true};
   assert.deepEqual(checkStepRequirements('build', picked, {kimePng: true}), {ok: true});
   const advanced = {...picked, advanced: true};
   assert.equal(checkStepRequirements('build', advanced, inputs).ok, false);
-  const labelled = {...advanced, modelLabels: [...picked.modelLabels, 'rejected']};
+  const labelled = {...advanced, modelTrainingMode: 'advanced', modelLabels: [...picked.modelLabels, 'rejected']};
   assert.equal(checkStepRequirements('build', labelled, {kimePng: true}).ok, false);
   assert.deepEqual(checkStepRequirements('build', labelled, inputs), {ok: true});
   assert.deepEqual(checkStepRequirements('build', {...advanced, modelVerifiedUrl: '', modelSkipped: true}, inputs), {ok: true});
