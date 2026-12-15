@@ -18,13 +18,13 @@ export {PROJECT_ROOT, Ws40BuildError, buildOptions, describeBuildError};
 /**
  * 生成要求を ws40StoryModules の引数に直す。modelUrl が空文字ならモデルなし（kimeの認識はしない、#61 の fallback）。
  * 場面の切り替え（sceneSwitches）は workshop.config.json のもの。scene モードでは ws40StoryModules が使わない。
- * @param {{suitorId: string, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng: Blob, modelUrl: string}>}} request
+ * @param {{suitorId: string, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string}>}} request
  * @param {{config: {kimeImage: {file: string}}, workshop: {sceneSwitches?: Record<string, string>}}} materials
  */
 function extraOptions(person) {
   if (!/^[a-z][a-z0-9-]*$/u.test(person.suitorId)) throw new Ws40BuildError('WS40-SUITOR', '求婚者IDが正しくありません。');
   const base = `ws40/roster/${person.suitorId}`;
-  return {suitorId: person.suitorId, kimeFile: base + '/kime.png', rejectedFile: base + '/rejected.png',
+  return {suitorId: person.suitorId, kimeFile: base + '/kime.png', ...(person.rejectedPng ? {rejectedFile: base + '/rejected.png'} : {}),
     ...(person.modelUrl ? {modelUrl: person.modelUrl} : {})};
 }
 export function storyModuleOptions(request, {config, workshop}) {
@@ -55,7 +55,7 @@ export function isPng(bytes) {
 /**
  * 作品SB3を1つ組み立てる。
  * @param {{app: any, ws40StoryModules: Function, materials: Ws40BuildMaterials,
- *   request: {suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng: Blob, modelUrl: string}>}}} input
+ *   request: {suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string}>}}} input
  * @returns {Promise<{bytes: Uint8Array, summary: any}>}
  */
 export async function buildWs40Sb3({app, ws40StoryModules, materials, request}) {
@@ -69,6 +69,7 @@ export async function buildWs40Sb3({app, ws40StoryModules, materials, request}) 
   if (options.participants) for (const [index, person] of options.participants.entries()) {
     const requestPerson = request.participants[index];
     for (const [name, blob] of [[person.kimeFile, requestPerson.kimePng], [person.rejectedFile, requestPerson.rejectedPng]]) {
+      if (!name) continue;
       const bytes = new Uint8Array(await blob.arrayBuffer());
       if (!isPng(bytes)) throw new Ws40BuildError('WS40-REJECTED-PNG', '登録した求婚者の画像がPNGではありません。');
       extra[name] = bytes;
