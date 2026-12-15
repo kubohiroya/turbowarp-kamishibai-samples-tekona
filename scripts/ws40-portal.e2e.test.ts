@@ -410,6 +410,10 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     assert.equal(await step.getByRole('tabpanel').innerText(), '求婚者のオリジナルの絵を使います。');
     assert(await step.locator('#image-generation-workspace').isHidden());
     assert.equal(await step.getByRole('tabpanel').getByRole('button').count(), 0);
+    await page.setViewportSize({width: 360, height: 820});
+    const tablist = step.getByRole('tablist');
+    assert(await tablist.evaluate((row: HTMLElement) => row.scrollWidth <= row.clientWidth + 1));
+    await checkConnectedTabs(step);
     assert.equal(await step.getByRole('heading', {name: /選択肢[12]/u}).count(), 0);
     await next(page, 'copilot');
     await page.locator('#step-train:not([hidden]) #train-mode-advanced[aria-selected="true"]').waitFor();
@@ -1280,6 +1284,17 @@ test('④生成中止→⑤任意学習→⑥作業なしを再読込しても�
     const original = await page.locator('#copilot-source').evaluate((image: HTMLImageElement) => image.src);
     await page.locator('#description').fill('もとの下書き');
     await page.click('#image-mode-fallback');
+    await page.waitForFunction(() => new Promise<boolean>((resolve, reject) => {
+      const db = indexedDB.open('tekona-ws40');
+      db.onerror = () => reject(db.error);
+      db.onsuccess = () => {
+        const request = db.result.transaction('kv').objectStore('kv').get('state');
+        request.onsuccess = () => {
+          db.result.close();
+          resolve(request.result?.skipImageGeneration === true && request.result?.importMode === 'fallback');
+        };
+      };
+    }));
     await page.reload();
     await page.locator('#step-copilot:not([hidden]) #image-mode-fallback[aria-selected="true"]').waitFor();
     assert.equal(await page.locator('#image-panel-fallback').innerText(), '求婚者のオリジナルの絵を使います。');
