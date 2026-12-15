@@ -300,7 +300,7 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     assert.equal(Object.keys(files).length, 10);
     const participant = Buffer.from(files['participant.html']!).toString();
     assert.match(participant, /絵を作るのは決めポーズ（<code>kime<\/code>）の1枚だけ/u);
-    assert.match(participant, /1番目に「気をつけ」、2番目に「決めポーズ」を撮影します。クラス名は変えません/u);
+    assert.match(participant, /1番目に「気をつけ」、2番目に「決めポーズ」を撮影します。クラス名を変える必要はありません/u);
     const staff = Buffer.from(files['staff.html']!).toString();
     assert.match(staff, /絵にするのは決めポーズ（<code>kime<\/code>）の1枚だけ/u);
     assert.match(staff, /<code>rejected<\/code> は学習に加えない/u);

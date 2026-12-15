@@ -503,8 +503,8 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.locator('#step-train:not([hidden])').waitFor();
   const step5 = page.locator('#tm-early-steps > li');
   const instructions = await step5.innerText();
-  assert.match(instructions, /1番目のクラス（気をつけ）/u);
-  assert.match(instructions, /2番目のクラス（決めポーズ）.*棒人間/u);
+  assert.match(instructions, /1番目「気をつけ」/u);
+  assert.match(instructions, /2番目「決めポーズ」.*棒人間/u);
   assert.match(instructions, /モデルをトレーニングする/u);
   await checkTeachableMachineButton(step5);
   await next(page, 'train');
