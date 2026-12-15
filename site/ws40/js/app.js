@@ -571,7 +571,9 @@ function renderImageProvider() {
   $('#image-provider-choice').hidden = !openAiEndpoint;
   $('#openai-kime-panel').hidden = !on;
   $('#copilot-panel').hidden = on;
-  $('#openai-rejected-panel').hidden = !openAiEndpoint || activeImageCourse() !== 'advanced' || drawingCourse() !== 'advanced';
+  const rejectedPanel = $('#openai-rejected-panel');
+  rejectedPanel.hidden = !openAiEndpoint || !rejectedPanel.closest('#step-copilot') ||
+    activeImageCourse() !== 'advanced' || drawingCourse() !== 'advanced';
 }
 async function readImageBrokerConfig() {
   // An opt-in link controls visibility, not access to the broker.
@@ -982,15 +984,6 @@ function renderAdvanced() {
   $('#advanced-inputs').hidden = !useTwoImages();
   if (!useTwoImages()) return;
   renderRoster();
-  const suitor = selectedSuitor();
-  if (suitor) {
-    $('#rejected-source').src = assetUrl(suitor.rejectedImage);
-    $('#rejected-prompt').textContent = `${suitor.displayName}が手児奈に求婚して断られたときの全身像を1枚描いてください。添付の絵と同じ人物・服装・絵柄にし、がっかりした表情にし、${blobs.has('stickRejectedPng') ? '添付した白黒の棒人間と同じ姿勢にしてください。' : 'がっかりした姿勢にしてください。'}頭から足まで全身を収め、体を少し左に向け、背景は透明にしてください。文字は入れないでください。`;
-  }
-  const reference = blobUrl('stickRejectedPng');
-  $('#rejected-stick-wrap').hidden = !reference;
-  if (reference) $('#rejected-stick-reference').src = reference;
-  else $('#rejected-stick-reference').removeAttribute('src');
   const preview = blobUrl('rejectedPng');
   if (preview) $('#rejected-preview').src = preview;
   else $('#rejected-preview').removeAttribute('src');
@@ -1296,6 +1289,30 @@ async function restore() {
     showGlobal('保存した入力を読み込めませんでした。最初から始めます。');
   }
 }
+// The same file-only clipboard and drop rules apply to either pose.
+function bindImageDropzone(dropzone, onFile, onError) {
+  dropzone.addEventListener('paste', event => {
+    event.preventDefault();
+    const clipboard = event.clipboardData;
+    const file = Array.from(clipboard?.files ?? []).find(entry => !entry.type || entry.type.startsWith('image/')) ??
+      Array.from(clipboard?.items ?? []).find(entry => entry.kind === 'file' && entry.type.startsWith('image/'))?.getAsFile();
+    if (file) void onFile(file);
+    else onError('画像が貼り付けられませんでした。リンクや文字列ではなく「画像をコピー」するか、画像ファイルを使ってください。');
+  });
+  dropzone.addEventListener('dragover', event => {
+    event.preventDefault();
+    dropzone.dataset.over = 'true';
+  });
+  dropzone.addEventListener('dragleave', () => delete dropzone.dataset.over);
+  dropzone.addEventListener('drop', event => {
+    event.preventDefault();
+    delete dropzone.dataset.over;
+    const file = event.dataTransfer?.files?.[0];
+    if (file) void onFile(file);
+    else onError('画像ファイルをドロップしてください。');
+  });
+}
+
 function bind() {
   $('#check-camera').addEventListener('click', checkCamera);
   $('#check-audio').addEventListener('click', checkAudio);
@@ -1332,10 +1349,6 @@ function bind() {
   });
   $('#stick-rejected-file').addEventListener('change', ({target}) => {
     if (target.files[0]) void chooseRejectedStickFile(target.files[0]);
-  });
-  $('#rejected-stick-save').addEventListener('click', () => {
-    const png = blobs.get('stickRejectedPng');
-    if (png) download(png, 'rejected-bouningen.png');
   });
   $('#stick-export').addEventListener('click', exportStick);
   $('#stick-file').addEventListener('change', (event) => event.target.files[0] && chooseStickFile(event.target.files[0]));
@@ -1382,25 +1395,10 @@ function bind() {
   for (const event of ['input', 'change', 'compositionend']) {
     $('#description').addEventListener(event, renderPrompt);
   }
-  const dropzone = $('#dropzone');
-  dropzone.addEventListener('paste', (event) => {
-    event.preventDefault();
-    const clipboard = event.clipboardData;
-    const file = Array.from(clipboard?.files ?? []).find((entry) => !entry.type || entry.type.startsWith('image/')) ??
-      Array.from(clipboard?.items ?? []).find((entry) => entry.kind === 'file' && entry.type.startsWith('image/'))?.getAsFile();
-    if (file) void importFile(file);
-    else showImportError('画像が貼り付けられませんでした。Copilotで「画像をコピー」するか、画像を保存してファイルを選んでください。');
-  });
-  dropzone.addEventListener('dragover', (event) => {
-    event.preventDefault();
-    dropzone.dataset.over = 'true';
-  });
-  dropzone.addEventListener('dragleave', () => delete dropzone.dataset.over);
-  dropzone.addEventListener('drop', (event) => {
-    event.preventDefault();
-    delete dropzone.dataset.over;
-    const file = event.dataTransfer?.files?.[0];
-    if (file) importFile(file); else showImportError('画像ファイルをドロップしてください。');
+  bindImageDropzone($('#dropzone'), importFile, showImportError);
+  bindImageDropzone($('#rejected-dropzone'), importRejected, message => {
+    rejectedRequest++;
+    $('#rejected-status').textContent = message;
   });
   const fallbackImage = (suitor) => rasterize(assetUrl(suitor.sourceImage), exportSize, true);
   const importModes = ['basic', 'advanced', 'fallback'];
@@ -1481,21 +1479,6 @@ function bind() {
     invalidateBuild();
     renderImportControls();
     $('#rejected-status').textContent = '追加した絵を外しました。';
-  });
-  $('#rejected-reference-save').addEventListener('click', async () => {
-    try {
-      download(await rasterize(assetUrl(selectedSuitor().rejectedImage), exportSize, true), 'rejected-reference.png');
-    } catch {
-      $('#rejected-status').textContent = '元の絵を保存できませんでした。';
-    }
-  });
-  $('#rejected-prompt-copy').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText($('#rejected-prompt').textContent);
-      $('#rejected-status').textContent = '依頼文をコピーしました。';
-    } catch {
-      $('#rejected-status').textContent = '依頼文を選択してコピーしてください。';
-    }
   });
   $('#tm-early').addEventListener('click', openTeachableMachine);
   $('#model-form').addEventListener('submit', verifyModel);

@@ -273,7 +273,7 @@
         <p>できた絵は、⑤を経て⑥「AI絵を取り込む」の「B. 発展」で、決めポーズと別々に取り込みます。</p>
       </div>
         <details id="openai-rejected-panel" hidden>
-          <summary>OpenAIで断られたときの絵を作る</summary>
+          <summary>補助：オリジナルの絵だけでOpenAIを使う</summary>
           <p>学校が許可した人だけ使います。この方法ではオリジナルの絵だけを送ります。棒人間の姿勢まで指定するには上のCopilotを使ってください。</p>
           <label for="openai-rejected-code">授業の利用コード</label>
           <input id="openai-rejected-code" type="password" autocomplete="off" maxlength="37">
@@ -340,12 +340,12 @@
     </div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/copilot">戻る</a>
-      <a class="ws40-button ws40-button--primary" href="#/import" data-next>次へ：AIに描かせた絵を取り込む</a>
+      <a class="ws40-button ws40-button--primary" href="#/import" data-next>次へ：AI絵を取り込む</a>
     </div>
   </section>
 
   <section id="step-import" class="ws40-step" data-step="import" aria-labelledby="import-heading" hidden>
-    <h2 id="import-heading">AIに描かせた絵を取り込む</h2>
+    <h2 id="import-heading">AI絵を取り込む</h2>
     <div class="ws40-tabs">
     <div class="ws40-tablist" role="tablist" aria-label="取り込む絵のコース">
       <button type="button" id="import-mode-basic" role="tab" aria-selected="true" aria-controls="import-mode-panel">A. 基本</button>
@@ -396,23 +396,15 @@
     </div>
     <section class="ws40-card" id="advanced-options" aria-labelledby="advanced-options-heading" hidden>
       <h3 id="advanced-options-heading">2枚目：断られたときの絵（rejected）</h3>
-      <p>③の「B. 発展」で描いた棒人間をもとに絵を用意します。<a href="#/draw">③へ戻ってコースを変更する</a></p>
       <div id="advanced-inputs">
-        <p>がっかりした姿勢などを考え、絵を自分で描くか、学校が許可した画像生成ツールで作ります。立ち姿は作り直しません。</p>
-        <div class="ws40-columns">
-          <figure class="ws40-figure"><img id="rejected-source" alt="断られたときの元の絵">
-            <figcaption><button type="button" id="rejected-reference-save">元の絵を保存</button></figcaption></figure>
-          <figure class="ws40-figure" id="rejected-preview-wrap" hidden><img id="rejected-preview" alt="追加する絵のプレビュー"></figure>
+        <p>④などで作成した、同じ求婚者の「断られたときの絵」を取り込みます。絵だけをコピーして貼り付けるか、画像ファイルをドロップしてください。</p>
+        <div id="rejected-dropzone" data-testid="rejected-drop-zone" class="ws40-dropzone" tabindex="0" aria-label="断られたときの絵を貼り付けるかドロップ">
+          <p><label for="rejected-paste">断られたときの絵を貼り付け</label><br>
+            <textarea id="rejected-paste" rows="2" autocomplete="off" spellcheck="false" placeholder="コピーした画像をここに貼り付け"></textarea></p>
+          <p><label for="rejected-file">画像をドロップ、またはファイルを選ぶ（PNG・JPEG・WebP、10 MiBまで）</label></p>
+          <input type="file" id="rejected-file" accept="image/png,image/jpeg,image/webp">
         </div>
-        <figure class="ws40-figure" id="rejected-stick-wrap" hidden>
-          <img id="rejected-stick-reference" alt="③で描いた断られたときの棒人間">
-          <figcaption><button type="button" id="rejected-stick-save">棒人間の絵を保存</button></figcaption>
-        </figure>
-        <p>画像生成ツールを使う場合は、元の絵と③で描いた棒人間を添付し、次の依頼文を使えます。</p>
-        <pre id="rejected-prompt" class="ws40-prompt"></pre>
-        <button type="button" id="rejected-prompt-copy">発展用の依頼文をコピー</button>
-        <p><label for="rejected-file">作った絵（PNG・JPEG・WebP、10 MiBまで）</label>
-        <input type="file" id="rejected-file" accept="image/png,image/jpeg,image/webp"></p>
+        <figure class="ws40-figure" id="rejected-preview-wrap" hidden><img id="rejected-preview" alt="登録した断られたときの絵"></figure>
         <button type="button" id="rejected-remove" hidden>追加した絵を外す</button>
         <p id="rejected-status" role="status"></p>
 
