@@ -836,7 +836,10 @@ function renderPrompt(pose = 'kime') {
   const rejected = pose === 'rejected';
   const key = rejected ? 'rejectedDescription' : 'description';
   const description = $(rejected ? '#rejected-description' : '#description').value;
-  if (description !== state[key]) updateState({[key]: description});
+  if (description !== state[key]) {
+    updateState({[key]: description});
+    void persistNow();
+  }
   const preview = $(rejected ? '#copilot-rejected-prompt' : '#copilot-prompt');
   const prompt = buildCopilotPrompt({suitor, description, pose});
   const details = formatCopilotDetails(description);

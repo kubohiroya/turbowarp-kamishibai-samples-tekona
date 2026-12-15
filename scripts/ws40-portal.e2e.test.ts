@@ -427,6 +427,10 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     assert.equal(await step.getByRole('button', {name: 'Copilotを開く', exact: true}).count(), 2);
     await page.fill('#description', '手を振って笑う');
     await page.fill('#rejected-description', '目を伏せて首をかしげる');
+    await page.reload();
+    await step.waitFor();
+    assert.equal(await page.inputValue('#description'), '手を振って笑う');
+    assert.equal(await page.inputValue('#rejected-description'), '目を伏せて首をかしげる');
     await rejected.locator('#copy-rejected-prompt').click();
     const copy = await page.evaluate(() => navigator.clipboard.readText());
     assert.match(copy, /表情や動作：目を伏せて首をかしげる/u);
