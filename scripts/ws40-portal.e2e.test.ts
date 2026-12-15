@@ -242,8 +242,8 @@ test('③ 基本と発展のタブで決めポーズを保持し、発展だけ�
     await page.locator('#step-nav a[href="#/train"]').click();
     await page.locator('#train-rejected-class').waitFor({state: 'visible'});
     await page.locator('#step-nav a[href="#/import"]').click();
-    await page.locator('#rejected-stick-reference:not([hidden])').waitFor();
-    assert.match(await page.locator('#rejected-prompt').innerText(), /白黒の棒人間と同じ姿勢/u);
+    await page.getByTestId('rejected-drop-zone').waitFor();
+    assert.equal(await page.locator('#step-import iframe').count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -1189,7 +1189,7 @@ test('④予備の絵→⑤任意学習→⑥作業なしを再読込しても�
     await page.click('#stick-export');
     await page.locator('#step-copilot:not([hidden])').waitFor();
     assert.deepEqual((await page.locator('#step-nav a').allTextContents()).map(text => text.replace(/ ✅$/u, '')).slice(3), [
-      '4. AIに絵を描かせる', '5. AIにポーズを学習させる', '6. AIに描かせた絵を取り込む',
+      '4. AIに絵を描かせる', '5. AIにポーズを学習させる', '6. AI絵を取り込む',
       '7. 紙芝居の進め方を選ぶ', '8. 試演・保存',
     ]);
     const original = await page.locator('#copilot-source').evaluate((image: HTMLImageElement) => image.src);
@@ -1280,7 +1280,46 @@ test('⑥のA/B/予備タブはキーボードで切り替え、実SB3に選ん�
   assert(await page.locator('#import-model-mismatch').isVisible());
   await page.click('#kime-confirm');
   await page.locator('#import-registration-count').filter({hasText: '1 / 2'}).waitFor();
-  await page.locator('#rejected-file').setInputFiles({name: 'rejected.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
+  const rejectedPaste = page.getByLabel('断られたときの絵を貼り付け', {exact: true});
+  await page.evaluate(() => navigator.clipboard.writeText('https://example.test/rejected.png'));
+  await rejectedPaste.press('ControlOrMeta+v');
+  await page.locator('#rejected-status').filter({hasText: '画像が貼り付けられませんでした'}).waitFor();
+  assert.equal(await rejectedPaste.inputValue(), '');
+  assert(await page.locator('#rejected-preview').isHidden());
+
+  async function transfer(mime: string, name: string, bytes: Buffer, kind: 'drop' | 'paste') {
+    await page.evaluate(({mime, name, data, kind}) => {
+      const value = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+      const file = new File([value], name, {type: mime});
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      const selector = kind === 'drop' ? '#rejected-dropzone' : '#rejected-paste';
+      const event = kind === 'drop'
+        ? new DragEvent('drop', {dataTransfer: transfer, bubbles: true, cancelable: true})
+        : new ClipboardEvent('paste', {clipboardData: transfer, bubbles: true, cancelable: true});
+      document.querySelector(selector)!.dispatchEvent(event);
+    }, {mime, name, data: bytes.toString('base64'), kind});
+  }
+  await transfer('image/webp', 'rejected.webp', await makeImage(page, 'image/webp'), 'paste');
+  await page.locator('#rejected-preview').waitFor();
+  const webpPreview = await page.locator('#rejected-preview').getAttribute('src');
+  await transfer('image/png', 'broken.png', Buffer.from('not an image'), 'drop');
+  await page.locator('#rejected-status').filter({hasText: 'PNG・JPEG・WebPの画像ではありません'}).waitFor();
+  assert.equal(await page.locator('#rejected-preview').getAttribute('src'), webpPreview, '拒否されたファイルは前の画像を置き換えない');
+  await transfer('image/jpeg', 'rejected.jpg', await makeImage(page, 'image/jpeg'), 'drop');
+  await page.waitForFunction(url => document.querySelector<HTMLImageElement>('#rejected-preview')?.getAttribute('src') !== url, webpPreview);
+  const jpegPreview = await page.locator('#rejected-preview').getAttribute('src');
+  const pngToPaste = (await makeImage(page, 'image/png')).toString('base64');
+  await page.evaluate(data => {
+    const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+    return navigator.clipboard.write([new ClipboardItem({'image/png': new Blob([bytes], {type: 'image/png'})})]);
+  }, pngToPaste);
+  await rejectedPaste.press('ControlOrMeta+v');
+  await page.waitForFunction(url => document.querySelector<HTMLImageElement>('#rejected-preview')?.getAttribute('src') !== url, jpegPreview);
+  const registeredRejected = await page.locator('#rejected-preview').evaluate(async (image: HTMLImageElement) => {
+    const bytes = await (await fetch(image.src)).arrayBuffer();
+    return btoa(Array.from(new Uint8Array(bytes), byte => String.fromCharCode(byte)).join(''));
+  });
   await page.locator('#rejected-preview').waitFor({state: 'visible'});
   assert.match(await page.locator('#import-registration-count').innerText(), /2 \/ 2/u);
   if (shots) await page.locator('#step-import').screenshot({path: shots + '/06-B.png'});
@@ -1296,6 +1335,7 @@ test('⑥のA/B/予備タブはキーボードで切り替え、実SB3に選ん�
   const kime = runtimeAsset(advanced.project, 'ryoshi-kime').data;
   const rejected = runtimeAsset(advanced.project, 'ryoshi-rejected').data;
   assert(kime && rejected, 'Bは2枚とも保存する');
+  assert.equal(rejected, registeredRejected, '貼り付けて登録した720px PNGがrejectedとして実SB3に入る');
   await page.locator('#step-nav a[href="#/import"]').click();
   await selected().press('Home');
   assert.match(await page.locator('#import-registration-count').innerText(), /1 \/ 1/u);
