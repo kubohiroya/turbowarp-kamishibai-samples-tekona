@@ -111,7 +111,7 @@ function personProgress(person, images = {}) {
     portal: false,
     suitor: Boolean(person.suitorId),
     draw: Boolean(images.stickPng && (!person.advanced || images.stickRejectedPng)),
-    copilot: Boolean(images.generatedImage || images.kimePng || images.preparedKimePng),
+    copilot: Boolean(person.skipImageGeneration || images.generatedImage || images.kimePng || images.preparedKimePng),
     train: hasModelForMode(person),
     import: fallback || ready,
     tm: Boolean(person.playbackChoice && (fallback || (ready && (person.playbackChoice === 'click' || hasPlaybackModel(person))))),
@@ -715,10 +715,11 @@ async function requestBrokerArt(pose) {
 // ---- Copilot ----
 let imageCourse = null;
 const drawingCourse = () => state.advanced ? 'advanced' : 'basic';
-const activeImageCourse = () => imageCourse ?? drawingCourse();
+const imageModes = ['basic', 'advanced', 'fallback'];
+const activeImageCourse = () => state.skipImageGeneration ? 'fallback' : imageCourse ?? drawingCourse();
 function renderImageCourse() {
   const mode = activeImageCourse();
-  for (const name of ['basic', 'advanced']) {
+  for (const name of imageModes) {
     const tab = $('#image-mode-' + name);
     const selected = name === mode;
     tab.setAttribute('aria-selected', String(selected));
@@ -726,10 +727,18 @@ function renderImageCourse() {
     $('#image-panel-' + name).hidden = !selected;
   }
   const advanced = mode === 'advanced';
-  const mismatch = mode !== drawingCourse();
+  const fallback = mode === 'fallback';
+  const workspace = $('#image-generation-workspace');
+  // All authoring controls belong to the active panel; move the same nodes
+  // instead of recreating them so file inputs, previews and listeners survive.
+  if (!fallback && workspace.parentElement.id !== 'image-panel-' + mode) {
+    $('#image-panel-' + mode).append(workspace);
+  }
+  workspace.hidden = fallback;
+  const mismatch = !fallback && mode !== drawingCourse();
   $('#image-course-mismatch').hidden = !mismatch;
   $('#generate-next').disabled = mismatch;
-  $('#openai-accept').disabled = mismatch;
+  $('#openai-accept').disabled = mismatch || fallback;
   $('#image-kime-heading').textContent = advanced ? '1枚目：決めポーズの絵（kime）' : '決めポーズの絵（kime）';
   $('#image-rejected').hidden = !advanced;
   renderImageProvider();
@@ -744,6 +753,18 @@ function renderImageCourse() {
   $('#copilot-rejected-prompt').textContent = buildCopilotPrompt({suitor, description: '', pose: 'rejected'});
 }
 function pickImageCourse(mode) {
+  if (mode === 'fallback') {
+    if (!state.skipImageGeneration || !useOriginalArt()) {
+      rejectedRequest++;
+      updateState({skipImageGeneration: true, preparedKime: false, importMode: 'fallback'});
+      invalidateBuild();
+      void persistNow();
+    }
+  } else if (state.skipImageGeneration) {
+    updateState({skipImageGeneration: false, ...(useOriginalArt() && {importMode: null})});
+    invalidateBuild();
+    void persistNow();
+  }
   imageCourse = mode;
   renderImageCourse();
 }
@@ -1049,7 +1070,7 @@ async function registerSuitor() {
   let kimePng = blobs.get('kimePng');
   if (fallback) {
     try {
-      kimePng = blobs.get('preparedKimePng') ?? await rasterize(assetUrl(suitor.sourceImage), exportSize, true);
+      kimePng = (state.skipImageGeneration ? null : blobs.get('preparedKimePng')) ?? await rasterize(assetUrl(suitor.sourceImage), exportSize, true);
     } catch {
       showGlobal('予備の絵が読み込めませんでした。少し待ってからやり直してください。');
       return false;
@@ -1138,6 +1159,16 @@ function enterTrain() {
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
   $('#train-rejected-class').hidden = !state.advanced;
+  for (const [id, key, active] of [
+    ['kime', 'stickPng', true],
+    ['rejected', 'stickRejectedPng', state.advanced],
+  ]) {
+    const image = $(`#train-${id}-pose`);
+    const url = active ? blobUrl(key) : '';
+    image.hidden = !url;
+    if (url) image.src = url; else image.removeAttribute('src');
+    $(`#train-${id}-missing`).hidden = Boolean(url) || !active;
+  }
   $('#model-url').value = state.modelUrl;
   if (verifyController && !verifyController.signal.aborted && $('#model-status').dataset.ok === 'pending') return;
   $('#model-verify').disabled = false;
@@ -1164,6 +1195,9 @@ function renderTmChoice() {
   const click = original || $('#model-skip').checked;
   $('#tm-choices').hidden = original;
   $('#tm-fallback-note').hidden = !original;
+  $('#tm-fallback-note').textContent = state.skipImageGeneration
+    ? '求婚者のオリジナルの絵を使い、クリックで進めます。変更するには⑥のタブで選び直してください。'
+    : '⑥で「取り込むのをやめる」を選んだので、元の絵とクリックで進めます。変更するには⑥のタブで選び直してください。';
   $('#tm-learn').hidden = original || click || (!recognize && canRecognize);
   const mismatch = state.advanced !== useTwoImages() || Boolean(state.modelVerifiedUrl && state.modelTrainingMode && state.modelTrainingMode !== selectedImportMode(state));
   $('#tm-model-summary').textContent = !hasArt ? '先に⑥で使う絵を登録してください。'
@@ -1291,7 +1325,7 @@ async function ensureSb3(mode) {
   $('#build-status').textContent = mode === 'scene' ? '選んだ求婚者の場面をつくっています…' : '作品全体をつくっています…';
   const snapshot = state;
   const fallback = useOriginalArt();
-  const kimePng = fallback ? (blobs.get('preparedKimePng') ?? await rasterize(assetUrl(selectedSuitor().sourceImage), exportSize, true)) : blobs.get('kimePng');
+  const kimePng = fallback ? ((state.skipImageGeneration ? null : blobs.get('preparedKimePng')) ?? await rasterize(assetUrl(selectedSuitor().sourceImage), exportSize, true)) : blobs.get('kimePng');
   const extras = mode === 'full' ? [...roster.values()].filter(person => person.suitorId !== snapshot.suitorId) : [];
   const [modelUrl, ...participants] = await Promise.all([
     reachableModelUrl(controller.signal),
@@ -1492,13 +1526,14 @@ function bind() {
   }
   $('#copy-prompt').addEventListener('click', () => copyPrompt());
   $('#copy-rejected-prompt').addEventListener('click', () => copyPrompt('rejected'));
-  const imageModes = ['basic', 'advanced'];
   imageModes.forEach((mode, index) => {
     const tab = $('#image-mode-' + mode);
     tab.addEventListener('click', () => pickImageCourse(mode));
     tab.addEventListener('keydown', (event) => {
-      const target = event.key === 'Home' ? 0 : event.key === 'End' ? 1 :
-        ['ArrowLeft', 'ArrowRight'].includes(event.key) ? 1 - index : -1;
+      const last = imageModes.length - 1;
+      const target = event.key === 'Home' ? 0 : event.key === 'End' ? last
+        : event.key === 'ArrowLeft' ? (index + last) % imageModes.length
+        : event.key === 'ArrowRight' ? (index + 1) % imageModes.length : -1;
       if (target < 0) return;
       event.preventDefault();
       pickImageCourse(imageModes[target]);
@@ -1513,7 +1548,6 @@ function bind() {
     rejectedRequest++;
     $('#rejected-status').textContent = message;
   });
-  const fallbackImage = (suitor) => rasterize(assetUrl(suitor.sourceImage), exportSize, true);
   const importModes = ['basic', 'advanced', 'fallback'];
   importModes.forEach((name, index) => {
     const tab = $('#import-mode-' + name);
@@ -1529,36 +1563,14 @@ function bind() {
     });
   });
   $('#generate-next').addEventListener('click', async () => {
-    if (activeImageCourse() !== drawingCourse()) return;
-    if (useOriginalArt()) {
+    if (state.skipImageGeneration && !useOriginalArt()) pickImageCourse('fallback');
+    if (!state.skipImageGeneration && activeImageCourse() !== drawingCourse()) return;
+    if (!state.skipImageGeneration && useOriginalArt()) {
       updateState({preparedKime: false, importMode: null});
       invalidateBuild();
       await persistNow();
     }
     location.hash = '#/train';
-  });
-  $('#prepared-image').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    const suitor = selectedSuitor();
-    const error = $('#prepared-image-error');
-    button.disabled = true;
-    error.hidden = true;
-    try {
-      const png = await fallbackImage(suitor);
-      if (!png || !png.size) throw new Error('Empty fallback image');
-      if (currentStep !== 'copilot' || state.suitorId !== suitor.id) return;
-      await setBlob('preparedKimePng', png);
-      if (currentStep !== 'copilot' || state.suitorId !== suitor.id) return;
-      updateState({preparedKime: false, importMode: 'fallback'});
-      invalidateBuild();
-      await persistNow();
-      if (currentStep === 'copilot' && state.suitorId === suitor.id) location.hash = '#/train';
-    } catch {
-      error.textContent = '予備の絵を開けませんでした。もう一度試してください。';
-      error.hidden = false;
-    } finally {
-      button.disabled = false;
-    }
   });
   $('#generated-file').addEventListener('change', (event) => event.target.files[0] && importFile(event.target.files[0]));
   for (const input of $$('[data-adjust]')) input.addEventListener('input', onAdjust);

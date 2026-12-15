@@ -329,10 +329,10 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     assert.match(html, /＜求婚＞のポーズを棒人間で表現する/u);
     assert.match(html, /＜求婚＞のポーズの絵を生成AIに描かせる/u);
     assert.match(html, /2枚の絵それぞれを「コピー」し、Copilotの入力欄に「貼り付け」してください（順不同）/u);
-    assert.match(html, /1番目「気をつけ」[^\n]+\n[^\n]+2番目「決めポーズ」[^\n]+/u);
+    assert.match(html, /aria-label="撮影するポーズの見本"[^]*1番目「気をつけ」[^]*2番目「決めポーズ」[^]*3番目「断られたポーズ」/u);
     assert.equal([...html.matchAll(/id="model-form"/gu)].length, 1);
     assert.match(html, /id="step-train"[^]*id="model-form"[^]*id="step-import"/u);
-    assert.match(html, /3番目「断られたポーズ」[^\n]+撮ります/u);
+    assert.match(html, /棒人間の絵を上から順に見て、自分で同じポーズをとり/u);
     assert.match(html, /クラス名は初期設定のままでかまいません/u);
     assert.doesNotMatch(html, /クラス名は半角の小文字で入力/u);
     assert.doesNotMatch(html, /turbowarp-plus-(site-)?header/u, 'AGENTS.md: 共有ヘッダーを組み込まない');

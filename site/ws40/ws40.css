@@ -173,6 +173,7 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 
 .ws40 .ws40-tab-panel[hidden] { display: none; }
 .ws40-tab-panel { margin-block: 0 .6rem; font-weight: 600; }
+#image-generation-workspace { font-weight: normal; }
 
 #draw-rejected {
   border-top: 1px solid currentColor;
@@ -194,9 +195,28 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 .ws40-step-face[data-done="false"] img { filter: grayscale(1); }
 
 @media (max-width: 480px) {
-  .ws40 #step-import .ws40-tablist { padding-inline: .3rem; }
-  .ws40 #step-import .ws40-tablist [role="tab"] {
+  .ws40 :is(#step-copilot, #step-import) .ws40-tablist { padding-inline: .3rem; }
+  .ws40 :is(#step-copilot, #step-import) .ws40-tablist [role="tab"] {
     font-size: clamp(.75rem, 3.4vw, .9rem);
     padding-inline: clamp(.25rem, 1.5vw, .65rem);
   }
+}
+
+.ws40-training-poses > li + li {
+  margin-block-start: .85rem;
+}
+.ws40-training-poses figure {
+  margin: 0;
+}
+.ws40-training-poses figcaption {
+  font-weight: 650;
+}
+.ws40-training-poses img:not([hidden]) {
+  display: block;
+  inline-size: min(100%, 10rem);
+  block-size: auto;
+  margin-block-start: .35rem;
+  border: 1px solid #a5b2be;
+  border-radius: .4rem;
+  background: white;
 }
