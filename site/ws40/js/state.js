@@ -19,7 +19,7 @@ export const STEPS = Object.freeze([
 ]);
 
 /** IndexedDBに保存する画像のキー。 */
-export const BLOB_KEYS = Object.freeze(['stickPng', 'stickRejectedPng', 'generatedImage', 'kimePng', 'rejectedPng']);
+export const BLOB_KEYS = Object.freeze(['stickPng', 'stickRejectedPng', 'generatedImage', 'kimePng', 'rejectedPng', 'preparedKimePng']);
 
 export const DEFAULT_ADJUST = Object.freeze({
   offsetX: 0,
@@ -42,9 +42,11 @@ export function defaultState() {
     advanced: false,
     stickFromFile: false,
     preparedKime: false,
+    importMode: null,
     rosterSavedRevision: null,
     modelUrl: '',
     modelLabels: [],
+    modelTrainingMode: null,
     modelVerifiedUrl: '',
     // モデルなしで進む（決めポーズの認識をしない作品にする）。TMがうまくいかないときの逃げ道。
     modelSkipped: false,
@@ -96,19 +98,31 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
     advanced: input.advanced === true,
     stickFromFile: input.stickFromFile === true,
     preparedKime: input.preparedKime === true,
+    importMode: ['basic', 'advanced', 'fallback'].includes(input.importMode) ? input.importMode : null,
     rosterSavedRevision: Number.isInteger(input.rosterSavedRevision) && input.rosterSavedRevision >= 0 ? input.rosterSavedRevision : null,
     modelUrl,
     modelLabels: modelVerifiedUrl && Array.isArray(input.modelLabels)
       ? input.modelLabels.filter((label) => typeof label === 'string')
       : [],
     modelVerifiedUrl,
-    modelSkipped: !modelVerifiedUrl && input.modelSkipped === true,
+    modelTrainingMode: modelVerifiedUrl && ['basic', 'advanced'].includes(input.modelTrainingMode) ? input.modelTrainingMode : null,
+    modelSkipped: input.modelSkipped === true,
     inputsRevision: Number.isInteger(input.inputsRevision) && input.inputsRevision >= 0 ? input.inputsRevision : 0,
   };
 }
 
 export function hasModelForMode(state) {
   return Boolean(state.modelVerifiedUrl && hasOrderedClasses(state.modelLabels, state.advanced));
+}
+
+export function selectedImportMode(state) {
+  return state.importMode ?? (state.preparedKime ? 'fallback' : state.advanced ? 'advanced' : 'basic');
+}
+
+export function hasPlaybackModel(state) {
+  const mode = selectedImportMode(state);
+  return mode !== 'fallback' && (!state.modelTrainingMode || state.modelTrainingMode === mode) &&
+    state.advanced === (mode === 'advanced') && hasModelForMode(state);
 }
 
 /**
@@ -136,9 +150,10 @@ export function checkStepRequirements(stepId, state, blobs) {
       return {ok: true};
     case 'build':
       if (!state.suitorId) return needSuitor;
+      if (selectedImportMode(state) === 'fallback') return {ok: true};
       if (!blobs.kimePng) return {ok: false, message: '先に⑥で絵を選び、「この絵で次へ」を押してください。', redirect: 'import'};
-      if (state.advanced && !blobs.rejectedPng) return {ok: false, message: '断られたときの絵を取り込むか、③で「A. 基本」を選んでください。', redirect: 'tm'};
-      if (!hasModelForMode(state) && !state.modelSkipped) return {ok: false, message: '⑦でモデルのURLを確認するか、「クリックで進める」を選んでください。', redirect: 'tm'};
+      if (selectedImportMode(state) === 'advanced' && !blobs.rejectedPng) return {ok: false, message: '⑥のB. 発展で断られたときの絵も取り込んでください。', redirect: 'import'};
+      if (!hasPlaybackModel(state) && !state.modelSkipped) return {ok: false, message: '⑦でモデルのURLを確認するか、「クリックで進める」を選んでください。', redirect: 'tm'};
       return {ok: true};
     default:
       return {ok: false, message: 'その画面はありません。', redirect: 'portal'};

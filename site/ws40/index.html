@@ -289,12 +289,25 @@
 
   <section id="step-import" class="ws40-step" data-step="import" aria-labelledby="import-heading" hidden>
     <h2 id="import-heading">AIに描かせた絵を取り込む</h2>
-    <p id="import-prepared-note" hidden>ここでは作業の必要はありません、次のステップに進んでください。</p>
+    <div class="ws40-tabs">
+    <div class="ws40-tablist" role="tablist" aria-label="取り込む絵のコース">
+      <button type="button" id="import-mode-basic" role="tab" aria-selected="true" aria-controls="import-mode-panel">A. 基本</button>
+      <button type="button" id="import-mode-advanced" role="tab" aria-selected="false" aria-controls="import-mode-panel" tabindex="-1">B. 発展</button>
+      <button type="button" id="import-mode-fallback" role="tab" aria-selected="false" aria-controls="import-mode-panel" tabindex="-1">予備</button>
+    </div>
+    <div class="ws40-tab-body">
+    <div id="import-mode-panel" class="ws40-tab-panel" role="tabpanel" aria-labelledby="import-mode-basic">
+    <div id="import-fallback-panel" class="ws40-card" hidden>
+      <h3>オリジナルの絵で進める</h3>
+      <p id="import-prepared-note">ここでは作業の必要はありません、次のステップに進んでください。</p>
+      <p>自分で作った絵もポーズ認識のモデルも使わず、元の絵とクリックで進めます。作成した絵・モデル情報はこの端末に残ります。</p>
+      <a class="ws40-button ws40-button--primary" id="prepared-import-next" href="#/tm">次へ：紙芝居の進め方を選ぶ</a>
+    </div>
     <div id="import-editing">
-    <p>次の2つの方法から、<strong>どちらか一方だけ</strong>を選んでください。</p>
-    <div class="ws40-options">
+      <p id="import-registration-count" role="status"></p>
+      <p id="import-model-mismatch" class="ws40-note" hidden>⑤で学習した内容と絵のコースが異なります。ポーズ認識を使う場合は<a href="#/draw">③で同じコースを選び</a>、<a href="#/train">⑤でモデルを確認し直します</a>。⑦でクリック進行を選ぶこともできます。</p>
       <section class="ws40-card" aria-labelledby="import-file-heading">
-        <h3 id="import-file-heading">選択肢1：できた絵を取り込む</h3>
+        <h3 id="import-file-heading">決めポーズの絵（kime）を取り込む</h3>
         <p>Copilotで「画像をコピー」し、下の貼り付け欄で貼り付けます（Ctrl+V、Macは⌘V）。コピーできないときは「画像として保存」し、枠にドラッグするか、ファイルを選びます。</p>
         <div id="dropzone" data-testid="kime-drop-zone" class="ws40-dropzone" tabindex="0" aria-label="決めポーズの画像を貼り付けるかドロップ">
           <p><label for="generated-paste">画像を貼り付け</label><br>
@@ -304,13 +317,6 @@
         </div>
         <p>位置や大きさを確認し、「この絵で次へ」を押します。</p>
       </section>
-      <section class="ws40-card" aria-labelledby="import-fallback-heading">
-        <h3 id="import-fallback-heading">選択肢2：予備の絵を使う</h3>
-        <p>Copilotを使わないときや、絵が間に合わないときは、選んだ求婚者の元の決めポーズを使えます。</p>
-        <button type="button" id="fallback-image" data-testid="fallback-image">予備の絵を使う</button>
-        <p>プレビューを確認し、必要なら位置や大きさを調整して「この絵で次へ」を押します。</p>
-      </section>
-    </div>
     <p id="import-error" data-testid="kime-error" class="ws40-error" role="alert" hidden></p>
     <div id="adjust-panel" class="ws40-columns" hidden>
       <canvas id="kime-preview" data-testid="kime-preview" class="ws40-canvas" width="480" height="480" aria-label="配置のプレビュー（十字が回転の中心）"></canvas>
@@ -331,31 +337,8 @@
         </details>
       </fieldset>
     </div>
-    <p id="import-next-hint" class="ws40-message" role="status">絵を1枚選ぶと進めます。</p>
-    </div>
-    <div class="ws40-actions">
-      <a class="ws40-button" href="#/train">戻る</a>
-      <a class="ws40-button ws40-button--primary" id="prepared-import-next" href="#/tm" hidden>次へ：紙芝居の進め方を選ぶ</a>
-      <button type="button" class="ws40-button ws40-button--primary" id="kime-confirm" data-testid="kime-confirm" aria-describedby="import-next-hint" disabled>この絵で次へ</button>
-    </div>
-  </section>
-
-  <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
-    <h2 id="tm-heading">紙芝居の進め方を選ぶ</h2>
-    <fieldset class="ws40-card" id="tm-choices">
-      <legend>どちらか一方だけ選んでください</legend>
-      <p><label><input type="radio" name="tm-choice" id="model-recognize" value="recognize" aria-controls="tm-learn"> 自分のポーズで進める</label><br>
-        学校から撮影とモデル公開の許可がある場合に選びます。</p>
-      <p><label><input type="radio" name="tm-choice" id="model-skip" data-testid="model-skip" value="click"> クリックで進める（モデルなし）</label><br>
-        カメラ・撮影・モデルの公開は不要です。</p>
-    </fieldset>
-    <section class="ws40-card" id="tm-learn" aria-labelledby="tm-learn-heading" hidden>
-      <h3 id="tm-learn-heading">自分のポーズで進める</h3>
-      <p id="tm-model-summary" role="status"></p>
-      <a href="#/train">⑤でモデルのURLを確かめる</a>
-    </section>
     <section class="ws40-card" id="advanced-options" aria-labelledby="advanced-options-heading" hidden>
-      <h3 id="advanced-options-heading">発展：断られたときの絵を用意する</h3>
+      <h3 id="advanced-options-heading">2枚目：断られたときの絵（rejected）</h3>
       <p>③の「B. 発展」で描いた棒人間をもとに絵を用意します。<a href="#/draw">③へ戻ってコースを変更する</a></p>
       <div id="advanced-inputs">
         <p>がっかりした姿勢などを考え、絵を自分で描くか、学校が許可した画像生成ツールで作ります。立ち姿は作り直しません。</p>
@@ -383,8 +366,34 @@
           <button type="button" id="openai-rejected">OpenAIで絵を作って取り込む</button>
           <p id="openai-rejected-status" role="status"></p>
         </details>
-        <p>ポーズ認識も使う場合は、Teachable Machineで「気をつけ」「決めポーズ」に続けて、3番目に「断られたポーズ」を学習します。クラス名は変える必要がありません。絵だけ追加して「クリックで進める」こともできます。時間がなければ③に戻って「A. 基本」を選べます。</p>
+        <p>ポーズ認識も使う場合は、Teachable Machineで「気をつけ」「決めポーズ」に続けて、3番目に「断られたポーズ」を学習します。クラス名は変える必要がありません。絵だけ追加して「クリックで進める」こともできます。絵の枚数を変えたい場合は、この画面のタブで選べます。</p>
       </div>
+    </section>
+    <p id="import-next-hint" class="ws40-message" role="status">絵を1枚選ぶと進めます。</p>
+    </div>
+    </div>
+    </div>
+    </div>
+    <div class="ws40-actions">
+      <a class="ws40-button" href="#/train">戻る</a>
+      <button type="button" class="ws40-button ws40-button--primary" id="kime-confirm" data-testid="kime-confirm" aria-describedby="import-next-hint" disabled>この絵で次へ</button>
+    </div>
+  </section>
+
+  <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
+    <h2 id="tm-heading">紙芝居の進め方を選ぶ</h2>
+    <p id="tm-fallback-note" class="ws40-card" hidden>⑥で予備を選んだので、元の絵とクリックで進めます。変更するには⑥のタブで選び直してください。</p>
+    <fieldset class="ws40-card" id="tm-choices">
+      <legend>どちらか一方だけ選んでください</legend>
+      <p><label><input type="radio" name="tm-choice" id="model-recognize" value="recognize" aria-controls="tm-learn"> 自分のポーズで進める</label><br>
+        学校から撮影とモデル公開の許可がある場合に選びます。</p>
+      <p><label><input type="radio" name="tm-choice" id="model-skip" data-testid="model-skip" value="click"> クリックで進める（モデルなし）</label><br>
+        カメラ・撮影・モデルの公開は不要です。</p>
+    </fieldset>
+    <section class="ws40-card" id="tm-learn" aria-labelledby="tm-learn-heading" hidden>
+      <h3 id="tm-learn-heading">自分のポーズで進める</h3>
+      <p id="tm-model-summary" role="status"></p>
+      <a href="#/train">⑤でモデルのURLを確かめる</a>
     </section>
     <p id="tm-next-hint" class="ws40-message" role="status">進め方をどちらか選んでください。</p>
     <div class="ws40-actions">
