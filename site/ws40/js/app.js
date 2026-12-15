@@ -385,6 +385,8 @@ function renderImageProvider() {
   $('#openai-rejected-panel').hidden = !openAiEndpoint;
 }
 async function readImageBrokerConfig() {
+  // An opt-in link controls visibility, not access to the broker.
+  if (new URLSearchParams(location.search).get('openai') !== '1') return;
   try {
     const r = await fetch(new URL('image-broker.json', location.href), {cache:'no-cache'});
     if (r.ok) openAiEndpoint = brokerEndpoint((await r.json()).endpoint);

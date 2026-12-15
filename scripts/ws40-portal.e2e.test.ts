@@ -904,6 +904,35 @@ after(() => {
   if (Object.keys(timings).length) console.log(`# ws40 browser build timings (ms): ${JSON.stringify(Object.fromEntries(Object.entries(timings).map(([key, value]) => [key, Math.round(value)])))}`);
 });
 
+test('OpenAIは指定リンクと中継設定の両方がある場合だけ表示する', {timeout: 30000}, async () => {
+  const {context, page, errors} = await newPage();
+  let requests = 0;
+  let endpoint: string | null = 'https://ws40-broker.example.test/api/ws40/image';
+  await context.route('**/ws40/image-broker.json', (route: any) => {
+    requests++;
+    return route.fulfill({json: {endpoint}});
+  });
+  try {
+    for (const suffix of ['#/suitor', '?openai=0#/suitor']) {
+      await open(page, suffix);
+      assert.equal(await page.locator('#image-provider-choice').evaluate((el: HTMLElement) => el.hidden), true);
+      assert.equal(await page.locator('#openai-rejected-panel').evaluate((el: HTMLElement) => el.hidden), true);
+      assert.equal(await page.locator('#copilot-panel').evaluate((el: HTMLElement) => el.hidden), false);
+    }
+    assert.equal(requests, 0);
+    endpoint = null;
+    const config = page.waitForResponse((response: any) => response.url().endsWith('/ws40/image-broker.json'));
+    await open(page, '?openai=1#/suitor');
+    await config;
+    assert.equal(requests, 1);
+    assert.equal(await page.locator('#image-provider-choice').evaluate((el: HTMLElement) => el.hidden), true);
+    assert.equal(await page.locator('#openai-rejected-panel').evaluate((el: HTMLElement) => el.hidden), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test('OpenAIの任意経路はコードだけを中継へ送り、結果を画像取り込みへ渡す', {timeout: 30000}, async () => {
   const {context, page, errors} = await newPage();
   const endpoint = 'https://ws40-broker.example.test/api/ws40/image';
@@ -925,7 +954,7 @@ test('OpenAIの任意経路はコードだけを中継へ送り、結果を画�
     return route.fulfill({status: 200, contentType: 'image/png', body: output});
   });
   try {
-    await open(page, '#/suitor');
+    await open(page, '?openai=1#/suitor');
     await page.getByTestId('suitor-option-ryoshi').check();
     await next(page, 'suitor');
     await page.frameLocator('#stick-editor-host iframe').locator('#c').waitFor();
@@ -942,6 +971,7 @@ test('OpenAIの任意経路はコードだけを中継へ送り、結果を画�
     await page.click('#openai-kime');
     await page.locator('#openai-preview').waitFor({state:'visible'});
     assert.equal(calls, 1);
+    assert.equal(new URL(page.url()).searchParams.get('openai'), '1');
     assert.equal(await page.evaluate(value => JSON.stringify(localStorage).includes(value), code), false);
     await page.selectOption('#image-provider', 'copilot');
     assert(await page.locator('#copilot-panel').isVisible());
