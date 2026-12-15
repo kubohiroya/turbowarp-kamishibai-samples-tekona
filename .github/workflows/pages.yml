@@ -60,6 +60,8 @@ jobs:
       # Needs the workshop base SB3 fetched above to build a work with the vendored App browser entry.
       - run: node --test scripts/ws40-sb3.test.ts
       - run: pnpm build
+        env:
+          WS40_IMAGE_BROKER_URL: ${{ vars.WS40_IMAGE_BROKER_URL }}
       - run: pnpm exec playwright install --with-deps chromium
       - run: node --test scripts/tekona-remote-web.e2e.test.ts
       - run: pnpm test:ws40:e2e

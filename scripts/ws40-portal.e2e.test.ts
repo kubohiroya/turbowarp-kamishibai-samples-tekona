@@ -164,7 +164,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await choose('ryoshi');
     assert(await page.locator('#tm-basic-instruction').isVisible());
     assert(await page.locator('#advanced-inputs').isHidden());
-    await page.locator('#advanced-options summary').click();
+    await page.locator('#advanced-options > summary').click();
     await page.locator('#advanced-mode').check();
     assert(await page.locator('#tm-advanced-instruction').isVisible());
     await upload();
@@ -361,7 +361,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   const details = '照れた笑顔で、\n右手を上げる。';
   await description.fill(details);
   assert.equal(await prompt.locator('mark').innerText(), '表情や動作：' + details);
-  const step1 = page.locator('#step-copilot ol > li:first-child');
+  const step1 = page.locator('#copilot-panel ol > li:first-child');
   assert.match(await step1.innerText(), /生成AIに対して作業を指示します。ここでは、Microsoft 365のCopilotの画面を開きます。/u);
   const [copilotTab] = await Promise.all([
     page.waitForEvent('popup'),
@@ -390,7 +390,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     assert.equal(await tmTab.evaluate(() => window.opener === null), true);
     await tmTab.close();
   }
-  const step5 = page.locator('#step-copilot ol > li:nth-child(5)');
+  const step5 = page.locator('#tm-early-steps > li');
   const instructions = await step5.innerText();
   assert.match(instructions, /stand（気をつけ）/u);
   assert.match(instructions, /kime（決めポーズ）.*棒人間/u);
@@ -902,4 +902,56 @@ test('実物：生成の中止で Worker を止め、すぐに AbortError で終
 
 after(() => {
   if (Object.keys(timings).length) console.log(`# ws40 browser build timings (ms): ${JSON.stringify(Object.fromEntries(Object.entries(timings).map(([key, value]) => [key, Math.round(value)])))}`);
+});
+
+test('OpenAIの任意経路はコードだけを中継へ送り、結果を画像取り込みへ渡す', {timeout: 30000}, async () => {
+  const {context, page, errors} = await newPage();
+  const endpoint = 'https://ws40-broker.example.test/api/ws40/image';
+  const code = 'ws40_' + 'x'.repeat(32);
+  let calls = 0;
+  let output: Buffer;
+  await context.route('**/ws40/image-broker.json', (route: any) => route.fulfill({json: {endpoint}}));
+  await context.route(endpoint, (route: any) => {
+    calls++;
+    const request = route.request();
+    assert.equal(request.method(), 'POST');
+    assert.equal(request.headers()['x-workshop-code'], code);
+    assert.equal(request.headers().authorization, undefined);
+    const payload = request.postDataJSON();
+    assert.equal(payload.pose, 'kime');
+    assert.equal(payload.details, '照れ笑い');
+    assert.match(payload.reference, /^iVBORw0KGgo/u);
+    assert.match(payload.stick, /^iVBORw0KGgo/u);
+    return route.fulfill({status: 200, contentType: 'image/png', body: output});
+  });
+  try {
+    await open(page, '#/suitor');
+    await page.getByTestId('suitor-option-ryoshi').check();
+    await next(page, 'suitor');
+    await page.frameLocator('#stick-editor-host iframe').locator('#c').waitFor();
+    await page.click('#stick-export');
+    await page.waitForSelector('#stick-preview[data-accepted="true"]');
+    await next(page, 'draw');
+    await page.locator('#image-provider').waitFor();
+    assert.equal(await page.inputValue('#image-provider'), 'copilot');
+    await page.selectOption('#image-provider', 'openai');
+    assert(await page.locator('#copilot-panel').isHidden());
+    await page.fill('#openai-code', code);
+    await page.fill('#openai-details', '照れ笑い');
+    output = await makeImage(page, 'image/png');
+    await page.click('#openai-kime');
+    await page.locator('#openai-preview').waitFor({state:'visible'});
+    assert.equal(calls, 1);
+    assert.equal(await page.evaluate(value => JSON.stringify(localStorage).includes(value), code), false);
+    await page.selectOption('#image-provider', 'copilot');
+    assert(await page.locator('#copilot-panel').isVisible());
+    await page.selectOption('#image-provider', 'openai');
+    await page.click('#openai-accept');
+    await page.locator('#step-import:not([hidden]) #adjust-panel:not([hidden])').waitFor();
+    await page.click('#kime-confirm');
+    await page.locator('#step-nav a[href="#/import"][data-done="true"]').waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
 });

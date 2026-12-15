@@ -44,6 +44,13 @@ export async function stageWs40Portal({projectRoot, packageRoot, outputDirectory
   await mkdir(outputDirectory, {recursive: true});
   await cp(path.join(site, 'ws40'), outputDirectory, {recursive: true});
   await stageWorkshopModules(outputDirectory);
+  const broker = process.env.WS40_IMAGE_BROKER_URL?.trim() || '';
+  if (broker) {
+    const url = new URL(broker);
+    assert(url.protocol === 'https:' && url.pathname === '/api/ws40/image' && !url.username && !url.password && !url.search && !url.hash,
+      'WS40_IMAGE_BROKER_URL must be a clean HTTPS /api/ws40/image URL');
+  }
+  await writeFile(path.join(outputDirectory, 'image-broker.json'), JSON.stringify({endpoint: broker || null}) + '\n');
   await Promise.all([
     copyFile(path.join(site, 'site-shell.css'), path.join(outputDirectory, 'site-shell.css')),
     copyFile(path.join(site, 'favicon.png'), path.join(outputDirectory, 'favicon.png')),

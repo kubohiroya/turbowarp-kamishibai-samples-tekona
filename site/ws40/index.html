@@ -117,7 +117,21 @@
   </section>
 
   <section id="step-copilot" class="ws40-step" data-step="copilot" aria-labelledby="copilot-heading" hidden>
-    <h2 id="copilot-heading">Copilotで決めポーズの絵を作る</h2>
+    <h2 id="copilot-heading">決めポーズの絵を作る</h2>
+    <div id="image-provider-choice" hidden>
+      <label for="image-provider">画像生成の方法</label>
+      <select id="image-provider"><option value="copilot">Copilot</option><option value="openai">OpenAI画像生成</option></select>
+    </div>
+    <section id="openai-kime-panel" class="ws40-card" hidden>
+      <h3>OpenAI画像生成</h3>
+      <p>授業で許可され、先生から利用コードを受け取った人だけ使います。元のキャラクター絵・棒人間の絵・補足文を中継サーバー経由でOpenAIに送ります。顔写真・名前・学校名は入力しないでください。</p>
+      <p><label for="openai-code">授業の利用コード</label> <input id="openai-code" type="password" autocomplete="off" maxlength="37"></p>
+      <p><label for="openai-details">表情や動作の補足（任意）</label> <textarea id="openai-details" maxlength="240" rows="2"></textarea></p>
+      <div class="ws40-actions"><button type="button" id="openai-kime">OpenAIで絵を作る</button><button type="button" id="openai-accept" hidden>この絵を取り込む</button></div>
+      <p id="openai-kime-status" role="status"></p>
+      <figure class="ws40-figure" id="openai-preview-wrap" hidden><img id="openai-preview" alt="OpenAIで生成した決めポーズの絵"></figure>
+    </section>
+    <div id="copilot-panel">
     <p>参考にする絵は2枚ですが、Copilotで新しく作るのは決めポーズ（<code>kime</code>）の絵1枚だけです。</p>
     <ol class="ws40-howto">
       <li>
@@ -147,8 +161,11 @@
         <pre id="copilot-prompt" class="ws40-prompt"></pre>
         <button type="button" id="copy-prompt" data-testid="copilot-copy-prompt">依頼文をコピー</button>
       </li>
+    </ol>
+    </div>
+    <ol class="ws40-howto" id="tm-early-steps" start="5">
       <li>
-        <strong>Copilotが絵を描いている間に、パソコンに自分の決めポーズを覚えてもらいましょう。</strong>
+        <strong>絵の準備と並行して、パソコンに自分の決めポーズを覚えてもらいましょう。</strong>
         <p>紙芝居を演じるときに、パソコンが「気をつけ」と「決めポーズ」を見分けられるように、自分で両方のポーズをしてカメラで撮ります。</p>
         <p>学校で撮影の許可を得た人だけ、下のボタンを押してください。撮影しない人は、絵ができたら「次へ：絵を取り込む」に進みます。</p>
         <div class="ws40-actions">
@@ -161,7 +178,7 @@
         </ul>
         <p>基本コースでは断られたときのクラスは作りません。余裕がある人は⑥の発展モードで追加できます。</p>
         <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度両方のポーズを試してみましょう。</p>
-        <p>Teachable Machineのタブは開いたままにします。Copilotの絵ができたら保存し、このページに戻って「次へ：絵を取り込む」を押します。学習した結果は、絵を取り込んだ後の工程6で使います。</p>
+        <p>Teachable Machineのタブは開いたままにします。Copilotで作った絵は保存して「次へ：絵を取り込む」へ進み、OpenAIで作った絵は「この絵を取り込む」を押します。学習した結果は、絵を取り込んだ後の工程6で使います。</p>
       </li>
     </ol>
     <p class="ws40-note">学校で利用を許可された場合だけ、絵と依頼文を送ります。顔写真や名前は入れないでください。利用できないときは次の画面の予備の絵を使います。</p>
@@ -235,6 +252,14 @@
         <input type="file" id="rejected-file" accept="image/png,image/jpeg,image/webp"></p>
         <button type="button" id="rejected-remove" hidden>追加した絵を外す</button>
         <p id="rejected-status" role="status"></p>
+        <details id="openai-rejected-panel" hidden>
+          <summary>OpenAIで断られたときの絵を作る</summary>
+          <p>学校が許可した人だけ使います。元の絵を中継サーバー経由でOpenAIへ送ります。</p>
+          <label for="openai-rejected-code">授業の利用コード</label>
+          <input id="openai-rejected-code" type="password" autocomplete="off" maxlength="37">
+          <button type="button" id="openai-rejected">OpenAIで絵を作って取り込む</button>
+          <p id="openai-rejected-status" role="status"></p>
+        </details>
         <p>ポーズ認識も使う場合は、Teachable Machineで <code>stand</code>・<code>kime</code>・<code>rejected</code> の3クラスを学習します。絵だけ追加して「モデルなしで進む」こともできます。時間がなければ発展モードをオフに戻せます。</p>
         <h3>完成した求婚者を登録</h3>
         <p>今の求婚者の絵2枚とモデルを登録すると、別の人に移っても本編に残ります。登録は最大8人です。</p>
