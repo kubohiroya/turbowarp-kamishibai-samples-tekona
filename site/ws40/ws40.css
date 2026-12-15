@@ -173,6 +173,7 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 
 .ws40 .ws40-tab-panel[hidden] { display: none; }
 .ws40-tab-panel { margin-block: 0 .6rem; font-weight: 600; }
+#image-generation-workspace { font-weight: normal; }
 
 #draw-rejected {
   border-top: 1px solid currentColor;

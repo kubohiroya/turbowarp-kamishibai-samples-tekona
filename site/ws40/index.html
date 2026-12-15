@@ -168,23 +168,24 @@
 
   <section id="step-copilot" class="ws40-step" data-step="copilot" aria-labelledby="copilot-heading" hidden>
     <h2 id="copilot-heading">＜求婚＞のポーズの絵を生成AIに描かせる</h2>
+    <div class="ws40-tabs">
+      <div class="ws40-tablist" role="tablist" aria-label="生成する絵のコース">
+        <button type="button" id="image-mode-basic" role="tab" aria-selected="true" aria-controls="image-panel-basic">A. 基本</button>
+        <button type="button" id="image-mode-advanced" role="tab" aria-selected="false" aria-controls="image-panel-advanced" tabindex="-1">B. 発展</button>
+        <button type="button" id="image-mode-fallback" role="tab" aria-selected="false" aria-controls="image-panel-fallback" tabindex="-1">絵を描かせるのをやめる</button>
+      </div>
+      <div class="ws40-tab-body">
+        <div id="image-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-basic" tabindex="0"><p>決めポーズの絵を1枚作ります。</p></div>
+        <div id="image-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-advanced" tabindex="0" hidden><p>同じ人物で、決めポーズと断られたときの絵を1枚ずつ作ります。</p></div>
+        <p id="image-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-fallback" tabindex="0" hidden>求婚者のオリジナルの絵を使います。</p>
+        <div id="image-generation-workspace">
     <p>「オリジナルの絵」と「棒人間の絵」をもとに、あなたが考えた「決めポーズ」を生成AIに描いてもらいましょう</p>
     <details class="ws40-learning" id="learning-reference">
       <summary><span aria-hidden="true">💬</span> どうして絵を2枚渡すの？</summary>
       <p>元の絵は「誰を描くか」、棒人間は「どう動くか」の見本です。できた絵を見て、元の人物らしさは残っているか、変えたかったポーズになっているかを、別々に確かめましょう。</p>
     </details>
-    <div class="ws40-tabs">
-      <div class="ws40-tablist" role="tablist" aria-label="生成する絵のコース">
-        <button type="button" id="image-mode-basic" role="tab" aria-selected="true" aria-controls="image-panel-basic">A. 基本</button>
-        <button type="button" id="image-mode-advanced" role="tab" aria-selected="false" aria-controls="image-panel-advanced" tabindex="-1">B. 発展</button>
-      </div>
-      <div class="ws40-tab-body">
-        <p id="image-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-basic" tabindex="0">決めポーズの絵を1枚作ります。</p>
-        <p id="image-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="image-mode-advanced" tabindex="0" hidden>同じ人物で、決めポーズと断られたときの絵を1枚ずつ作ります。</p>
         <p id="image-course-mismatch" class="ws40-note" role="status" hidden>③で選んだコースと異なります。このコースの作品にするには、<a href="#/draw">③で選び直してください</a>。作成済みの絵や確認したURLは残ります。</p>
-    <section class="ws40-card" aria-labelledby="create-image-heading">
-    <h3 id="create-image-heading">選択肢1：生成AIで絵を作る</h3>
-    <h4 id="image-kime-heading">決めポーズの絵（kime）</h4>
+    <h3 id="image-kime-heading">決めポーズの絵（kime）</h3>
     <div id="image-provider-choice" hidden>
       <label for="image-provider">画像生成の方法</label>
       <select id="image-provider"><option value="copilot">Copilot</option><option value="openai">OpenAI画像生成</option></select>
@@ -283,19 +284,13 @@
         </details>
     </section>
     <p class="ws40-note">学校で利用を許可された場合だけ、絵と依頼文を送ります。顔写真や名前は入れないでください。</p>
-    <div class="ws40-actions">
-      <button type="button" class="ws40-button--primary" id="generate-next" data-next>次へ：AIにポーズを学習させる</button>
-    </div>
-    </section>
-    <section class="ws40-card" aria-labelledby="prepared-image-heading">
-      <h3 id="prepared-image-heading">選択肢2：予備の絵を使う</h3>
-      <p>A・Bどちらでも、生成しない場合は選んだ求婚者のオリジナルの絵を使えます。</p>
-      <button type="button" id="prepared-image">予備の絵を使う</button>
-      <p id="prepared-image-error" class="ws40-error" role="alert" hidden></p>
-    </section>
+        </div>
       </div>
     </div>
-    <a class="ws40-button" href="#/draw">戻る</a>
+    <div class="ws40-actions">
+      <a class="ws40-button" href="#/draw">戻る</a>
+      <button type="button" class="ws40-button--primary" id="generate-next" data-next>次へ：AIにポーズを学習させる</button>
+    </div>
   </section>
 
   <section id="step-train" class="ws40-step" data-step="train" aria-labelledby="train-heading" hidden>
