@@ -53,6 +53,10 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.getByRole('button', {name: 'この棒人間で次へ'}).click();
   await page.locator('#step-copilot:not([hidden])').waitFor();
   await next(page, 'copilot');
+  await page.getByTestId('model-url-input').fill(model);
+  await page.getByTestId('model-url-verify').click();
+  await page.getByTestId('model-url-ok').waitFor();
+  assert.match(await page.locator('#model-status').innerText(), /1番目：気をつけ、2番目：決めポーズ/u);
   await next(page, 'train');
   const image = await makeImage(page, 'image/png');
   const start = performance.now();
@@ -62,10 +66,6 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.getByTestId('kime-confirm').click();
   await page.locator('#step-tm:not([hidden])').waitFor();
   await page.locator('#model-recognize').check();
-  await page.getByTestId('model-url-input').fill(model);
-  await page.getByTestId('model-url-verify').click();
-  await page.getByTestId('model-url-ok').waitFor();
-  assert.match(await page.locator('#model-status').innerText(), /1番目：気をつけ、2番目：決めポーズ/u);
   await page.click('#tm-continue');
   await page.locator('#step-build:not([hidden])').waitFor();
   const registrationMs = Math.round(performance.now() - start);
