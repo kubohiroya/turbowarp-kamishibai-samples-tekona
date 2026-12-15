@@ -118,20 +118,23 @@ function personProgress(person, images = {}) {
 }
 let facesSignature = '';
 function renderSuitorFaces(current) {
-  const signature = JSON.stringify(suitors.map(({id}) => [id, playbackChoiceFor(id), current === 'suitor' && id === state.suitorId]));
+  const selectedId = current === 'portal' ? null : state.suitorId;
+  const signature = JSON.stringify([selectedId, suitors.map(({id}) => [id, playbackChoiceFor(id)])]);
   if (signature === facesSignature) return;
   facesSignature = signature;
   const list = $('#step-suitors');
   list.replaceChildren(...suitors.filter(person => person.selectable).slice(0, 8).map(person => {
     const choice = playbackChoiceFor(person.id);
     const done = choice === 'pose';
-    const selected = current === 'suitor' && person.id === state.suitorId;
+    const selected = person.id === selectedId;
     const item = document.createElement('li');
     item.className = 'ws40-step-face';
     item.dataset.suitorId = person.id;
     item.dataset.done = String(done);
     item.dataset.selected = String(selected);
-    const label = person.displayName + (done ? '・自分のポーズで進める' : choice === 'click' ? '・クリックで進める' : '・未選択') + (selected ? '・選択中' : '');
+    if (selected) item.setAttribute('aria-current', 'true');
+    const label = person.displayName + (selected ? '・選択中' : '') +
+      (done ? '・自分のポーズで進める' : choice === 'click' ? '・クリックで進める' : '・進め方は未設定');
     item.title = label;
     const image = document.createElement('img');
     image.src = assetUrl(person.standImage);
