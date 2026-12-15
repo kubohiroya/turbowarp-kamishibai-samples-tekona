@@ -420,8 +420,13 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await prompt.innerText());
   assert.match(await page.locator('#copilot-panel').innerText(), /貼り付け」してください（順不同）/u);
   for (const label of ['オリジナルの絵', '棒人間の絵']) {
+    // Each click starts an async read/PNG conversion. Reset the clipboard so
+    // the second copy cannot accidentally pass by observing the first image.
+    await page.evaluate(() => navigator.clipboard.writeText('waiting for the new PNG'));
     await page.getByRole('button', {name: label + 'をコピー', exact: true}).click();
-    assert.equal(await page.evaluate(async () => (await navigator.clipboard.read())[0]?.types.includes('image/png')), true);
+    await page.waitForFunction(async () => (await navigator.clipboard.read()).some((item) => item.types.includes('image/png')), undefined, {timeout: 8000}).catch(async (error) => {
+      throw new Error(label + 'のコピー: ' + await page.locator('#global-message').innerText(), {cause: error});
+    });
   }
   const originalDownload = page.waitForEvent('download');
   await page.getByRole('button', {name: 'オリジナルの絵をダウンロード', exact: true}).click();
