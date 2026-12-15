@@ -1159,6 +1159,16 @@ function enterTrain() {
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
   $('#train-rejected-class').hidden = !state.advanced;
+  for (const [id, key, active] of [
+    ['kime', 'stickPng', true],
+    ['rejected', 'stickRejectedPng', state.advanced],
+  ]) {
+    const image = $(`#train-${id}-pose`);
+    const url = active ? blobUrl(key) : '';
+    image.hidden = !url;
+    if (url) image.src = url; else image.removeAttribute('src');
+    $(`#train-${id}-missing`).hidden = Boolean(url) || !active;
+  }
   $('#model-url').value = state.modelUrl;
   if (verifyController && !verifyController.signal.aborted && $('#model-status').dataset.ok === 'pending') return;
   $('#model-verify').disabled = false;

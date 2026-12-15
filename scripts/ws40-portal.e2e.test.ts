@@ -1703,3 +1703,69 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
   assert.equal(await page.locator('#train-mode-advanced').getAttribute('aria-selected'), 'true');
   assert.deepEqual(errors, []);
 });
+
+test('⑤：確定した本人の棒人間をカメラ撮影の順に縦に並べる', async t => {
+  const {context, page, errors} = await newPage({editor: 'none'});
+  t.after(() => context.close());
+  const poses = page.getByRole('list', {name: '撮影するポーズの見本'});
+  const stand = poses.getByRole('img', {name: '両腕を体の横に下ろしてまっすぐ立つ棒人間'});
+  const kime = page.locator('#train-kime-pose');
+  const rejected = page.locator('#train-rejected-pose');
+  const nav = async (id: string) => {
+    await page.locator('#step-nav a[href="#/' + id + '"]').click();
+    await page.locator('#step-' + id + ':not([hidden])').waitFor();
+  };
+  const choose = async (id: string) => {
+    await page.getByTestId('suitor-option-' + id).check();
+    await page.locator('[data-suitor-id="' + id + '"][data-selected="true"]').waitFor();
+  };
+  const upload = async (id: string) => {
+    await page.locator(id).setInputFiles({
+      name: 'pose.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png'),
+    });
+  };
+  const assertColumn = async (images: number) => {
+    await page.waitForFunction(count => {
+      const list = document.querySelector('.ws40-training-poses')!;
+      return [...list.querySelectorAll('img')].filter(img => img.getClientRects().length && img.naturalWidth > 0).length === count;
+    }, images);
+    const rects = await poses.getByRole('img').evaluateAll(nodes => nodes.map(node => {
+      const box = node.getBoundingClientRect();
+      return {left: box.left, top: box.top, bottom: box.bottom};
+    }));
+    assert.equal(rects.length, images);
+    for (let i = 1; i < rects.length; i++) {
+      assert.equal(rects[i].left, rects[0].left);
+      assert(rects[i].top > rects[i - 1].bottom);
+    }
+  };
+
+  await open(page, '#/suitor');
+  await choose('ryoshi');
+  await nav('draw');
+  await upload('#stick-file');
+  await page.locator('#stick-preview').waitFor();
+  await nav('train');
+  await stand.waitFor();
+  await kime.waitFor();
+  assert.equal(await kime.getAttribute('src'), await page.locator('#stick-preview').getAttribute('src'));
+  assert(await rejected.isHidden());
+  await assertColumn(2);
+
+  await nav('draw');
+  await page.click('#draw-mode-advanced');
+  await upload('#stick-rejected-file');
+  await page.locator('#stick-rejected-preview').waitFor();
+  await nav('train');
+  await rejected.waitFor();
+  assert.equal(await rejected.getAttribute('src'), await page.locator('#stick-rejected-preview').getAttribute('src'));
+  await assertColumn(3);
+
+  await nav('suitor');
+  await choose('sato');
+  await nav('train');
+  assert(await page.getByRole('link', {name: '③へ戻って決めポーズを決定する'}).isVisible());
+  assert.equal(await kime.getAttribute('src'), null, '別の人物の確定PNGは表示しない');
+  await assertColumn(1);
+  assert.deepEqual(errors, []);
+});

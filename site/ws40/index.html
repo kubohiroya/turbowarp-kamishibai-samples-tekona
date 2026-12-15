@@ -313,10 +313,28 @@
             <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
           </div>
           <p>Teachable Machineで写真のグループ（クラス）を、<span id="train-basic-count">A. 基本は次の2つ</span><span id="train-advanced-count" hidden>B. 発展は次の3つ</span>用意し、上からこの順番で撮影します。クラス名は初期設定のままでかまいません。</p>
-          <ol>
-            <li>1番目「気をつけ」（<code>stand</code>）では、両腕を体の横に下ろした姿を撮ります。</li>
-            <li>2番目「決めポーズ」（<code>kime</code>）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
-            <li id="train-rejected-class" hidden>3番目「断られたポーズ」（<code>rejected</code>）では、③で描いたもう一つのポーズを自分でまねして撮ります。</li>
+          <p>下の棒人間の絵を上から順に見て、自分で同じポーズをとり、Teachable Machineの各クラスでカメラ撮影してください。</p>
+          <ol class="ws40-training-poses" aria-label="撮影するポーズの見本">
+            <li>
+              <figure>
+                <figcaption>1番目「気をつけ」（<code>stand</code>）</figcaption>
+                <img src="stand-pose.svg" width="240" height="240" alt="両腕を体の横に下ろしてまっすぐ立つ棒人間">
+              </figure>
+            </li>
+            <li>
+              <figure>
+                <figcaption>2番目「決めポーズ」（<code>kime</code>）</figcaption>
+                <img id="train-kime-pose" width="240" height="240" alt="③で決めた決めポーズの棒人間" hidden>
+                <p id="train-kime-missing"><a href="#/draw">③へ戻って決めポーズを決定する</a></p>
+              </figure>
+            </li>
+            <li id="train-rejected-class" hidden>
+              <figure>
+                <figcaption>3番目「断られたポーズ」（<code>rejected</code>）</figcaption>
+                <img id="train-rejected-pose" width="240" height="240" alt="③で決めた断られたポーズの棒人間" hidden>
+                <p id="train-rejected-missing"><a href="#/draw">③へ戻って断られたポーズを決定する</a></p>
+              </figure>
+            </li>
           </ol>
           <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度それぞれのポーズを試してみましょう。</p>
             <details class="ws40-learning" id="learning-model">
