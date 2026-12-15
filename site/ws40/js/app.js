@@ -5,13 +5,14 @@ import {
   TEACHABLE_MACHINE_POSE_URL, WORKSHOP_ID,
 } from './config.js';
 import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
-import {validateImageFile} from './image-format.js';
-import {applyChromaKey, computeKimeLayout} from './image-layout.js';
-import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from './media.js';
-import {normalizeModelUrl, verifyTeachableMachineModel} from './model-url.js';
+import {validateImageFile} from '@kubohiroya/turbowarp-kamishibai-ws/image-format.js';
+import {applyChromaKey, computeImageLayout} from '@kubohiroya/turbowarp-kamishibai-ws/image-layout.js';
+import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from '@kubohiroya/turbowarp-kamishibai-ws/media.js';
+import {normalizeModelUrl, verifyTeachableMachineModel} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 import {buildWorkSb3, playSb3} from './sb3-adapter.js';
 import {DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, normalizeState, stepFromHash} from './state.js';
-import {StickFigureBridge, buildEmbedUrl} from './stick-figure-bridge.js';
+import {download, rasterize} from '@kubohiroya/turbowarp-kamishibai-ws/browser.js';
+import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
 import {store} from './store.js';
 import {loadSuitors} from './suitors.js';
 
@@ -83,16 +84,6 @@ function blobUrl(key) {
   objectUrls.set(key, {blob, url});
   return url;
 }
-function download(blob, filename) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-}
-
 function renderStepNav() {
   const current = stepFromHash(location.hash);
   const done = {
@@ -307,31 +298,6 @@ async function enterDraw() {
     showGlobal(error.message);
   });
 }
-/**
- * 同じオリジンに置いたエディタなら、iframe の高さを中身に合わせる。
- * 中でスクロールすると、キャンバスの上（棒人間の頭）が見えなくなるため。
- * 別オリジンで中身を読めないときは CSS の高さのまま使う。
- */
-function fitFrameToContent(iframe) {
-  let body;
-  try {
-    body = iframe.contentDocument?.body;
-  } catch {
-    return;
-  }
-  if (!body) return;
-  const fit = () => {
-    // エディタは html/body/main を高さ100%に固定し main の中でスクロールするので、
-    // main の子の「本来の下端」（スクロール量と子の scrollHeight を足したもの）で測る。
-    const main = body.querySelector('main') ?? body;
-    const bottoms = [...main.children].map((child) =>
-      child.getBoundingClientRect().top + main.scrollTop + child.scrollHeight);
-    const height = Math.ceil(Math.max(0, ...bottoms) + parseFloat(getComputedStyle(main).paddingBottom || '0') + 2);
-    if (height > 2) iframe.style.height = `${height}px`;
-  };
-  new ResizeObserver(fit).observe(body);
-  fit();
-}
 async function exportStick() {
   if (!bridge) return;
   const button = $('#stick-export');
@@ -391,24 +357,6 @@ function renderPrompt() {
   const mark = document.createElement('mark');
   mark.textContent = details;
   preview.replaceChildren(prompt.slice(0, start), mark, prompt.slice(start + details.length));
-}
-/** 元の絵（SVG）をCopilotへ渡せるPNGにする。 */
-async function rasterize(url, size = 720, transparent = false) {
-  const image = new Image();
-  image.decoding = 'async';
-  image.src = url;
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext('2d');
-  context.fillStyle = '#fff';
-  if (!transparent) context.fillRect(0, 0, size, size);
-  const scale = Math.min(size / (image.naturalWidth || size), size / (image.naturalHeight || size));
-  const width = (image.naturalWidth || size) * scale;
-  const height = (image.naturalHeight || size) * scale;
-  context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
-  return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('画像を作れませんでした。')), 'image/png'));
 }
 async function imageFor(kind) {
   if (kind === 'stick') return blobs.get('stickPng');
@@ -519,7 +467,7 @@ function renderKimePreview() {
   context.clearRect(0, 0, canvas.width, canvas.height);
   const source = keyedSource();
   if (!source) return;
-  const layout = computeKimeLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust: state.adjust});
+  const layout = computeImageLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust: state.adjust});
   const {dx, dy, dw, dh} = layout.preview;
   context.drawImage(source, dx, dy, dw, dh);
   context.strokeStyle = '#d0021b';
@@ -551,7 +499,7 @@ async function confirmKime() {
   const source = keyedSource();
   if (!source) return;
   const adjust = state.adjust;
-  const layout = computeKimeLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust});
+  const layout = computeImageLayout({imageWidth: source.width, imageHeight: source.height, canvasSize: KIME_CANVAS_SIZE, adjust});
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = exportSize;
   const {dx, dy, dw, dh} = layout.export;

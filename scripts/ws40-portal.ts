@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -22,10 +23,27 @@ export interface StagedWs40Portal {
   assets: string[];
 }
 
+// Both the page and the module worker must resolve imports without a CDN or an import map.
+async function stageWorkshopModules(outputDirectory: string) {
+  const source = path.dirname(fileURLToPath(import.meta.resolve('@kubohiroya/turbowarp-kamishibai-ws/worker.js')));
+  const target = path.join(outputDirectory, 'vendor/kamishibai-ws');
+  await cp(source, target, {recursive: true});
+  await copyFile(path.join(source, '../LICENSE'), path.join(target, 'LICENSE'));
+  const scripts = path.join(outputDirectory, 'js');
+  for (const name of await readdir(scripts)) {
+    if (!name.endsWith('.js')) continue;
+    const file = path.join(scripts, name);
+    const input = await readFile(file, 'utf8');
+    const output = input.replace(/(from\s+['"])@kubohiroya\/turbowarp-kamishibai-ws\//gu, '$1../vendor/kamishibai-ws/');
+    if (output !== input) await writeFile(file, output);
+  }
+}
+
 export async function stageWs40Portal({projectRoot, packageRoot, outputDirectory}: StageWs40PortalOptions): Promise<StagedWs40Portal> {
   const site = path.join(projectRoot, 'site');
   await mkdir(outputDirectory, {recursive: true});
   await cp(path.join(site, 'ws40'), outputDirectory, {recursive: true});
+  await stageWorkshopModules(outputDirectory);
   await Promise.all([
     copyFile(path.join(site, 'site-shell.css'), path.join(outputDirectory, 'site-shell.css')),
     copyFile(path.join(site, 'favicon.png'), path.join(outputDirectory, 'favicon.png')),

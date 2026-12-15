@@ -39,10 +39,12 @@ nav{display:flex;gap:1rem;flex-wrap:wrap;border-bottom:2px solid #9f412f;padding
 a{color:#853623}h1,h2,h3{line-height:1.45;break-after:avoid}h1{font-size:1.75rem}h2{font-size:1.3rem;margin-top:2em}
 table{border-collapse:collapse;width:100%;font-size:.94em}td,th{border:1px solid #b59e89;vertical-align:top;padding:.45em}
 th{background:#f6ecdf}tr,li{break-inside:avoid}pre{white-space:pre-wrap}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #b59e89;font-size:.9em;text-align:center;word-break:keep-all;break-inside:avoid}
 @media print{nav{display:none}body{padding:0;color:black;background:white;font-size:10pt;line-height:1.5}a{color:inherit}}
 </style></head><body><nav aria-label="教材"><a href="${portal}">真間の手児奈 40分ワークショップ</a>
 <a href="README.html">教材一覧</a><a href="participant.html">参加者用手順</a><a href="reflection-worksheet.html">振り返り</a></nav>
-<main>${html}</main></body></html>`;
+<main>${html}</main>
+<footer>千葉商科大学 総合政策学部 久保裕也</footer></body></html>`;
     files[name + '.html'] = Buffer.from(document);
   }
   for (const [file, contents] of Object.entries(files)) await writeFile(path.join(output, file), contents);
