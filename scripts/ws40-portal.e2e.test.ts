@@ -237,6 +237,9 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
 test('入口：環境確認のカメラは確認後と画面移動時に必ず止まる', async () => {
   const {context, page, errors} = await newPage();
   await open(page);
+  assert.equal(await page.locator('#step-portal .ws40-button--primary').innerText(), '求婚者を選んで始める');
+  assert(await page.locator('#workshop-materials a[download]').isHidden());
+  assert(await page.locator('#tekona-viewing').isVisible());
   for (const [title, slug] of [['浦島太郎', 'urashima'], ['まんじゅうこわい', 'manju-kowai']]) {
     const link = page.locator('#experience-links').getByRole('link', {name: title + 'を体験する', exact: true});
     assert.equal(await link.getAttribute('href'), 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-' + slug + '/latest/web-4.0/');
@@ -308,10 +311,17 @@ test('棒人間エディタが同梱されていなければPNGの選択に切�
   await page.check('input[value="ryoshi"]');
   await next(page, 'suitor');
   await page.waitForSelector('#stick-editor-fallback:not([hidden])');
+  assert(await page.locator('#stick-export').isDisabled());
   await page.setInputFiles('#stick-file', {name: 'stick.png', mimeType: 'image/png', buffer: Buffer.from('not png')});
   await page.waitForSelector('#global-message:has-text("PNG・JPEG・WebP")');
   await page.setInputFiles('#stick-file', {name: 'stick.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
+  await page.reload();
+  await page.waitForSelector('html[data-ready="true"]');
+  await page.locator('#stick-file-selected:not([hidden])').waitFor();
+  await page.click('#stick-export');
+  await page.locator('#step-copilot:not([hidden])').waitFor();
+  assert(await page.locator('#copilot-stick').getAttribute('src'));
   await context.close();
 });
 
@@ -373,12 +383,11 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(params.get('embed'), '1');
   assert.equal(params.get('parentOrigin'), origin);
   assert.equal(params.get('ws'), 'tekona-ws40');
-  await page.click('#stick-export');
-  await page.waitForSelector('#stick-preview[data-accepted="true"]');
-  await page.evaluate(() => delete (document.querySelector('#stick-preview') as HTMLElement).dataset.accepted);
   await frame.locator('#confirm').click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
-  await next(page, 'draw');
+  assert(await page.locator('#step-draw').isVisible(), 'エディタ内の確認はPNGを保ち、遷移しない');
+  await page.click('#stick-export');
+  await page.locator('#step-copilot:not([hidden])').waitFor();
   await checkLearningTip(page, 'reference', /「誰を描くか」/u);
 
   // Copilot
@@ -421,6 +430,9 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     assert.equal(await tmTab.evaluate(() => window.opener === null), true);
     await tmTab.close();
   }
+  const tmEarly = page.locator('#tm-early-option');
+  assert(await tmEarly.locator('#tm-early').isHidden(), '任意の先取りは初期表示で折りたたまれる');
+  await tmEarly.locator('summary').click();
   const step5 = page.locator('#tm-early-steps > li');
   const instructions = await step5.innerText();
   assert.match(instructions, /stand（気をつけ）/u);
@@ -678,8 +690,10 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   });
   assert.equal(await page.locator('#stick-preview').isHidden(), true);
 
-  // export 要求への応答（exported）
+  // export 要求への応答（exported）と一操作での遷移。
   await page.click('#stick-export');
+  await page.locator('#step-copilot:not([hidden])').waitFor();
+  await page.locator('#step-copilot a[href="#/draw"]').click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
   const size = await page.evaluate(async () => {
     const image = document.querySelector('#stick-preview') as HTMLImageElement;
@@ -711,7 +725,8 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.frameLocator('[data-testid="stick-figure-frame"]').locator('#canvas').waitFor();
   assert.equal(await frame.locator('#lang').inputValue(), 'ja');
   assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state')), saved);
-  await next(page, 'draw');
+  await page.click('#stick-export');
+  await page.locator('#step-copilot:not([hidden])').waitFor();
 
   // 保存データの消去でエディタの保存も消える
   await page.goto(`${origin}/ws40/#/portal`);
@@ -873,8 +888,7 @@ test('実物：画面の「選んだ求婚者の場面を試す」で作品を�
   await next(page, 'suitor');
   await page.frameLocator('#stick-editor-host iframe').locator('#c').waitFor();
   await page.click('#stick-export');
-  await page.waitForSelector('#stick-preview[data-accepted="true"]');
-  await next(page, 'draw');
+  await page.locator('#step-copilot:not([hidden])').waitFor();
   await next(page, 'copilot');
   await page.setInputFiles('#generated-file', {name: 'copilot.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
@@ -1015,8 +1029,7 @@ test('OpenAIの任意経路はコードだけを中継へ送り、結果を画�
     await next(page, 'suitor');
     await page.frameLocator('#stick-editor-host iframe').locator('#c').waitFor();
     await page.click('#stick-export');
-    await page.waitForSelector('#stick-preview[data-accepted="true"]');
-    await next(page, 'draw');
+    await page.locator('#step-copilot:not([hidden])').waitFor();
     await page.locator('#image-provider').waitFor();
     assert.equal(await page.inputValue('#image-provider'), 'copilot');
     await page.selectOption('#image-provider', 'openai');

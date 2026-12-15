@@ -10,7 +10,7 @@ export const STEPS = Object.freeze([
   {id: 'portal', title: '入口'},
   {id: 'suitor', title: '求婚者を選ぶ'},
   {id: 'draw', title: '棒人間を描く'},
-  {id: 'copilot', title: 'Copilotで絵を作る'},
+  {id: 'copilot', title: '決めポーズの絵を作る'},
   {id: 'import', title: '絵を取り込む'},
   {id: 'tm', title: '紙芝居の進め方を選ぶ'},
   {id: 'build', title: '試演・保存'},
@@ -38,6 +38,7 @@ export function defaultState() {
     description: '',
     adjust: {...DEFAULT_ADJUST},
     advanced: false,
+    stickFromFile: false,
     rosterSavedRevision: null,
     modelUrl: '',
     modelLabels: [],
@@ -90,6 +91,7 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
     description: typeof input.description === 'string' ? input.description.slice(0, 1000) : '',
     adjust,
     advanced: input.advanced === true,
+    stickFromFile: input.stickFromFile === true,
     rosterSavedRevision: Number.isInteger(input.rosterSavedRevision) && input.rosterSavedRevision >= 0 ? input.rosterSavedRevision : null,
     modelUrl,
     modelLabels: modelVerifiedUrl && Array.isArray(input.modelLabels)
@@ -124,7 +126,7 @@ export function checkStepRequirements(stepId, state, blobs) {
       return state.suitorId ? {ok: true} : needSuitor;
     case 'copilot':
       if (!state.suitorId) return needSuitor;
-      return blobs.stickPng ? {ok: true} : {ok: false, message: '先に棒人間を描いて「この棒人間を使う」を押してください。', redirect: 'draw'};
+      return blobs.stickPng ? {ok: true} : {ok: false, message: '先に棒人間を描いて「この棒人間で次へ」を押してください。', redirect: 'draw'};
     case 'build':
       if (!state.suitorId) return needSuitor;
       if (!blobs.kimePng) return {ok: false, message: '先に⑤で絵を選び、「この絵で次へ」を押してください。', redirect: 'import'};
