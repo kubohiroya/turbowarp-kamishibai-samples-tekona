@@ -181,10 +181,11 @@ test('Copilotの依頼文は元の絵の人物と服装を保ち、表情や動�
   const suitor = {displayName: '入江の漁師'};
   const prompt = buildCopilotPrompt({suitor, description: '  笑顔で手を開く。  '});
   assert.match(prompt, /人物：入江の漁師。/u);
-  assert.match(prompt, /1枚目.*同じ人物・同じ服装/u);
-  assert.match(prompt, /2枚目.*棒人間と同じ姿勢/u);
+  assert.match(prompt, /絵柄：添付したカラーの人物画像と同じ人物・同じ服装/u);
+  assert.match(prompt, /姿勢：添付した白黒の棒人間の画像と同じ姿勢にしてください。これは絵柄の人物が手児奈に求婚するときのポーズです。/u);
   assert.match(prompt, /^表情や動作：笑顔で手を開く。$/mu);
   assert.match(prompt, /#00FF00/u);
+  assert.doesNotMatch(prompt, /[12]枚目/u);
   assert.doesNotMatch(buildCopilotPrompt({suitor, description: ' '}), /表情や動作：|〔|身分|人物像/u);
 });
 
@@ -321,7 +322,9 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     }
     const html = await readFile(path.join(output, 'index.html'), 'utf8');
     assert.match(html, credit, 'ws40/index.html');
-    assert.match(html, /Copilotで新しく作るのは決めポーズ（<code>kime<\/code>）の絵1枚だけ/u);
+    assert.match(html, /＜求婚＞のポーズを棒人間で表現する/u);
+    assert.match(html, /＜求婚＞のポーズの絵を生成AIに描かせる/u);
+    assert.match(html, /2枚の絵それぞれを「コピー」し、Copilotの入力欄に「貼り付け」してください（順不同）/u);
     assert.match(html, /クラスは <code>stand・kime<\/code> の2つだけ/u);
     assert.doesNotMatch(html, /turbowarp-plus-(site-)?header/u, 'AGENTS.md: 共有ヘッダーを組み込まない');
     for (const match of html.matchAll(/(?:href|src)="([a-z0-9./-]+)"/giu)) {

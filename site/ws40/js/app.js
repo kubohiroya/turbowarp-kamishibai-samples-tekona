@@ -528,7 +528,7 @@ async function copyImage(kind) {
     await navigator.clipboard.write([new ClipboardItem({'image/png': imageFor(kind)})]);
     showGlobal('画像をコピーしました。Copilotの入力欄に貼り付けられます。');
   } catch {
-    showGlobal('このブラウザでは画像をコピーできません。「保存」してからアップロードしてください。');
+    showGlobal('このブラウザでは画像をコピーできません。絵の右上の「ダウンロード」で保存し、Copilotの入力欄の「＋」からアップロードしてください。');
   }
 }
 async function copyPrompt() {

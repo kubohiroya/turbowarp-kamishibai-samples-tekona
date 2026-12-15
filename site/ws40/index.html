@@ -91,16 +91,16 @@
   </section>
 
   <section id="step-draw" class="ws40-step" data-step="draw" aria-labelledby="draw-heading" hidden>
-    <h2 id="draw-heading">棒人間で決めポーズを描く</h2>
+    <h2 id="draw-heading">＜求婚＞のポーズを棒人間で表現する</h2>
     <details class="ws40-learning" id="learning-pose">
       <summary><span aria-hidden="true">💬</span> どうして棒人間で描くの？</summary>
       <p>棒人間なら、服や顔を描き込まなくても、体の向きや腕の動きを伝えられます。この人物はどんな気持ちでしょう。腕や体の傾きだけで、その気持ちが伝わるか試してみましょう。</p>
     </details>
-    <p>描くのは決めポーズ（<code>kime</code>）だけです。気をつけの棒人間は描きません。</p>
+    <p>あなたが選んだ求婚者が手児奈に求婚をするときの「決めポーズ(kime)」を考えて、それを棒人間で表現してください。</p>
     <div class="ws40-columns">
       <figure class="ws40-figure">
         <img id="draw-source" data-testid="suitor-source-image" alt="選んだ求婚者の元の絵">
-        <figcaption>元の絵</figcaption>
+        <figcaption>オリジナルの「決めポーズ」</figcaption>
       </figure>
       <div class="ws40-editor">
         <div id="stick-editor-host"></div>
@@ -111,7 +111,7 @@
       </div>
       <figure class="ws40-figure">
         <img id="stick-preview" alt="棒人間でのポーズ指定" hidden>
-        <figcaption>棒人間でのポーズ指定</figcaption>
+        <figcaption>あなたが考えた「決めポーズ」 (棒人間での表現)</figcaption>
       </figure>
     </div>
     <p id="stick-file-selected" class="ws40-note" hidden>選択したPNGを使います。エディタの絵に戻すには、エディタ内で「このポーズで決定」を押してください。</p>
@@ -123,7 +123,8 @@
   </section>
 
   <section id="step-copilot" class="ws40-step" data-step="copilot" aria-labelledby="copilot-heading" hidden>
-    <h2 id="copilot-heading">決めポーズの絵を作る</h2>
+    <h2 id="copilot-heading">＜求婚＞のポーズの絵を生成AIに描かせる</h2>
+    <p>「オリジナルの絵」と「棒人間の絵」をもとに、あなたが考えた「決めポーズ」を生成AIに描いてもらいましょう</p>
     <details class="ws40-learning" id="learning-reference">
       <summary><span aria-hidden="true">💬</span> どうして絵を2枚渡すの？</summary>
       <p>元の絵は「誰を描くか」、棒人間は「どう動くか」の見本です。できた絵を見て、元の人物らしさは残っているか、変えたかったポーズになっているかを、別々に確かめましょう。</p>
@@ -142,29 +143,40 @@
       <figure class="ws40-figure" id="openai-preview-wrap" hidden><img id="openai-preview" alt="OpenAIで生成した決めポーズの絵"></figure>
     </section>
     <div id="copilot-panel">
-    <p>参考にする絵は2枚ですが、Copilotで新しく作るのは決めポーズ（<code>kime</code>）の絵1枚だけです。</p>
     <ol class="ws40-howto">
       <li>
         生成AIに対して作業を指示します。ここでは、Microsoft 365のCopilotの画面を開きます。
         <div class="ws40-actions">
-          <button type="button" id="copilot-open" data-testid="copilot-open">Copilotを別のタブで開く</button>
+          <button type="button" id="copilot-open" data-testid="copilot-open">AIに絵を描かせる</button>
         </div>
       </li>
       <li>
-        2枚の絵を保存またはコピーし、Copilotの入力欄の「＋」からアップロードします（1枚目：元の絵、2枚目：棒人間）。
+        2枚の絵それぞれを「コピー」し、Copilotの入力欄に「貼り付け」してください（順不同）
         <div class="ws40-columns">
-          <figure class="ws40-figure"><img id="copilot-source" alt="元の絵"><figcaption>
-            <strong>1枚目：元の絵</strong>
-            <div class="ws40-actions ws40-material-actions">
-              <button type="button" data-copy-image="source" aria-label="元の絵をコピー">コピー</button>
-              <button type="button" data-save="source" data-testid="save-source-image" aria-label="元の絵を保存">保存</button>
-            </div></figcaption></figure>
-          <figure class="ws40-figure"><img id="copilot-stick" alt="棒人間"><figcaption>
-            <strong>2枚目：棒人間</strong>
-            <div class="ws40-actions ws40-material-actions">
-              <button type="button" data-copy-image="stick" aria-label="棒人間をコピー">コピー</button>
-              <button type="button" data-save="stick" data-testid="save-stick-png" aria-label="棒人間を保存">保存</button>
-            </div></figcaption></figure>
+          <figure class="ws40-figure">
+            <div class="ws40-reference-image">
+              <img id="copilot-source" alt="オリジナルの絵">
+              <button type="button" class="ws40-download-icon" data-save="source" data-testid="save-source-image" title="ダウンロード" aria-label="オリジナルの絵をダウンロード"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg></button>
+            </div>
+            <figcaption>
+              <strong>オリジナルの絵</strong>
+              <div class="ws40-actions ws40-material-actions">
+                <button type="button" class="ws40-button--primary" data-copy-image="source" aria-label="オリジナルの絵をコピー">コピー</button>
+              </div>
+            </figcaption>
+          </figure>
+          <figure class="ws40-figure">
+            <div class="ws40-reference-image">
+              <img id="copilot-stick" alt="棒人間の絵">
+              <button type="button" class="ws40-download-icon" data-save="stick" data-testid="save-stick-png" title="ダウンロード" aria-label="棒人間の絵をダウンロード"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg></button>
+            </div>
+            <figcaption>
+              <strong>棒人間の絵</strong>
+              <div class="ws40-actions ws40-material-actions">
+                <button type="button" class="ws40-button--primary" data-copy-image="stick" aria-label="棒人間の絵をコピー">コピー</button>
+              </div>
+            </figcaption>
+          </figure>
         </div>
       </li>
       <li>
