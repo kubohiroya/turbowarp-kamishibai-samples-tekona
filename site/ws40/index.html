@@ -35,13 +35,11 @@
 
   <section id="step-portal" class="ws40-step" data-step="portal" aria-labelledby="portal-heading" hidden>
     <h2 id="portal-heading">はじめに</h2>
-    <p class="ws40-actions"><a href="handouts/participant.html" target="_blank" rel="noopener">参加者用手順</a>
-      <a href="handouts/reflection-worksheet.html" target="_blank" rel="noopener">振り返りシート</a>
-      <a href="handouts/privacy.html" target="_blank" rel="noopener">写真とデータの扱い</a>
-      <a href="handouts/README.html" target="_blank" rel="noopener">教材一覧</a>
-      <a href="handouts.zip" download>教材をまとめて保存（ZIP）</a></p>
-    <div class="ws40-card">
-      <h3>1. 環境を確認する</h3>
+    <div class="ws40-actions">
+      <a class="ws40-button ws40-button--primary" href="#/suitor">求婚者を選んで始める</a>
+    </div>
+    <section class="ws40-card" aria-labelledby="environment-heading">
+      <h3 id="environment-heading">必要なら：このPCの環境を確認する</h3>
       <p>このPCで、カメラ・音・通信が使えるか確かめます。カメラの映像はこのページの中で表示するだけで、保存も送信もしません。確認が終わるとカメラは自動で止まります。</p>
       <div class="ws40-actions">
         <button type="button" id="check-camera">カメラを確認</button>
@@ -50,20 +48,25 @@
       </div>
       <video id="camera-preview" class="ws40-camera" muted playsinline hidden></video>
       <ul id="check-results" class="ws40-checks" aria-live="polite"></ul>
-    </div>
+    </section>
     <div class="ws40-card">
-      <h3>2. 紙芝居を体験する</h3>
+      <h3>紙芝居を体験する</h3>
       <ul id="experience-links"></ul>
     </div>
     <div class="ws40-card">
-      <h3>3. 「真間の手児奈」を鑑賞する</h3>
+      <h3>「真間の手児奈」を鑑賞する</h3>
       <p>全編は約9分20秒です。授業ではスタッフが選んだ場面を見ます。カメラは使いません。</p>
       <p><a id="tekona-viewing" href="appreciation/web-4.0/" target="_blank" rel="noopener">ポーズ待ちなしで鑑賞する</a> ／ <a href="appreciation.sb3" download>鑑賞版SB3を保存</a> ／ <a href="../">真間の手児奈の作品ページ</a></p>
+    </div>
+    <details class="ws40-card" id="workshop-materials">
+      <summary>配布資料・QRコード</summary>
+      <p class="ws40-actions"><a href="handouts/participant.html" target="_blank" rel="noopener">参加者用手順</a>
+        <a href="handouts/reflection-worksheet.html" target="_blank" rel="noopener">振り返りシート</a>
+        <a href="handouts/privacy.html" target="_blank" rel="noopener">写真とデータの扱い</a>
+        <a href="handouts/README.html" target="_blank" rel="noopener">教材一覧</a>
+        <a href="handouts.zip" download>教材をまとめて保存（ZIP）</a></p>
       <p><a href="portal-qr.svg" target="_blank" rel="noopener">この教材の配布用QRコードを表示</a></p>
-    </div>
-    <div class="ws40-actions">
-      <a class="ws40-button ws40-button--primary" href="#/suitor">求婚者を選んで始める</a>
-    </div>
+    </details>
     <details class="ws40-card" id="data-notice">
       <summary>外部サービスに渡すデータと、このページが保存するデータ</summary>
       <ul>
@@ -105,18 +108,17 @@
           <p>棒人間エディタを読み込めませんでした。別の画面で描いた棒人間のPNGを選ぶこともできます。</p>
           <input type="file" id="stick-file" accept="image/png">
         </div>
-        <div class="ws40-actions">
-          <button type="button" id="stick-export">この棒人間を使う</button>
-        </div>
       </div>
       <figure class="ws40-figure">
         <img id="stick-preview" alt="棒人間でのポーズ指定" hidden>
         <figcaption>棒人間でのポーズ指定</figcaption>
       </figure>
     </div>
+    <p id="stick-file-selected" class="ws40-note" hidden>選択したPNGを使います。エディタの絵に戻すには、エディタ内で「このポーズで決定」を押してください。</p>
+    <p id="draw-next-hint" class="ws40-message" role="status">棒人間エディタを読み込んでいます。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/suitor">戻る</a>
-      <a class="ws40-button ws40-button--primary" href="#/copilot" data-next>次へ：Copilotで絵を作る</a>
+      <button type="button" class="ws40-button ws40-button--primary" id="stick-export" aria-describedby="draw-next-hint" disabled>この棒人間で次へ</button>
     </div>
   </section>
 
@@ -152,11 +154,17 @@
         2枚の絵を保存またはコピーし、Copilotの入力欄の「＋」からアップロードします（1枚目：元の絵、2枚目：棒人間）。
         <div class="ws40-columns">
           <figure class="ws40-figure"><img id="copilot-source" alt="元の絵"><figcaption>
-            <button type="button" data-save="source" data-testid="save-source-image">元の絵を保存</button>
-            <button type="button" data-copy-image="source">コピー</button></figcaption></figure>
+            <strong>1枚目：元の絵</strong>
+            <div class="ws40-actions ws40-material-actions">
+              <button type="button" data-copy-image="source" aria-label="元の絵をコピー">コピー</button>
+              <button type="button" data-save="source" data-testid="save-source-image" aria-label="元の絵を保存">保存</button>
+            </div></figcaption></figure>
           <figure class="ws40-figure"><img id="copilot-stick" alt="棒人間"><figcaption>
-            <button type="button" data-save="stick" data-testid="save-stick-png">棒人間を保存</button>
-            <button type="button" data-copy-image="stick">コピー</button></figcaption></figure>
+            <strong>2枚目：棒人間</strong>
+            <div class="ws40-actions ws40-material-actions">
+              <button type="button" data-copy-image="stick" aria-label="棒人間をコピー">コピー</button>
+              <button type="button" data-save="stick" data-testid="save-stick-png" aria-label="棒人間を保存">保存</button>
+            </div></figcaption></figure>
         </div>
       </li>
       <li>
@@ -171,29 +179,31 @@
       </li>
     </ol>
     </div>
-    <ol class="ws40-howto" id="tm-early-steps" start="5">
-      <li>
-        <strong>絵の準備と並行して、パソコンに自分の決めポーズを覚えてもらいましょう。</strong>
-        <p>紙芝居を演じるときに、パソコンが「気をつけ」と「決めポーズ」を見分けられるように、自分で両方のポーズをしてカメラで撮ります。</p>
-        <p>学校で撮影の許可を得た人だけ、下のボタンを押してください。撮影しない人は、絵ができたら「次へ：絵を取り込む」に進みます。</p>
-        <div class="ws40-actions">
-          <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
-        </div>
-        <p>基本コースでは、Teachable Machineの写真のグループ（クラス）を上から2つ、次の順番で使います。</p>
-        <ul>
-          <li>1番目のクラス（気をつけ）では、両腕を体の横に下ろした姿を撮ります。</li>
-          <li>2番目のクラス（決めポーズ）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
-        </ul>
-        <p>クラス名は初期設定のままでかまいません。基本コースでは2つだけ撮影し、発展で足す場合は⑥で3番目のクラスにします。</p>
-        <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度両方のポーズを試してみましょう。</p>
-        <p>Teachable Machineのタブは開いたままにします。Copilotで作った絵は保存して「次へ：絵を取り込む」へ進み、OpenAIで作った絵は「この絵を取り込む」を押します。学習した結果は、絵を取り込んだ後の工程6で使います。</p>
-      </li>
-    </ol>
     <p class="ws40-note">学校で利用を許可された場合だけ、絵と依頼文を送ります。顔写真や名前は入れないでください。利用できないときは次の画面の予備の絵を使います。</p>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/draw">戻る</a>
       <a class="ws40-button ws40-button--primary" href="#/import" data-next>次へ：絵を取り込む</a>
     </div>
+    <details class="ws40-card" id="tm-early-option">
+      <summary>絵を待つ間に：ポーズを学習させる（任意）</summary>
+      <ol class="ws40-howto" id="tm-early-steps">
+        <li>
+          <p>紙芝居を演じるときに、パソコンが「気をつけ」と「決めポーズ」を見分けられるように、自分で両方のポーズをしてカメラで撮ります。</p>
+          <p>学校で撮影の許可を得た人だけ、下のボタンを押してください。撮影しない人は、絵ができたら「次へ：絵を取り込む」に進みます。</p>
+          <div class="ws40-actions">
+            <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
+          </div>
+          <p>基本コースでは、Teachable Machineの写真のグループ（クラス）を上から2つ、次の順番で使います。</p>
+          <ul>
+            <li>1番目のクラス（気をつけ）では、両腕を体の横に下ろした姿を撮ります。</li>
+            <li>2番目のクラス（決めポーズ）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
+          </ul>
+          <p>クラス名は初期設定のままでかまいません。基本コースでは2つだけ撮影し、発展で足す場合は⑥で3番目のクラスにします。</p>
+          <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度両方のポーズを試してみましょう。</p>
+          <p>Teachable Machineのタブは開いたままにします。Copilotで作った絵は保存して「次へ：絵を取り込む」へ進み、OpenAIで作った絵は「この絵を取り込む」を押します。学習した結果は、絵を取り込んだ後の工程6で使います。</p>
+        </li>
+      </ol>
+    </details>
   </section>
 
   <section id="step-import" class="ws40-step" data-step="import" aria-labelledby="import-heading" hidden>

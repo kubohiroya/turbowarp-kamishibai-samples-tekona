@@ -44,7 +44,10 @@ function persistNow() {
   clearTimeout(saveTimer);
   // 消去後の再読込の途中（pagehide）で、消す前の状態を書き戻さない。
   if (clearing) return Promise.resolve();
-  return store.set('state', state).catch(() => showGlobal('このPCに入力を保存できませんでした。ページを閉じると入力が消えます。'));
+  return store.set('state', state).catch(() => {
+    showGlobal('このPCに入力を保存できませんでした。ページを閉じると入力が消えます。');
+    return false;
+  });
 }
 function updateState(patch) {
   state = {...state, ...patch};
@@ -57,8 +60,11 @@ async function setBlob(key, blob) {
     if (blob) await store.set(key, blob); else await store.delete(key);
   } catch {
     showGlobal('このPCに画像を保存できませんでした。ページを閉じると画像が消えます。');
+    renderStepNav();
+    return false;
   }
   renderStepNav();
+  return true;
 }
 function invalidateBuild() {
   sb3Cache = null;
@@ -280,11 +286,12 @@ async function selectWorkingSuitor(id) {
   sourceBitmap?.close();
   sourceBitmap = null;
   keyedCanvas = null;
+  stickStorageWarning = false;
   const saved = roster.get(id);
   const writes = BLOB_KEYS.map(key => setBlob(key, saved?.[key] instanceof Blob ? saved[key] : null));
   updateState({
     suitorId: id, advanced: Boolean(saved || state.advanced), rosterSavedRevision: null, description: '', adjust: {...DEFAULT_ADJUST},
-    modelUrl: saved?.modelUrl ?? '', modelVerifiedUrl: saved?.modelUrl ?? '',
+    stickFromFile: false, modelUrl: saved?.modelUrl ?? '', modelVerifiedUrl: saved?.modelUrl ?? '',
     modelLabels: saved?.modelUrl ? [...modelClassesFor(true)] : [], modelSkipped: Boolean(saved && !saved.modelUrl),
   });
   invalidateBuild();
@@ -296,11 +303,26 @@ async function selectWorkingSuitor(id) {
 // ---- 棒人間 ----
 /** @type {StickFigureBridge | null} */
 let bridge = null;
+let bridgeAvailable = false;
+let drawLoading = true;
+let drawProbeStarted = false;
+let advancingStick = false;
+let stickStorageWarning = false;
+function renderDrawNext() {
+  const ready = bridgeAvailable || blobs.has('stickPng');
+  $('#stick-export').disabled = advancingStick || !ready;
+  $('#stick-file-selected').hidden = !state.stickFromFile || !blobs.has('stickPng');
+  $('#draw-next-hint').textContent = advancingStick ? '棒人間を確認しています。'
+    : ready ? '使うポーズができたら「この棒人間で次へ」を押します。'
+      : drawLoading ? '棒人間エディタを読み込んでいます。' : '棒人間のPNGを選ぶと進めます。';
+}
 async function enterDraw() {
   const suitor = selectedSuitor();
   if (suitor) $('#draw-source').src = assetUrl(suitor.sourceImage);
   renderStickPreview();
-  if (bridge) return;
+  renderDrawNext();
+  if (drawProbeStarted) return;
+  drawProbeStarted = true;
   const editorUrl = new URL(STICK_FIGURE_DRAW_URL, location.href).href;
   let available = false;
   try {
@@ -309,8 +331,9 @@ async function enterDraw() {
     available = false;
   }
   if (!available) {
+    drawLoading = false;
     $('#stick-editor-fallback').hidden = false;
-    $('#stick-export').disabled = true;
+    renderDrawNext();
     return;
   }
   const iframe = document.createElement('iframe');
@@ -321,33 +344,53 @@ async function enterDraw() {
   $('#stick-editor-host').replaceChildren(iframe);
   iframe.addEventListener('load', () => fitFrameToContent(iframe));
   bridge = new StickFigureBridge(iframe, {
-    onConfirm: ({png}) => acceptStick(png),
+    onConfirm: ({png}) => {
+      if (currentStep === 'draw') {
+        void acceptStick(png);
+      }
+    },
     onError: (error) => showGlobal(error.message),
   });
-  bridge.ready.catch((error) => {
+  bridge.ready.then(() => {
+    bridgeAvailable = true;
+    drawLoading = false;
+    renderDrawNext();
+  }, (error) => {
+    drawLoading = false;
     $('#stick-editor-fallback').hidden = false;
+    renderDrawNext();
     showGlobal(error.message);
   });
 }
 async function exportStick() {
-  if (!bridge) return;
-  const button = $('#stick-export');
-  button.disabled = true;
+  if (advancingStick || (!bridgeAvailable && !blobs.has('stickPng'))) return;
+  const suitorId = state.suitorId;
+  advancingStick = true;
+  renderDrawNext();
   try {
-    const result = await bridge.exportPng(1);
-    await acceptStick(result.png);
+    if (bridgeAvailable && bridge && !state.stickFromFile) {
+      const result = await bridge.exportPng(1);
+      if (currentStep !== 'draw' || suitorId !== state.suitorId) return;
+      await acceptStick(result.png);
+    }
+    if (currentStep === 'draw' && suitorId === state.suitorId && blobs.has('stickPng')) location.hash = '#/copilot';
   } catch (error) {
+    $('#stick-editor-fallback').hidden = false;
     showGlobal(error.message);
   } finally {
-    button.disabled = false;
+    advancingStick = false;
+    renderDrawNext();
   }
 }
-async function acceptStick(png) {
+async function acceptStick(png, {fromFile = false} = {}) {
   showGlobal('');
-  await setBlob('stickPng', png);
-  await persistNow();
+  updateState({stickFromFile: fromFile});
+  const imageSaved = await setBlob('stickPng', png);
+  const stateSaved = await persistNow();
   renderStickPreview();
   $('#stick-preview').dataset.accepted = 'true';
+  renderDrawNext();
+  stickStorageWarning = imageSaved === false || stateSaved === false;
 }
 function renderStickPreview() {
   const preview = $('#stick-preview');
@@ -356,12 +399,14 @@ function renderStickPreview() {
   if (url) preview.src = url;
 }
 async function chooseStickFile(file) {
+  const suitorId = state.suitorId;
   const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
+  if (currentStep !== 'draw' || suitorId !== state.suitorId) return;
   if (!result.ok || result.mime !== 'image/png') {
     showGlobal(result.ok ? '棒人間はPNG画像を選んでください。' : result.message);
     return;
   }
-  await acceptStick(new Blob([file], {type: 'image/png'}));
+  await acceptStick(new Blob([file], {type: 'image/png'}), {fromFile: true});
 }
 
 // ---- 選択式の画像生成 ----
@@ -441,6 +486,7 @@ async function requestBrokerArt(pose) {
 
 // ---- Copilot ----
 function enterCopilot() {
+  if (stickStorageWarning) showGlobal('このPCに棒人間を保存できませんでした。ページを閉じると入力が消えます。');
   const suitor = selectedSuitor();
   if (suitor) $('#copilot-source').src = assetUrl(suitor.sourceImage);
   $('#copilot-stick').src = blobUrl('stickPng');
