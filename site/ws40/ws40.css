@@ -84,22 +84,71 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 
 .ws40 a[hidden] { display: none; }
 
-.ws40-draw-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-  margin-block: .75rem 1rem;
+.ws40-tabs {
+  --ws40-tab-line: var(--site-line, #dbc9bb);
+  --ws40-tab-paper: #fff;
+  margin-block: .9rem 1rem;
 }
 
-.ws40-draw-tabs [aria-selected="true"] {
-  border: 2px solid currentColor;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: .25em;
+.ws40 .ws40-tablist {
+  display: flex;
+  gap: 2px;
+  padding-inline: .65rem;
+  border-bottom: 1px solid var(--ws40-tab-line);
 }
+
+.ws40 .ws40-tablist [role="tab"] {
+  position: relative;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin-block-end: -1px;
+  padding: .62rem clamp(.65rem, 3vw, 1.5rem);
+  border: 1px solid var(--ws40-tab-line);
+  border-radius: 8px 8px 0 0;
+  background: #f2eae4;
+  color: var(--site-ink, #3f302b);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ws40 .ws40-tablist [aria-selected="true"] {
+  z-index: 1;
+  border-block-start: 3px solid var(--site-accent, #963f2f);
+  border-block-end-color: var(--ws40-tab-paper);
+  background: var(--ws40-tab-paper);
+  color: var(--site-accent, #963f2f);
+  font-weight: 700;
+}
+
+.ws40 .ws40-tablist [role="tab"]:disabled {
+  opacity: 1;
+  color: #726763;
+  background: #f5f2f0;
+  border-color: #ded6d1;
+  border-block-end-color: var(--ws40-tab-line);
+}
+
+.ws40 .ws40-tablist [role="tab"]:focus-visible, .ws40 .ws40-tab-panel:focus-visible {
+  outline: 2px solid var(--site-accent, #963f2f);
+  outline-offset: -4px;
+}
+
+.ws40-tab-body {
+  padding: clamp(.7rem, 2vw, 1.25rem);
+  border: 1px solid var(--ws40-tab-line);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--ws40-tab-paper);
+}
+
+.ws40 .ws40-tab-panel[hidden] { display: none; }
+.ws40-tab-panel { margin-block: 0 .6rem; font-weight: 600; }
 
 #draw-rejected {
   border-top: 1px solid currentColor;
   margin-block: 1rem;
   padding-top: 1rem;
 }
+
+#tm-early-steps, #tm-early-steps ol { list-style: none; padding-inline-start: 0; }
