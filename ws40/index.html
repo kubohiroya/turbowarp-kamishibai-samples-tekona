@@ -35,7 +35,8 @@
       <span>目次</span><span id="step-nav-current"></span>
     </button>
     <ol id="step-nav"></ol>
-    <ul id="step-suitors" aria-label="求婚者ごとの作業状況"></ul>
+    <p id="face-hint">顔を押して求婚者を切り替え</p>
+    <ul id="step-suitors" aria-label="作業する求婚者" aria-describedby="face-hint"></ul>
   </nav>
   <div class="ws40-workspace">
   <p id="global-message" class="ws40-message" role="alert" hidden></p>
@@ -59,6 +60,7 @@
     <div class="ws40-card">
       <h3>紙芝居を体験する</h3>
       <div class="ws40-actions" id="experience-links"></div>
+      <p class="ws40-note">ポーズ認識1回を15秒として計算した目安です。「まんじゅうこわい」は「カメラでポーズ参加」をオンにした場合です。</p>
     </div>
     <div class="ws40-card">
       <h3>「真間の手児奈」を鑑賞する</h3>
@@ -445,7 +447,7 @@
       <button type="button" class="ws40-button ws40-button--primary" id="kime-confirm" data-testid="kime-confirm" aria-describedby="import-next-hint" disabled>決めポーズの絵を登録</button>
     </div>
     <section class="ws40-card" id="advanced-options" aria-labelledby="advanced-options-heading" hidden>
-      <h3 id="advanced-options-heading">2枚目：断られたときのポーズ（rejected）</h3>
+      <h3 id="advanced-options-heading">断られたときのポーズ（rejected）の絵を取り込む</h3>
       <div id="advanced-inputs">
         <p>④などで作成した、同じ求婚者の「断られたときのポーズの絵」を取り込みます。絵だけをコピーして貼り付けるか、画像ファイルをドロップしてください。</p>
         <div id="rejected-dropzone" data-testid="rejected-drop-zone" class="ws40-dropzone" tabindex="0" aria-label="断られたときのポーズの絵を貼り付けるかドロップ">
