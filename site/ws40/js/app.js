@@ -1,7 +1,7 @@
 // 40分WSポータルの画面制御。工程ごとの処理は純粋なモジュールとアダプターへ分け、ここでは配線だけを行う。
 import {
   ALLOWED_MODEL_HOSTS, COPILOT_URL, EXPERIENCE_LINKS, KIME_CANVAS_SIZE, MAX_IMAGE_BYTES,
-  MODEL_RECHECK_TIMEOUT_MS, REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_URL,
+  MODEL_RECHECK_TIMEOUT_MS, modelClassesFor, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_URL,
   TEACHABLE_MACHINE_POSE_URL, WORKSHOP_ID,
 } from './config.js';
 import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
@@ -10,7 +10,7 @@ import {applyChromaKey, computeImageLayout} from '@kubohiroya/turbowarp-kamishib
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from '@kubohiroya/turbowarp-kamishibai-ws/media.js';
 import {normalizeModelUrl, verifyTeachableMachineModel} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 import {buildWorkSb3, playSb3} from './sb3-adapter.js';
-import {DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, normalizeState, stepFromHash} from './state.js';
+import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, hasModelForMode, normalizeState, stepFromHash} from './state.js';
 import {download, rasterize} from '@kubohiroya/turbowarp-kamishibai-ws/browser.js';
 import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
 import {store} from './store.js';
@@ -22,6 +22,8 @@ const $$ = (selector) => /** @type {any[]} */ ([...document.querySelectorAll(sel
 let state = defaultState();
 /** @type {Map<string, Blob>} */
 const blobs = new Map();
+/** @type {Map<string, {suitorId: string, kimePng: Blob, rejectedPng: Blob, modelUrl: string}>} */
+const roster = new Map();
 /** @type {Array<Record<string, any>>} */
 let suitors = [];
 let exportSize;
@@ -92,7 +94,7 @@ function renderStepNav() {
     draw: blobs.has('stickPng'),
     copilot: blobs.has('generatedImage'),
     import: blobs.has('kimePng'),
-    tm: Boolean(state.modelVerifiedUrl || state.modelSkipped),
+    tm: Boolean((!state.advanced || blobs.has('rejectedPng')) && (hasModelForMode(state) || state.modelSkipped)),
     build: false,
   };
   $('#step-nav').replaceChildren(...STEPS.map((step, index) => {
@@ -111,7 +113,7 @@ function renderStepNav() {
 let currentStep = '';
 function route() {
   const step = stepFromHash(location.hash);
-  const check = checkStepRequirements(step, state, {stickPng: blobs.has('stickPng'), kimePng: blobs.has('kimePng')});
+  const check = checkStepRequirements(step, state, {stickPng: blobs.has('stickPng'), kimePng: blobs.has('kimePng'), rejectedPng: blobs.has('rejectedPng')});
   if (!check.ok) {
     showGlobal(check.message);
     location.replace(`#/${check.redirect}`);
@@ -230,6 +232,7 @@ async function checkNetwork() {
 // ---- 求婚者選択 ----
 function enterSuitor() {
   const list = $('#suitor-list');
+  $('#suitor-roster-hint').hidden = !roster.size;
   list.replaceChildren(...suitors.map((suitor) => {
     const label = document.createElement('label');
     label.className = 'ws40-suitor';
@@ -242,8 +245,13 @@ function enterSuitor() {
     input.dataset.testid = `suitor-option-${suitor.id}`;
     input.addEventListener('change', () => {
       if (state.suitorId !== suitor.id) {
-        updateState({suitorId: suitor.id});
-        invalidateBuild();
+        const unfinished = state.advanced && (blobs.has('kimePng') || blobs.has('rejectedPng')) &&
+          (!roster.has(state.suitorId) || state.rosterSavedRevision !== state.inputsRevision);
+        if (unfinished && !confirm('現在の修正を登録せず別の求婚者に移りますか？ 登録済みの作品は残ります。')) {
+          enterSuitor();
+          return;
+        }
+        void selectWorkingSuitor(suitor.id);
       }
       updateNext();
     });
@@ -251,7 +259,7 @@ function enterSuitor() {
     image.src = assetUrl(suitor.sourceImage);
     image.alt = '';
     const name = document.createElement('strong');
-    name.textContent = suitor.displayName;
+    name.textContent = suitor.displayName + (roster.has(suitor.id) ? '（登録済み）' : '');
     label.append(input, ' ', name, image);
     // suitors.json の notes は台本との対応を記した制作者向けのメモなので、参加者には見せない。
     return label;
@@ -260,6 +268,25 @@ function enterSuitor() {
   function updateNext() {
     $('#step-suitor [data-next]').setAttribute('aria-disabled', String(!state.suitorId));
   }
+}
+
+async function selectWorkingSuitor(id) {
+  rejectedRequest++;
+  verifyController?.abort();
+  sourceBitmap?.close();
+  sourceBitmap = null;
+  keyedCanvas = null;
+  const saved = roster.get(id);
+  const writes = BLOB_KEYS.map(key => setBlob(key, saved?.[key] instanceof Blob ? saved[key] : null));
+  updateState({
+    suitorId: id, advanced: Boolean(saved || state.advanced), rosterSavedRevision: null, description: '', adjust: {...DEFAULT_ADJUST},
+    modelUrl: saved?.modelUrl ?? '', modelVerifiedUrl: saved?.modelUrl ?? '',
+    modelLabels: saved?.modelUrl ? [...modelClassesFor(true)] : [], modelSkipped: Boolean(saved && !saved.modelUrl),
+  });
+  invalidateBuild();
+  if (saved) updateState({rosterSavedRevision: state.inputsRevision});
+  await Promise.all(writes);
+  await persistNow();
 }
 
 // ---- 棒人間 ----
@@ -521,6 +548,117 @@ async function confirmKime() {
   return png;
 }
 
+// ---- 発展：断られたときの絵 ----
+let rejectedRequest = 0;
+function rosterMessage(message) {
+  $('#advanced-roster-status').textContent = message;
+  $('#build-roster-status').textContent = message;
+}
+async function persistRoster() {
+  try {
+    await store.set('roster', [...roster.values()]);
+    return true;
+  } catch {
+    rosterMessage('端末に保存できませんでした。このページを閉じる前にSB3を保存してください。');
+    return false;
+  }
+}
+function renderRoster() {
+  const list = $('#advanced-roster');
+  list.replaceChildren();
+  for (const person of roster.values()) {
+    const suitor = suitors.find(item => item.id === person.suitorId);
+    if (!suitor) continue;
+    const li = document.createElement('li');
+    li.textContent = suitor.displayName + (person.modelUrl ? '（3クラスのモデルあり） ' : '（絵のみ） ');
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '登録を外す';
+    remove.setAttribute('aria-label', suitor.displayName + 'の登録を外す');
+    remove.addEventListener('click', async () => {
+      if (!confirm(suitor.displayName + 'の登録を外しますか？')) return;
+      roster.delete(suitor.id);
+      invalidateBuild();
+      renderRoster();
+      if (await persistRoster()) rosterMessage('登録を外しました。');
+    });
+    li.append(remove);
+    list.append(li);
+  }
+}
+async function registerSuitor() {
+  const check = checkStepRequirements('build', state, {kimePng: blobs.has('kimePng'), rejectedPng: blobs.has('rejectedPng')});
+  if (!check.ok) {
+    rosterMessage(check.message);
+    return;
+  }
+  if (!state.advanced || !selectedSuitor()) return;
+  const person = {
+    suitorId: state.suitorId, kimePng: blobs.get('kimePng'), rejectedPng: blobs.get('rejectedPng'),
+    modelUrl: hasModelForMode(state) && !state.modelSkipped ? state.modelVerifiedUrl : '',
+  };
+  roster.set(person.suitorId, person);
+  invalidateBuild();
+  renderRoster();
+  const savedRevision = state.inputsRevision;
+  if (await persistRoster()) {
+    if (state.suitorId === person.suitorId && state.inputsRevision === savedRevision) {
+      updateState({rosterSavedRevision: savedRevision});
+      await persistNow();
+    }
+    rosterMessage(`${roster.size}人を登録しました（最大8人）。`);
+  }
+}
+function renderAdvanced() {
+  $('#advanced-mode').checked = state.advanced;
+  $('#advanced-inputs').hidden = !state.advanced;
+  $('#tm-basic-instruction').hidden = state.advanced;
+  $('#tm-advanced-instruction').hidden = !state.advanced;
+  if (!state.advanced) return;
+  renderRoster();
+  const suitor = selectedSuitor();
+  if (suitor) {
+    $('#rejected-source').src = assetUrl(suitor.rejectedImage);
+    $('#rejected-prompt').textContent = `${suitor.displayName}が手児奈に求婚して断られたときの全身像を1枚描いてください。添付の絵と同じ人物・服装・絵柄にし、がっかりした表情と姿勢にしてください。頭から足まで全身を収め、体を少し左に向け、背景は透明にしてください。文字は入れないでください。`;
+  }
+  const preview = blobUrl('rejectedPng');
+  if (preview) $('#rejected-preview').src = preview;
+  else $('#rejected-preview').removeAttribute('src');
+  $('#rejected-preview-wrap').hidden = !preview;
+  $('#rejected-remove').hidden = !preview;
+}
+async function importRejected(file) {
+  const revision = ++rejectedRequest, suitorId = state.suitorId;
+  const current = () => state.advanced && revision === rejectedRequest && state.suitorId === suitorId;
+  const status = $('#rejected-status');
+  status.textContent = '絵を読み込んでいます…';
+  let bitmap;
+  try {
+    const checked = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
+    if (!checked.ok) throw new Error(checked.message);
+    bitmap = await createImageBitmap(new Blob([file], {type: checked.mime}));
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = exportSize;
+    const context = canvas.getContext('2d');
+    const layout = computeImageLayout({imageWidth: bitmap.width, imageHeight: bitmap.height, canvasSize: KIME_CANVAS_SIZE, adjust: DEFAULT_ADJUST});
+    const {dx, dy, dw, dh} = layout.export;
+    context.scale(exportSize / KIME_CANVAS_SIZE, exportSize / KIME_CANVAS_SIZE);
+    context.drawImage(bitmap, dx, dy, dw, dh);
+    const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!png) throw new Error('画像をPNGに変換できませんでした。');
+    if (!current()) return;
+    await setBlob('rejectedPng', png);
+    if (!current()) return;
+    invalidateBuild();
+    renderAdvanced();
+    status.textContent = '断られたときの絵を取り込みました。';
+  } catch (error) {
+    if (current()) status.textContent = error.message || '画像を取り込めませんでした。';
+  } finally {
+    bitmap?.close();
+  }
+}
+
 // ---- Teachable Machine ----
 function openTeachableMachine() {
   stopAllMedia();
@@ -528,10 +666,13 @@ function openTeachableMachine() {
 }
 function enterTm() {
   stopAllMedia();
-  $('#tm-classes').textContent = REQUIRED_MODEL_CLASSES.join('・');
+  if (state.advanced) $('#advanced-options').open = true;
+  renderAdvanced();
   $('#model-url').value = state.modelUrl;
-  if (state.modelVerifiedUrl) setModelStatus(`確認できました（クラス：${state.modelLabels.join('、')}）。`, true);
-  else if (state.modelSkipped) setModelStatus('モデルなしで進みます（決めポーズの認識はしません）。URLを確認すれば、いつでもモデルありに戻せます。', true);
+  if (hasModelForMode(state)) setModelStatus(`確認できました（クラス：${state.modelLabels.join('、')}）。`, true);
+  else if (state.modelSkipped) setModelStatus('モデルなしで進みます。URLを確認すれば、いつでもモデルありに戻せます。', true);
+  else if (state.advanced && state.modelVerifiedUrl) setModelStatus('発展モードでは rejected も学習した3クラスのURLを確認してください。', false);
+  else setModelStatus('', true);
 }
 async function skipModel() {
   verifyController?.abort();
@@ -560,6 +701,7 @@ async function verifyModel(event) {
   const controller = new AbortController();
   verifyController = controller;
   const raw = $('#model-url').value;
+  const requiredClasses = modelClassesFor(state.advanced);
   let baseUrl;
   try {
     baseUrl = normalizeModelUrl(raw, {allowedHosts: ALLOWED_MODEL_HOSTS});
@@ -571,7 +713,7 @@ async function verifyModel(event) {
   setModelStatus('モデルを確かめています…', 'pending');
   $('#model-verify').disabled = true;
   try {
-    const result = await verifyTeachableMachineModel(baseUrl, {fetch: fetch.bind(globalThis), requiredClasses: REQUIRED_MODEL_CLASSES, signal: controller.signal});
+    const result = await verifyTeachableMachineModel(baseUrl, {fetch: fetch.bind(globalThis), requiredClasses, signal: controller.signal});
     if (controller.signal.aborted) return;
     invalidateBuild();
     updateState({modelUrl: baseUrl, modelVerifiedUrl: baseUrl, modelLabels: result.labels, modelSkipped: false});
@@ -602,11 +744,15 @@ function stopPlayer() {
   buildController?.abort();
 }
 function enterBuild() {
+  $('#build-roster-actions').hidden = !state.advanced;
+  $('#build-roster-status').textContent = '';
   const suitor = selectedSuitor();
   const rows = [
     ['求婚者', suitor?.displayName ?? ''],
     ['決めポーズの絵', blobs.has('kimePng') ? '取り込み済み' : '未'],
-    ['ポーズのモデル', state.modelVerifiedUrl || 'なし（決めポーズの認識はしない）'],
+    ...(state.advanced ? [['断られたときの絵', blobs.has('rejectedPng') ? '取り込み済み' : '未'],
+      ['本編に入る発展版の求婚者', [...new Set([state.suitorId, ...roster.keys()])].map(id => suitors.find(item => item.id === id)?.displayName).filter(Boolean).join('、')]] : []),
+    ['ポーズのモデル', hasModelForMode(state) ? state.modelVerifiedUrl : 'なし（ポーズ認識はしない）'],
   ];
   $('#build-summary').replaceChildren(...rows.flatMap(([term, value]) => {
     const dt = document.createElement('dt');
@@ -626,20 +772,29 @@ async function ensureSb3(mode) {
   buildController = controller;
   const started = performance.now();
   $('#build-status').textContent = mode === 'scene' ? '選んだ求婚者の場面をつくっています…' : '作品全体をつくっています…';
-  const modelUrl = await reachableModelUrl(controller.signal);
+  const snapshot = state;
+  const extras = mode === 'full' && snapshot.advanced ? [...roster.values()].filter(person => person.suitorId !== snapshot.suitorId) : [];
+  const [modelUrl, ...participants] = await Promise.all([
+    reachableModelUrl(controller.signal),
+    ...extras.map(async person => ({...person, modelUrl: await recheckModel(person.modelUrl, true, controller.signal)})),
+  ]);
+  if (state.inputsRevision !== snapshot.inputsRevision || controller.signal.aborted) throw new DOMException('入力が変わりました。', 'AbortError');
   const bytes = await buildWorkSb3({
     suitorId: state.suitorId,
     kimePng: blobs.get('kimePng'),
+    ...(state.advanced ? {rejectedPng: blobs.get('rejectedPng')} : {}),
     modelUrl,
+    ...(participants.length ? {participants} : {}),
     mode,
     signal: controller.signal,
   });
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   sb3Cache = {revision: state.inputsRevision, mode, bytes};
   const noModel = state.modelVerifiedUrl && !modelUrl
-    ? 'モデルを読み込めなかったので、決めポーズの認識はしない作品にしました（回線が戻ったら「作り直す」）。'
+    ? 'モデルを読み込めなかったので、この求婚者のポーズ認識はしない作品にしました（回線が戻ったら「作り直す」）。'
     : '';
-  $('#build-status').textContent = `できました（${seconds}秒）。${noModel}`;
+  const unavailable = participants.filter((person, i) => extras[i].modelUrl && !person.modelUrl).length;
+  $('#build-status').textContent = `できました（${seconds}秒）。${noModel}${unavailable ? '読み込めなかった追加モデルは認識なしで保存しました。' : ''}`;
   return bytes;
 }
 /**
@@ -647,12 +802,15 @@ async function ensureSb3(mode) {
  * 読めなければ空文字（モデルなし）にして、認識しない作品をつくる。
  */
 async function reachableModelUrl(signal) {
-  if (!state.modelVerifiedUrl) return '';
+  return hasModelForMode(state) ? recheckModel(state.modelVerifiedUrl, state.advanced, signal) : '';
+}
+async function recheckModel(url, advanced, signal) {
+  if (!url) return '';
   try {
-    await verifyTeachableMachineModel(state.modelVerifiedUrl, {
-      fetch: fetch.bind(globalThis), requiredClasses: REQUIRED_MODEL_CLASSES, signal, timeoutMs: MODEL_RECHECK_TIMEOUT_MS,
+    await verifyTeachableMachineModel(url, {
+      fetch: fetch.bind(globalThis), requiredClasses: modelClassesFor(advanced), signal, timeoutMs: MODEL_RECHECK_TIMEOUT_MS,
     });
-    return state.modelVerifiedUrl;
+    return url;
   } catch (error) {
     if (signal.aborted) throw error;
     return '';
@@ -694,7 +852,7 @@ function showBuildError(error) {
   // 作品をつくる仕組みがまだない・材料を読めないときは、入力を見直しても直らない。
   fix.hidden = error?.code === 'WS40-BUILDER-UNAVAILABLE';
   const modelRelated = /model|モデル/iu.test(message);
-  fix.href = modelRelated ? '#/tm' : '#/import';
+  fix.href = modelRelated || String(error?.code).startsWith('WS40-REJECTED-') ? '#/tm' : '#/import';
   fix.textContent = modelRelated ? 'モデルのURLを見直す' : '絵を見直す';
   $('#build-error').hidden = false;
 }
@@ -703,7 +861,15 @@ function showBuildError(error) {
 async function restore() {
   try {
     state = normalizeState(await store.get('state'), {canvasSize: KIME_CANVAS_SIZE});
-    for (const key of ['stickPng', 'generatedImage', 'kimePng']) {
+    const saved = await store.get('roster');
+    if (Array.isArray(saved)) for (const item of saved.slice(0, 8)) {
+      if (!item || typeof item.suitorId !== 'string' || !/^[a-z][a-z0-9-]*$/u.test(item.suitorId) ||
+          ![item.kimePng, item.rejectedPng].every(blob => blob instanceof Blob && blob.type === 'image/png')) continue;
+      let modelUrl = '';
+      try { if (item.modelUrl) modelUrl = normalizeModelUrl(item.modelUrl, {allowedHosts: ALLOWED_MODEL_HOSTS}); } catch {}
+      roster.set(item.suitorId, {suitorId: item.suitorId, kimePng: item.kimePng, rejectedPng: item.rejectedPng, modelUrl});
+    }
+    for (const key of BLOB_KEYS) {
       const value = await store.get(key);
       if (value instanceof Blob) blobs.set(key, value);
     }
@@ -721,6 +887,7 @@ function bind() {
     clearTimeout(saveTimer);
     state = defaultState();
     blobs.clear();
+    roster.clear();
     await store.clear().catch(() => {});
     try {
       localStorage.removeItem(STICK_FIGURE_STORAGE_KEY);
@@ -772,6 +939,44 @@ function bind() {
     if (png) download(png, 'kime.png');
   });
   $('#kime-confirm').addEventListener('click', confirmKime);
+  $('#advanced-mode').addEventListener('change', async event => {
+    verifyController?.abort();
+    rejectedRequest++;
+    updateState({advanced: event.target.checked});
+    invalidateBuild();
+    $('#rejected-status').textContent = '';
+    enterTm();
+    await persistNow();
+  });
+  $('#advanced-register').addEventListener('click', registerSuitor);
+  $('#build-register').addEventListener('click', registerSuitor);
+  $('#rejected-file').addEventListener('change', event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (file) void importRejected(file);
+  });
+  $('#rejected-remove').addEventListener('click', async () => {
+    rejectedRequest++;
+    await setBlob('rejectedPng', null);
+    invalidateBuild();
+    renderAdvanced();
+    $('#rejected-status').textContent = '追加した絵を外しました。';
+  });
+  $('#rejected-reference-save').addEventListener('click', async () => {
+    try {
+      download(await rasterize(assetUrl(selectedSuitor().rejectedImage), exportSize, true), 'rejected-reference.png');
+    } catch {
+      $('#rejected-status').textContent = '元の絵を保存できませんでした。';
+    }
+  });
+  $('#rejected-prompt-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('#rejected-prompt').textContent);
+      $('#rejected-status').textContent = '依頼文をコピーしました。';
+    } catch {
+      $('#rejected-status').textContent = '依頼文を選択してコピーしてください。';
+    }
+  });
   $('#tm-early').addEventListener('click', openTeachableMachine);
   $('#tm-open').addEventListener('click', openTeachableMachine);
   $('#model-form').addEventListener('submit', verifyModel);
@@ -818,6 +1023,7 @@ async function main() {
     const loaded = await loadSuitors({fetch: fetch.bind(globalThis), url: SUITORS_URL, baseUrl: location.href});
     suitors = loaded.suitors;
     exportSize = loaded.exportSize;
+    for (const id of roster.keys()) if (!suitors.some(person => person.id === id && person.selectable)) roster.delete(id);
     const saved = blobs.get('kimePng');
     if (saved) {
       const header = new DataView(await saved.slice(0, 24).arrayBuffer());

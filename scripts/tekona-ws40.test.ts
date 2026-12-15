@@ -161,3 +161,21 @@ test('the kime image must stay a relative PNG inside the project', () => {
     assert.throws(() => ws40StoryModules(source, config, {mode: 'full', suitorId: 'sato', kimeFile}), /WS40-KIME-FILE/u, kimeFile);
   assert.doesNotThrow(() => ws40StoryModules(source, config, {mode: 'full', suitorId: 'sato', kimeFile: 'ws40/kime.png'}));
 });
+
+test('advanced adds only the selected suitor’s rejected art and guard; no-model keeps the art without waits', () => {
+  const suitor = config.suitors[0];
+  const opts = {suitorId: suitor.id, kimeFile: 'ws40/kime.png', rejectedFile: 'ws40/rejected.png', switches: sceneSwitches};
+  for (const mode of ['full', 'scene'] as const) {
+    const {files, summary} = ws40StoryModules(source, config, {...opts, mode, modelUrl});
+    const story = compose(files);
+    assert.deepEqual(summary.recognised, [`${suitor.sceneIds[0]}:${suitor.sprite}:kime`, `${suitor.sceneIds[0]}:${suitor.sprite}:rejected`]);
+    assert.deepEqual(story.assets[suitor.rejectedAsset], {kind: 'costume', target: suitor.sprite, file: opts.rejectedFile, bitmapResolution: 2});
+    assert.deepEqual(story.assets[suitor.standAsset], {kind: 'costume', target: suitor.sprite, name: 'stand'});
+    const recognised = ws40PoseSections(story).filter(({guard}) => guard.condition === true);
+    assert.deepEqual(recognised.map(({actor, poses}) => [actor, poses]), [[suitor.sprite, ['kime']], [suitor.sprite, ['rejected']]]);
+    const fallback = ws40StoryModules(source, config, {...opts, mode});
+    assert.deepEqual(fallback.summary.recognised, []);
+    assert.equal(compose(fallback.files).assets[suitor.rejectedAsset].file, opts.rejectedFile);
+  }
+  assert.throws(() => ws40StoryModules(source, config, {...opts, mode: 'scene', rejectedFile: opts.kimeFile}), /WS40-REJECTED-FILE/u);
+});

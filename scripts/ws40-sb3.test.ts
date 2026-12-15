@@ -218,6 +218,38 @@ test('同梱した App ./browser で、Node でも実際に作品SB3を1つ組�
   assert(JSON.stringify(project).includes(model));
 });
 
+test('発展：全8人の絵と別々のモデルを1つのSB3に保存する', {timeout: 120_000}, async (t) => {
+  if (lock.browserEntry.publishedVersion === null) return t.skip('ws40.lock.json でブラウザ生成は無効');
+  const baseSb3Bytes = new Uint8Array(await readFile(path.join(projectRoot, lock.base.path)));
+  assert.equal(sha256(baseSb3Bytes), lock.base.sha256);
+  const app = await import(path.join(vendorDirectory, bundleFilename));
+  const width = config.kimeImage.width;
+  const entries = config.suitors.map(({id}: {id: string}, i: number) => ({
+    suitorId: id,
+    kimePng: new Blob([rehearsalKimePng(width, 0x302020ff + i * 256)], {type: 'image/png'}),
+    rejectedPng: new Blob([rehearsalKimePng(width, 0x204020ff + i * 256)], {type: 'image/png'}),
+    modelUrl: `https://teachablemachine.withgoogle.com/models/Test${i}/`,
+  }));
+  const {bytes, summary} = await buildWs40Sb3({
+    app, ws40StoryModules,
+    materials: {baseSb3Bytes, storyText: source, config, workshop,
+      storyFiles: Object.fromEntries(await Promise.all(ws40StoryFiles.map(async (name: string) =>
+        [name, new Uint8Array(await readFile(path.join(storyRoot, name)))]))),
+      runtimeExtensionSource: await readFile(path.join(vendorDirectory, runtimeFilename), 'utf8')},
+    request: {...entries[0], mode: 'full', participants: entries.slice(1)},
+  });
+  assert.equal(summary.recognised.length, 16);
+  const {project} = app.readSb3(bytes);
+  const files = project.extensionStorage.kubohiroyakamishibai4.components.kubohiroyakamishibairuntime4.assets.files;
+  for (const person of entries) {
+    assert(JSON.stringify(project).includes(person.modelUrl));
+    for (const [pose, image] of [['kime', person.kimePng], ['rejected', person.rejectedPng]] as const) {
+      const asset = files.find((file: {assetId: string}) => file.assetId === person.suitorId + '-' + pose);
+      assert.equal(asset?.data, Buffer.from(await image.arrayBuffer()).toString('base64'), person.suitorId + ':' + pose);
+    }
+  }
+});
+
 test('ブラウザ生成の固定版は指定タグで照合し、ドラフト・プレリリース・別タグを拒否する', async () => {
   for (const overrides of [{draft: true}, {prerelease: true}, {tag_name: 'v4.0.97'}]) {
     let url = '';

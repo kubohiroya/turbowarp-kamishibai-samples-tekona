@@ -78,7 +78,8 @@
 
   <section id="step-suitor" class="ws40-step" data-step="suitor" aria-labelledby="suitor-heading" hidden>
     <h2 id="suitor-heading">求婚者を選ぶ</h2>
-    <p>手児奈に求婚する人たちの中から1人を選び、その人の決めポーズ（<code>kime</code>）の絵1枚だけを取り替えます。立ち姿と断られたときの絵は元のまま使います。</p>
+    <p>基本コースでは、手児奈に求婚する人たちの中から1人を選び、その人の決めポーズ（<code>kime</code>）の絵1枚だけを取り替えます。立ち姿と断られたときの絵は元のまま使います。</p>
+    <p id="suitor-roster-hint" hidden>登録済みの人物を選ぶと、その絵とモデルを開き直せます。別の人物に移る前に、⑥で現在の作業を登録してください。</p>
     <div id="suitor-list" class="ws40-suitors" role="radiogroup" aria-labelledby="suitor-heading"></div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/portal">戻る</a>
@@ -153,12 +154,12 @@
         <div class="ws40-actions">
           <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
         </div>
-        <p>Teachable Machineでは写真のグループ（クラス）を次の2つだけ作ります。名前は半角の小文字で入力します。</p>
+        <p>基本コースでは、Teachable Machineで写真のグループ（クラス）を次の2つだけ作ります。名前は半角の小文字で入力します。</p>
         <ul>
           <li><code>stand</code>（気をつけ）では、両腕を体の横に下ろした姿を撮ります。</li>
           <li><code>kime</code>（決めポーズ）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
         </ul>
-        <p>断られたときのクラス（<code>rejected</code>）は作りません。</p>
+        <p>基本コースでは断られたときのクラスは作りません。余裕がある人は⑥の発展モードで追加できます。</p>
         <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度両方のポーズを試してみましょう。</p>
         <p>Teachable Machineのタブは開いたままにします。Copilotの絵ができたら保存し、このページに戻って「次へ：絵を取り込む」を押します。学習した結果は、絵を取り込んだ後の工程6で使います。</p>
       </li>
@@ -216,6 +217,33 @@
 
   <section id="step-tm" class="ws40-step" data-step="tm" aria-labelledby="tm-heading" hidden>
     <h2 id="tm-heading">紙芝居の進め方を選ぶ</h2>
+    <details class="ws40-card" id="advanced-options">
+      <summary>余裕がある人へ：断られたときのポーズを追加</summary>
+      <p>基本コースの決めポーズはそのままに、断られたときの絵（<code>rejected</code>）を1枚足せます。</p>
+      <label><input type="checkbox" id="advanced-mode"> 発展モードを使う</label>
+      <div id="advanced-inputs" hidden>
+        <p>がっかりした姿勢などを考え、絵を自分で描くか、学校が許可した画像生成ツールで作ります。立ち姿は作り直しません。</p>
+        <div class="ws40-columns">
+          <figure class="ws40-figure"><img id="rejected-source" alt="断られたときの元の絵">
+            <figcaption><button type="button" id="rejected-reference-save">元の絵を保存</button></figcaption></figure>
+          <figure class="ws40-figure" id="rejected-preview-wrap" hidden><img id="rejected-preview" alt="追加する絵のプレビュー"></figure>
+        </div>
+        <p>画像生成ツールを使う場合は、元の絵を添付し、次の依頼文を使えます。ポーズを変えたいときは、姿勢の説明を書き換えましょう。</p>
+        <pre id="rejected-prompt" class="ws40-prompt"></pre>
+        <button type="button" id="rejected-prompt-copy">発展用の依頼文をコピー</button>
+        <p><label for="rejected-file">作った絵（PNG・JPEG・WebP、10 MiBまで）</label>
+        <input type="file" id="rejected-file" accept="image/png,image/jpeg,image/webp"></p>
+        <button type="button" id="rejected-remove" hidden>追加した絵を外す</button>
+        <p id="rejected-status" role="status"></p>
+        <p>ポーズ認識も使う場合は、Teachable Machineで <code>stand</code>・<code>kime</code>・<code>rejected</code> の3クラスを学習します。絵だけ追加して「モデルなしで進む」こともできます。時間がなければ発展モードをオフに戻せます。</p>
+        <h3>完成した求婚者を登録</h3>
+        <p>今の求婚者の絵2枚とモデルを登録すると、別の人に移っても本編に残ります。登録は最大8人です。</p>
+        <ul id="advanced-roster"></ul>
+        <button type="button" id="advanced-register">この求婚者を登録・更新</button>
+        <a class="ws40-button" href="#/suitor">別の求婚者を選ぶ</a>
+        <p id="advanced-roster-status" role="status"></p>
+      </div>
+    </details>
     <p>次の2つの方法から、<strong>どちらか一方だけ</strong>を選んでください。</p>
     <div class="ws40-options">
       <section class="ws40-card" aria-labelledby="tm-learn-heading">
@@ -229,7 +257,7 @@
               <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
             </div>
           </li>
-          <li>クラスは <code id="tm-classes">stand・kime</code> の2つだけです。それぞれ半角小文字で入力し、気をつけと決めポーズを撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
+          <li><span id="tm-basic-instruction">クラスは <code>stand・kime</code> の2つだけです。</span><span id="tm-advanced-instruction" hidden>クラスは <code>stand・kime・rejected</code> の3つです。</span>それぞれ半角小文字で入力し、それぞれの姿勢を撮影します。撮影した写真は自分のPCのブラウザの中で使われます。</li>
           <li>「モデルをトレーニングする」→「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。</li>
           <li>表示されたリンクを下に貼り付けて「確認」を押します。確認できたら「次へ：試演・保存」に進みます。</li>
         </ol>
@@ -256,6 +284,11 @@
   <section id="step-build" class="ws40-step" data-step="build" aria-labelledby="build-heading" hidden>
     <h2 id="build-heading">試演して保存する</h2>
     <dl id="build-summary" class="ws40-summary"></dl>
+    <div id="build-roster-actions" class="ws40-actions" hidden>
+      <button type="button" id="build-register">この求婚者を登録・更新</button>
+      <a class="ws40-button" href="#/suitor">別の求婚者を選ぶ</a>
+      <p id="build-roster-status" role="status"></p>
+    </div>
     <div class="ws40-actions">
       <button type="button" id="play-scene" data-testid="play-scene">選んだ求婚者の場面を試す</button>
       <button type="button" id="play-full" data-testid="play-full">本編を通して見る</button>

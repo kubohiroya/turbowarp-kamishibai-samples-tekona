@@ -42,7 +42,7 @@ before(async () => {
     builderSkip = `材料がそろっていない（${(error as Error).message.split('\n')[0]}）`;
   }
   ({server, origin} = await servePortal(root));
-  browser = await chromium.launch({args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
+  browser = await chromium.launch({executablePath: process.env.WS40_TEST_CHROMIUM || undefined, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
 });
 
 after(async () => {
@@ -138,6 +138,72 @@ async function open(page: any, hash = '') {
   await page.goto(`${origin}/ws40/${hash}`);
   await page.waitForSelector('html[data-ready="true"]');
 }
+
+test('発展モードで2人を登録し、再読込しても絵と認識の設定が混ざらない', {timeout: 30000}, async () => {
+  const {context, page, errors} = await newPage();
+  const advancedModel = 'https://teachablemachine.withgoogle.com/models/Advanced123/';
+  await context.route(advancedModel + '**', (route: any) => {
+    const url = route.request().url();
+    if (url.endsWith('metadata.json')) return route.fulfill({json: {...modelMetadata, labels: ['stand', 'kime', 'rejected']}});
+    if (url.endsWith('model.json')) return route.fulfill({json: modelJson});
+    return route.fulfill({body: modelWeights});
+  });
+  async function choose(id: string) {
+    await page.getByTestId('suitor-option-' + id).check();
+    await page.locator('#step-nav a[href="#/import"]').click();
+    await page.getByTestId('fallback-image').click();
+    await page.locator('#step-nav a[href="#/import"][data-done="true"]').waitFor();
+    await next(page, 'import');
+  }
+  async function upload() {
+    await page.locator('#rejected-file').setInputFiles({name: 'rejected.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
+    await page.locator('#rejected-preview').waitFor({state: 'visible'});
+  }
+  try {
+    await open(page, '#/suitor');
+    await choose('ryoshi');
+    assert(await page.locator('#tm-basic-instruction').isVisible());
+    assert(await page.locator('#advanced-inputs').isHidden());
+    await page.locator('#advanced-options summary').click();
+    await page.locator('#advanced-mode').check();
+    assert(await page.locator('#tm-advanced-instruction').isVisible());
+    await upload();
+    await page.fill('#model-url', MODEL);
+    await page.click('#model-verify');
+    await page.getByTestId('model-url-error').waitFor();
+    assert.match(await page.textContent('#model-status'), /rejected/u);
+    await page.fill('#model-url', advancedModel);
+    await page.click('#model-verify');
+    await page.getByTestId('model-url-ok').waitFor();
+    await page.click('#advanced-register');
+    await page.waitForFunction(() => document.querySelector('#advanced-roster-status')?.textContent === '1人を登録しました（最大8人）。');
+    await page.locator('#advanced-inputs').getByRole('link', {name: '別の求婚者を選ぶ'}).click();
+    await choose('sato');
+    assert(await page.locator('#rejected-preview').isHidden(), 'one suitor must not inherit another’s rejected image');
+    await upload();
+    await page.click('#model-skip');
+    await page.locator('#step-build:not([hidden])').waitFor();
+    await page.click('#build-register');
+    await page.waitForFunction(() => document.querySelector('#build-roster-status')?.textContent === '2人を登録しました（最大8人）。');
+    await page.reload();
+    await page.waitForSelector('html[data-ready="true"]');
+    assert.match(await page.textContent('#build-summary'), /入江の漁師/u);
+    assert.match(await page.textContent('#build-summary'), /里の若者/u);
+    await page.locator('#build-roster-actions').getByRole('link', {name: '別の求婚者を選ぶ'}).click();
+    await page.getByTestId('suitor-option-ryoshi').check();
+    await page.locator('#step-nav a[href="#/tm"]').click();
+    await page.locator('#step-tm:not([hidden])').waitFor();
+    await page.waitForFunction(url => document.querySelector<HTMLInputElement>('#model-url')?.value === url, advancedModel);
+    assert.equal(await page.inputValue('#model-url'), advancedModel);
+    assert(await page.locator('#rejected-preview').isVisible());
+    await page.locator('#advanced-mode').uncheck();
+    await next(page, 'tm');
+    assert.doesNotMatch(await page.textContent('#build-summary'), /里の若者|断られたときの絵/u);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
 
 test('入口：環境確認のカメラは確認後と画面移動時に必ず止まる', async () => {
   const {context, page, errors} = await newPage();
@@ -464,14 +530,14 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   // 確認済みのモデルが作る直前に読めない（公開が消えた・回線が止まった）→ 認識なしでつくる
   await context.route(MODEL + 'metadata.json', (route: any) => route.fulfill({status: 503, body: 'unavailable'}));
   await page.click('#rebuild');
-  await page.waitForSelector('#build-status:has-text("決めポーズの認識はしない作品にしました")');
+  await page.waitForSelector('#build-status:has-text("ポーズ認識はしない作品にしました")');
   await context.unroute(MODEL + 'metadata.json');
 
   // 「モデルなしで進む」：確認済みURLを外して試演へ。URLを確認し直せばモデルありに戻る
   await page.goto(`${origin}/ws40/#/tm`);
   await page.click('#model-skip');
   await page.waitForSelector('#step-build:not([hidden])');
-  assert.match(await page.textContent('#build-summary'), /なし（決めポーズの認識はしない）/u);
+  assert.match(await page.textContent('#build-summary'), /なし（ポーズ認識はしない）/u);
   await page.click('#play-scene');
   await page.waitForSelector('#build-status:has-text("できました")');
   assert.doesNotMatch(await page.textContent('#build-status'), /読み込めなかった/u);

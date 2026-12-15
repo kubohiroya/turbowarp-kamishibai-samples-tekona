@@ -18,21 +18,29 @@ export {PROJECT_ROOT, Ws40BuildError, buildOptions, describeBuildError};
 /**
  * 生成要求を ws40StoryModules の引数に直す。modelUrl が空文字ならモデルなし（kimeの認識はしない、#61 の fallback）。
  * 場面の切り替え（sceneSwitches）は workshop.config.json のもの。scene モードでは ws40StoryModules が使わない。
- * @param {{suitorId: string, modelUrl: string, mode: 'full'|'scene'}} request
+ * @param {{suitorId: string, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng: Blob, modelUrl: string}>}} request
  * @param {{config: {kimeImage: {file: string}}, workshop: {sceneSwitches?: Record<string, string>}}} materials
  */
+function extraOptions(person) {
+  if (!/^[a-z][a-z0-9-]*$/u.test(person.suitorId)) throw new Ws40BuildError('WS40-SUITOR', '求婚者IDが正しくありません。');
+  const base = `ws40/roster/${person.suitorId}`;
+  return {suitorId: person.suitorId, kimeFile: base + '/kime.png', rejectedFile: base + '/rejected.png',
+    ...(person.modelUrl ? {modelUrl: person.modelUrl} : {})};
+}
 export function storyModuleOptions(request, {config, workshop}) {
   return {
     mode: request.mode,
     suitorId: request.suitorId,
     kimeFile: config.kimeImage.file,
+    ...(request.rejectedPng ? {rejectedFile: 'ws40/rejected.png'} : {}),
     ...(request.modelUrl ? {modelUrl: request.modelUrl} : {}),
+    ...(request.mode === 'full' && request.participants?.length ? {participants: request.participants.map(extraOptions)} : {}),
     switches: workshop.sceneSwitches ?? {},
   };
 }
 
-export function projectFiles({documents, storyFiles, kimeFile, kimeBytes}) {
-  return collectFiles(documents, storyFiles, {[kimeFile]: kimeBytes});
+export function projectFiles({documents, storyFiles, kimeFile, kimeBytes, rejectedFile, rejectedBytes, extra = {}}) {
+  return collectFiles(documents, storyFiles, {[kimeFile]: kimeBytes, ...(rejectedFile ? {[rejectedFile]: rejectedBytes} : {}), ...extra});
 }
 
 export function isPng(bytes) {
@@ -47,15 +55,26 @@ export function isPng(bytes) {
 /**
  * 作品SB3を1つ組み立てる。
  * @param {{app: any, ws40StoryModules: Function, materials: Ws40BuildMaterials,
- *   request: {suitorId: string, kimePng: Blob, modelUrl: string, mode: 'full'|'scene'}}} input
+ *   request: {suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng: Blob, modelUrl: string}>}}} input
  * @returns {Promise<{bytes: Uint8Array, summary: any}>}
  */
 export async function buildWs40Sb3({app, ws40StoryModules, materials, request}) {
   const kimeBytes = new Uint8Array(await request.kimePng.arrayBuffer());
   if (!isPng(kimeBytes)) throw new Ws40BuildError('WS40-KIME-PNG', '決めポーズの絵がPNGではありません。');
+  const rejectedBytes = request.rejectedPng ? new Uint8Array(await request.rejectedPng.arrayBuffer()) : undefined;
+  if (rejectedBytes && !isPng(rejectedBytes)) throw new Ws40BuildError('WS40-REJECTED-PNG', '断られたときの絵がPNGではありません。');
   const options = storyModuleOptions(request, materials);
   const {files: documents, entryPath, summary} = ws40StoryModules(materials.storyText, materials.config, options);
-  const files = projectFiles({documents, storyFiles: materials.storyFiles, kimeFile: options.kimeFile, kimeBytes});
+  const extra = {};
+  if (options.participants) for (const [index, person] of options.participants.entries()) {
+    const requestPerson = request.participants[index];
+    for (const [name, blob] of [[person.kimeFile, requestPerson.kimePng], [person.rejectedFile, requestPerson.rejectedPng]]) {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      if (!isPng(bytes)) throw new Ws40BuildError('WS40-REJECTED-PNG', '登録した求婚者の画像がPNGではありません。');
+      extra[name] = bytes;
+    }
+  }
+  const files = projectFiles({documents, storyFiles: materials.storyFiles, kimeFile: options.kimeFile, kimeBytes, rejectedFile: options.rejectedFile, rejectedBytes, extra});
   const built = await app.buildDsl4RuntimeComponent(buildOptions(app, {
     baseSb3Bytes: materials.baseSb3Bytes,
     entryPath,
@@ -80,6 +99,7 @@ export function japaneseBuildMessage(record) {
   const code = record.code ?? '';
   const text = `${record.message} ${JSON.stringify(record.diagnostics ?? [])}`;
   if (code === 'WS40-MODEL-URL') return 'モデルのURLが正しくありません。https:// で始まり / で終わる共有URLを確かめてください。';
+  if (code.startsWith('WS40-REJECTED-')) return '断られたときの絵を発展モードで取り込み直してください。';
   if (code === 'WS40-KIME-PNG' || code === 'WS40-KIME-FILE') return '決めポーズの絵を作品に入れられませんでした。絵を取り込み直してください。';
   if (code === 'WS40-SUITOR') return 'この求婚者では作品をつくれません。求婚者を選び直してください。';
   if (code === 'WS-NETWORK' || code === 'WS40-NETWORK') return record.message;

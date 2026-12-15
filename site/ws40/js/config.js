@@ -21,6 +21,8 @@ export const ALLOWED_MODEL_HOSTS = Object.freeze([
   'sqs.prof.cuc.ac.jp',
 ]);
 export const REQUIRED_MODEL_CLASSES = Object.freeze(['stand', 'kime']);
+const ADVANCED_MODEL_CLASSES = Object.freeze([...REQUIRED_MODEL_CLASSES, 'rejected']);
+export const modelClassesFor = advanced => advanced ? ADVANCED_MODEL_CLASSES : REQUIRED_MODEL_CLASSES;
 // 作品をつくる直前にモデルを確かめ直すときの待ち時間。超えたらモデルなしでつくる。
 export const MODEL_RECHECK_TIMEOUT_MS = 5000;
 

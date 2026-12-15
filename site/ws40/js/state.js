@@ -1,6 +1,6 @@
 // 工程と入力状態。IndexedDBへ保存する前後で必ず normalizeState を通し、壊れた保存値でも起動できるようにする。
 
-import {ALLOWED_MODEL_HOSTS} from './config.js';
+import {ALLOWED_MODEL_HOSTS, modelClassesFor} from './config.js';
 import {normalizeModelUrl} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 
 export const STATE_VERSION = 1;
@@ -17,7 +17,7 @@ export const STEPS = Object.freeze([
 ]);
 
 /** IndexedDBに保存する画像のキー。 */
-export const BLOB_KEYS = Object.freeze(['stickPng', 'generatedImage', 'kimePng']);
+export const BLOB_KEYS = Object.freeze(['stickPng', 'generatedImage', 'kimePng', 'rejectedPng']);
 
 export const DEFAULT_ADJUST = Object.freeze({
   offsetX: 0,
@@ -37,6 +37,8 @@ export function defaultState() {
     suitorId: null,
     description: '',
     adjust: {...DEFAULT_ADJUST},
+    advanced: false,
+    rosterSavedRevision: null,
     modelUrl: '',
     modelLabels: [],
     modelVerifiedUrl: '',
@@ -87,6 +89,8 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
     suitorId: typeof input.suitorId === 'string' && input.suitorId ? input.suitorId : null,
     description: typeof input.description === 'string' ? input.description.slice(0, 1000) : '',
     adjust,
+    advanced: input.advanced === true,
+    rosterSavedRevision: Number.isInteger(input.rosterSavedRevision) && input.rosterSavedRevision >= 0 ? input.rosterSavedRevision : null,
     modelUrl,
     modelLabels: modelVerifiedUrl && Array.isArray(input.modelLabels)
       ? input.modelLabels.filter((label) => typeof label === 'string')
@@ -97,11 +101,15 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
   };
 }
 
+export function hasModelForMode(state) {
+  return Boolean(state.modelVerifiedUrl && (!state.advanced || modelClassesFor(true).every(label => state.modelLabels.includes(label))));
+}
+
 /**
  * その工程へ進めるか判定する。進めない場合は日本語の理由と戻る工程を返す。
  * @param {string} stepId
  * @param {ReturnType<typeof defaultState>} state
- * @param {{stickPng?: boolean, kimePng?: boolean}} blobs 保存済みの画像
+ * @param {{stickPng?: boolean, kimePng?: boolean, rejectedPng?: boolean}} blobs 保存済みの画像
  * @returns {{ok: true} | {ok: false, message: string, redirect: string}}
  */
 export function checkStepRequirements(stepId, state, blobs) {
@@ -120,7 +128,8 @@ export function checkStepRequirements(stepId, state, blobs) {
     case 'build':
       if (!state.suitorId) return needSuitor;
       if (!blobs.kimePng) return {ok: false, message: '先にCopilotで作った絵を取り込み、「この絵で決定」を押してください。', redirect: 'import'};
-      if (!state.modelVerifiedUrl && !state.modelSkipped) return {ok: false, message: '先にポーズのモデルのURLを確認するか、「モデルなしで進む」を選んでください。', redirect: 'tm'};
+      if (state.advanced && !blobs.rejectedPng) return {ok: false, message: '断られたときの絵を取り込むか、発展モードをオフにしてください。', redirect: 'tm'};
+      if (!hasModelForMode(state) && !state.modelSkipped) return {ok: false, message: '先にポーズのモデルのURLを確認するか、「モデルなしで進む」を選んでください。', redirect: 'tm'};
       return {ok: true};
     default:
       return {ok: false, message: 'その画面はありません。', redirect: 'portal'};

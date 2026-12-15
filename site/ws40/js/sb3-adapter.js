@@ -12,18 +12,29 @@ import {playSb3 as playWorkshopSb3} from '@kubohiroya/turbowarp-kamishibai-ws/pl
 
 /**
  * modelUrl が空文字ならモデルなし（決めポーズの認識をしない作品）。
- * @typedef {{suitorId: string, kimePng: Blob, modelUrl: string, mode: 'full'|'scene', signal?: AbortSignal}} BuildWorkSb3Request
+ * @typedef {{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', signal?: AbortSignal, participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng: Blob, modelUrl: string}>}} BuildWorkSb3Request
  */
 
 /** @param {BuildWorkSb3Request} request */
 export function validateBuildRequest(request) {
   if (!request || typeof request.suitorId !== 'string' || !request.suitorId) throw new TypeError('suitorId が必要です。');
   if (!(request.kimePng instanceof Blob) || request.kimePng.type !== 'image/png') throw new TypeError('kimePng はPNGのBlobにしてください。');
+  if (request.rejectedPng !== undefined && (!(request.rejectedPng instanceof Blob) || request.rejectedPng.type !== 'image/png')) throw new TypeError('rejectedPng はPNGのBlobにしてください。');
   // 空文字はモデルなし（決めポーズの認識をしない。#61 ws40.js の fallback）。
   if (typeof request.modelUrl !== 'string' || (request.modelUrl !== '' && !request.modelUrl.startsWith('https://'))) {
     throw new TypeError('modelUrl はhttpsのURLか、モデルなしの空文字にしてください。');
   }
   if (request.mode !== 'full' && request.mode !== 'scene') throw new TypeError('mode は full か scene にしてください。');
+  if (request.participants !== undefined) {
+    if (!Array.isArray(request.participants) || request.participants.length > 7 || request.mode !== 'full') throw new TypeError('追加の求婚者を登録できるのは本編の最大7人までです。');
+    const seen = new Set([request.suitorId]);
+    for (const person of request.participants) {
+      if (!person || typeof person.suitorId !== 'string' || !/^[a-z][a-z0-9-]*$/u.test(person.suitorId) || seen.has(person.suitorId)) throw new TypeError('求婚者が重複しています。');
+      seen.add(person.suitorId);
+      if (![person.kimePng, person.rejectedPng].every(blob => blob instanceof Blob && blob.type === 'image/png')) throw new TypeError('登録には2枚のPNG画像が必要です。');
+      if (typeof person.modelUrl !== 'string' || (person.modelUrl && !person.modelUrl.startsWith('https://'))) throw new TypeError('追加のモデルにはHTTPSのURLが必要です。');
+    }
+  }
 }
 
 /** ポータルの根（js/ の1つ上）。材料・Worker・再生ページはここからの相対パス。 */
