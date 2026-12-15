@@ -639,7 +639,13 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   const step5 = page.locator('#tm-early-steps > li');
   const instructions = await step5.innerText();
   assert.match(instructions, /1番目「気をつけ」/u);
-  assert.match(instructions, /2番目「決めポーズ」.*棒人間/u);
+  assert.match(instructions, /上から順に見て、自分で同じポーズをとり.*カメラ撮影/u);
+  const references = step5.locator('.ws40-training-poses li:not([hidden])');
+  assert.deepEqual(await references.locator('figcaption').allTextContents(),
+    ['1番目「気をつけ」（stand）', '2番目「決めポーズ」（kime）']);
+  const referenceImages = references.locator('img');
+  assert.match(await referenceImages.nth(0).getAttribute('src') ?? '', /stand-pose\.svg$/u);
+  assert.match(await referenceImages.nth(1).getAttribute('src') ?? '', /^blob:/u);
   assert.match(instructions, /モデルをトレーニングする/u);
   await checkTeachableMachineButton(step5);
   await next(page, 'train');
