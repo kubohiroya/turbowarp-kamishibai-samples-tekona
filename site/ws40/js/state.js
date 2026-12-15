@@ -50,6 +50,7 @@ export function defaultState() {
     modelVerifiedUrl: '',
     // モデルなしで進む（決めポーズの認識をしない作品にする）。TMがうまくいかないときの逃げ道。
     modelSkipped: false,
+    playbackChoice: null,
     inputsRevision: 0,
   };
 }
@@ -107,6 +108,7 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
     modelVerifiedUrl,
     modelTrainingMode: modelVerifiedUrl && ['basic', 'advanced'].includes(input.modelTrainingMode) ? input.modelTrainingMode : null,
     modelSkipped: input.modelSkipped === true,
+    playbackChoice: ['pose', 'click'].includes(input.playbackChoice) ? input.playbackChoice : null,
     inputsRevision: Number.isInteger(input.inputsRevision) && input.inputsRevision >= 0 ? input.inputsRevision : 0,
   };
 }

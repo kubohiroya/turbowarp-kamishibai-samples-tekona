@@ -31,10 +31,11 @@
   <div class="ws40-layout">
   <nav class="ws40-steps" aria-label="教材の目次" data-open="false">
     <h2 class="ws40-steps__title">目次</h2>
-    <button type="button" id="step-nav-toggle" aria-controls="step-nav" aria-expanded="false">
+    <button type="button" id="step-nav-toggle" aria-controls="step-nav step-suitors" aria-expanded="false">
       <span>目次</span><span id="step-nav-current"></span>
     </button>
     <ol id="step-nav"></ol>
+    <ul id="step-suitors" aria-label="求婚者ごとの作業状況"></ul>
   </nav>
   <div class="ws40-workspace">
   <p id="global-message" class="ws40-message" role="alert" hidden></p>
@@ -88,7 +89,7 @@
   <section id="step-suitor" class="ws40-step" data-step="suitor" aria-labelledby="suitor-heading" hidden>
     <h2 id="suitor-heading">求婚者を選ぶ</h2>
     <p>基本コースでは、手児奈に求婚する人たちの中から1人を選び、その人の決めポーズ（<code>kime</code>）の絵1枚だけを取り替えます。立ち姿と断られたときの絵は元のまま使います。</p>
-    <p id="suitor-roster-hint" hidden>登録済みの人物を選ぶと、その絵とモデルを開き直せます。別の人物を加えるときは、⑧の「今の求婚者を登録して、別の求婚者を選ぶ」を使います。</p>
+    <p id="suitor-roster-hint" hidden>選び直しても、人物ごとの絵とモデルは残ります。✅は⑦で「自分のポーズで進める」を選んだ人です。</p>
     <div id="suitor-list" class="ws40-suitors" role="radiogroup" aria-labelledby="suitor-heading"></div>
     <div class="ws40-actions">
       <a class="ws40-button" href="#/portal">戻る</a>
@@ -441,6 +442,7 @@
     <div class="ws40-actions">
       <a class="ws40-button" href="#/import">戻る</a>
       <button type="button" class="ws40-button ws40-button--primary" id="tm-continue" aria-describedby="tm-next-hint" disabled>試演・保存へ</button>
+      <button type="button" id="tm-add-suitor" aria-describedby="tm-next-hint" disabled>別の求婚者を選ぶ</button>
     </div>
   </section>
 
@@ -467,7 +469,7 @@
       </details>
     </section>
     <section class="ws40-card" id="build-roster-actions" aria-labelledby="roster-heading" hidden>
-      <h3 id="roster-heading">別の求婚者も追加する（発展・任意）</h3>
+      <h3 id="roster-heading">別の求婚者も追加する（任意）</h3>
       <p>今の求婚者を登録すると、別の人に移っても本編に残ります。最大8人です。</p>
       <ul id="advanced-roster"></ul>
       <button type="button" id="build-add-suitor">今の求婚者を登録して、別の求婚者を選ぶ</button>

@@ -212,7 +212,7 @@ export function ws40StoryModules(source, config, {
   }
   if (suitor) add(suitor, {kimeFile, rejectedFile, modelUrl});
   for (const entry of participants) {
-    if (!entry?.kimeFile || !entry.rejectedFile) fail('WS40-SUITOR', 'additional suitors need kime and rejected images');
+    if (!entry?.kimeFile) fail('WS40-SUITOR', 'additional suitors need a kime image');
     add(config.suitors.find(person => person.id === entry.suitorId), entry);
   }
   const url = suitor && selected.get(suitor.sprite)?.url;

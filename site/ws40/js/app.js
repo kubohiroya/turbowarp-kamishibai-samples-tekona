@@ -26,6 +26,15 @@ let state = defaultState();
 const blobs = new Map();
 /** @type {Map<string, {suitorId: string, kimePng: Blob, rejectedPng: Blob, stickPng?: Blob, stickRejectedPng?: Blob, modelUrl: string}>} */
 const roster = new Map();
+const drafts = new Map();
+let switchingSuitor = false;
+const pngBlob = value => value instanceof Blob && value.type === 'image/png';
+const personBlobs = () => Object.fromEntries(blobs);
+const workFor = id => id === state.suitorId ? {state, images: personBlobs()} : drafts.get(id);
+const choseOwnPose = id => {
+  const choice = workFor(id)?.state.playbackChoice;
+  return choice ? choice === 'pose' : Boolean(roster.get(id)?.modelUrl);
+};
 /** @type {Array<Record<string, any>>} */
 let suitors = [];
 let exportSize;
@@ -94,18 +103,47 @@ function blobUrl(key) {
   objectUrls.set(key, {blob, url});
   return url;
 }
+function personProgress(person, images = {}) {
+  const mode = selectedImportMode(person);
+  const fallback = mode === 'fallback';
+  const ready = Boolean(images.kimePng && (mode !== 'advanced' || images.rejectedPng));
+  return {
+    portal: false,
+    suitor: Boolean(person.suitorId),
+    draw: Boolean(images.stickPng && (!person.advanced || images.stickRejectedPng)),
+    copilot: Boolean(images.generatedImage || images.kimePng || images.preparedKimePng),
+    train: hasModelForMode(person),
+    import: fallback || ready,
+    tm: Boolean(person.playbackChoice && (fallback || (ready && (person.playbackChoice === 'click' || hasPlaybackModel(person))))),
+  };
+}
+let facesSignature = '';
+function renderSuitorFaces(current) {
+  const signature = JSON.stringify(suitors.map(({id}) => [id, choseOwnPose(id), current === 'suitor' && id === state.suitorId]));
+  if (signature === facesSignature) return;
+  facesSignature = signature;
+  const list = $('#step-suitors');
+  list.replaceChildren(...suitors.filter(person => person.selectable).slice(0, 8).map(person => {
+    const done = choseOwnPose(person.id);
+    const selected = current === 'suitor' && person.id === state.suitorId;
+    const item = document.createElement('li');
+    item.className = 'ws40-step-face';
+    item.dataset.suitorId = person.id;
+    item.dataset.done = String(done);
+    item.dataset.selected = String(selected);
+    const label = person.displayName + (done ? '・作成済み' : '・未完了') + (selected ? '・選択中' : '');
+    item.title = label;
+    const image = document.createElement('img');
+    image.src = assetUrl(person.standImage);
+    image.alt = label;
+    item.append(image);
+    return item;
+  }));
+}
 function renderStepNav() {
   const current = stepFromHash(location.hash);
-  const fallback = useOriginalArt();
-  const done = {
-    portal: true,
-    suitor: Boolean(state.suitorId),
-    draw: blobs.has('stickPng') && (!state.advanced || blobs.has('stickRejectedPng')),
-    copilot: blobs.has('generatedImage') || hasPreparedKime(),
-    import: fallback || (blobs.has('kimePng') && (!useTwoImages() || blobs.has('rejectedPng'))),
-    tm: fallback || Boolean((!useTwoImages() || blobs.has('rejectedPng')) && (hasPlaybackModel(state) || state.modelSkipped)),
-    build: false,
-  };
+  const done = personProgress(state, personBlobs());
+  renderSuitorFaces(current);
   const list = $('#step-nav');
   // 状態更新でリンクを置き換えると、キーボードのフォーカスが消える。
   if (!list.childElementCount) list.replaceChildren(...STEPS.map((step, index) => {
@@ -120,7 +158,7 @@ function renderStepNav() {
   STEPS.forEach((step, index) => {
     const link = list.children[index].firstElementChild;
     const active = step.id === current;
-    const completed = done[step.id] && step.id !== 'portal';
+    const completed = Boolean(done[step.id]);
     const available = checkStepRequirements(step.id, state, assets).ok;
     if (active) link.setAttribute('aria-current', 'step');
     else link.removeAttribute('aria-current');
@@ -277,7 +315,7 @@ async function checkNetwork() {
 // ---- 求婚者選択 ----
 function enterSuitor() {
   const list = $('#suitor-list');
-  $('#suitor-roster-hint').hidden = !roster.size;
+  $('#suitor-roster-hint').hidden = !roster.size && !drafts.size;
   list.replaceChildren(...suitors.map((suitor) => {
     const label = document.createElement('label');
     label.className = 'ws40-suitor';
@@ -290,12 +328,6 @@ function enterSuitor() {
     input.dataset.testid = `suitor-option-${suitor.id}`;
     input.addEventListener('change', () => {
       if (state.suitorId !== suitor.id) {
-        const unfinished = state.advanced && (blobs.has('kimePng') || blobs.has('rejectedPng')) &&
-          (!roster.has(state.suitorId) || state.rosterSavedRevision !== state.inputsRevision);
-        if (unfinished && !confirm('現在の修正を登録せず別の求婚者に移りますか？ 登録済みの作品は残ります。')) {
-          enterSuitor();
-          return;
-        }
         void selectWorkingSuitor(suitor.id);
       }
       updateNext();
@@ -304,37 +336,61 @@ function enterSuitor() {
     image.src = assetUrl(suitor.sourceImage);
     image.alt = '';
     const name = document.createElement('strong');
-    name.textContent = suitor.displayName + (roster.has(suitor.id) ? '（登録済み）' : '');
+    name.textContent = suitor.displayName + (choseOwnPose(suitor.id) ? ' ✅' : '');
     label.append(input, ' ', name, image);
     // suitors.json の notes は台本との対応を記した制作者向けのメモなので、参加者には見せない。
     return label;
   }));
   updateNext();
   function updateNext() {
-    $('#step-suitor [data-next]').setAttribute('aria-disabled', String(!state.suitorId));
+    $('#step-suitor [data-next]').setAttribute('aria-disabled', String(!state.suitorId || switchingSuitor));
   }
 }
 
-async function selectWorkingSuitor(id) {
-  clearBrokerPreview();
-  imageCourse = null;
-  rejectedRequest++;
-  verifyController?.abort();
-  sourceBitmap?.close();
-  sourceBitmap = null;
-  keyedCanvas = null;
-  stickStorageWarning = false;
+function savedWork(id) {
   const saved = roster.get(id);
-  const writes = BLOB_KEYS.map(key => setBlob(key, saved?.[key] instanceof Blob ? saved[key] : null));
-  updateState({
-    suitorId: id, advanced: Boolean(saved || state.advanced), rosterSavedRevision: null, description: '', adjust: {...DEFAULT_ADJUST},
-    stickFromFile: Boolean(saved?.stickPng), preparedKime: false, importMode: null, modelUrl: saved?.modelUrl ?? '', modelVerifiedUrl: saved?.modelUrl ?? '',
-    modelLabels: saved?.modelUrl ? [...modelClassesFor(true)] : [], modelTrainingMode: saved?.modelUrl ? 'advanced' : null, modelSkipped: Boolean(saved && !saved.modelUrl),
-  });
-  invalidateBuild();
-  if (saved) updateState({rosterSavedRevision: state.inputsRevision});
-  await Promise.all(writes);
-  await persistNow();
+  if (!saved) return null;
+  const advanced = Boolean(saved.rejectedPng);
+  return {images: saved, state: {...defaultState(), suitorId: id, advanced,
+    importMode: advanced ? 'advanced' : 'basic', stickFromFile: Boolean(saved.stickPng),
+    modelUrl: saved.modelUrl, modelVerifiedUrl: saved.modelUrl,
+    modelLabels: saved.modelUrl ? [...modelClassesFor(advanced)] : [],
+    modelTrainingMode: saved.modelUrl ? (advanced ? 'advanced' : 'basic') : null,
+    modelSkipped: !saved.modelUrl, playbackChoice: saved.modelUrl ? 'pose' : 'click'}};
+}
+async function selectWorkingSuitor(id) {
+  if (switchingSuitor || id === state.suitorId) return;
+  switchingSuitor = true;
+  const selection = $('#step-suitor [data-next]');
+  selection.setAttribute('aria-disabled', 'true');
+  for (const option of $$('#suitor-list input')) option.disabled = true;
+  try {
+    if (state.suitorId) {
+      const previous = {state, images: personBlobs()};
+      drafts.set(state.suitorId, previous);
+      try { await store.set('draft:' + state.suitorId, previous); }
+      catch { showGlobal('このPCに保存できないため、ページを閉じると入力が消えます。'); }
+    }
+    clearBrokerPreview();
+    imageCourse = null;
+    rejectedRequest++;
+    verifyController?.abort();
+    sourceBitmap?.close();
+    sourceBitmap = null;
+    keyedCanvas = null;
+    stickStorageWarning = false;
+    const saved = drafts.get(id) ?? savedWork(id);
+    state = {...defaultState(), ...saved?.state, step: 'suitor', suitorId: id, inputsRevision: state.inputsRevision + 1, rosterSavedRevision: null};
+    sb3Cache = null;
+    await Promise.all(BLOB_KEYS.map(key => setBlob(key, saved?.images[key] ?? null)));
+    await persistNow();
+  } catch {
+    showGlobal('現在の作業を端末に保存できなかったため、求婚者を切り替えませんでした。');
+  } finally {
+    switchingSuitor = false;
+    if (currentStep === 'suitor') enterSuitor();
+    renderStepNav();
+  }
 }
 
 // ---- 棒人間 ----
@@ -353,6 +409,8 @@ let bridge = null;
 let bridgeAvailable = false;
 let drawLoading = true;
 let drawProbeStarted = false;
+let kimeEditorSuitor = null;
+const kimeEditorWs = id => WORKSHOP_ID + '-kime-' + id;
 let advancingStick = false;
 let stickStorageWarning = false;
 /** @type {StickFigureBridge | null} */
@@ -468,7 +526,23 @@ async function enterDraw() {
   if (suitor) $('#draw-source').src = assetUrl(suitor.sourceImage);
   renderStickPreview();
   renderDrawMode();
-  if (drawProbeStarted) return;
+  const suitorId = state.suitorId;
+  if (suitorId === kimeEditorSuitor && drawProbeStarted) return;
+  // Each illustrator keeps their own editable stick figure in the embedded editor.
+  const storageWs = kimeEditorWs(suitorId);
+  try {
+    if (!localStorage.getItem(STICK_FIGURE_STORAGE_KEY + ':migrated')) {
+      const prior = localStorage.getItem(STICK_FIGURE_STORAGE_KEY);
+      if (prior) localStorage.setItem('stick-figure-draw:' + storageWs + ':state', prior);
+      localStorage.setItem(STICK_FIGURE_STORAGE_KEY + ':migrated', '1');
+    }
+  } catch {}
+  kimeEditorSuitor = suitorId;
+  bridge?.dispose();
+  bridge = null;
+  bridgeAvailable = false;
+  drawLoading = true;
+  $('#stick-editor-host').replaceChildren();
   drawProbeStarted = true;
   const editorUrl = stickEditorUrl(KIME_STICK_FILENAME);
   let available = false;
@@ -477,6 +551,7 @@ async function enterDraw() {
   } catch {
     available = false;
   }
+  if (kimeEditorSuitor !== suitorId || state.suitorId !== suitorId) return;
   if (!available) {
     drawLoading = false;
     $('#stick-editor-fallback').hidden = false;
@@ -487,22 +562,25 @@ async function enterDraw() {
   iframe.title = '棒人間エディタ';
   iframe.dataset.testid = 'stick-figure-frame';
   iframe.allow = 'clipboard-write';
-  iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: WORKSHOP_ID});
+  iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: storageWs});
   $('#stick-editor-host').replaceChildren(iframe);
   iframe.addEventListener('load', () => fitFrameToContent(iframe));
   bridge = new StickFigureBridge(iframe, {
     onConfirm: ({png}) => {
-      if (currentStep === 'draw') {
+      if (currentStep === 'draw' && state.suitorId === suitorId) {
         void acceptStick(png);
       }
     },
     onError: (error) => showGlobal(error.message),
   });
+  const currentBridge = bridge;
   bridge.ready.then(() => {
+    if (bridge !== currentBridge) return;
     bridgeAvailable = true;
     drawLoading = false;
     renderDrawNext();
   }, (error) => {
+    if (bridge !== currentBridge) return;
     drawLoading = false;
     $('#stick-editor-fallback').hidden = false;
     renderDrawNext();
@@ -942,7 +1020,7 @@ function renderRoster() {
     const suitor = suitors.find(item => item.id === person.suitorId);
     if (!suitor) continue;
     const li = document.createElement('li');
-    li.textContent = suitor.displayName + (person.modelUrl ? '（3クラスのモデルあり） ' : '（絵のみ） ');
+    li.textContent = suitor.displayName + (person.modelUrl ? (person.rejectedPng ? '（3ポーズ） ' : '（2ポーズ） ') : '（クリックで進める） ');
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = '登録を外す';
@@ -964,9 +1042,22 @@ async function registerSuitor() {
     rosterMessage(check.message);
     return;
   }
-  if (!useTwoImages() || !selectedSuitor()) return;
+  const suitor = selectedSuitor();
+  if (!suitor) return false;
+  const revision = state.inputsRevision;
+  const fallback = useOriginalArt();
+  let kimePng = blobs.get('kimePng');
+  if (fallback) {
+    try {
+      kimePng = blobs.get('preparedKimePng') ?? await rasterize(assetUrl(suitor.sourceImage), exportSize, true);
+    } catch {
+      showGlobal('予備の絵が読み込めませんでした。少し待ってからやり直してください。');
+      return false;
+    }
+  }
+  if (suitor.id !== state.suitorId || revision !== state.inputsRevision) return false;
   const person = {
-    suitorId: state.suitorId, kimePng: blobs.get('kimePng'), rejectedPng: blobs.get('rejectedPng'),
+    suitorId: state.suitorId, kimePng, ...(useTwoImages() ? {rejectedPng: blobs.get('rejectedPng')} : {}),
     stickPng: blobs.get('stickPng'), stickRejectedPng: blobs.get('stickRejectedPng'),
     modelUrl: hasPlaybackModel(state) && !state.modelSkipped ? state.modelVerifiedUrl : '',
   };
@@ -982,7 +1073,8 @@ async function registerSuitor() {
     rosterMessage(`${roster.size}人を登録しました（最大8人）。`);
     return true;
   }
-  return false;
+  // Keep the registration usable in this tab even when persistent storage is unavailable.
+  return true;
 }
 function renderAdvanced() {
   $('#advanced-options').hidden = !useTwoImages();
@@ -1056,8 +1148,8 @@ function enterTrain() {
 }
 function enterTm() {
   stopAllMedia();
-  $('#model-recognize').checked = !useOriginalArt() && Boolean(state.modelVerifiedUrl && !state.modelSkipped);
-  $('#model-skip').checked = useOriginalArt() || state.modelSkipped;
+  $('#model-recognize').checked = !useOriginalArt() && (state.playbackChoice === 'pose' || Boolean(!state.playbackChoice && state.modelVerifiedUrl && !state.modelSkipped));
+  $('#model-skip').checked = useOriginalArt() || state.playbackChoice === 'click' || (!state.playbackChoice && state.modelSkipped);
   renderTmChoice();
 }
 function renderTmChoice() {
@@ -1079,17 +1171,26 @@ function renderTmChoice() {
     : recognize && !hasPlaybackModel(state) ? (mismatch ? '⑥で選んだコースに合わせてモデルを確認するか、クリックで進めてください。' : '⑤でモデルのURLを入力して「確認」を押してください。') : '';
   $('#tm-next-hint').textContent = hint;
   $('#tm-next-hint').hidden = !hint;
-  $('#tm-continue').disabled = Boolean(hint);
+  $('#tm-continue').disabled = $('#tm-add-suitor').disabled = Boolean(hint);
 }
-async function continueToBuild() {
-  if ($('#tm-continue').disabled) return;
-  if (!useOriginalArt()) {
-    const modelSkipped = $('#model-skip').checked;
-    if (modelSkipped !== state.modelSkipped) invalidateBuild();
-    updateState({modelSkipped});
-    await persistNow();
+let finishingSuitor = false;
+async function continueToBuild(next = 'build') {
+  if ($('#tm-continue').disabled || finishingSuitor) return;
+  finishingSuitor = true;
+  try {
+    if (!useOriginalArt()) {
+      const modelSkipped = $('#model-skip').checked;
+      if (modelSkipped !== state.modelSkipped) invalidateBuild();
+      updateState({modelSkipped});
+      await persistNow();
+    }
+    if (currentStep !== 'tm' || $('#tm-continue').disabled) return;
+    updateState({playbackChoice: !useOriginalArt() && $('#model-recognize').checked ? 'pose' : 'click'});
+    // Preserve the choice separately; only eligible artwork and a verified URL enter the roster.
+    if (await registerSuitor() && currentStep === 'tm') location.hash = '#/' + next;
+  } finally {
+    finishingSuitor = false;
   }
-  if (currentStep === 'tm' && !$('#tm-continue').disabled) location.hash = '#/build';
 }
 /**
  * @param {boolean|'pending'} ok
@@ -1153,15 +1254,15 @@ function stopPlayer() {
   buildController?.abort();
 }
 function enterBuild() {
-  $('#build-roster-actions').hidden = !useTwoImages();
+  $('#build-roster-actions').hidden = false;
   $('#build-roster-status').textContent = '';
-  if (useTwoImages()) renderRoster();
+  renderRoster();
   const suitor = selectedSuitor();
   const rows = [
     ['求婚者', suitor?.displayName ?? ''],
     ['決めポーズの絵', useOriginalArt() ? 'オリジナルの絵' : blobs.has('kimePng') ? '取り込み済み' : '未'],
-    ...(useTwoImages() ? [['断られたときの絵', blobs.has('rejectedPng') ? '取り込み済み' : '未'],
-      ['本編に入る発展版の求婚者', [...new Set([state.suitorId, ...roster.keys()])].map(id => suitors.find(item => item.id === id)?.displayName).filter(Boolean).join('、')]] : []),
+    ...(useTwoImages() ? [['断られたときの絵', blobs.has('rejectedPng') ? '取り込み済み' : '未']] : []),
+    ['本編に入る求婚者', [...new Set([state.suitorId, ...roster.keys()])].map(id => suitors.find(item => item.id === id)?.displayName).filter(Boolean).join('、')],
     ['ポーズのモデル', hasPlaybackModel(state) && !state.modelSkipped ? state.modelVerifiedUrl : 'なし（ポーズ認識はしない）'],
   ];
   $('#build-summary').replaceChildren(...rows.flatMap(([term, value]) => {
@@ -1186,10 +1287,10 @@ async function ensureSb3(mode) {
   const snapshot = state;
   const fallback = useOriginalArt();
   const kimePng = fallback ? (blobs.get('preparedKimePng') ?? await rasterize(assetUrl(selectedSuitor().sourceImage), exportSize, true)) : blobs.get('kimePng');
-  const extras = mode === 'full' && useTwoImages() ? [...roster.values()].filter(person => person.suitorId !== snapshot.suitorId) : [];
+  const extras = mode === 'full' ? [...roster.values()].filter(person => person.suitorId !== snapshot.suitorId) : [];
   const [modelUrl, ...participants] = await Promise.all([
     reachableModelUrl(controller.signal),
-    ...extras.map(async person => ({...person, modelUrl: await recheckModel(person.modelUrl, true, controller.signal)})),
+    ...extras.map(async person => ({...person, modelUrl: await recheckModel(person.modelUrl, Boolean(person.rejectedPng), controller.signal)})),
   ]);
   if (state.inputsRevision !== snapshot.inputsRevision || controller.signal.aborted) throw new DOMException('入力が変わりました。', 'AbortError');
   const bytes = await buildWorkSb3({
@@ -1277,7 +1378,7 @@ async function restore() {
     const saved = await store.get('roster');
     if (Array.isArray(saved)) for (const item of saved.slice(0, 8)) {
       if (!item || typeof item.suitorId !== 'string' || !/^[a-z][a-z0-9-]*$/u.test(item.suitorId) ||
-          ![item.kimePng, item.rejectedPng].every(blob => blob instanceof Blob && blob.type === 'image/png')) continue;
+          !pngBlob(item.kimePng) || (item.rejectedPng != null && !pngBlob(item.rejectedPng))) continue;
       let modelUrl = '';
       try { if (item.modelUrl) modelUrl = normalizeModelUrl(item.modelUrl, {allowedHosts: ALLOWED_MODEL_HOSTS}); } catch {}
       const extra = {};
@@ -1333,6 +1434,8 @@ function bind() {
     await store.clear().catch(() => {});
     try {
       localStorage.removeItem(STICK_FIGURE_STORAGE_KEY);
+      localStorage.removeItem(STICK_FIGURE_STORAGE_KEY + ':migrated');
+      for (const person of suitors) localStorage.removeItem('stick-figure-draw:' + kimeEditorWs(person.id) + ':state');
       for (const suitor of suitors) localStorage.removeItem('stick-figure-draw:' + rejectedEditorWs(suitor.id) + ':state');
     } catch {
       // 保存領域を使えない環境では消すものもない
@@ -1489,6 +1592,7 @@ function bind() {
   $('#model-form').addEventListener('submit', verifyModel);
   for (const choice of document.querySelectorAll('[name="tm-choice"]')) {
     choice.addEventListener('change', () => {
+      updateState({playbackChoice: $('#model-recognize').checked ? 'pose' : 'click'});
       if ($('#model-skip').checked) {
         verifyController?.abort();
         $('#model-verify').disabled = false;
@@ -1497,7 +1601,8 @@ function bind() {
       renderTmChoice();
     });
   }
-  $('#tm-continue').addEventListener('click', continueToBuild);
+  $('#tm-continue').addEventListener('click', () => continueToBuild());
+  $('#tm-add-suitor').addEventListener('click', () => continueToBuild('suitor'));
   $('#model-url').addEventListener('input', (event) => {
     verifyController?.abort();
     $('#model-verify').disabled = false;
@@ -1543,6 +1648,12 @@ async function main() {
     const loaded = await loadSuitors({fetch: fetch.bind(globalThis), url: SUITORS_URL, baseUrl: location.href});
     suitors = loaded.suitors;
     exportSize = loaded.exportSize;
+    for (const person of suitors.filter(person => person.selectable).slice(0, 8)) {
+      const draft = await store.get('draft:' + person.id);
+      const normalized = normalizeState(draft?.state, {canvasSize: KIME_CANVAS_SIZE});
+      if (normalized.suitorId !== person.id) continue;
+      drafts.set(person.id, {state: normalized, images: Object.fromEntries(BLOB_KEYS.filter(key => draft.images?.[key] instanceof Blob).map(key => [key, draft.images[key]]))});
+    }
     for (const id of roster.keys()) if (!suitors.some(person => person.id === id && person.selectable)) roster.delete(id);
     if (state.preparedKime) {
       await setBlob('preparedKimePng', blobs.get('kimePng'));

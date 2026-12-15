@@ -12,7 +12,7 @@ import {playSb3 as playWorkshopSb3} from '@kubohiroya/turbowarp-kamishibai-ws/pl
 
 /**
  * modelUrl が空文字ならモデルなし（決めポーズの認識をしない作品）。
- * @typedef {{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', signal?: AbortSignal, participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng: Blob, modelUrl: string}>}} BuildWorkSb3Request
+ * @typedef {{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', signal?: AbortSignal, participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string}>}} BuildWorkSb3Request
  */
 
 /** @param {BuildWorkSb3Request} request */
@@ -31,7 +31,9 @@ export function validateBuildRequest(request) {
     for (const person of request.participants) {
       if (!person || typeof person.suitorId !== 'string' || !/^[a-z][a-z0-9-]*$/u.test(person.suitorId) || seen.has(person.suitorId)) throw new TypeError('求婚者が重複しています。');
       seen.add(person.suitorId);
-      if (![person.kimePng, person.rejectedPng].every(blob => blob instanceof Blob && blob.type === 'image/png')) throw new TypeError('登録には2枚のPNG画像が必要です。');
+      if (!(person.kimePng instanceof Blob) || person.kimePng.type !== 'image/png' ||
+          (person.rejectedPng !== undefined && (!(person.rejectedPng instanceof Blob) || person.rejectedPng.type !== 'image/png')))
+        throw new TypeError('決めポーズと、追加する場合は断られたポーズをPNG画像にしてください。');
       if (typeof person.modelUrl !== 'string' || (person.modelUrl && !person.modelUrl.startsWith('https://'))) throw new TypeError('追加のモデルにはHTTPSのURLが必要です。');
     }
   }

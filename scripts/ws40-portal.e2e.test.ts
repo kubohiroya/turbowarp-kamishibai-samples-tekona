@@ -262,6 +262,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
   });
   async function choose(id: string) {
     await page.getByTestId('suitor-option-' + id).check();
+    await page.locator('#step-suitor [data-next][aria-disabled="false"]').waitFor();
     await page.locator('#step-nav a[href="#/import"]').click();
     await page.getByTestId('kime-file-input').setInputFiles({name: 'kime.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
     await page.locator('#adjust-panel').waitFor({state: 'visible'});
@@ -309,6 +310,9 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await page.locator('#step-suitor:not([hidden])').waitFor();
     await choose('sato');
     assert(await page.locator('#rejected-preview').isHidden(), 'one suitor must not inherit another’s rejected image');
+    await page.click('#import-mode-advanced');
+    await page.getByTestId('kime-file-input').setInputFiles({name: 'kime.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
+    await page.locator('#adjust-panel').waitFor({state: 'visible'});
     await upload();
     await page.click('#kime-confirm');
     await useClickMode(page);
@@ -330,7 +334,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await page.locator('#step-draw:not([hidden])').getByRole('tab', {name: 'A. 基本'}).click();
     await page.locator('#step-nav a[href="#/tm"]').click();
     await useClickMode(page);
-    assert.doesNotMatch(await page.textContent('#build-summary'), /里の若者|断られたときの絵/u);
+    assert.match(await page.textContent('#build-summary'), /里の若者/u);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -557,7 +561,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   const params = new URL(src).searchParams;
   assert.equal(params.get('embed'), '1');
   assert.equal(params.get('parentOrigin'), origin);
-  assert.equal(params.get('ws'), 'tekona-ws40');
+  assert.equal(params.get('ws'), 'tekona-ws40-kime-ryoshi');
   await frame.locator('#confirm').click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
   assert(await page.locator('#step-draw').isVisible(), 'エディタ内の確認はPNGを保ち、遷移しない');
@@ -807,6 +811,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.click('#model-verify');
   await page.waitForSelector('#model-status[data-ok="true"]:has-text("確認できました")');
   await page.locator('#step-nav a[href="#/tm"]').click();
+  await page.locator('#model-recognize').check();
   await page.click('#tm-continue');
   await page.locator('#step-build:not([hidden])').waitFor();
   assert.match(await page.textContent('#build-summary'), /Good123/u);
@@ -853,7 +858,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await iframe.waitFor();
   assert.equal(await iframe.getAttribute('allow'), 'clipboard-write');
   const params = new URL(await iframe.getAttribute('src')).searchParams;
-  assert.deepEqual([params.get('embed'), params.get('slots'), params.get('ws'), params.get('parentOrigin')], ['1', '1', 'tekona-ws40', origin]);
+  assert.deepEqual([params.get('embed'), params.get('slots'), params.get('ws'), params.get('parentOrigin')], ['1', '1', 'tekona-ws40-kime-ryoshi', origin]);
   const frame = page.frameLocator('[data-testid="stick-figure-frame"]');
   await frame.locator('#canvas').waitFor();
   await frame.locator('#copy').waitFor({state: 'visible'});
@@ -895,7 +900,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   assert.deepEqual(size, [720, 720]);
 
   // Move the figure and confirm the pose in the embedded editor.
-  const before = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state'));
+  const before = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state'));
   await frame.locator('#canvas').scrollIntoViewIfNeeded();
   const box = await frame.locator('#canvas').boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.55);
@@ -907,7 +912,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await frame.locator('#copy').click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
   await page.waitForFunction(async () => (await navigator.clipboard.read()).some((item) => item.types.includes('image/png')));
-  const saved = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state'));
+  const saved = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state'));
   assert(saved, 'ws で分けたキーに保存される');
   assert.notEqual(saved, before);
   assert.equal(await page.evaluate(() => localStorage.getItem('stickman-pose-maker-v1')), null, '単独利用のキーは使わない');
@@ -918,7 +923,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.waitForSelector('#stick-preview:not([hidden])');
   await page.frameLocator('[data-testid="stick-figure-frame"]').locator('#canvas').waitFor();
   assert.equal(await frame.locator('html').getAttribute('lang'), 'ja');
-  assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state')), saved);
+  assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state')), saved);
   await page.click('#stick-export');
   await page.locator('#step-copilot:not([hidden])').waitFor();
 
@@ -929,7 +934,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.click('#data-notice summary');
   await Promise.all([page.waitForEvent('load'), page.click('[data-testid="reset-all"]')]);
   await page.waitForSelector('html[data-ready="true"]');
-  await page.waitForFunction(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state') === null);
+  await page.waitForFunction(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state') === null);
   await page.goto(`${origin}/ws40/#/draw`);
   await page.waitForFunction(() => location.hash === '#/suitor');
   assert.deepEqual(errors, []);
@@ -1486,7 +1491,7 @@ test('縦の目次：広い画面とスマホで、キー操作・現在地・�
     if (width <= 760) assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByTestId('suitor-option-ryoshi').check();
-    assert.equal(await current.getAttribute('data-done'), 'true');
+    await current.and(page.locator('[data-done="true"]')).waitFor({state: 'attached'});
     if (width <= 760) await toggle.click();
     const back = outline.locator('a[href="#/portal"]');
     await back.focus();
@@ -1524,10 +1529,120 @@ test('③ Bに選んだ求婚者の元の断られた絵を表示し、別の絵
   assert(await original.isVisible());
   assert.equal(await original.getAttribute('src'), ryoshi);
   await page.locator('#step-nav a[href="#/suitor"]').click();
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByTestId('suitor-option-sato').check();
   await next(page, 'suitor');
+  assert(await original.isHidden(), '新しい人物はAから始まり、前の人物のBを引き継がない');
+  await page.locator('#draw-mode-advanced').click();
   await original.waitFor();
   await original.evaluate((image: HTMLImageElement) => image.decode());
   assert.match((await original.getAttribute('src'))!, /\/sato-rejected\.svg$/u);
+});
+
+test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・A別の画像とモデルを実SB3に保存する', {timeout: 120000}, async t => {
+  if (builderSkip) return t.skip(builderSkip);
+  const {context, page, errors} = await newPage({backend: 'real', editor: 'real'});
+  t.after(() => context.close());
+  const advanced = 'https://teachablemachine.withgoogle.com/models/RyoshiThree/';
+  const basic = 'https://teachablemachine.withgoogle.com/models/SatoTwo/';
+  const third = 'https://teachablemachine.withgoogle.com/models/UtaTwo/';
+  for (const [url, labels] of [[advanced, ['Class 1', 'Class 2', 'Class 3']], [basic, ['Class 1', 'Class 2']], [third, ['Class 1', 'Class 2']]] as const) {
+    await context.route(url + '**', route => {
+      if (route.request().url().endsWith('metadata.json')) return route.fulfill({json: {...modelMetadata, labels}});
+      if (route.request().url().endsWith('model.json')) return route.fulfill({json: modelJson});
+      return route.fulfill({body: modelWeights});
+    });
+  }
+  const step = async (id: string) => {
+    await page.locator('#step-nav a[href="#/' + id + '"]').click();
+    await page.locator('#step-' + id + ':not([hidden])').waitFor();
+  };
+  const face = (id: string) => page.locator('[data-suitor-id="' + id + '"]');
+  const choose = async (id: string) => {
+    await page.getByTestId('suitor-option-' + id).check();
+    await face(id).and(page.locator('[data-selected="true"]')).waitFor();
+    await page.locator('#step-suitor [data-next][aria-disabled="false"]').waitFor();
+  };
+  const image = async (color: string) => Buffer.from(await page.evaluate(fill => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 50;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = fill;
+    context.fillRect(2, 4, 33, 38);
+    return canvas.toDataURL().split(',')[1];
+  }, color), 'base64');
+  const upload = async (id: string, color: string) =>
+    page.locator(id).setInputFiles({name: 'pose.png', mimeType: 'image/png', buffer: await image(color)});
+  const finish = async (model: string, color: string, rejected = false) => {
+    await step('train');
+    await page.fill('#model-url', model);
+    await page.click('#model-verify');
+    await page.getByTestId('model-url-ok').waitFor();
+    await step('import');
+    await upload('#generated-file', color);
+    await page.locator('#adjust-panel').waitFor({state: 'visible'});
+    if (rejected) {
+      await upload('#rejected-file', 'purple');
+      await page.locator('#rejected-preview').waitFor({state: 'visible'});
+    }
+    await page.click('#kime-confirm');
+    await page.locator('#step-tm:not([hidden])').waitFor();
+    await page.locator('#model-recognize').check();
+  };
+
+  await open(page, '#/suitor');
+  assert.equal(await page.locator('#step-suitors li').count(), 8);
+  await choose('ryoshi');
+  await step('draw');
+  await page.click('#draw-mode-advanced');
+  await finish(advanced, 'orangered', true);
+  await page.click('#tm-add-suitor');
+  await page.locator('#step-suitor:not([hidden])').waitFor();
+  assert.equal(await face('ryoshi').getAttribute('data-done'), 'true');
+  assert.match(await page.getByTestId('suitor-option-ryoshi').locator('..').innerText(), /✅/u);
+  assert.equal(await page.locator('#step-nav a[href="#/import"]').getAttribute('data-done'), 'true');
+
+  await choose('sato');
+  assert.equal(await face('sato').getAttribute('data-done'), 'false');
+  assert.equal(await face('sato').locator('img').evaluate(image => getComputedStyle(image).filter), 'grayscale(1)');
+  assert.equal(await page.locator('#step-nav a[href="#/import"]').getAttribute('data-done'), null);
+  await finish(basic, 'royalblue');
+  await page.click('#tm-add-suitor');
+  await page.locator('#step-suitor:not([hidden])').waitFor();
+  await choose('utabito');
+  await finish(third, 'darkgreen');
+  await page.click('#tm-continue');
+  await page.locator('#step-build:not([hidden])').waitFor();
+  await page.reload();
+  await page.locator('html[data-ready="true"]').waitFor();
+  const [sb3] = await Promise.all([page.waitForEvent('download', {timeout: 70000}), page.click('#download-sb3')]);
+  const {text, project} = readProject((await readFile(await sb3.path())).toString('base64'));
+  assert([advanced, basic, third].every(url => text.includes(url)), '同じSB3に異なるモデルが入る');
+  assert(runtimeAsset(project, 'utabito-kime')?.data, '2人目の基本コースの絵も入る');
+  assert.notEqual(runtimeAsset(project, 'ryoshi-kime')?.data, runtimeAsset(project, 'sato-kime')?.data, '別の絵を保つ');
+  assert(runtimeAsset(project, 'ryoshi-kime')?.data && runtimeAsset(project, 'sato-kime')?.data);
+  assert(runtimeAsset(project, 'ryoshi-rejected')?.data, 'Bだけ断られた絵が入る');
+  assert.equal(runtimeAsset(project, 'sato-rejected'), undefined);
+
+  await step('suitor');
+  await choose('ryoshi');
+  await step('train');
+  assert.equal(await page.inputValue('#model-url'), advanced);
+  assert.equal(await page.locator('#train-mode-advanced').getAttribute('aria-selected'), 'true');
+  await step('suitor');
+  await choose('hataori');
+  await step('draw');
+  await page.click('#draw-mode-advanced');
+  await step('train');
+  await page.fill('#model-url', 'この途中入力は保存する');
+  await step('suitor');
+  await choose('ryoshi');
+  await page.reload();
+  await page.locator('html[data-ready="true"]').waitFor();
+  await choose('hataori');
+  assert.equal(await face('hataori').getAttribute('data-done'), 'false', '途中の参加者はカラーにならない');
+  assert.equal(await page.locator('#step-nav a[href="#/train"]').getAttribute('data-done'), null);
+  await step('train');
+  assert.equal(await page.inputValue('#model-url'), 'この途中入力は保存する');
+  assert.equal(await page.locator('#train-mode-advanced').getAttribute('aria-selected'), 'true');
+  assert.deepEqual(errors, []);
 });
