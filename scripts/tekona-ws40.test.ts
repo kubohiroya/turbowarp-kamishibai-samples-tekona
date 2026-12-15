@@ -74,6 +74,7 @@ for (const suitor of config.suitors) {
       assert.deepEqual(story.assets[suitor.standAsset], {kind: 'costume', target: suitor.sprite, name: 'stand'});
       assert.deepEqual(story.assets[suitor.rejectedAsset], {kind: 'costume', target: suitor.sprite, name: 'rejected'});
       assert.equal(story.assets[suitor.model].source.url, modelUrl);
+      assert.deepEqual(story.assets[suitor.model].classOrder, ['stand', 'kime']);
       for (const other of config.suitors.filter(({id}: {id: string}) => id !== suitor.id)) {
         assert.deepEqual(story.assets[other.kimeAsset], {kind: 'costume', target: other.sprite, name: 'kime'});
         assert.notEqual(story.assets[other.model].source.url, modelUrl);
@@ -171,6 +172,7 @@ test('advanced adds only the selected suitor’s rejected art and guard; no-mode
     assert.deepEqual(summary.recognised, [`${suitor.sceneIds[0]}:${suitor.sprite}:kime`, `${suitor.sceneIds[0]}:${suitor.sprite}:rejected`]);
     assert.deepEqual(story.assets[suitor.rejectedAsset], {kind: 'costume', target: suitor.sprite, file: opts.rejectedFile, bitmapResolution: 2});
     assert.deepEqual(story.assets[suitor.standAsset], {kind: 'costume', target: suitor.sprite, name: 'stand'});
+    assert.deepEqual(story.assets[suitor.model].classOrder, ['stand', 'kime', 'rejected']);
     const recognised = ws40PoseSections(story).filter(({guard}) => guard.condition === true);
     assert.deepEqual(recognised.map(({actor, poses}) => [actor, poses]), [[suitor.sprite, ['kime']], [suitor.sprite, ['rejected']]]);
     const fallback = ws40StoryModules(source, config, {...opts, mode});

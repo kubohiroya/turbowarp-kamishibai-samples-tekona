@@ -8,7 +8,8 @@ import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
 import {validateImageFile} from '@kubohiroya/turbowarp-kamishibai-ws/image-format.js';
 import {applyChromaKey, computeImageLayout} from '@kubohiroya/turbowarp-kamishibai-ws/image-layout.js';
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from '@kubohiroya/turbowarp-kamishibai-ws/media.js';
-import {normalizeModelUrl, verifyTeachableMachineModel} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
+import {normalizeModelUrl} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
+import {orderedClassGuide, verifyOrderedPoseModel} from './model-order.js';
 import {buildWorkSb3, playSb3} from './sb3-adapter.js';
 import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, hasModelForMode, normalizeState, stepFromHash} from './state.js';
 import {download, rasterize} from '@kubohiroya/turbowarp-kamishibai-ws/browser.js';
@@ -778,9 +779,9 @@ function enterTm(keepChoice = false) {
   if (state.advanced) $('#advanced-options').open = true;
   renderAdvanced();
   $('#model-url').value = state.modelUrl;
-  if (hasModelForMode(state)) setModelStatus(`確認できました（クラス：${state.modelLabels.join('、')}）。`, true);
+  if (hasModelForMode(state)) setModelStatus(`モデルを確認できました。使う欄の順番：${orderedClassGuide(state.advanced)}。`, true);
   else if (state.modelSkipped) setModelStatus('モデルなしで進みます。URLを確認すれば、いつでもモデルありに戻せます。', true);
-  else if (state.advanced && state.modelVerifiedUrl) setModelStatus('発展モードでは rejected も学習した3クラスのURLを確認してください。', false);
+  else if (state.advanced && state.modelVerifiedUrl) setModelStatus('発展では3番目に「断られたポーズ」を撮影した3クラスのモデルURLを確認してください。', false);
   else setModelStatus('', true);
 }
 function renderTmChoice() {
@@ -824,7 +825,7 @@ async function verifyModel(event) {
   const controller = new AbortController();
   verifyController = controller;
   const raw = $('#model-url').value;
-  const requiredClasses = modelClassesFor(state.advanced);
+  const advanced = state.advanced;
   let baseUrl;
   try {
     baseUrl = normalizeModelUrl(raw, {allowedHosts: ALLOWED_MODEL_HOSTS});
@@ -836,13 +837,13 @@ async function verifyModel(event) {
   setModelStatus('モデルを確かめています…', 'pending');
   $('#model-verify').disabled = true;
   try {
-    const result = await verifyTeachableMachineModel(baseUrl, {fetch: fetch.bind(globalThis), requiredClasses, signal: controller.signal});
+    const result = await verifyOrderedPoseModel(baseUrl, {fetch: fetch.bind(globalThis), advanced, signal: controller.signal});
     if (controller.signal.aborted) return;
     invalidateBuild();
     updateState({modelUrl: baseUrl, modelVerifiedUrl: baseUrl, modelLabels: result.labels, modelSkipped: false});
     $('#model-url').value = baseUrl;
     await persistNow();
-    setModelStatus(`確認できました（クラス：${result.labels.join('、')}）。`, true);
+    setModelStatus(`モデルを確認できました。使う欄の順番：${orderedClassGuide(advanced)}。`, true);
   } catch (error) {
     if (controller.signal.aborted) return;
     updateState({modelUrl: baseUrl, modelVerifiedUrl: '', modelLabels: []});
@@ -932,8 +933,8 @@ async function reachableModelUrl(signal) {
 async function recheckModel(url, advanced, signal) {
   if (!url) return '';
   try {
-    await verifyTeachableMachineModel(url, {
-      fetch: fetch.bind(globalThis), requiredClasses: modelClassesFor(advanced), signal, timeoutMs: MODEL_RECHECK_TIMEOUT_MS,
+    await verifyOrderedPoseModel(url, {
+      fetch: fetch.bind(globalThis), advanced, signal, timeoutMs: MODEL_RECHECK_TIMEOUT_MS,
     });
     return url;
   } catch (error) {

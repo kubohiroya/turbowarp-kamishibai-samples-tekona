@@ -179,12 +179,12 @@
         <div class="ws40-actions">
           <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
         </div>
-        <p>基本コースでは、Teachable Machineで写真のグループ（クラス）を次の2つだけ作ります。名前は半角の小文字で入力します。</p>
+        <p>基本コースでは、Teachable Machineの写真のグループ（クラス）を上から2つ、次の順番で使います。</p>
         <ul>
-          <li><code>stand</code>（気をつけ）では、両腕を体の横に下ろした姿を撮ります。</li>
-          <li><code>kime</code>（決めポーズ）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
+          <li>1番目のクラス（気をつけ）では、両腕を体の横に下ろした姿を撮ります。</li>
+          <li>2番目のクラス（決めポーズ）では、さっき棒人間で描いたポーズを自分でまねして撮ります。</li>
         </ul>
-        <p>基本コースでは断られたときのクラスは作りません。余裕がある人は⑥の発展モードで追加できます。</p>
+        <p>クラス名は初期設定のままでかまいません。基本コースでは2つだけ撮影し、発展で足す場合は⑥で3番目のクラスにします。</p>
         <p>自分だけが映るようにし、少しずつ位置を変えて、各ポーズを30〜50枚ずつ撮るのが目安です。「モデルをトレーニングする」を押し、学習が終わったら、プレビューでもう一度両方のポーズを試してみましょう。</p>
         <p>Teachable Machineのタブは開いたままにします。Copilotで作った絵は保存して「次へ：絵を取り込む」へ進み、OpenAIで作った絵は「この絵を取り込む」を押します。学習した結果は、絵を取り込んだ後の工程6で使います。</p>
       </li>
@@ -265,7 +265,7 @@
               <button type="button" id="tm-open">Teachable Machineを別のタブで開く</button>
             </div>
           </li>
-          <li><span id="tm-basic-instruction">クラスは <code>stand・kime</code> の2つだけです。</span><span id="tm-advanced-instruction" hidden>クラスは <code>stand・kime・rejected</code> の3つです。</span>それぞれ半角小文字で入力し、それぞれの姿勢を撮影します。撮影した写真は自分のPCのブラウザの中で使われます。
+          <li><span id="tm-basic-instruction">1番目に「気をつけ」、2番目に「決めポーズ」を撮ります。</span><span id="tm-advanced-instruction" hidden>1番目に「気をつけ」、2番目に「決めポーズ」、3番目に「断られたポーズ」を撮ります。</span>クラス名は初期設定のままでかまいません。写真を入れる欄の順番を確認してください。撮影した写真は自分のPCのブラウザの中で使われます。
             <details class="ws40-learning" id="learning-model">
               <summary><span aria-hidden="true">💬</span> どうして「気をつけ」も覚えさせるの？</summary>
               <p>決めポーズだけでなく、決めポーズではない例もあると、二つを見分ける練習ができます。同じ場所で両方を撮り、体の位置や向きを少しずつ変えましょう。背景だけが違うと、ポーズではなく背景を手がかりにすることがあります。</p>
@@ -311,7 +311,7 @@
           <button type="button" id="openai-rejected">OpenAIで絵を作って取り込む</button>
           <p id="openai-rejected-status" role="status"></p>
         </details>
-        <p>ポーズ認識も使う場合は、Teachable Machineで <code>stand</code>・<code>kime</code>・<code>rejected</code> の3クラスを学習します。絵だけ追加して「クリックで進める」こともできます。時間がなければ発展モードをオフに戻せます。</p>
+        <p>ポーズ認識も使う場合は、Teachable Machineで「気をつけ」「決めポーズ」に続けて、3番目に「断られたポーズ」を学習します。絵だけ追加して「クリックで進める」こともできます。時間がなければ発展モードをオフに戻せます。</p>
       </div>
     </details>
     <p id="tm-next-hint" class="ws40-message" role="status">進め方をどちらか選んでください。</p>
