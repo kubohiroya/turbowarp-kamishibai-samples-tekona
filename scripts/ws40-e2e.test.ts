@@ -34,7 +34,7 @@ before(async () => {
     server = portal.server;
     base = portal.origin + '/ws40/';
   }
-  browser = await chromium.launch({args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
+  browser = await chromium.launch({executablePath: process.env.WS40_TEST_CHROMIUM || undefined, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
 });
 
 after(async () => {
@@ -48,9 +48,9 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.getByTestId('suitor-option-' + suitor.id).check();
   await next(page, 'suitor');
   await page.getByTestId('suitor-source-image').evaluate((node: HTMLImageElement) => node.decode());
-  await page.getByTestId('stick-figure-frame').contentFrame().locator('#confirm').click();
-  await page.waitForSelector('#stick-preview[data-accepted="true"]');
-  await next(page, 'draw');
+  await page.getByTestId('stick-figure-frame').contentFrame().locator('#confirm').waitFor();
+  await page.getByRole('button', {name: 'この棒人間で次へ'}).click();
+  await page.locator('#step-copilot:not([hidden])').waitFor();
   await next(page, 'copilot');
   const image = await makeImage(page, 'image/png');
   const start = performance.now();
@@ -58,13 +58,14 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
   await page.check('[data-adjust="chromaKey"]');
   await page.getByTestId('kime-confirm').click();
-  await page.waitForSelector('text=この絵で決定しました');
-  await next(page, 'import');
+  await page.locator('#step-tm:not([hidden])').waitFor();
+  await page.locator('#model-recognize').check();
   await page.getByTestId('model-url-input').fill(model);
   await page.getByTestId('model-url-verify').click();
   await page.getByTestId('model-url-ok').waitFor();
   assert.match(await page.locator('#model-status').innerText(), /stand、kime/u);
-  await next(page, 'tm');
+  await page.click('#tm-continue');
+  await page.locator('#step-build:not([hidden])').waitFor();
   const registrationMs = Math.round(performance.now() - start);
 
   await page.reload();
