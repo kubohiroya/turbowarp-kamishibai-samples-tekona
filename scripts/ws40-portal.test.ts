@@ -181,10 +181,11 @@ test('Copilotの依頼文は元の絵の人物と服装を保ち、表情や動�
   const suitor = {displayName: '入江の漁師'};
   const prompt = buildCopilotPrompt({suitor, description: '  笑顔で手を開く。  '});
   assert.match(prompt, /人物：入江の漁師。/u);
-  assert.match(prompt, /1枚目.*同じ人物・同じ服装/u);
-  assert.match(prompt, /2枚目.*棒人間と同じ姿勢/u);
+  assert.match(prompt, /絵柄：添付したカラーの人物画像と同じ人物・同じ服装/u);
+  assert.match(prompt, /姿勢：添付した白黒の棒人間の画像と同じ姿勢にしてください。これは絵柄の人物が手児奈に求婚するときのポーズです。/u);
   assert.match(prompt, /^表情や動作：笑顔で手を開く。$/mu);
   assert.match(prompt, /#00FF00/u);
+  assert.doesNotMatch(prompt, /[12]枚目/u);
   assert.doesNotMatch(buildCopilotPrompt({suitor, description: ' '}), /表情や動作：|〔|身分|人物像/u);
 });
 
