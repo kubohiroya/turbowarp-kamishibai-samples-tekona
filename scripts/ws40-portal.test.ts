@@ -301,7 +301,14 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
       }
     }
     const files = unzipSync(await readFile(path.join(output, 'handouts.zip')));
-    assert.equal(Object.keys(files).length, 10);
+    assert.equal(Object.keys(files).length, 11);
+    const notes = Buffer.from(files['research-notes.html']!).toString();
+    assert.match(notes, /<h1>手児奈 考証メモ（進行役用）<\/h1>/u);
+    assert.match(notes, /〔要確認〕/u);
+    assert.match(notes, /resources\/tekona-workshop\/research-worksheet\.md"/u);
+    assert.match(notes, /resources\/tekona-workshop\/art-versions\/README\.md"/u);
+    assert.match(notes, /tekona\/stories\/tekona\/README\.md"/u);
+    assert.match(Buffer.from(files['README.html']!).toString(), /href="research-notes\.html">考証メモ/u);
     const participant = Buffer.from(files['participant.html']!).toString();
     assert.match(participant, /絵を作るのは決めポーズ（<code>kime<\/code>）の1枚だけ/u);
     assert.match(participant, /1番目に「気をつけ」、2番目に「決めポーズ」を撮影します。クラス名を変える必要はありません/u);
@@ -317,6 +324,10 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
       assert.match(source, credit, name);
       assert.doesNotMatch(source, /予備の絵|「予備」|取り込むのをやめる|絵を描かせるのをやめる|「モデルなしで進む」|Start Kamishibai|「再生を止める」|「SB3をダウンロード」|7工程|4\.0\.96/u, name);
       for (const [, href] of source.matchAll(/href="([^"]+)"/gu)) {
+        if (href!.startsWith('#')) {
+          assert(source.includes('id="' + href!.slice(1) + '"'), href);
+          continue;
+        }
         assert(href!.startsWith('https://') || Object.hasOwn(files, href!), name + ' links to ' + href);
       }
     }

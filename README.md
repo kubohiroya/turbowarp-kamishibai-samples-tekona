@@ -19,19 +19,24 @@ Web 本編だけが `remote-cacheable` を使用します。ブラウザは上�
 
 切り戻す際は `site/publication.json` の `runtimeBinding` を `embedded` にし、版 ID、公開 URL、App 版、旧版一覧を直前の確認済みの組み合わせに戻します。版別の保存物は上書きしません。
 
-## ローカルビルド
+## ローカルビルドと公開
 
 `.nvmrc` の Node.js と `package.json` の pnpm を使います。`app-release.json` が指すコミットで App を `.tmp/app` に、`site/app-release.json` が指す公開コミットを `.tmp/web-app` にチェックアウトします。両方の App で `pnpm install --frozen-lockfile` と `pnpm run build:lib` を実行します。
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm fetch:inputs
-TURBOWARP_KAMISHIBAI_APP_ROOT="$PWD/.tmp/app" TURBOWARP_KAMISHIBAI_BLOCK_AUTHORING_ROOT="$PWD/.tmp/app" pnpm build
 pnpm exec playwright install chromium
-node --test scripts/tekona-remote-web.e2e.test.ts
+pnpm pages:prepare
 ```
 
 `dist/pages/` が公開成果物です。公開中の版付きパスは `site/publication.json` にあります。
+
+1. 変更をコミットし、作業ツリーが空の状態で `pnpm pages:prepare` を実行します。入力取得、版とハッシュの検査、ビルド、旧版と配布物の確認、Chromium での動作確認を行い、成功時に `.tmp/pages-verified.json` を保存します。画像生成用の接続先を設定する場合は、ビルド前に `WS40_IMAGE_BROKER_URL` を指定します。
+2. ①の配布資料やポータル HTML だけの更新には、代わりに `pnpm pages:handouts` を使えます。配信済みのツリーを取り出し、HTML と ZIP を再生成して検証します。考証メモの原稿は `packages/turbowarp-kamishibai-samples-tekona/resources/tekona-workshop/research-notes.md` です。前回の公開以降に対象外の変更があれば全体の準備に戻ります。
+3. PR では生成物の混入だけを検査します。マージ後に同じ端末で `main` を最新化し、`pnpm pages:deploy` を実行します。検証時のソースツリー、成果物、公開ブランチの先端を照合し、`gh-pages` パッケージが作ったコミットを確認して `gh-pages` だけに送信します。タグは送りません。検証後に内容が変わったら準備をやり直します。
+4. GitHub Pages の配信元は「Deploy from a branch」の `gh-pages`、`/ (root)` です。`.nojekyll` を含む静的ファイルを配信します。標準の配信処理の完了後、公開 URL で教材と配布物を確認します。`main` の更新だけでは公開されません。
+
+直前の配信に戻すときは、別の作業ツリーで `gh-pages` の最新の公開コミットを `git revert` し、直前の検証済みツリーとの一致を確認してから同じブランチに送信します。次の公開には `pnpm pages:prepare` を使います。
 
 作品一覧などから参照する固定 URL は `/latest/`（作品紹介）、`/latest/web/`（再生）、`/latest/downloads/blocks.sb3`（ブロック台本）です。同じ Pages ビルドでこれらの導線と `/latest/metadata.json`、`/latest/gallery/` の紹介画像を公開します。メタデータの `publicUrl` から対応する版固有ページを確認できます。`/latest/` は現行版の作品フォルダーの写しでもあり、`/latest/tekona-4.0.sb3` と生成記録 `dsl4-artifacts.lock.json`、記録が指す `web-4.0/` を同じ相対パスで置きます。ビルドは、生成記録の版とハッシュが `/latest/` の SB3 と Web 版に一致しないと失敗します。
 
