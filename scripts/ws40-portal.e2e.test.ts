@@ -1347,7 +1347,10 @@ test('縦の目次：広い画面とスマホで、キー操作・現在地・�
     assert.equal(await build.getAttribute('data-stage'), 'blocked');
     await build.focus();
     await build.press('Enter');
-    await page.waitForFunction(() => location.hash === '#/suitor');
+    await page.waitForURL('**/#/suitor');
+    // hashchange の到着より後に、案内・目次の現在地・見出しフォーカスが描画される。
+    await page.waitForFunction(() => document.activeElement?.id === 'suitor-heading'
+      && document.querySelector('#step-nav a[aria-current="step"]')?.getAttribute('href') === '#/suitor');
     assert.match(await page.textContent('#global-message'), /先に求婚者を選んで/u);
     assert.equal(await current.getAttribute('href'), '#/suitor');
     assert(await page.locator('#suitor-heading').evaluate((heading) => heading === document.activeElement));
@@ -1359,7 +1362,9 @@ test('縦の目次：広い画面とスマホで、キー操作・現在地・�
     const back = outline.locator('a[href="#/portal"]');
     await back.focus();
     await back.press('Enter');
+    await page.waitForURL('**/#/portal');
     await portal.waitFor();
+    await outline.locator('a[href="#/portal"][aria-current="step"]').waitFor({state: 'attached'});
     assert.equal(await current.getAttribute('href'), '#/portal');
   }
 });
