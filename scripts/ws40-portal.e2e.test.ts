@@ -159,7 +159,7 @@ async function checkLearningTip(page: any, id: string, copy: RegExp) {
 async function checkConnectedTabs(section: any) {
   const geometry = await section.locator('.ws40-tabs').evaluate((tabs: HTMLElement) => {
     const active = tabs.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!;
-    const inactive = tabs.querySelector<HTMLElement>('[role="tab"][aria-selected="false"]')!;
+    const inactive = tabs.querySelector<HTMLElement>('[role="tab"][aria-selected="false"]:not([aria-controls="' + active.getAttribute('aria-controls') + '"])')!;
     const body = tabs.querySelector<HTMLElement>('.ws40-tab-body')!;
     const activePanel = document.getElementById(active.getAttribute('aria-controls')!)!;
     const inactivePanel = document.getElementById(inactive.getAttribute('aria-controls')!)!;
@@ -182,6 +182,7 @@ async function openTraining(page: any) {
 
 async function useClickMode(page: any) {
   await page.locator('#model-skip').check();
+  assert.equal(await page.locator('#step-nav-build').getAttribute('href'), '#/build');
   assert(await page.locator('#tm-learn').isHidden());
   assert(await page.locator('#step-tm').isVisible(), '進め方を選んだだけでは遷移しない');
   await page.click('#tm-continue');
@@ -200,7 +201,30 @@ async function checkStickDownload(page: Page, testId: string, filename: string) 
   return editor;
 }
 
-test('③ 基本と発展のタブで決めポーズを保持し、発展だけ断られたポーズを描く', async () => {
+test('② 8人の考証メモが選択と再読み込みに追従する', async t => {
+  const {context, page} = await newPage();
+  t.after(() => context.close());
+  await open(page, '#/suitor');
+  const profile = page.locator('#suitor-profile');
+  assert(await profile.isHidden());
+  const histories = new Set();
+  for (const option of await page.locator('#suitor-list label').all()) {
+    const name = await option.locator('strong').innerText();
+    await option.locator('input').check();
+    await page.locator('#step-suitor [data-next][aria-disabled="false"]').waitFor();
+    assert.equal(await profile.locator('h3').innerText(), name);
+    assert((await profile.locator('#profile-character').innerText()).length > 10);
+    histories.add(await profile.locator('#profile-history').innerText());
+  }
+  assert.equal(histories.size, 8);
+  const last = await profile.innerText();
+  await page.reload();
+  await profile.waitFor();
+  assert.equal(await profile.innerText(), last);
+  assert.equal(await profile.locator('a').getAttribute('href'), 'handouts/research-notes.html#section-4');
+});
+
+test('③ 基本と発展のタブで決めポーズを保持し、発展だけ断られたときのポーズを描く', async () => {
   const {context, page, errors} = await newPage({editor: 'real'});
   try {
     await open(page, '#/suitor');
@@ -214,10 +238,13 @@ test('③ 基本と発展のタブで決めポーズを保持し、発展だけ�
     const firstImage = await page.locator('#stick-preview').getAttribute('src');
     await checkConnectedTabs(page.locator('#step-draw'));
     assert.equal(await basic.getAttribute('aria-selected'), 'true');
+    const titles = page.getByRole('tabpanel').locator('h3:visible');
+    assert.deepEqual(await titles.allTextContents(), ['決めポーズ（kime）']);
     assert(await page.locator('#draw-rejected').isHidden());
     await basic.focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await advanced.getAttribute('aria-selected'), 'true');
+    assert.deepEqual(await titles.allTextContents(), ['決めポーズ（kime）', '断られたときのポーズ（rejected）']);
     assert.equal(await advanced.evaluate(button => document.activeElement === button), true);
     assert.equal(await page.locator('#stick-preview').getAttribute('src'), firstImage);
     assert(await page.locator('#stick-export').isDisabled());
@@ -288,6 +315,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await page.locator('#import-mode-advanced[aria-selected="true"]').waitFor();
     await upload();
     await page.click('#kime-confirm');
+    await page.click('#import-next');
     await page.locator('#step-tm:not([hidden])').waitFor();
     assert(await page.locator('#model-recognize').isDisabled(), 'モデル未確認なら認識を選べない');
     await openTraining(page);
@@ -298,7 +326,7 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await page.fill('#model-url', MODEL);
     await page.click('#model-verify');
     await page.getByTestId('model-url-error').waitFor();
-    assert.match(await page.textContent('#model-status'), /3番目に断られたポーズ/u);
+    assert.match(await page.textContent('#model-status'), /3番目に断られたときのポーズ/u);
     await page.fill('#model-url', advancedModel);
     await page.click('#model-verify');
     await page.getByTestId('model-url-ok').waitFor();
@@ -310,11 +338,16 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await page.locator('#step-suitor:not([hidden])').waitFor();
     await choose('sato');
     assert(await page.locator('#rejected-preview').isHidden(), 'one suitor must not inherit another’s rejected image');
-    await page.click('#import-mode-advanced');
+    assert(await page.locator('#import-mode-advanced').isDisabled());
+    await page.locator('#step-nav a[href="#/draw"]').click();
+    await page.click('#draw-mode-advanced');
+    await page.locator('#step-nav a[href="#/import"]').click();
+    await page.locator('#import-mode-advanced[aria-selected="true"]').waitFor();
     await page.getByTestId('kime-file-input').setInputFiles({name: 'kime.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
     await page.locator('#adjust-panel').waitFor({state: 'visible'});
     await upload();
     await page.click('#kime-confirm');
+    await page.click('#import-next');
     await useClickMode(page);
     await page.click('#build-register');
     await page.waitForFunction(() => document.querySelector('#build-roster-status')?.textContent === '2人を登録しました（最大8人）。');
@@ -384,19 +417,26 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     assert.notEqual(await rejected.locator('#copilot-rejected-stick').getAttribute('src'), await kime.locator('#copilot-stick').getAttribute('src'));
     const [rejectedDownload] = await Promise.all([
       page.waitForEvent('download'),
-      rejected.getByRole('button', {name: '断られたときの棒人間の絵をダウンロード'}).click(),
+      rejected.getByRole('button', {name: '棒人間の絵（断られたときのポーズ）をダウンロード'}).click(),
     ]);
     assert.equal(rejectedDownload.suggestedFilename(), 'rejected.png');
     assert.match(await kime.locator('#copilot-prompt').innerText(), /人物：入江の漁師。[^]*手児奈に求婚するとき/u);
     assert.match(await rejected.locator('#copilot-rejected-prompt').innerText(), /人物：入江の漁師。[^]*白黒の棒人間[^]*求婚を断られたとき/u);
     assert(await step.getByRole('tab', {name: 'やめる', exact: true}).isEnabled());
-    await basic.click();
+    assert(await basic.isDisabled());
+    assert.equal(await step.getByRole('button', {name: 'Copilotを開く', exact: true}).count(), 2);
+    await page.fill('#description', '手を振って笑う');
+    await page.fill('#rejected-description', '目を伏せて首をかしげる');
+    await rejected.locator('#copy-rejected-prompt').click();
+    const copy = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(copy, /表情や動作：目を伏せて首をかしげる/u);
+    assert.doesNotMatch(copy, /手を振って笑う|がっかりした表情にしてください/u);
+    assert.doesNotMatch(await kime.locator('#copilot-prompt').innerText(), /目を伏せて/u);
+    await advanced.press('ArrowRight');
     assert(await rejected.isHidden());
-    assert(await step.locator('#generate-next').isDisabled());
-    assert(await step.getByRole('link', {name: '③で選び直してください'}).isVisible());
-    assert(await step.getByRole('tab', {name: 'やめる', exact: true}).isEnabled());
-    await basic.press('ArrowRight');
+    await step.locator('#image-mode-fallback').press('Home');
     await advanced.waitFor();
+    assert.equal(await page.inputValue('#rejected-description'), '目を伏せて首をかしげる');
     assert.equal(await kime.locator('#copilot-source').getAttribute('src'), kimeSource);
     assert(await step.locator('#generate-next').isEnabled());
     assert.equal(calls, 0, 'タブ切り替えでは生成を依頼しない');
@@ -414,7 +454,7 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     await step.getByRole('tab', {name: 'やめる', exact: true}).click();
     await step.locator('#image-mode-fallback[aria-selected="true"]').waitFor();
     await checkConnectedTabs(step);
-    assert.equal(await step.getByRole('tabpanel').innerText(), 'この求婚者は元の絵とクリックで進めます。⑤と⑥も「やめる」のまま「次へ」を押し、⑦で「試演・保存へ」を押します。');
+    assert.equal(await step.getByRole('tabpanel').innerText(), 'この求婚者は元の絵とクリックで進めます。⑤と⑥も「やめる」のまま「次へ」を押し、⑦で「次へ」を押します。');
     assert(await step.locator('#image-generation-workspace').isHidden());
     assert.equal(await step.getByRole('tabpanel').getByRole('button').count(), 0);
     await page.setViewportSize({width: 360, height: 820});
@@ -435,11 +475,12 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
 test('入口：環境確認のカメラは確認後と画面移動時に必ず止まる', async () => {
   const {context, page, errors} = await newPage();
   await open(page);
-  assert.equal(await page.locator('#step-portal .ws40-button--primary').innerText(), '求婚者を選んで始める');
+  assert.equal(await page.locator('#step-portal .ws40-button--primary:not([data-next])').innerText(), '求婚者を選んで始める');
   assert(await page.locator('#workshop-materials a[download]').isHidden());
   assert(await page.locator('#tekona-viewing').isVisible());
   for (const [title, slug] of [['浦島太郎', 'urashima'], ['まんじゅうこわい', 'manju-kowai']]) {
     const link = page.locator('#experience-links').getByRole('link', {name: title + 'を体験する', exact: true});
+    assert(await link.evaluate(el => el.classList.contains('ws40-button')));
     assert.equal(await link.getAttribute('href'), 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-' + slug + '/latest/web-4.0/');
   }
   await page.click('#check-camera');
@@ -553,6 +594,7 @@ test('A. 基本では決めポーズの絵を720pxで保存し模擬Workerにモ
   assert.deepEqual([bytes.readUint32BE(16), bytes.readUint32BE(20)], [720, 720]);
   assert.equal(await done.count(), 0, 'PNG保存は工程の確定をしない');
   await page.click('#kime-confirm');
+  await page.click('#import-next');
   await done.waitFor();
   assert.match(await done.evaluate((link: Element) => getComputedStyle(link, '::after').content), /✅/u);
   await page.locator('#step-tm:not([hidden])').waitFor();
@@ -595,7 +637,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
 
   // Copilot
   assert.doesNotMatch(await page.textContent('#copilot-prompt'), /表情や動作：|〔/u);
-  const description = page.getByLabel('人物の表情や動作についての補足説明', {exact: true});
+  const description = page.locator('#copilot-panel').getByLabel('人物の表情や動作についての補足説明', {exact: true});
   const prompt = page.locator('#copilot-prompt');
   await description.fill('笑顔で手を開く。');
   assert.equal(await prompt.locator('mark').innerText(), '表情や動作：笑顔で手を開く。');
@@ -608,7 +650,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.match(await step1.innerText(), /学校から指定された入口.*Copilotを別のタブで開きます。/u);
   const [copilotTab] = await Promise.all([
     page.waitForEvent('popup'),
-    step1.getByRole('button', {name: 'AIに絵を描かせる', exact: true}).click(),
+    step1.getByRole('button', {name: 'Copilotを開く', exact: true}).click(),
   ]);
   assert.equal(copilotTab.url(), 'https://copilot.microsoft.com/');
   assert.equal(await copilotTab.evaluate(() => window.opener === null), true);
@@ -710,6 +752,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   });
   assert.equal(cornerAlpha, 0, '緑の背景が透明になる');
   await page.click('#kime-confirm');
+  await page.click('#import-next');
   await page.locator('#step-tm:not([hidden])').waitFor();
   // 決めポーズの絵は suitors.json の kimeImage どおり 720×720 で保存される（調整は480単位の画面で行う）
   const kimeSize = await page.evaluate(() => new Promise<number[]>((resolve, reject) => {
@@ -734,7 +777,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(await page.locator('[data-adjust="chromaKey"]').isChecked(), true);
   assert.equal(await page.inputValue('[data-adjust="pivotY"]'), '400');
   assert.equal(await page.locator('#step-nav a[data-done="true"]').count(), 4);
-  await page.click('#kime-confirm');
+  await page.click('#import-next');
   await page.locator('#step-tm:not([hidden])').waitFor();
   assert(await page.locator('#model-recognize').isDisabled());
   assert(await page.locator('#tm-continue').isDisabled());
@@ -1133,6 +1176,7 @@ test('実物：画面の「選んだ求婚者の場面を試す」で作品を�
   await page.setInputFiles('#generated-file', {name: 'copilot.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
   await page.click('#kime-confirm');
+  await page.click('#import-next');
   await page.locator('#step-tm:not([hidden])').waitFor();
   await useClickMode(page);
   await page.click('#play-scene');
@@ -1338,14 +1382,14 @@ test('④「やめる」で⑤⑥の省略を再読込しても維持し、生�
     }));
     await page.reload();
     await page.locator('#step-copilot:not([hidden]) #image-mode-fallback[aria-selected="true"]').waitFor();
-    assert.equal(await page.locator('#image-panel-fallback').innerText(), 'この求婚者は元の絵とクリックで進めます。⑤と⑥も「やめる」のまま「次へ」を押し、⑦で「試演・保存へ」を押します。');
+    assert.equal(await page.locator('#image-panel-fallback').innerText(), 'この求婚者は元の絵とクリックで進めます。⑤と⑥も「やめる」のまま「次へ」を押し、⑦で「次へ」を押します。');
     await next(page, 'copilot');
     await page.locator('#step-train:not([hidden])').waitFor();
     await next(page, 'train');
     await page.locator('#import-prepared-note').waitFor({state: 'visible'});
     await page.reload();
     await page.locator('#import-prepared-note').waitFor({state: 'visible'});
-    assert.equal(await page.locator('#import-prepared-note').innerText(), '絵の取り込みを省略します。「次へ：紙芝居の進め方を選ぶ」を押してください。');
+    assert.equal(await page.locator('#import-prepared-note').innerText(), '絵の取り込みを省略します。「次へ」を押してください。');
     assert(await page.locator('#generated-file').isHidden());
     assert(await page.locator('#adjust-panel').isHidden());
     assert(await page.locator('#kime-confirm').isHidden());
@@ -1416,7 +1460,7 @@ test('④「やめる」で⑤⑥の省略を再読込しても維持し、生�
   } finally { await context.close(); }
 });
 
-test('⑥のA/B/やめるタブはキーボードで切り替え、実SB3に選んだ絵だけを入れる', {timeout: 190000}, async (t) => {
+test('⑥は③のコースとやめるだけをキーボードで切り替え、実SB3に選んだ絵だけを入れる', {timeout: 190000}, async (t) => {
   if (builderSkip) return t.skip(builderSkip);
   const {context, page, errors} = await newPage({backend: 'real'});
   t.after(() => context.close());
@@ -1434,13 +1478,22 @@ test('⑥のA/B/やめるタブはキーボードで切り替え、実SB3に選�
   await page.locator('#adjust-panel').waitFor({state: 'visible'});
   if (shots) await page.locator('#step-import').screenshot({path: shots + '/06-A.png'});
   await selected().focus();
+  assert(await page.locator('#import-mode-advanced').isDisabled());
   await selected().press('ArrowRight');
+  assert.equal(await selected().innerText(), 'やめる');
+  await selected().press('Home');
+  assert.equal(await selected().innerText(), 'A. 基本');
+  await page.locator('#step-nav a[href="#/draw"]').click();
+  await page.click('#draw-mode-advanced');
+  await page.locator('#step-nav a[href="#/import"]').click();
+  await page.locator('#step-import:not([hidden])').waitFor();
   assert.equal(await selected().innerText(), 'B. 発展');
   assert.equal(await panel.getAttribute('aria-labelledby'), 'import-mode-advanced');
-  assert(await page.locator('#import-model-mismatch').isVisible());
+  assert(await page.locator('#import-mode-basic').isDisabled());
+  assert.equal(await page.locator('#import-model-mismatch').count(), 0);
   await page.click('#kime-confirm');
   await page.locator('#import-registration-count').filter({hasText: '1 / 2'}).waitFor();
-  const rejectedPaste = page.getByLabel('断られたときの絵を貼り付け', {exact: true});
+  const rejectedPaste = page.getByLabel('断られたときのポーズの絵を貼り付け', {exact: true});
   await page.evaluate(() => navigator.clipboard.writeText('https://example.test/rejected.png'));
   await rejectedPaste.press('ControlOrMeta+v');
   await page.locator('#rejected-status').filter({hasText: '画像が貼り付けられませんでした'}).waitFor();
@@ -1483,7 +1536,7 @@ test('⑥のA/B/やめるタブはキーボードで切り替え、実SB3に選�
   await page.locator('#rejected-preview').waitFor({state: 'visible'});
   assert.match(await page.locator('#import-registration-count').innerText(), /2 \/ 2/u);
   if (shots) await page.locator('#step-import').screenshot({path: shots + '/06-B.png'});
-  await page.click('#kime-confirm');
+  await page.click('#import-next');
   assert(await page.locator('#model-recognize').isDisabled(), '⑤と型の異なるモデルは選べない');
   await useClickMode(page);
   async function sb3() {
@@ -1497,9 +1550,14 @@ test('⑥のA/B/やめるタブはキーボードで切り替え、実SB3に選�
   assert.equal(rejected, registeredRejected, '貼り付けて登録した720px PNGがrejectedとして実SB3に入る');
   await page.locator('#step-nav a[href="#/import"]').click();
   await selected().press('Home');
+  assert.equal(await selected().innerText(), 'B. 発展');
+  await page.locator('#step-nav a[href="#/draw"]').click();
+  await page.click('#draw-mode-basic');
+  await page.locator('#step-nav a[href="#/import"]').click();
+  await page.locator('#step-import:not([hidden])').waitFor();
   assert.match(await page.locator('#import-registration-count').innerText(), /1 \/ 1/u);
   assert(await page.locator('#rejected-file').isHidden());
-  await page.click('#kime-confirm');
+  await page.click('#import-next');
   await page.click('#tm-continue');
   const basic = await sb3();
   assert.equal(runtimeAsset(basic.project, 'ryoshi-kime').data, kime);
@@ -1532,6 +1590,11 @@ test('⑥のA/B/やめるタブはキーボードで切り替え、実SB3に選�
   assert(!original.text.includes(MODEL), '「やめる」では確認済みモデルを保存作品に入れない');
   await page.locator('#step-nav a[href="#/import"]').click();
   await selected().press('ArrowLeft');
+  assert.equal(await selected().innerText(), 'A. 基本');
+  await page.locator('#step-nav a[href="#/draw"]').click();
+  await page.click('#draw-mode-advanced');
+  await page.locator('#step-nav a[href="#/import"]').click();
+  await page.locator('#step-import:not([hidden])').waitFor();
   assert.match(await page.locator('#import-registration-count').innerText(), /2 \/ 2/u);
   assert(await page.locator('#rejected-preview').isVisible());
   await openTraining(page);
@@ -1547,7 +1610,7 @@ test('縦の目次：広い画面とスマホで、キー操作・現在地・�
     const outline = page.getByRole('navigation', {name: '教材の目次'});
     const current = outline.locator('[aria-current="step"]');
     const toggle = outline.getByRole('button', {name: /^目次/u});
-    const build = outline.locator('a[href="#/build"]');
+    const build = outline.locator('#step-nav-build');
     const portal = page.locator('#step-portal');
     if (width > 760) {
       assert(await toggle.isHidden());
@@ -1569,13 +1632,24 @@ test('縦の目次：広い画面とスマホで、キー操作・現在地・�
       assert(await build.isVisible());
     }
     assert.equal(await build.getAttribute('data-stage'), 'blocked');
-    await build.focus();
-    await build.press('Enter');
+    const locked = outline.locator('#step-nav a[aria-disabled="true"]');
+    assert.equal(await locked.count(), 6);
+    for (const link of await locked.all()) {
+      assert(await link.isDisabled());
+      assert.equal(await link.getAttribute('href'), null);
+      await link.evaluate(el => el.click());
+      assert(await portal.isVisible());
+    }
+    const choose = outline.locator('#step-nav-suitor');
+    await choose.focus();
+    await page.keyboard.press('Tab');
+    assert(!await locked.evaluateAll(links => links.includes(document.activeElement!)));
+    await choose.press('Enter');
     await page.waitForURL('**/#/suitor');
     // hashchange の到着より後に、案内・目次の現在地・見出しフォーカスが描画される。
     await page.waitForFunction(() => document.activeElement?.id === 'suitor-heading'
       && document.querySelector('#step-nav a[aria-current="step"]')?.getAttribute('href') === '#/suitor');
-    assert.match(await page.textContent('#global-message'), /先に求婚者を選んで/u);
+    assert(await page.locator('#global-message').isHidden());
     assert.equal(await current.getAttribute('href'), '#/suitor');
     assert(await page.locator('#suitor-heading').evaluate((heading) => heading === document.activeElement));
     if (width <= 760) assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
@@ -1583,6 +1657,7 @@ test('縦の目次：広い画面とスマホで、キー操作・現在地・�
     await page.getByTestId('suitor-option-ryoshi').check();
     await current.and(page.locator('[data-done="true"]')).waitFor({state: 'attached'});
     if (width <= 760) await toggle.click();
+    assert.deepEqual(await locked.evaluateAll(links => links.map(link => link.id)), ['step-nav-copilot', 'step-nav-build']);
     const back = outline.locator('a[href="#/portal"]');
     await back.focus();
     await back.press('Enter');
@@ -1607,7 +1682,7 @@ test('③ Bに選んだ求婚者の元の断られた絵を表示し、別の絵
   await original.evaluate((image: HTMLImageElement) => image.decode());
   const ryoshi = await original.getAttribute('src');
   assert.match(ryoshi!, /\/ryoshi-rejected\.svg$/u);
-  assert(await page.getByText('オリジナルの「断られたとき」のポーズ', {exact: true}).isVisible());
+  assert(await page.getByText('オリジナルの「断られたときのポーズ」', {exact: true}).isVisible());
   assert.notEqual(ryoshi, await page.locator('#draw-source').getAttribute('src'));
   await page.locator('#step-nav a[href="#/import"]').click();
   await page.locator('#rejected-file').setInputFiles({name: 'rejected.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
@@ -1675,6 +1750,7 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
       await page.locator('#rejected-preview').waitFor({state: 'visible'});
     }
     await page.click('#kime-confirm');
+    await page.click('#import-next');
     await page.locator('#step-tm:not([hidden])').waitFor();
     await page.locator('#model-recognize').check();
   };
@@ -1684,9 +1760,9 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
   await choose('ryoshi');
   await step('tm');
   assert(await page.locator('#model-recognize').isDisabled());
-  assert.equal(await page.locator('#tm-recognize-description').textContent(), '同じ求婚者・同じコースで⑤のモデルのURLを確認し、⑥で必要な絵を登録すると選べます。');
+  assert.equal(await page.locator('#tm-recognize-description').textContent(), '⑥で絵を登録すると使えます。');
   assert(await page.getByRole('radio', {name: 'クリックで進める', exact: true}).isEnabled());
-  assert.equal(await page.locator('#tm-click-description').textContent(), '⑥で登録した絵を使い、ポーズ認識は使いません。');
+  assert.equal(await page.locator('#tm-click-description').textContent(), 'カメラを使わず、クリックか Enter キーで進めます。');
   await step('draw');
   await page.click('#draw-mode-advanced');
   await finish(advanced, 'orangered', true);
@@ -1851,6 +1927,7 @@ test('③〜⑥の「やめる」は本人だけ起点から⑥まで➖、絵�
       await page.getByTestId('kime-file-input').setInputFiles({name:'unused.png', mimeType:'image/png', buffer: await makeImage(page,'image/png')});
       await page.locator('#adjust-panel').waitFor({state:'visible'});
       await page.click('#kime-confirm');
+      await page.click('#import-next');
       await page.locator('#step-tm:not([hidden])').waitFor();
       await step('import');
     }
@@ -1922,7 +1999,7 @@ test('⑤で撮影だけ省き、同じファイルを別の人物でも選び�
     assert.match(await page.innerText('#step-train'), /ポーズ撮影せずに、作った絵を使う人へ/u);
     const course = advanced ? 'B. 発展' : 'A. 基本';
     assert.equal(await page.innerText('#step-train [aria-selected=true]'), course);
-    await page.getByRole('link', {name: '次へ：AI絵を取り込む', exact: true}).click();
+    await page.getByRole('link', {name: '次へ', exact: true}).click();
     await page.waitForSelector('#step-import:visible');
     assert.equal(await page.innerText('#step-import [aria-selected=true]'), course);
     await page.setInputFiles('#generated-file', file);
@@ -1935,7 +2012,8 @@ test('⑤で撮影だけ省き、同じファイルを別の人物でも選び�
       await page.setInputFiles('#rejected-file', file);
       await page.waitForSelector('#import-registration-count:has-text("2 / 2")');
     }
-    await page.getByRole('button', {name: 'この絵で次へ'}).click();
+    if (!advanced) await page.click('#kime-confirm');
+    await page.click('#import-next');
     await page.waitForSelector('#step-tm:visible');
     await useClickMode(page);
     const summary = await page.innerText('#build-summary');

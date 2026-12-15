@@ -50,7 +50,7 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await next(page, 'suitor');
   await page.getByTestId('suitor-source-image').evaluate((node: HTMLImageElement) => node.decode());
   await page.getByTestId('stick-figure-frame').contentFrame().locator('#copy').waitFor();
-  await page.getByRole('button', {name: 'この棒人間で次へ'}).click();
+  await page.getByRole('button', {name: '次へ'}).click();
   await page.locator('#step-copilot:not([hidden])').waitFor();
   await next(page, 'copilot');
   await page.getByTestId('model-url-input').fill(model);
@@ -64,6 +64,7 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
   await page.check('[data-adjust="chromaKey"]');
   await page.getByTestId('kime-confirm').click();
+  await page.click('#import-next');
   await page.locator('#step-tm:not([hidden])').waitFor();
   await page.locator('#model-recognize').check();
   await page.click('#tm-continue');

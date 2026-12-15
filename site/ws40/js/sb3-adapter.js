@@ -33,7 +33,7 @@ export function validateBuildRequest(request) {
       seen.add(person.suitorId);
       if (!(person.kimePng instanceof Blob) || person.kimePng.type !== 'image/png' ||
           (person.rejectedPng !== undefined && (!(person.rejectedPng instanceof Blob) || person.rejectedPng.type !== 'image/png')))
-        throw new TypeError('決めポーズと、追加する場合は断られたポーズをPNG画像にしてください。');
+        throw new TypeError('決めポーズと、追加する場合は断られたときのポーズをPNG画像にしてください。');
       if (typeof person.modelUrl !== 'string' || (person.modelUrl && !person.modelUrl.startsWith('https://'))) throw new TypeError('追加のモデルにはHTTPSのURLが必要です。');
     }
   }
