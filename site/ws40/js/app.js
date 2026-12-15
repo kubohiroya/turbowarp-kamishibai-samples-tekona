@@ -343,6 +343,7 @@ const REJECTED_STICK_FILENAME = 'rejected.png';
 function stickEditorUrl(filename) {
   const url = new URL(STICK_FIGURE_DRAW_URL, location.href);
   url.searchParams.set('filename', filename);
+  url.searchParams.set('lang', 'ja');
   return url.href;
 }
 
@@ -367,6 +368,10 @@ function renderDrawMode() {
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
   }
   $('#draw-rejected').hidden = !state.advanced;
+  const rejectedSource = $('#draw-rejected-source');
+  const suitor = state.advanced ? selectedSuitor() : null;
+  if (suitor) rejectedSource.src = assetUrl(suitor.rejectedImage);
+  else rejectedSource.removeAttribute('src');
   const preview = $('#stick-rejected-preview');
   const url = blobUrl('stickRejectedPng');
   preview.hidden = !url;

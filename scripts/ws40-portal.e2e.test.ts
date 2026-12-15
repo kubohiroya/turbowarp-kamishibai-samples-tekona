@@ -784,10 +784,12 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   const frame = page.frameLocator('[data-testid="stick-figure-frame"]');
   await frame.locator('#canvas').waitFor();
   await frame.locator('#copy').waitFor({state: 'visible'});
+  assert.equal(params.get('lang'), 'ja');
+  assert.equal(await frame.locator('html').getAttribute('lang'), 'ja');
+  assert.equal(await frame.locator('#copy').innerText(), '決定して画像をコピー');
+  assert(await frame.locator('#save').isVisible(), '右上に保存アイコンがある');
   assert.equal(await frame.locator('#lang').count(), 0);
   assert.equal(await frame.locator('#presets button img').count(), 4);
-  const copyLabel = await frame.locator('#copy').innerText();
-  assert.match(copyLabel, /^(決定して画像をコピー|Confirm & copy image)$/u);
   // iframe の高さが中身に合い、中でスクロールしない（キャンバス上端＝棒人間の頭が切れない）
   await page.waitForFunction(() => {
     const element = document.querySelector('[data-testid="stick-figure-frame"]') as HTMLIFrameElement;
@@ -828,8 +830,10 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.5, {steps: 5});
   await page.mouse.up();
   await page.evaluate(() => delete (document.querySelector('#stick-preview') as HTMLElement).dataset.accepted);
+  await page.evaluate(() => navigator.clipboard.writeText('waiting for the pose PNG'));
   await frame.locator('#copy').click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
+  await page.waitForFunction(async () => (await navigator.clipboard.read()).some((item) => item.types.includes('image/png')));
   const saved = await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state'));
   assert(saved, 'ws で分けたキーに保存される');
   assert.notEqual(saved, before);
@@ -840,7 +844,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.waitForSelector('html[data-ready="true"]');
   await page.waitForSelector('#stick-preview:not([hidden])');
   await page.frameLocator('[data-testid="stick-figure-frame"]').locator('#canvas').waitFor();
-  assert.equal(await frame.locator('#copy').innerText(), copyLabel);
+  assert.equal(await frame.locator('html').getAttribute('lang'), 'ja');
   assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40:state')), saved);
   await page.click('#stick-export');
   await page.locator('#step-copilot:not([hidden])').waitFor();
@@ -1379,4 +1383,38 @@ test('縦の目次：広い画面とスマホで、キー操作・現在地・�
     await outline.locator('a[href="#/portal"][aria-current="step"]').waitFor({state: 'attached'});
     assert.equal(await current.getAttribute('href'), '#/portal');
   }
+});
+
+test('③ Bに選んだ求婚者の元の断られた絵を表示し、別の絵を取り込んでも変えない', async (t) => {
+  const {context, page} = await newPage({editor: 'real'});
+  t.after(() => context.close());
+  await open(page, '#/suitor');
+  await page.getByTestId('suitor-option-ryoshi').check();
+  await next(page, 'suitor');
+  const original = page.locator('#draw-rejected-source');
+  assert(await original.isHidden(), 'A. 基本には表示しない');
+  assert.equal(await original.getAttribute('src'), null);
+  await page.locator('#draw-mode-advanced').click();
+  await original.waitFor();
+  await original.evaluate((image: HTMLImageElement) => image.decode());
+  const ryoshi = await original.getAttribute('src');
+  assert.match(ryoshi!, /\/ryoshi-rejected\.svg$/u);
+  assert(await page.getByText('オリジナルの「断られたとき」のポーズ', {exact: true}).isVisible());
+  assert.notEqual(ryoshi, await page.locator('#draw-source').getAttribute('src'));
+  await page.locator('#step-nav a[href="#/import"]').click();
+  await page.locator('#rejected-file').setInputFiles({name: 'rejected.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
+  await page.locator('#rejected-preview').waitFor();
+  await page.locator('#step-nav a[href="#/draw"]').click();
+  assert.equal(await original.getAttribute('src'), ryoshi);
+  await page.reload();
+  await page.waitForSelector('html[data-ready="true"]');
+  assert(await original.isVisible());
+  assert.equal(await original.getAttribute('src'), ryoshi);
+  await page.locator('#step-nav a[href="#/suitor"]').click();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByTestId('suitor-option-sato').check();
+  await next(page, 'suitor');
+  await original.waitFor();
+  await original.evaluate((image: HTMLImageElement) => image.decode());
+  assert.match((await original.getAttribute('src'))!, /\/sato-rejected\.svg$/u);
 });
