@@ -7,6 +7,26 @@ import {test} from 'node:test';
 import {chromium} from 'playwright';
 import {webAppRoot} from './tekona-remote-web.ts';
 
+test('current Pages routes share a single App favicon', async () => {
+  const pages = path.resolve('dist/pages');
+  const {edition, runtimeBinding} = JSON.parse(await readFile('site/publication.json', 'utf8'));
+  const routes = [
+    'index.html', 'latest/index.html', path.basename(edition) + '/index.html',
+    edition + '/stories/tekona/index.html', 'camera-notes/index.html',
+    'ws40/index.html', 'ws40/handouts/participant.html', 'ws40/appreciation/web-4.0/index.html',
+  ];
+  if (runtimeBinding === 'remote-cacheable') {
+    routes.push('latest/web/index.html', 'latest/web-4.0/index.html', edition + '/stories/tekona/web-4.0/index.html');
+  }
+  for (const route of routes) {
+    const html = await readFile(path.join(pages, route), 'utf8');
+    const head = html.slice(0, html.indexOf('</head>'));
+    const icons = head.match(/<link\b[^>]*rel="icon"[^>]*>/gu) ?? [];
+    assert.equal(icons.length, 1, route);
+    assert(icons[0]!.includes('href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png"'), route);
+  }
+});
+
 test('Tekona requires a verified runtime, retries and reopens the player offline', {timeout: 120000}, async t => {
   const root = path.resolve('dist/pages/latest');
   const lock = JSON.parse(await readFile(path.join(root, 'dsl4-artifacts.lock.json'), 'utf8'));

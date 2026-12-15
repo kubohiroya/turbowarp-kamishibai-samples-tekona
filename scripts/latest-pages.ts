@@ -3,6 +3,8 @@ import {createHash} from 'node:crypto';
 import {cp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
+import {appFavicon} from './app-favicon.ts';
+
 type JsonRecord = Record<string, unknown>;
 type Artifact = {path: string; sha256: string; size: number};
 
@@ -85,6 +87,7 @@ function redirect(label: string): string {
 <head>
   <meta charset="utf-8">
   <meta http-equiv="refresh" content="0; url=../">
+  ${appFavicon}
   <link rel="canonical" href="../">
   <title>${label}</title>
   <script>location.replace('../' + location.hash);</script>

@@ -6,6 +6,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 import {execFileSync} from 'node:child_process';
 import {unzipSync, strFromU8} from 'fflate';
+
+import {withAppFavicon} from './app-favicon.ts';
 import {projectRoot} from './app-dependency.ts';
 import {buildPackagedWeb} from './build-packaged-web.ts';
 import type {WebConfig} from './story-config.ts';
@@ -57,7 +59,7 @@ export async function buildRemoteWeb(
   });
   // Bind the decoded SB3 before Packager 3.13.0 opens its zip for the VM and storage.
   const output = path.join(outputSampleDirectory, web.output.path);
-  const shell = await readFile(output, 'utf8');
+  const shell = withAppFavicon(await readFile(output, 'utf8'));
   const hook = 'zip = await Scaffolding.JSZip.loadAsync(data);';
   assert.equal(shell.split(hook).length, 2, 'Packager project loader changed');
   const html = Buffer.from(shell.replace(hook, () => bundle.outputFiles[0]!.text +

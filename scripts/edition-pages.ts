@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import {renderSiteHeader} from '@kubohiroya/turbowarp-kamishibai-site-navigation';
 
+import {appFavicon} from './app-favicon.ts';
 import type {PreviousEdition} from './previous-pages.ts';
 
 interface Publication {
@@ -44,6 +45,7 @@ function editionPage(title: string, editionId: string, publicUrl: string, assetB
   return '<!doctype html>\n<html lang="ja">\n<head>\n'
     + '  <meta charset="utf-8">\n'
     + '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    + '  ' + appFavicon + '\n'
     + '  <title>' + heading + '</title>\n'
     + '  <link rel="canonical" href="' + publicUrl + '">\n'
     + '  <link rel="stylesheet" href="' + assetBase + 'site-shell.css">\n'
@@ -112,6 +114,7 @@ export async function publishEditionPages(
     if (record.retainUrl) continue;
     const canonicalUrl = new URL(versionId + '/', siteUrl).href;
     const redirect = '<!doctype html><html lang="ja"><meta charset="utf-8">'
+      + appFavicon
       + '<meta http-equiv="refresh" content="0; url=' + canonicalUrl + '">'
       + '<link rel="canonical" href="' + canonicalUrl + '"><title>保存版のご案内</title>'
       + '<p><a href="' + canonicalUrl + '">保存版のご案内</a></p></html>\n';
