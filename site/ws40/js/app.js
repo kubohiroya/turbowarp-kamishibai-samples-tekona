@@ -15,6 +15,7 @@ import {download, rasterize} from '@kubohiroya/turbowarp-kamishibai-ws/browser.j
 import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
 import {store} from './store.js';
 import {loadSuitors} from './suitors.js';
+import {brokerEndpoint, generateWorkshopImage, pngInput} from './image-broker.js';
 
 const $ = (selector) => /** @type {any} */ (document.querySelector(selector));
 const $$ = (selector) => /** @type {any[]} */ ([...document.querySelectorAll(selector)]);
@@ -271,6 +272,7 @@ function enterSuitor() {
 }
 
 async function selectWorkingSuitor(id) {
+  clearBrokerPreview();
   rejectedRequest++;
   verifyController?.abort();
   sourceBitmap?.close();
@@ -360,12 +362,86 @@ async function chooseStickFile(file) {
   await acceptStick(new Blob([file], {type: 'image/png'}));
 }
 
+// ---- 選択式の画像生成 ----
+let openAiEndpoint = '';
+let brokerJob = null;
+let brokerPreview = null;
+let brokerPreviewUrl = '';
+function clearBrokerPreview() {
+  brokerJob?.abort();
+  if (brokerPreviewUrl) URL.revokeObjectURL(brokerPreviewUrl);
+  brokerPreview = null;
+  brokerPreviewUrl = '';
+  $('#openai-preview')?.removeAttribute('src');
+  $('#openai-preview-wrap').hidden = true;
+  $('#openai-accept').hidden = true;
+  $('#openai-kime-status').textContent = '';
+}
+function renderImageProvider() {
+  const on = Boolean(openAiEndpoint) && $('#image-provider').value === 'openai';
+  $('#image-provider-choice').hidden = !openAiEndpoint;
+  $('#openai-kime-panel').hidden = !on;
+  $('#copilot-panel').hidden = on;
+  $('#openai-rejected-panel').hidden = !openAiEndpoint;
+}
+async function readImageBrokerConfig() {
+  try {
+    const r = await fetch(new URL('image-broker.json', location.href), {cache:'no-cache'});
+    if (r.ok) openAiEndpoint = brokerEndpoint((await r.json()).endpoint);
+  } catch {
+    // Fallback remains Copilot and the preset art without the broker.
+  }
+  renderImageProvider();
+}
+async function requestBrokerArt(pose) {
+  const suitor = selectedSuitor();
+  if (!suitor || !openAiEndpoint || brokerJob) return;
+  const kime = pose === 'kime';
+  const button = $(kime ? '#openai-kime' : '#openai-rejected');
+  const codeBox = $(kime ? '#openai-code' : '#openai-rejected-code');
+  const status = $(kime ? '#openai-kime-status' : '#openai-rejected-status');
+  const code = codeBox.value.trim();
+  if (!/^ws40_[A-Za-z0-9_-]{32}$/u.test(code)) { status.textContent = '先生から受け取った利用コードを入力してください。'; return; }
+  if (kime) clearBrokerPreview();
+  const currentStick = blobs.get('stickPng');
+  const controller = new AbortController();
+  brokerJob = controller;
+  button.disabled = true;
+  status.textContent = '画像を作っています。待つ間はTeachable Machineを進められます。';
+  try {
+    const reference = await pngInput(await rasterize(assetUrl(kime ? suitor.sourceImage : suitor.rejectedImage)));
+    const stick = kime ? await pngInput(currentStick) : undefined;
+    if (controller.signal.aborted || selectedSuitor()?.id !== suitor.id) return;
+    const image = await generateWorkshopImage({endpoint:openAiEndpoint, code, pose, details:kime ? $('#openai-details').value.trim() : '',
+      reference, stick, signal:AbortSignal.any([controller.signal, AbortSignal.timeout(110000)])});
+    if (controller.signal.aborted || selectedSuitor()?.id !== suitor.id) return;
+    if (kime) {
+      if (blobs.get('stickPng') !== currentStick) { status.textContent = '棒人間が変わったため、この結果は取り込みません。'; return; }
+      brokerPreview = {image, suitorId:suitor.id, stick:currentStick};
+      brokerPreviewUrl = URL.createObjectURL(image);
+      $('#openai-preview').src = brokerPreviewUrl;
+      $('#openai-preview-wrap').hidden = false;
+      $('#openai-accept').hidden = false;
+      status.textContent = '画像ができました。確認してから「この絵を取り込む」を押してください。';
+    } else if (state.advanced) {
+      const imported = await importRejected(image);
+      status.textContent = imported ? '断られたときの絵を取り込みました。' : '結果を取り込めませんでした。予備の絵や手元のファイルを使えます。';
+    }
+  } catch (error) {
+    if (!controller.signal.aborted) status.textContent = error.name === 'TimeoutError' ? '待ち時間を超えました。自動では再送しません。' : error instanceof TypeError ? '中継サーバーに接続できません。Copilotか予備の絵を使えます。' : error.message || '画像を作れませんでした。';
+  } finally {
+    brokerJob = null;
+    button.disabled = false;
+  }
+}
+
 // ---- Copilot ----
 function enterCopilot() {
   const suitor = selectedSuitor();
   if (suitor) $('#copilot-source').src = assetUrl(suitor.sourceImage);
   $('#copilot-stick').src = blobUrl('stickPng');
   $('#description').value = state.description;
+  renderImageProvider();
   renderPrompt();
 }
 function renderPrompt() {
@@ -448,7 +524,9 @@ async function importFile(file, {autoConfirm = false} = {}) {
     syncAdjustInputs();
     renderKimePreview();
     if (autoConfirm) await confirmKime();
+    return true;
   }
+  return false;
 }
 async function loadGenerated(blob, reportErrors) {
   try {
@@ -652,6 +730,7 @@ async function importRejected(file) {
     invalidateBuild();
     renderAdvanced();
     status.textContent = '断られたときの絵を取り込みました。';
+    return true;
   } catch (error) {
     if (current()) status.textContent = error.message || '画像を取り込めませんでした。';
   } finally {
@@ -884,6 +963,7 @@ function bind() {
   $('#clear-data').addEventListener('click', async () => {
     if (!confirm('このPCに保存した絵・入力をすべて消します。よろしいですか？')) return;
     clearing = true;
+    clearBrokerPreview();
     clearTimeout(saveTimer);
     state = defaultState();
     blobs.clear();
@@ -901,6 +981,19 @@ function bind() {
   $('#stick-file').addEventListener('change', (event) => event.target.files[0] && chooseStickFile(event.target.files[0]));
   for (const button of $$('[data-save]')) button.addEventListener('click', () => saveImage(button.dataset.save));
   for (const button of $$('[data-copy-image]')) button.addEventListener('click', () => copyImage(button.dataset.copyImage));
+  $('#image-provider').addEventListener('change', renderImageProvider);
+  $('#openai-kime').addEventListener('click', () => { void requestBrokerArt('kime'); });
+  $('#openai-rejected').addEventListener('click', () => { void requestBrokerArt('rejected'); });
+  $('#openai-accept').addEventListener('click', async () => {
+    const preview = brokerPreview;
+    if (!preview || preview.suitorId !== state.suitorId || preview.stick !== blobs.get('stickPng')) return;
+    const button = $('#openai-accept');
+    button.disabled = true;
+    try {
+      if (await importFile(preview.image)) { clearBrokerPreview(); location.hash = '#/import'; }
+      else $('#openai-kime-status').textContent = '画像を取り込めませんでした。';
+    } finally { button.disabled = false; }
+  });
   $('#copilot-open').addEventListener('click', () => {
     window.open(COPILOT_URL, '_blank', 'noopener,noreferrer');
   });
@@ -1019,6 +1112,7 @@ async function main() {
   Object.defineProperty(window, '__ws40', {value: Object.freeze({activeMediaCount})});
   bind();
   await restore();
+  void readImageBrokerConfig();
   try {
     const loaded = await loadSuitors({fetch: fetch.bind(globalThis), url: SUITORS_URL, baseUrl: location.href});
     suitors = loaded.suitors;
