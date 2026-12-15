@@ -382,12 +382,12 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     assert.equal(rejectedDownload.suggestedFilename(), 'rejected.png');
     assert.match(await kime.locator('#copilot-prompt').innerText(), /人物：入江の漁師。[^]*手児奈に求婚するとき/u);
     assert.match(await rejected.locator('#copilot-rejected-prompt').innerText(), /人物：入江の漁師。[^]*白黒の棒人間[^]*求婚を断られたとき/u);
-    assert(await step.getByRole('tab', {name: '絵を描かせるのをやめる', exact: true}).isEnabled());
+    assert(await step.getByRole('tab', {name: 'やめる', exact: true}).isEnabled());
     await basic.click();
     assert(await rejected.isHidden());
     assert(await step.locator('#generate-next').isDisabled());
     assert(await step.getByRole('link', {name: '③で選び直してください'}).isVisible());
-    assert(await step.getByRole('tab', {name: '絵を描かせるのをやめる', exact: true}).isEnabled());
+    assert(await step.getByRole('tab', {name: 'やめる', exact: true}).isEnabled());
     await basic.press('ArrowRight');
     await advanced.waitFor();
     assert.equal(await kime.locator('#copilot-source').getAttribute('src'), kimeSource);
@@ -404,7 +404,7 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     await next(page, 'train');
     await page.locator('#step-import:not([hidden]) #rejected-preview').waitFor({state:'visible'});
     await page.locator('#step-nav a[href="#/copilot"]').click();
-    await step.getByRole('tab', {name: '絵を描かせるのをやめる', exact: true}).click();
+    await step.getByRole('tab', {name: 'やめる', exact: true}).click();
     await step.locator('#image-mode-fallback[aria-selected="true"]').waitFor();
     await checkConnectedTabs(step);
     assert.equal(await step.getByRole('tabpanel').innerText(), '求婚者のオリジナルの絵を使います。');
@@ -416,7 +416,7 @@ test('④のA/Bタブは③に連動し、発展だけ2組の資料を区別し�
     await checkConnectedTabs(step);
     assert.equal(await step.getByRole('heading', {name: /選択肢[12]/u}).count(), 0);
     await next(page, 'copilot');
-    await page.locator('#step-train:not([hidden]) #train-mode-advanced[aria-selected="true"]').waitFor();
+    await page.locator('#step-train:not([hidden]) #train-mode-fallback[aria-selected="true"]').waitFor();
     await next(page, 'train');
     await page.locator('#import-prepared-note').waitFor({state: 'visible'});
     assert.deepEqual(errors, []);
@@ -1259,6 +1259,13 @@ test('OpenAIの任意経路はコードだけを中継へ送り、結果を画�
     assert.equal(calls, 1);
     assert.equal(new URL(page.url()).searchParams.get('openai'), '1');
     assert.equal(await page.evaluate(value => JSON.stringify(localStorage).includes(value), code), false);
+    const savedPreview = await page.locator('#openai-preview').getAttribute('src');
+    await page.click('#image-mode-fallback');
+    assert(await page.locator('#openai-preview').isHidden());
+    await page.click('#image-mode-basic');
+    assert(await page.locator('#openai-preview').isVisible());
+    assert.equal(await page.locator('#openai-preview').getAttribute('src'), savedPreview, 'やめるから戻っても未確定の生成画像を捨てない');
+    assert.equal(calls, 1, '切替時に画像生成を追加で依頼しない');
     await page.selectOption('#image-provider', 'copilot');
     assert(await page.locator('#copilot-panel').isVisible());
     await page.selectOption('#image-provider', 'openai');
@@ -1297,7 +1304,7 @@ test('④生成中止→⑤任意学習→⑥作業なしを再読込しても�
         const request = db.result.transaction('kv').objectStore('kv').get('state');
         request.onsuccess = () => {
           db.result.close();
-          resolve(request.result?.skipImageGeneration === true && request.result?.importMode === 'fallback');
+          resolve(request.result?.skipFrom === 4);
         };
       };
     }));
@@ -1475,7 +1482,7 @@ test('⑥のA/B/予備タブはキーボードで切り替え、実SB3に選ん�
   await train.getByTestId('model-url-ok').waitFor();
   await page.locator('#step-nav a[href="#/import"]').click();
   await selected().press('End');
-  assert.equal(await selected().innerText(), '取り込むのをやめる');
+  assert.equal(await selected().innerText(), 'やめる');
   const wide = page.viewportSize()!;
   await page.setViewportSize({width: 320, height: 760});
   assert(await tabs.evaluate(list => {
@@ -1773,5 +1780,98 @@ test('⑤：確定した本人の棒人間をカメラ撮影の順に縦に並�
   assert(await page.getByRole('link', {name: '③へ戻って決めポーズを決定する'}).isVisible());
   assert.equal(await kime.getAttribute('src'), null, '別の人物の確定PNGは表示しない');
   await assertColumn(1);
+  assert.deepEqual(errors, []);
+});
+
+test('③〜⑥の「やめる」は本人だけ起点から⑥まで➖、絵とモデルは復元でき、元の絵で実SB3を保存できる', {timeout: 120000}, async t => {
+  if (builderSkip) return t.skip(builderSkip);
+  const {context, page, errors} = await newPage({backend: 'real'});
+  t.after(() => context.close());
+  const ids = ['ryoshi', 'sato', 'utabito', 'hataori'];
+  const stepIds = ['draw', 'copilot', 'train', 'import'];
+  const step = async (id: string) => {
+    await page.locator('#step-nav a[href="#/' + id + '"]').click();
+    await page.locator('#step-' + id + ':not([hidden])').waitFor();
+  };
+  const marks = () => page.locator('#step-nav a[data-skipped="true"]').evaluateAll(links => links.map(link => ({
+    id: link.getAttribute('href')?.slice(2),
+    mark: getComputedStyle(link, '::after').content,
+    done: link.hasAttribute('data-done'),
+    label: link.getAttribute('aria-description'),
+  })));
+  await open(page, '#/suitor');
+  for (const [index, id] of ids.entries()) {
+    await page.getByTestId('suitor-option-' + id).check();
+    await page.locator('#step-suitors [data-suitor-id="' + id + '"][data-selected="true"]').waitFor();
+    assert.deepEqual(await marks(), [], '別の人物の➖を引き継がない');
+    let prior = '';
+    if (index === 1) {
+      await step('draw');
+      await page.click('#stick-export');
+      await page.locator('#step-copilot:not([hidden])').waitFor();
+      prior = 'draw';
+    } else {
+      await step(stepIds[index]);
+    }
+    if (index === 2) {
+      await page.fill('#model-url', MODEL);
+      await page.click('#model-verify');
+      await page.locator('#model-status[data-ok="true"]:has-text("確認できました")').waitFor();
+      assert(await page.locator('#train-mode-advanced').isDisabled());
+      assert(await page.locator('#train-mode-fallback').isEnabled());
+    } else if (index === 3) {
+      await page.getByTestId('kime-file-input').setInputFiles({name:'unused.png', mimeType:'image/png', buffer: await makeImage(page,'image/png')});
+      await page.locator('#adjust-panel').waitFor({state:'visible'});
+      await page.click('#kime-confirm');
+      await page.locator('#step-tm:not([hidden])').waitFor();
+      await step('import');
+    }
+    const section = page.locator('#step-' + stepIds[index]);
+    await section.getByRole('tab', {name:'やめる', exact:true}).click();
+    const expected = stepIds.slice(index);
+    const skipped = await marks();
+    assert.deepEqual(skipped.map(item => item.id), expected);
+    assert(skipped.every(item => item.mark.includes('➖') && !item.done && item.label === '省略'));
+    if (prior) assert.equal(await page.locator('#step-nav a[href="#/' + prior + '"]').getAttribute('data-done'), 'true', '前の完了✅は残す');
+
+    if (index === 0) await page.click('#draw-skip-next');
+    if (index === 1) { await next(page, 'copilot'); await next(page, 'train'); }
+    if (index === 2) {
+      assert.equal(await page.locator('#train-panel-fallback').innerText(), 'Teachable Machineでポーズ認識のモデルの学習を行わないことにします');
+      assert(await page.locator('#model-url').isHidden());
+      await next(page, 'train');
+    }
+    if (index > 0) {
+      await page.locator('#import-prepared-note').waitFor();
+      await page.click('#prepared-import-next');
+    }
+    await page.locator('#step-tm:not([hidden])').waitFor();
+    assert(await page.locator('#tm-choices').isHidden());
+    assert(await page.locator('#model-recognize').isDisabled());
+    const final = index === ids.length - 1;
+    await page.click(final ? '#tm-continue' : '#tm-add-suitor');
+    await page.locator('#step-' + (final ? 'build' : 'suitor') + ':not([hidden])').waitFor();
+  }
+
+  const [download] = await Promise.all([page.waitForEvent('download', {timeout: 70000}), page.click('#download-sb3')]);
+  const {text, project} = readProject((await readFile(await download.path())).toString('base64'));
+  for (const id of ids) assert(runtimeAsset(project, id + '-kime')?.data, id + ' uses original art in the combined SB3');
+  assert(!text.includes(MODEL), '省略済みのモデルは確認済みであっても含めない');
+  await step('suitor');
+  await page.getByTestId('suitor-option-utabito').check();
+  await page.locator('#step-suitors [data-suitor-id="utabito"][data-selected="true"]').waitFor();
+  await page.reload();
+  await page.locator('html[data-ready="true"]').waitFor();
+  assert.deepEqual((await marks()).map(item => item.id), ['train', 'import'], '途中の人物を選び直しても➖が復元される');
+  await step('train');
+  await page.locator('#train-mode-basic').click();
+  assert.equal(await page.inputValue('#model-url'), MODEL, 'Aへ戻ると登録済みモデルがそのまま使える');
+  assert.deepEqual(await marks(), []);
+  await step('suitor');
+  await page.getByTestId('suitor-option-hataori').check();
+  await page.locator('#step-suitors [data-suitor-id="hataori"][data-selected="true"]').waitFor();
+  await step('import');
+  await page.locator('#import-mode-basic').click();
+  assert.match(await page.locator('#import-registration-count').innerText(), /1 \/ 1/u, 'Aへ戻ると元の取り込み済み画像が復元される');
   assert.deepEqual(errors, []);
 });

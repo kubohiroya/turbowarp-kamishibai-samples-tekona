@@ -42,6 +42,7 @@ export function defaultState() {
     advanced: false,
     stickFromFile: false,
     skipImageGeneration: false,
+    skipFrom: null,
     preparedKime: false,
     importMode: null,
     rosterSavedRevision: null,
@@ -100,6 +101,10 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
     advanced: input.advanced === true,
     stickFromFile: input.stickFromFile === true,
     skipImageGeneration: input.skipImageGeneration === true,
+    // Older opt-outs used separate flags for steps 4 and 6.
+    skipFrom: [3, 4, 5, 6].includes(input.skipFrom) ? input.skipFrom
+      : input.skipImageGeneration === true ? 4
+        : input.preparedKime === true || input.importMode === 'fallback' ? 6 : null,
     preparedKime: input.preparedKime === true,
     importMode: ['basic', 'advanced', 'fallback'].includes(input.importMode) ? input.importMode : null,
     rosterSavedRevision: Number.isInteger(input.rosterSavedRevision) && input.rosterSavedRevision >= 0 ? input.rosterSavedRevision : null,
@@ -120,6 +125,7 @@ export function hasModelForMode(state) {
 }
 
 export function selectedImportMode(state) {
+  if (state.skipFrom) return 'fallback';
   return state.importMode ?? (state.preparedKime ? 'fallback' : state.advanced ? 'advanced' : 'basic');
 }
 
@@ -149,6 +155,7 @@ export function checkStepRequirements(stepId, state, blobs) {
       return state.suitorId ? {ok: true} : needSuitor;
     case 'copilot':
       if (!state.suitorId) return needSuitor;
+      if (state.skipFrom && state.skipFrom <= 4) return {ok: true};
       if (!blobs.stickPng) return {ok: false, message: '先に棒人間を描いて「この棒人間で次へ」を押してください。', redirect: 'draw'};
       if (state.advanced && !blobs.stickRejectedPng) return {ok: false, message: 'B. 発展では断られたときの棒人間も描いてください。', redirect: 'draw'};
       return {ok: true};
