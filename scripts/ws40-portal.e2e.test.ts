@@ -1210,7 +1210,26 @@ test('④予備の絵→⑤任意学習→⑥作業なしを再読込しても�
         canvas.getContext('2d')!.drawImage(image, (720 - w) / 2, (720 - h) / 2, w, h);
         return canvas.toDataURL('image/png').split(',')[1];
       }, original);
-      assert.equal(png, expected, '選んだ求婚者のオリジナルのPNGが実SB3に入る');
+      // PNGのチャンクや圧縮方法が異なっても、元の絵・寸法・配置は画素単位で同一でなければならない。
+      const pixels = await page.evaluate(async ({png, expected}) => {
+        async function decode(data: string) {
+          const image = new Image();
+          image.src = 'data:image/png;base64,' + data;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          const ctx = canvas.getContext('2d')!;
+          ctx.drawImage(image, 0, 0);
+          return {width: canvas.width, height: canvas.height,
+            rgba: ctx.getImageData(0, 0, canvas.width, canvas.height).data};
+        }
+        const [actual, reference] = await Promise.all([decode(png), decode(expected)]);
+        return {actual: [actual.width, actual.height], reference: [reference.width, reference.height],
+          same: actual.rgba.length === reference.rgba.length && actual.rgba.every((v, i) => v === reference.rgba[i])};
+      }, {png, expected});
+      assert.deepEqual(pixels, {actual: [720, 720], reference: [720, 720], same: true},
+        '選んだ求婚者のオリジナル画像・寸法・配置が実SB3にそのまま入る');
     }
     await page.locator('#step-nav a[href="#/copilot"]').click();
     await next(page, 'copilot');
