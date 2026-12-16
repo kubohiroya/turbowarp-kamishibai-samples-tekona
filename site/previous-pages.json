@@ -286,6 +286,12 @@
     "ref": "legacy/pages-app-4.0.99-39deb26",
     "commit": "c73088b107a768f33532c9e7b849c75c8d3a40f4",
     "edition": "editions/app-4.0.99-39deb26",
-    "retainUrl": true
+    "retainUrl": true,
+    "archive": {
+      "name": "pages-app-4.0.99-39deb26.zip",
+      "size": 81409527,
+      "sha256": "9d2efe6a3dd49379206f9e5eeeb334cd3c20ff68b488eec0f01988bae3393db4",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/pages-20261216-e4a5285e/pages-app-4.0.99-39deb26.zip"
+    }
   }
 ]
