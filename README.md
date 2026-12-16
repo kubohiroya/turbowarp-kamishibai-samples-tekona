@@ -19,6 +19,8 @@ Web 本編だけが `remote-cacheable` を使用します。ブラウザは上�
 
 切り戻す際は `site/publication.json` の `runtimeBinding` を `embedded` にし、版 ID、公開 URL、App 版、旧版一覧を直前の確認済みの組み合わせに戻します。版別の保存物は上書きしません。
 
+**公開方式**：この作品は例外として、手元で検証した `dist/pages/` を `gh-pages` パッケージで `gh-pages` ブランチへ送って公開します。教材生成とブラウザ検証が重く、Actions では PR 平均約6分・main 平均約12分かかっていたためです（#109）。方式の選び方はカタログの[公開方式の方針](https://github.com/kubohiroya/turbowarp-kamishibai-samples/blob/main/AGENTS.md#作品リポジトリのpages公開方式)に従います。
+
 ## ローカルビルドと公開
 
 `.nvmrc` の Node.js と `package.json` の pnpm を使います。`app-release.json` が指すコミットで App を `.tmp/app` に、`site/app-release.json` が指す公開コミットを `.tmp/web-app` にチェックアウトします。両方の App で `pnpm install --frozen-lockfile` と `pnpm run build:lib` を実行します。
