@@ -613,6 +613,45 @@ test('A. 基本では決めポーズの絵を720pxで保存し模擬Workerにモ
   assert.deepEqual(errors, []);
 });
 
+test('⑤と⑧でTeachable Machineの転送先から同じモデルの3ファイルを読み込む', {timeout: 30000}, async t => {
+  const {context, page, errors} = await newPage();
+  t.after(() => context.close());
+  const base = 'https://teachablemachine.withgoogle.com/models/Pose_1-a/';
+  const storage = 'https://storage.googleapis.com/tm-model/Pose_1-a/';
+  const files: string[] = [];
+  await context.route(base + '*', route => route.fulfill({
+    status: 302, headers: {location: route.request().url().replace(base, storage), 'access-control-allow-origin': '*'},
+  }));
+  await context.route(storage + '*', route => {
+    const name = route.request().url().slice(storage.length);
+    files.push(name);
+    if (name === 'model.json') return route.fulfill({json: {...modelJson, weightsManifest: [{paths: ['./model.weights.bin']}]}});
+    if (name === 'metadata.json') return route.fulfill({json: modelMetadata});
+    if (name === 'model.weights.bin') return route.fulfill({body: modelWeights});
+    return route.abort();
+  });
+  await open(page, '#/suitor');
+  await page.getByTestId('suitor-option-ryoshi').check();
+  await openTraining(page);
+  await page.fill('#model-url', base);
+  await page.click('#model-verify');
+  await page.getByTestId('model-url-ok').waitFor();
+  assert.equal(await page.inputValue('#model-url'), base);
+  const expected = ['metadata.json', 'model.json', 'model.weights.bin'];
+  assert.deepEqual(files.splice(0).sort(), expected);
+  await page.click('#step-nav-import');
+  await page.setInputFiles('#generated-file', {name: 'pose.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
+  await page.click('#kime-confirm');
+  await page.click('#import-next');
+  await page.check('#model-recognize');
+  await page.click('#tm-continue');
+  await page.click('#play-scene');
+  await page.waitForSelector('#player[data-state="playing"]');
+  assert.deepEqual(files.sort(), expected);
+  assert.equal(await page.frameLocator('#player iframe').locator('body').getAttribute('data-no-model'), '0');
+  assert.deepEqual(errors, []);
+});
+
 test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・保存、再読み込みで復元', async () => {
   const {context, page, errors} = await newPage();
   await open(page, '#/suitor');
