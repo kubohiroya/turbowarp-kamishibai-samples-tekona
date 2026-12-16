@@ -1,4 +1,4 @@
-import {hasOrderedClasses, orderedClassGuide} from '../site/ws40/js/model-order.js';
+import {hasOrderedClasses, orderedClassGuide, verifyOrderedPoseModel} from '../site/ws40/js/model-order.js';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdtemp, readFile, readdir, rm, stat} from 'node:fs/promises';
@@ -122,6 +122,29 @@ test('model.json / metadata.json を取得して検証する', async () => {
     verifyTeachableMachineModel(base, {fetch: fakeFetch({[base + 'model.json']: '<html>', [base + 'metadata.json']: poseMetadata}), requiredClasses: ['stand']}),
     /読み取れません/u,
   );
+});
+
+test('モデルの転送時は元のIDとファイル名を固定し、他の配信元や再転送を許可しない', async () => {
+  const base = 'https://teachablemachine.withgoogle.com/models/Test_1-x/';
+  const storage = 'https://storage.googleapis.com/tm-model/Test_1-x/';
+  const requests: Array<[string, RequestRedirect | undefined]> = [];
+  const fetchModel: typeof fetch = async (input, init) => {
+    const url = String(input);
+    requests.push([url, init?.redirect]);
+    if (url.startsWith(base)) return Response.redirect('https://other.example/file', 302);
+    if (url === storage + 'metadata.json') return Response.json(poseMetadata);
+    if (url === storage + 'model.json') return Response.json({modelTopology: {}, weightsManifest: [{paths: ['model.weights.bin']}]});
+    return new Response('missing', {status: 404});
+  };
+  await assert.rejects(verifyOrderedPoseModel(base, {fetch: fetchModel, advanced: true}), /model\.weights\.bin が見つかりません/u);
+  for (const [url, redirect] of requests) {
+    assert(url.startsWith(base) || url.startsWith(storage));
+    assert.equal(redirect, url.startsWith(base) ? 'manual' : 'error');
+  }
+  requests.length = 0;
+  const sample = 'https://sqs.prof.cuc.ac.jp/kamishibai/20260630/6and7/';
+  await assert.rejects(verifyOrderedPoseModel(sample, {fetch: fetchModel, advanced: false}), /見つかりません/u);
+  assert(requests.every(([url, redirect]) => url.startsWith(sample) && redirect === 'error'));
 });
 
 test('保存状態を正規化し、壊れた値でも既定値で起動できる', () => {
