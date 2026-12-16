@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile, readdir} from 'node:fs/promises';
+import {devNull} from 'node:os';
 import path from 'node:path';
 import ghPages from 'gh-pages';
 import {assertLatestProject} from './latest-pages.ts';
@@ -10,8 +11,30 @@ import {projectRoot} from './app-dependency.ts';
 export const repository = 'https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona.git';
 export const branch = 'gh-pages';
 export const cache = ghPages.getCacheDir(repository);
+/**
+ * Git settings that make a commit store the site's bytes as they are.
+ *
+ * A user's or repository's `core.autocrlf` (for example `input`) or attributes file would rewrite
+ * line endings while staging, so the gh-pages commit would no longer match the verified site (a
+ * vendored CRLF license text did). Passed as GIT_CONFIG_* variables, these override every config
+ * file without changing one, and they reach the git processes gh-pages spawns.
+ */
+const verbatimGitConfig: [string, string][] = [['core.autocrlf', 'false'], ['core.attributesFile', devNull]];
+
+export function verbatimGitEnvironment(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const count = Number(env.GIT_CONFIG_COUNT ?? 0);
+  assert(Number.isSafeInteger(count) && count >= 0, 'GIT_CONFIG_COUNT must be a count.');
+  const added = Object.fromEntries(verbatimGitConfig.flatMap(([key, value], index) => [
+    ['GIT_CONFIG_KEY_' + (count + index), key],
+    ['GIT_CONFIG_VALUE_' + (count + index), value],
+  ]));
+  return {...env, ...added, GIT_CONFIG_COUNT: String(count + verbatimGitConfig.length)};
+}
+
 export const git = (cwd: string, ...args: string[]) =>
-  execFileSync('git', args, {cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024}).trimEnd();
+  execFileSync('git', args, {
+    cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, env: verbatimGitEnvironment(),
+  }).trimEnd();
 
 function digest(entries: string[]) {
   return createHash('sha256').update(JSON.stringify(entries.sort())).digest('hex');
@@ -86,14 +109,21 @@ export async function publishSite(root: string, expected: string, source: string
   assert.equal(remoteHead(branch), previous, 'The published branch has changed');
   assert.equal(await siteDigest(root), expected, 'The verified files have changed');
   // gh-pages 6 also pushes tags by default. Stage with the package, then push just the audited ref.
-  await new Promise<void>((resolve, reject) => {
-    ghPages.publish(root, {
-      branch, repo: repository, dotfiles: true, nojekyll: true, push: false,
-      // The first orphan checkout still contains the default branch's dotfiles.
-      remove: ['.', '**/.*', '**/.*/**', '!.git/**'],
-      message: 'deploy: publish verified Pages from ' + source,
-    }, (error?: Error) => error ? reject(error) : resolve());
-  });
+  // gh-pages spawns git with this process's environment, so stage with the verbatim settings.
+  const environment = process.env;
+  process.env = verbatimGitEnvironment(environment);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      ghPages.publish(root, {
+        branch, repo: repository, dotfiles: true, nojekyll: true, push: false,
+        // The first orphan checkout still contains the default branch's dotfiles.
+        remove: ['.', '**/.*', '**/.*/**', '!.git/**'],
+        message: 'deploy: publish verified Pages from ' + source,
+      }, (error?: Error) => error ? reject(error) : resolve());
+    });
+  } finally {
+    process.env = environment;
+  }
   assert.equal(git(cache, 'remote', 'get-url', '--push', 'origin'), repository);
   assert.equal(git(cache, 'branch', '--show-current'), branch);
   assert.equal(treeDigest(cache, 'HEAD'), expected, 'gh-pages output differs from verified site');

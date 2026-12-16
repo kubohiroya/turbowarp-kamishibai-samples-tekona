@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {mkdir, mkdtemp, rm, symlink, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import {git, siteDigest, treeDigest} from './pages-publication.ts';
+import {git, siteDigest, treeDigest, verbatimGitEnvironment} from './pages-publication.ts';
 import {handoutOnly} from './local-pages.ts';
 
 test('local Pages verification covers hidden markers and binary files, and detects stale output', async t => {
@@ -36,4 +36,32 @@ test('handout updates cannot silently reuse a stale builder, source, theme or pu
     'pnpm-lock.yaml', 'site/ws40/ws40.css', 'site/previous-pages.json', 'app-release.json', 'site/details.html']) {
     assert(!handoutOnly(file), file);
   }
+});
+
+test('staging keeps CRLF text as verified even when git is set to convert line endings', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'tekona-pages-crlf-'));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  const pages = path.join(dir, 'pages');
+  await mkdir(pages);
+  await writeFile(path.join(pages, '.nojekyll'), '');
+  await writeFile(path.join(pages, 'LICENSES.txt'), 'line one\r\nline two\r\n');
+  await writeFile(path.join(dir, 'attributes'), '* text eol=lf\n');
+  git(dir, 'init', '-q');
+  // A user's settings that rewrite line endings while staging (as core.autocrlf=input did).
+  git(dir, 'config', 'core.autocrlf', 'input');
+  git(dir, 'config', 'core.attributesFile', path.join(dir, 'attributes'));
+  git(dir, 'add', '-f', 'pages');
+  const tree = git(dir, 'write-tree');
+  assert.equal(treeDigest(dir, tree + ':pages'), await siteDigest(pages));
+  assert.equal(git(dir, 'cat-file', 'blob', tree + ':pages/LICENSES.txt'),
+    (await readFile(path.join(pages, 'LICENSES.txt'), 'utf8')).trimEnd());
+});
+
+test('the verbatim git settings follow any GIT_CONFIG_* entries already set', () => {
+  const env = verbatimGitEnvironment({GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'user.name', GIT_CONFIG_VALUE_0: 'x'});
+  assert.equal(env.GIT_CONFIG_COUNT, '3');
+  assert.equal(env.GIT_CONFIG_KEY_0, 'user.name');
+  assert.equal(env.GIT_CONFIG_KEY_1, 'core.autocrlf');
+  assert.equal(env.GIT_CONFIG_VALUE_1, 'false');
+  assert.equal(env.GIT_CONFIG_KEY_2, 'core.attributesFile');
 });
