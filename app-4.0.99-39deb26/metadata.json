@@ -5,16 +5,18 @@
     "title": "真間の手児奈"
   },
   "publicUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/app-4.0.99-39deb26/",
-  "status": "published",
-  "publication": {
-    "title": "真間の手児奈",
-    "story": "tekona",
-    "edition": "editions/app-4.0.99-39deb26",
-    "publicUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.99-39deb26/stories/tekona/",
-    "samplesSourceCommit": "823acd9856551302ce2d3835b9bc652c046cf46d",
-    "appVersion": "4.0.99",
-    "workSourceCommit": "39deb266c11ebdf7512d2ce97867d489c5c1aa55",
-    "sb3AppVersion": "4.0.100",
-    "runtimeBinding": "remote-cacheable"
-  }
+  "status": "archived",
+  "archive": {
+    "name": "pages-app-4.0.99-39deb26.zip",
+    "size": 81409527,
+    "sha256": "9d2efe6a3dd49379206f9e5eeeb334cd3c20ff68b488eec0f01988bae3393db4",
+    "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/pages-20261216-e4a5285e/pages-app-4.0.99-39deb26.zip",
+    "entryPoint": "editions/app-4.0.99-39deb26/stories/tekona/web-4.0/index.html"
+  },
+  "snapshot": {
+    "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona.git",
+    "commit": "c73088b107a768f33532c9e7b849c75c8d3a40f4",
+    "publicationUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/c73088b107a768f33532c9e7b849c75c8d3a40f4/editions/app-4.0.99-39deb26/publication.json"
+  },
+  "onlineWorkPage": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.99-39deb26/stories/tekona/"
 }

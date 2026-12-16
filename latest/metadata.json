@@ -1,19 +1,19 @@
 {
-  "versionId": "app-4.0.99-39deb26",
+  "versionId": "app-4.0.99-426283d",
   "work": {
     "id": "tekona",
     "title": "真間の手児奈"
   },
-  "publicUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/app-4.0.99-39deb26/",
+  "publicUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/app-4.0.99-426283d/",
   "status": "published",
   "publication": {
     "title": "真間の手児奈",
     "story": "tekona",
-    "edition": "editions/app-4.0.99-39deb26",
-    "publicUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.99-39deb26/stories/tekona/",
+    "edition": "editions/app-4.0.99-426283d",
+    "publicUrl": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.99-426283d/stories/tekona/",
     "samplesSourceCommit": "823acd9856551302ce2d3835b9bc652c046cf46d",
     "appVersion": "4.0.99",
-    "workSourceCommit": "39deb266c11ebdf7512d2ce97867d489c5c1aa55",
+    "workSourceCommit": "426283dfbb2b645a6abcf2ac84b93796379c0247",
     "sb3AppVersion": "4.0.100",
     "runtimeBinding": "remote-cacheable"
   }
