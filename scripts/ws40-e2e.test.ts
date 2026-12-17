@@ -201,6 +201,7 @@ for (const [index, suitor] of suitors.entries()) {
     const errors: string[] = [];
     const unexpected: string[] = [];
     const portal = new URL('./', base).href;
+    const trainer = new URL('/teachable-machine-training/pose.html', base);
     await context.route('**/*', (route) => {
       const request = route.request();
       const url = request.url();
@@ -208,6 +209,16 @@ for (const [index, suitor] of suitors.entries()) {
         const asset = assets.get(url.split('?')[0]!);
         if (asset) return route.fulfill({...asset, headers: {'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin'}});
         if (url.startsWith(portal)) return route.continue();
+        const candidate = new URL(url);
+        if (candidate.origin === trainer.origin && candidate.pathname === trainer.pathname) {
+          if (request.method() === 'HEAD' && !candidate.search) return route.fulfill({status: 200});
+          if (request.method() === 'GET' &&
+              candidate.searchParams.get('session') === 'ws40-' + suitor.id + '-2' &&
+              candidate.searchParams.get('profile') === 'kyozai' &&
+              candidate.searchParams.get('classes') === 'stand,kime') {
+            return route.fulfill({contentType: 'text/html', body: '<!doctype html><script>window.poseModelStore = {save() {}, exportSessions() {}};</script>'});
+          }
+        }
         if (url === model + 'model.json') return route.fulfill({json: modelJson});
         if (url === model + 'weights.bin') return route.fulfill({body: modelWeights});
         if (url === model + 'metadata.json') return route.fulfill({json: defaultNamedModelMetadata});
