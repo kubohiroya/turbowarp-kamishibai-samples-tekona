@@ -6,8 +6,9 @@
 <title>真間の手児奈 40分ワークショップ | TurboWarp紙芝居</title>
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="site-shell.css">
-<link rel="stylesheet" href="ws40.css?v=workshop-zip-1">
-<script type="module" src="js/app.js?v=workshop-zip-1"></script>
+<link rel="stylesheet" href="ws40.css?v=language-1">
+<script type="module" src="js/portal-language.js"></script>
+<script type="module" src="js/app.js?v=language-1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -26,7 +27,10 @@
 </header>
 
 <main id="main-content" class="ws40">
-  <h1 class="ws40__title">真間の手児奈 ― 手児奈の求婚者の決めポーズを描きかえる</h1>
+  <div class="ws40-heading">
+    <h1 class="ws40__title">真間の手児奈 ― 手児奈の求婚者の決めポーズを描きかえる</h1>
+    <button id="workshop-language" type="button" lang="en" disabled>English</button>
+  </div>
   <p id="builder-notice" class="ws40-notice" hidden>個人作品の試演・SB3保存は準備中です。鑑賞版と絵の作成・保存は利用できます。</p>
   <div class="ws40-toolbar">
     <button type="button" id="step-nav-toggle" aria-controls="step-nav-panel" aria-haspopup="dialog" aria-expanded="false" disabled>
@@ -93,6 +97,7 @@
     <div class="ws40-card">
       <h3>「真間の手児奈」を鑑賞する</h3>
       <p>全編は約9分20秒です。授業ではスタッフが選んだ場面を見ます。カメラは使いません。</p>
+      <p>字幕は作品内の設定で日本語と英語を切り替えられます。</p>
       <p><a id="tekona-viewing" href="appreciation/web-4.0/" target="_blank" rel="noopener">ポーズ待ちなしで鑑賞する</a> ／ <a href="appreciation.sb3" download>鑑賞版SB3を保存</a> ／ <a href="../">真間の手児奈の作品ページ</a></p>
     </div>
     <details class="ws40-card" id="workshop-materials">

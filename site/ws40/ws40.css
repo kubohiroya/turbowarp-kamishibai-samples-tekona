@@ -274,3 +274,17 @@ html:has(.ws40-drawer[open]) { overflow: hidden; }
 .ws40-portable > summary { min-block-size: 44px; padding: .5rem .3rem; box-sizing: border-box; cursor: pointer; font-weight: 700; }
 .ws40-portable p { margin: .35rem 0 .6rem; font-size: .85rem; }
 .ws40-portable .ws40-actions { margin: .5rem 0; }
+
+.ws40-heading { display: flex; align-items: center; gap: .75rem; margin-bottom: .8rem; }
+.ws40-heading h1 { margin: 0; }
+.ws40 #workshop-language { margin-inline-start: auto; flex: none; min-height: 44px; padding: .35rem .85rem; border-radius: 2rem; }
+.ws40 #workshop-language:hover { background: var(--site-accent-soft, #f5e1d8); }
+:lang(en) .ws40-steps li a[data-stage="current"]:not([data-done="true"], [data-skipped="true"])::after { content: " Current"; }
+:lang(en) .ws40-steps li a[data-stage="blocked"]::after { content: " Locked"; }
+html:lang(en) .ws40 { overflow-wrap: anywhere; }
+html:lang(en) .ws40-summary { grid-template-columns: fit-content(40%) minmax(0, 1fr); }
+html:lang(en) .ws40 :is(input, button, .ws40-button, select, fieldset) { max-inline-size: 100%; box-sizing: border-box; }
+@media (max-width: 560px) {
+  .ws40-heading { align-items: flex-start; }
+  html:lang(en) .ws40 .ws40-tablist [role="tab"] { white-space: normal; padding-inline: .4rem; font-size: .88rem; }
+}

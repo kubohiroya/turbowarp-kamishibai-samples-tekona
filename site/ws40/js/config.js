@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 export const SUITORS_URL = 'data/suitors.json';
 /** suitors.json の画像パス（sourceImage・standImage・rejectedImage。パッケージからの相対）を解決する基準。ビルドで story-assets/ へ複製する。 */
 export const STORY_ASSETS_BASE = 'story-assets/';
@@ -31,8 +32,8 @@ export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const KIME_CANVAS_SIZE = 480;
 
 export const EXPERIENCE_LINKS = Object.freeze([
-  {id: 'urashima', title: '浦島太郎', storySeconds: 138, poses: 15, href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-urashima/latest/web-4.0/'},
-  {id: 'manju-kowai', title: 'まんじゅうこわい', storySeconds: 215, poses: 4, href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-manju-kowai/latest/web-4.0/'},
+  {id: 'urashima', title: t('浦島太郎', 'Urashima Taro'), storySeconds: 138, poses: 15, href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-urashima/latest/web-4.0/'},
+  {id: 'manju-kowai', title: t('まんじゅうこわい', 'Manju Kowai'), storySeconds: 215, poses: 4, href: 'https://kubohiroya.github.io/turbowarp-kamishibai-samples-manju-kowai/latest/web-4.0/'},
 ]);
 
 /**

@@ -14,6 +14,6 @@
     "./ws40/suitors.json": "./stories/tekona/ws40/suitors.json",
     "./compose-participants": "./resources/tekona-workshop/assistant/compose-participants.js"
   },
-  "files": ["index.js", "index.d.ts", "source-modules.js", "source-modules-core.js", "source-modules.d.ts", "ws40.js", "ws40.d.ts", "stories", "resources"],
+  "files": ["index.js", "index.d.ts", "source-modules.js", "source-modules-core.js", "localization.js", "source-modules.d.ts", "ws40.js", "ws40.d.ts", "stories", "resources"],
   "dependencies": {"yaml": "2.9.1"}
 }

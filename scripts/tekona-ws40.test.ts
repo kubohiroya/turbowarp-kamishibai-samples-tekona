@@ -134,7 +134,7 @@ test('ws40.js reaches no node: module, so browsers bundle it as it is', async ()
       `${path.relative(packageRoot, file)} uses a Node global`);
   };
   await visit(path.join(packageRoot, 'ws40.js'));
-  assert.deepEqual([...seen].map((file) => path.relative(packageRoot, file)).toSorted(), ['source-modules-core.js', 'ws40.js']);
+  assert.deepEqual([...seen].map((file) => path.relative(packageRoot, file)).toSorted(), ['localization.js', 'source-modules-core.js', 'stories/tekona/subtitles.json', 'ws40.js']);
   assert.deepEqual([...bare], ['yaml']);
   // yaml itself ships a browser build.
   const yamlPackage = JSON.parse(await readFile(path.join(packageRoot, 'node_modules/yaml/package.json'), 'utf8'));

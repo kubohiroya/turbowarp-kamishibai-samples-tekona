@@ -12,8 +12,11 @@ export async function writeTekonaSourceModules(
   options,
 ) {
   await mkdir(directory, {recursive: true});
-  for (const [filename, text] of Object.entries(tekonaSourceModules(source, 'tekona.k4.yml', switches, options)))
-    await writeFile(path.join(directory, filename), text);
+  for (const [filename, text] of Object.entries(tekonaSourceModules(source, 'tekona.k4.yml', switches, options))) {
+    const file = path.join(directory, filename);
+    await mkdir(path.dirname(file), {recursive: true});
+    await writeFile(file, text);
+  }
 }
 
 /** Count dedicated OFF sections that retain a pose block as their body. */

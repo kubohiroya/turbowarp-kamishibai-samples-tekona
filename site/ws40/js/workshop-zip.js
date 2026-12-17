@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 // Editable workshop progress, not a finished SB3 and not a trainer-sample backup.
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {ALLOWED_MODEL_HOSTS, KIME_CANVAS_SIZE, MAX_IMAGE_BYTES, WORKSHOP_ID, modelClassesFor} from './config.js';
@@ -12,8 +13,8 @@ const MAX_MODEL = 13 * 1024 * 1024;
 const MAX_MANIFEST = 1 * 1024 * 1024;
 const MAX_EDITOR = 32 * 1024;
 const rosterFields = ['kimePng', 'rejectedPng', 'stickPng', 'stickRejectedPng'];
-const invalid = () => new Error('この教材の作業ZIPではないか、内容が壊れています。');
-const oversize = () => new Error('作業ZIPの上限（256 MB）を超えています。');
+const invalid = () => new Error(t('この教材の作業ZIPではないか、内容が壊れています。', 'Invalid or damaged workshop ZIP.'));
+const oversize = () => new Error(t('作業ZIPの上限（256 MB）を超えています。', 'The workshop ZIP exceeds the 256 MB limit.'));
 const options = {canvasSize: KIME_CANVAS_SIZE};
 const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
   b => b.toString(16).padStart(2, '0')).join('');

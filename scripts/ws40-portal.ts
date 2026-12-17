@@ -192,7 +192,7 @@ export async function stageWs40Builder({projectRoot, packageRoot, outputDirector
   };
 
   // #61 の台本アダプターを、記録と同じ ws40.js・source-modules-core.js から yaml ごと1つのモジュールに束ねる。
-  for (const name of ['ws40.js', 'source-modules-core.js']) {
+  for (const name of ['ws40.js', 'source-modules-core.js', 'localization.js', 'stories/tekona/subtitles.json']) {
     const bytes = await readFile(path.join(packageRoot, name));
     assert.equal(sha256(bytes), recorded(name).sha256, `${name} differs from ws40.lock.json.`);
   }

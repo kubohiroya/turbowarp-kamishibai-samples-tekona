@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 // Trainer and WS40 are served on the same GitHub Pages origin.
 // Do not clear IndexedDB by name here: the trainer owns the deletion scope.
 import {resolvePoseTrainerPath} from './trainer-page.js';
@@ -6,7 +7,7 @@ export async function clearTrainerSessions({timeoutMs = 12000} = {}) {
   const path = await resolvePoseTrainerPath(location.origin, {timeoutMs});
   const frame = document.createElement('iframe');
   frame.hidden = true;
-  frame.title = 'ポーズ学習データの削除';
+  frame.title = t('ポーズ学習データの削除', 'Delete pose training data');
   frame.setAttribute('allow', "camera 'none'; microphone 'none'");
   frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
   const url = new URL(path, location.origin);

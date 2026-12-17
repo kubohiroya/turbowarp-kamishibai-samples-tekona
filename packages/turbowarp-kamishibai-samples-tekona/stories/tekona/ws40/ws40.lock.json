@@ -59,13 +59,23 @@
     },
     {
       "path": "ws40.js",
-      "size": 13012,
-      "sha256": "032785e257245ac525de11c547c639180011c6c39d1d095b3ef4e39c46535088"
+      "size": 13031,
+      "sha256": "541e40220933e8960cb5031e1186a5281f25029a21c8d941cc0310fc91352404"
     },
     {
       "path": "source-modules-core.js",
-      "size": 5466,
-      "sha256": "4230b62562883c2ab445d30a80f365cbc14be0e15f7d3fd508cb640f911b6bc0"
+      "size": 5620,
+      "sha256": "aea5c8639716fd7141ec9a8d3cb8e5f853cef1fcb1540be534be09e786cf38be"
+    },
+    {
+      "path": "localization.js",
+      "size": 3929,
+      "sha256": "5d7c70b986538e057ca363df6617a8c7911ebf81da0517ef540fadf766ae5644"
+    },
+    {
+      "path": "stories/tekona/subtitles.json",
+      "size": 22869,
+      "sha256": "5d110c968514df5d17b0210fff8a8bf504eaca133481e459a278ff5aab906b49"
     }
   ]
 }

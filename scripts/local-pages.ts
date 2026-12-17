@@ -87,7 +87,8 @@ async function prepare(handouts: boolean) {
     run('scripts/ws40-vendor-app-browser.ts', '--check');
     run('--test', 'scripts/pages-publication.test.ts', 'scripts/thumbnail-gallery.test.ts',
       'scripts/previous-pages.test.ts', 'scripts/edition-pages.test.ts', 'scripts/latest-pages.test.ts',
-      'scripts/tekona-ws40.test.ts', 'scripts/ws40-portal.test.ts', 'scripts/ws40-sb3.test.ts');
+      'scripts/tekona-ws40.test.ts', 'scripts/tekona-localization.test.ts', 'scripts/ws40-english.test.ts',
+      'scripts/ws40-portal.test.ts', 'scripts/ws40-sb3.test.ts');
     run('scripts/build-work-pages.ts');
   }
   const digest = await checkSite(output);
@@ -99,7 +100,7 @@ async function prepare(handouts: boolean) {
   }
   const tests = ['scripts/ws40-viewing.test.ts'];
   if (!handouts) {
-    tests.push('scripts/tekona-remote-web.e2e.test.ts', 'scripts/ws40-portal.e2e.test.ts');
+    tests.push('scripts/tekona-remote-web.e2e.test.ts', 'scripts/ws40-portal.e2e.test.ts', 'scripts/ws40-language.e2e.test.ts');
     if (!(await readFile(path.join(folder, 'index.html'), 'utf8')).includes('id="builder-notice" class="ws40-notice">')) {
       tests.push('scripts/ws40-e2e.test.ts');
     }

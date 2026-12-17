@@ -118,6 +118,16 @@ export async function buildWs40({suitorIds, web = () => false, outputRoot = rehe
   }
 
   if (outputRoot === rehearsalRoot) await rm(outputRoot, {recursive: true, force: true});
+  // The localized CLI retains the base runtime, including its pose preload
+  // capability. Prepare that base once with the regular narrative build.
+  await mkdir(outputRoot, {recursive: true});
+  const playbackBase = path.join(outputRoot, 'playback-base.sb3');
+  execFileSync(process.execPath, [
+    builder.cli, 'build-dsl4', '--embedded-source-documents',
+    '--base', basePath, '--project-root', storyRoot, '--source', 'tekona.k4.yml',
+    '--output', playbackBase, '--control-profile', 'production',
+    '--history-navigation-available', '--channel', 'bundled', '--replace-existing',
+  ]);
   const results = [];
   for (const job of jobs) {
     const root = path.join(outputRoot, job.name);
@@ -136,8 +146,8 @@ export async function buildWs40({suitorIds, web = () => false, outputRoot = rehe
     }
     const output = path.join(outputRoot, `${job.name}.sb3`);
     execFileSync(process.execPath, [
-      builder.cli, 'build-dsl4', '--embedded-source-documents',
-      '--base', basePath,
+      builder.cli, 'build-dsl4', '--embedded-source-documents', '--localized-story',
+      '--base', playbackBase,
       '--project-root', root,
       '--source', entryPath,
       '--output', output,

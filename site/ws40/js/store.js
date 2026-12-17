@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import {createWorkshopStore} from '@kubohiroya/turbowarp-kamishibai-ws/store.js';
 import {WORKSHOP_ID} from './config.js';
 
@@ -56,19 +57,19 @@ export async function replaceWorkshopEntries(remove, entries) {
     request.onerror = () => reject(request.error);
     request.onblocked = () => {
       blocked = true;
-      reject(new Error('別のタブが保存領域を使用しています。'));
+      reject(new Error(t('別のタブが保存領域を使用しています。', 'Another tab is using this storage.')));
     };
     request.onsuccess = () => {
       const database = request.result;
       if (blocked) { database.close(); return; }
       if (!database.objectStoreNames.contains('kv')) {
         database.close();
-        reject(new Error('教材の保存領域が見つかりません。'));
+        reject(new Error(t('教材の保存領域が見つかりません。', 'Workshop storage is unavailable.')));
         return;
       }
       const tx = database.transaction('kv', 'readwrite');
       tx.oncomplete = () => { database.close(); resolve(); };
-      tx.onabort = () => { database.close(); reject(tx.error ?? new Error('作業を保存できませんでした。')); };
+      tx.onabort = () => { database.close(); reject(tx.error ?? new Error(t('作業を保存できませんでした。', 'Could not save your work.'))); };
       try {
         const target = tx.objectStore('kv');
         for (const key of remove) target.delete(key);
