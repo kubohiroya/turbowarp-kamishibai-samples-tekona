@@ -220,9 +220,19 @@ function renderStepNav() {
 let currentStep = '';
 let guardedStep = '';
 const narrowOutline = matchMedia('(max-width: 760px)');
+const outlineState = {wide: true, narrow: false};
+function syncStepOutline() {
+  const open = outlineState[narrowOutline.matches ? 'narrow' : 'wide'];
+  const toggle = $('#step-nav-toggle');
+  const panel = $('#step-nav-panel');
+  if (!open && panel.contains(document.activeElement)) toggle.focus({preventScroll: true});
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.closest('nav').dataset.open = String(open);
+  panel.hidden = !open;
+}
 function setStepOutline(open) {
-  $('#step-nav-toggle').setAttribute('aria-expanded', String(open));
-  $('#step-nav').closest('nav').dataset.open = String(open);
+  outlineState[narrowOutline.matches ? 'narrow' : 'wide'] = open;
+  syncStepOutline();
 }
 function stepRequirementAssets() {
   return {stickPng: blobs.has('stickPng'), stickRejectedPng: blobs.has('stickRejectedPng'), kimePng: blobs.has('kimePng'), rejectedPng: blobs.has('rejectedPng')};
@@ -259,7 +269,7 @@ function route() {
   updateState({step});
   renderStepContent(step, check);
   if (moveFocus) {
-    setStepOutline(false);
+    if (narrowOutline.matches) setStepOutline(false);
     focusStepHeading(step);
   }
 }
@@ -1958,6 +1968,8 @@ function bind() {
 }
 
 async function main() {
+  syncStepOutline();
+  narrowOutline.addEventListener('change', syncStepOutline);
   installMediaGuards();
   // カメラ解放の検査用（#63 E09）。開いているストリームの数だけを返し、映像には触れない。
   Object.defineProperty(window, '__ws40', {value: Object.freeze({activeMediaCount})});
@@ -2003,7 +2015,7 @@ async function main() {
     setStepOutline(event.currentTarget.getAttribute('aria-expanded') !== 'true');
   });
   $('#step-nav').closest('nav').addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !narrowOutline.matches || $('#step-nav-toggle').getAttribute('aria-expanded') !== 'true') return;
+    if (event.key !== 'Escape' || $('#step-nav-toggle').getAttribute('aria-expanded') !== 'true') return;
     event.preventDefault();
     setStepOutline(false);
     $('#step-nav-toggle').focus();
