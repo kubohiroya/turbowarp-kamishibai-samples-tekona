@@ -13,12 +13,12 @@ import {after, before, test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
 import {strFromU8, unzipSync, zipSync} from 'fflate';
-import type {Page} from 'playwright';
+import type {Browser, Page} from 'playwright';
 
 import {stageWs40Builder, stageWs40Portal, type StagedWs40Builder} from './ws40-portal.ts';
 
 const require = createRequire(import.meta.url);
-const {chromium} = require('playwright');
+const {chromium, webkit} = require('playwright');
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = path.join(projectRoot, 'packages/turbowarp-kamishibai-samples-tekona');
@@ -101,8 +101,10 @@ async function fakeSb3Backend(context: any) {
 }
 
 /** editor: mock＝契約1の模擬、real＝同梱した実エディタ、none＝未同梱（404）。backend: fake＝模擬の生成・再生、real＝実物 */
-async function newPage({editor = 'mock', backend = 'fake'}: {editor?: 'mock' | 'real' | 'none'; backend?: 'fake' | 'real'} = {}) {
-  const context = await browser.newContext({permissions: ['camera', 'clipboard-read', 'clipboard-write'], acceptDownloads: true});
+async function newPage({editor = 'mock', backend = 'fake', otherBrowser}: {editor?: 'mock' | 'real' | 'none'; backend?: 'fake' | 'real'; otherBrowser?: Browser} = {}) {
+  const context = await (otherBrowser ?? browser).newContext({
+    permissions: otherBrowser ? [] : ['camera', 'clipboard-read', 'clipboard-write'], acceptDownloads: true,
+  });
   await context.addInitScript(() => {
     const streams: MediaStream[] = [];
     (window as any).__streams = streams;
@@ -1853,6 +1855,101 @@ test('⑤の学習画面は自動表示し、失敗時だけ再読み込み、�
     return frame && new URL(frame.src).searchParams.get('session') === 'ws40-sato-2';
   });
   assert.deepEqual(sessions, ['ws40-ryoshi-2', 'ws40-ryoshi-2', 'ws40-sato-2']);
+});
+
+test('目次の作業ZIPで、別ブラウザーへ求婚者・絵・棒人間・登録済みモデルを移せる', async t => {
+  const a = await newPage();
+  // Optional real cross-engine test: the default CI still uses separate Chromium profiles.
+  const otherBrowser = process.env.WS40_TEST_PORTABLE_WEBKIT === '1' ? await webkit.launch() : undefined;
+  const b = await newPage({otherBrowser});
+  t.after(async () => {
+    await Promise.all([a.context.close(), b.context.close()]);
+    await otherBrowser?.close();
+  });
+  const png = await makeImage(a.page, 'image/png');
+  await open(a.page, '#/suitor');
+  await a.page.getByTestId('suitor-option-ryoshi').check();
+  await a.page.locator('#step-nav-suitor[data-done="true"]').waitFor({state:'attached'});
+  await chooseOutlineStep(a.page, '#step-nav-train');
+  const files = [
+    {name:'model.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify({modelTopology:{},weightsManifest:[{paths:['weights.bin']}]}))},
+    {name:'metadata.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify({labels:['stand','kime']}))},
+    {name:'weights.bin', mimeType:'application/octet-stream', buffer:Buffer.from([1,2,3])},
+  ];
+  await a.page.locator('#local-pose-files').setInputFiles(files);
+  await a.page.locator('#local-pose-status').filter({hasText:'モデルを登録しました'}).waitFor();
+  await next(a.page, 'train');
+  await a.page.getByTestId('kime-file-input').setInputFiles({name:'kime.png', mimeType:'image/png', buffer:png});
+  await a.page.locator('#adjust-panel').waitFor();
+  await a.page.locator('#kime-confirm').click();
+  await a.page.locator('#step-nav-import[data-done="true"]').waitFor({state:'attached'});
+  await a.page.locator('#import-next').click();
+  await a.page.locator('#model-recognize').check();
+  await a.page.locator('#tm-add-suitor').click();
+  await a.page.locator('#suitor-heading').waitFor();
+  await a.page.evaluate(() => {
+    const pose = {x:365,y:400,spine:-90,head:0,armL:[195,0],armR:[165,0],legL:[97,0],legR:[83,0]};
+    localStorage.setItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state',JSON.stringify({current:0,poses:[pose,pose,pose,pose]}));
+  });
+  await a.page.getByTestId('suitor-option-sato').check();
+  await a.page.locator('#step-suitors [data-suitor-id="sato"][data-selected="true"]').waitFor({state:'attached'});
+  await chooseOutlineStep(a.page, '#step-nav-import');
+  const openTransfer = async (page: Page) => {
+    await page.locator('#step-nav-toggle').click();
+    const details = page.locator('#workshop-transfer');
+    assert.equal(await details.evaluate(el=>el.previousElementSibling?.querySelector('ul:last-child')?.id),'step-suitors');
+    await details.locator('summary').click();
+  };
+  await openTransfer(a.page);
+  const [download] = await Promise.all([a.page.waitForEvent('download'), a.page.locator('#workshop-zip-export').click()]);
+  assert.match(download.suggestedFilename(), /^tekona-workshop-.*\.zip$/u);
+  const path = await download.path();
+  assert(path);
+  const zip = unzipSync(await readFile(path));
+  assert(!Object.keys(zip).some(name => /sample|capture|project\.json/u.test(name)));
+  assert.deepEqual(Object.keys(unzipSync(zip['draft/ryoshi/model.zip'])).sort(), ['metadata.json','model.json','weights.bin']);
+  assert(zip['roster/ryoshi/model.zip']);
+
+  await b.page.setViewportSize({width:390,height:844});
+  await open(b.page, '#/suitor');
+  await b.page.getByTestId('suitor-option-utabito').check();
+  await b.page.locator('#step-nav-suitor[data-done="true"]').waitFor({state:'attached'});
+  await b.page.evaluate(() => localStorage.setItem('an-unrelated-app', 'keep'));
+  await openTransfer(b.page);
+  const [picker] = await Promise.all([b.page.waitForEvent('filechooser'), b.page.locator('#workshop-zip-open').click()]);
+  await picker.setFiles({name:'bad.zip',mimeType:'application/zip',buffer:Buffer.from('not a zip')});
+  await b.page.locator('#workshop-zip-status').filter({hasText:'今の作業は変わっていません'}).waitFor();
+  await b.page.locator('#workshop-zip-file').setInputFiles(path);
+  const confirm = b.page.locator('#workshop-zip-confirm');
+  await confirm.getByRole('button', {name:'キャンセル'}).click();
+  await b.page.locator('#workshop-zip-status').filter({hasText:'キャンセルしました'}).waitFor();
+  assert(await b.page.getByTestId('suitor-option-utabito').isChecked());
+
+  await b.page.locator('#workshop-zip-file').setInputFiles(path);
+  await confirm.getByRole('button',{name:'置き換えて再開する'}).click();
+  try { await b.page.waitForURL('**/#/import', {timeout: 6000}); }
+  catch (error) {
+    const ui = await b.page.evaluate(() => ({
+      hash: location.hash,
+      status: document.querySelector('#workshop-zip-status')?.textContent,
+      open: (document.querySelector('#workshop-zip-confirm') as HTMLDialogElement)?.open,
+      answer: (document.querySelector('#workshop-zip-confirm') as HTMLDialogElement)?.returnValue,
+    }));
+    throw new Error(JSON.stringify({ui, errors:b.errors}), {cause:error});
+  }
+  await b.page.locator('html[data-ready="true"]').waitFor();
+  await b.page.locator('#step-suitors [data-suitor-id="sato"][data-selected="true"]').waitFor({state:'attached'});
+  assert.equal(await b.page.evaluate(() => localStorage.getItem('an-unrelated-app')), 'keep');
+  assert.equal(await b.page.evaluate(() => JSON.parse(localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state')!).poses[0].x),365);
+  await b.page.locator('#step-nav-toggle').click();
+  await b.page.locator('#step-suitors [data-suitor-id="ryoshi"] button').click();
+  await b.page.locator('#step-nav-panel').waitFor({state:'hidden'});
+  await b.page.locator('#adjust-panel').waitFor();
+  await b.page.locator('#import-next').click();
+  await b.page.locator('#step-tm:not([hidden])').waitFor();
+  assert(await b.page.locator('#model-recognize').isEnabled());
+  assert(await b.page.locator('#model-recognize').isChecked());
+  assert.deepEqual(b.errors, []);
 });
 
 test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、キー・背景・移動で閉じる', async (t) => {
