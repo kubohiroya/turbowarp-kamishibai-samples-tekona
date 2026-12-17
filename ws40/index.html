@@ -30,13 +30,15 @@
   <p id="builder-notice" class="ws40-notice" hidden>個人作品の試演・SB3保存は準備中です。鑑賞版と絵の作成・保存は利用できます。</p>
   <div class="ws40-layout">
   <nav class="ws40-steps" aria-label="教材の目次" data-open="false">
-    <h2 class="ws40-steps__title">目次</h2>
-    <button type="button" id="step-nav-toggle" aria-controls="step-nav step-suitors" aria-expanded="false">
+    <button type="button" id="step-nav-toggle" aria-controls="step-nav-panel" aria-expanded="false">
       <span>目次</span><span id="step-nav-current"></span>
+      <span class="ws40-steps__chevron" aria-hidden="true"></span>
     </button>
-    <ol id="step-nav"></ol>
-    <p id="face-hint">顔を押して求婚者を切り替え</p>
-    <ul id="step-suitors" aria-label="作業する求婚者" aria-describedby="face-hint"></ul>
+    <div id="step-nav-panel" hidden>
+      <ol id="step-nav"></ol>
+      <p id="face-hint">顔を押して求婚者を切り替え</p>
+      <ul id="step-suitors" aria-label="作業する求婚者" aria-describedby="face-hint"></ul>
+    </div>
   </nav>
   <div class="ws40-workspace">
   <p id="global-message" class="ws40-message" role="alert" hidden></p>
