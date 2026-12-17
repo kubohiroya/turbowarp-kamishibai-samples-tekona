@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
-  "capturedAt": "2026-12-15",
-  "captureUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/67c8d2e3167e431a304df5b12b43fc2f8b6bd916/stories/tekona/web-4.0/index.html",
-  "captureProjectUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261215-c4f99076/tekona-4.0.sb3",
-  "sourceCommit": "67c8d2e3167e431a304df5b12b43fc2f8b6bd916",
-  "method": "コミットのApp 4.0.100生成済みオフラインWeb版をループバック経由でChromiumに読み込み、ロード済みタイトルと、実プロジェクトの背景・コスチュームで記録済みの静止3構図を再撮影。カメラ・認識は使わない。",
+  "capturedAt": "2026-12-17",
+  "captureUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/2cfbc471f114ef6b6edbc029f302b5d137f191f7/stories/tekona/web-4.0/index.html",
+  "captureProjectUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261217-a276324c/tekona-4.0.sb3",
+  "sourceCommit": "2cfbc471f114ef6b6edbc029f302b5d137f191f7",
+  "method": "コミットのApp 4.0.103生成済みオフラインWeb版をループバック経由でChromiumに読み込み、ロード済みタイトルと、実プロジェクトの背景・コスチュームで記録済みの静止3構図を再撮影。カメラ・認識は使わない。",
   "frames": [
     {
       "title": true
@@ -50,7 +50,7 @@
     "gif": "480x360, 1600ms/frame, 64 colors, no dithering, loop"
   },
   "sourceFiles": {
-    "app-release.json": "cb2fb4f6acdae6417e71005cec31ccde34e80ec6dcf163bb5db3f98e21d0ae86",
+    "app-release.json": "2c494b02037e94265954d265c0ac80b2d5bc05b321b1f98de9768f82b4a92a4b",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/aki.svg": "15d6692212d2c2152726fca64f223fbc8adfe9c571a6b38d451311ae2767d49c",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-01.svg": "db429283844b5f5bba5fc4c1ab9ad8fed736b86b7dbcbff00cb530f4caaefff1",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-02.svg": "224b328f9ce598e0a68412630dad60c87365ef1306f0c345b845cd31ac8fe647",
@@ -578,14 +578,14 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/well-autumn/well-woman-c.svg": "33e3cf9000b57a9ca53939ed35ba38c7cb20125ff06ced73fbff70a1a4dbbf5a",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "1676acf73e9937aa1abe8da2aef1a966db536580c0d7a17657b2a42674c334b0",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "b78c5b472c7b11ac8bce79ba6dfe943df899e897f490847758f6ae2897672ec4",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "00c43e92c2bb05da61c3ebe1a9f336a2755846704bd8b562c53707d5b7d19b6d",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "741fc348245038b327c853c652323a222c9a24a8cb57ff23112142fcdef5de94",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/workshop.config.json": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
   },
   "files": {
-    "card-scenes.gif": "489e428b9cc629ca726c2c986e52d2e2cebd326c17121cf641c30cd623976f12",
-    "card-scenes/01.webp": "41ab0a21ae97ec3af90a5c916e6b83b64ee9646674e9cb3fe1f758126518482c",
+    "card-scenes.gif": "b65cb0010c09a591929f3f1bc20ff6ba992998d827e26a277bd5ea52df6ce5ba",
+    "card-scenes/01.webp": "15655e872ad0a80c7f66aecc1a4cdf88354cd00914eb4df0d5aa34d5f7d93faa",
     "card-scenes/02.webp": "9dab9045a7362b40ef0117b41dddb42920739165ce490010f5aaaf5803986dba",
     "card-scenes/03.webp": "2ce75ebe030d87fad4dc99927a08b8929169e42246237a4bc05a87203efe0ef3",
     "card-scenes/04.webp": "47d23c66009b58deebe94bc6d453d7a3a9e37df6c246aadbbfa5b5dd34f9babe"
@@ -593,13 +593,13 @@
   "captureArtifacts": {
     "playback": {
       "path": "tekona-4.0.sb3",
-      "size": 16267785,
-      "sha256": "589a91f5efbe8836d6ba07cf59fe7d702ababb8688cb45f7ca760502a204a308"
+      "size": 16273241,
+      "sha256": "d4ccda2ada6fe582112a8fc99d87980322e99dafcaa4e4e1a0b37b20ec5553e2"
     },
     "web": {
       "path": "web-4.0/index.html",
-      "size": 26998780,
-      "sha256": "b7dd77683af0b5d743126b1282bf8c41526b0446b33c05cdbc29f6f5acb94be5"
+      "size": 27021760,
+      "sha256": "1f8c134b45353b295771bcbd8215b7028f2f982531b56c95c4acc4424df3a59c"
     }
   }
 }
