@@ -146,12 +146,8 @@ function renderSuitorFaces() {
     button.setAttribute('aria-pressed', String(selected));
     button.addEventListener('click', async () => {
       await selectWorkingSuitor(person.id);
-      if (narrowOutline.matches) {
-        setStepOutline(false);
-        focusStepHeading(currentStep);
-      } else {
-        list.querySelector('[aria-pressed="true"]')?.focus({preventScroll: true});
-      }
+      closeStepOutline();
+      focusStepHeading(currentStep);
     });
     const image = document.createElement('img');
     image.src = assetUrl(person.standImage);
@@ -219,20 +215,48 @@ function renderStepNav() {
 // ---- 画面遷移 ----
 let currentStep = '';
 let guardedStep = '';
-const narrowOutline = matchMedia('(max-width: 760px)');
-const outlineState = {wide: true, narrow: false};
-function syncStepOutline() {
-  const open = outlineState[narrowOutline.matches ? 'narrow' : 'wide'];
-  const toggle = $('#step-nav-toggle');
-  const panel = $('#step-nav-panel');
-  if (!open && panel.contains(document.activeElement)) toggle.focus({preventScroll: true});
-  toggle.setAttribute('aria-expanded', String(open));
-  toggle.closest('nav').dataset.open = String(open);
-  panel.hidden = !open;
+function closeStepOutline() {
+  const drawer = $('#step-nav-panel');
+  if (!drawer.open) return;
+  drawer.close();
+  $('#step-nav-toggle').setAttribute('aria-expanded', 'false');
 }
-function setStepOutline(open) {
-  outlineState[narrowOutline.matches ? 'narrow' : 'wide'] = open;
-  syncStepOutline();
+function bindStepOutline() {
+  const toggle = $('#step-nav-toggle');
+  const drawer = $('#step-nav-panel');
+  toggle.addEventListener('click', () => {
+    if (drawer.open) return;
+    drawer.scrollTop = 0;
+    drawer.showModal();
+    toggle.setAttribute('aria-expanded', 'true');
+  });
+  $('#step-nav-close').addEventListener('click', closeStepOutline);
+  drawer.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeStepOutline();
+  });
+  let startedOnBackdrop = false;
+  const onBackdrop = (event) => {
+    if (event.target !== drawer) return false;
+    const bounds = drawer.getBoundingClientRect();
+    return event.clientX < bounds.left || event.clientX >= bounds.right
+      || event.clientY < bounds.top || event.clientY >= bounds.bottom;
+  };
+  drawer.addEventListener('pointerdown', (event) => { startedOnBackdrop = onBackdrop(event); });
+  drawer.addEventListener('click', (event) => {
+    if (startedOnBackdrop && onBackdrop(event)) closeStepOutline();
+    startedOnBackdrop = false;
+  });
+  $('#step-nav').addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+    closeStepOutline();
+    if (link.getAttribute('aria-current') === 'step') {
+      event.preventDefault();
+      focusStepHeading(currentStep);
+    }
+  });
+  toggle.disabled = false;
 }
 function stepRequirementAssets() {
   return {stickPng: blobs.has('stickPng'), stickRejectedPng: blobs.has('stickRejectedPng'), kimePng: blobs.has('kimePng'), rejectedPng: blobs.has('rejectedPng')};
@@ -269,7 +293,7 @@ function route() {
   updateState({step});
   renderStepContent(step, check);
   if (moveFocus) {
-    if (narrowOutline.matches) setStepOutline(false);
+    closeStepOutline();
     focusStepHeading(step);
   }
 }
@@ -1968,8 +1992,6 @@ function bind() {
 }
 
 async function main() {
-  syncStepOutline();
-  narrowOutline.addEventListener('change', syncStepOutline);
   installMediaGuards();
   // カメラ解放の検査用（#63 E09）。開いているストリームの数だけを返し、映像には触れない。
   Object.defineProperty(window, '__ws40', {value: Object.freeze({activeMediaCount})});
@@ -2011,21 +2033,7 @@ async function main() {
   }
   // 復元：hashが無ければ前回の工程から再開する。
   if (!location.hash || location.hash === '#') location.replace(`#/${state.step}`);
-  $('#step-nav-toggle').addEventListener('click', (event) => {
-    setStepOutline(event.currentTarget.getAttribute('aria-expanded') !== 'true');
-  });
-  $('#step-nav').closest('nav').addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || $('#step-nav-toggle').getAttribute('aria-expanded') !== 'true') return;
-    event.preventDefault();
-    setStepOutline(false);
-    $('#step-nav-toggle').focus();
-  });
-  $('#step-nav').addEventListener('click', (event) => {
-    if (event.target.closest('a[href]')?.getAttribute('aria-current') !== 'step' || !narrowOutline.matches) return;
-    event.preventDefault();
-    setStepOutline(false);
-    focusStepHeading(currentStep);
-  });
+  bindStepOutline();
   route();
   document.documentElement.dataset.ready = 'true';
 }
