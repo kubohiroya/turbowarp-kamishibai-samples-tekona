@@ -1,3 +1,5 @@
+import {language, t} from './i18n.js';
+import {workshopError} from './workshop-errors.js';
 import {extractTrainerModel, localTrainerURL, packPoseModel} from './local-pose-model.js';
 // 40分WSポータルの画面制御。工程ごとの処理は純粋なモジュールとアダプターへ分け、ここでは配線だけを行う。
 import {
@@ -5,7 +7,7 @@ import {
   MODEL_RECHECK_TIMEOUT_MS, modelClassesFor, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_URL,
   WORKSHOP_ID,
 } from './config.js';
-import {suitorProfiles} from './suitor-profiles.js';
+import {suitorProfiles, suitorName} from './suitor-profiles.js';
 import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
 import {validateImageFile} from '../vendor/kamishibai-ws/image-format.js';
 import {applyChromaKey, computeImageLayout} from '../vendor/kamishibai-ws/image-layout.js';
@@ -58,7 +60,10 @@ function persistNow() {
   // 消去後の再読込の途中（pagehide）で、消す前の状態を書き戻さない。
   if (clearing) return Promise.resolve();
   return store.set('state', state).catch(() => {
-    showGlobal('このPCに入力を保存できませんでした。ページを閉じると入力が消えます。');
+    showGlobal(t(
+      'このPCに入力を保存できませんでした。ページを閉じると入力が消えます。',
+      'Your changes could not be saved on this device. They will be lost when you close this page.',
+    ));
     return false;
   });
 }
@@ -73,7 +78,7 @@ async function setBlob(key, blob) {
   try {
     if (blob) await store.set(key, blob); else await store.delete(key);
   } catch {
-    showGlobal('このPCに画像を保存できませんでした。ページを閉じると画像が消えます。');
+    showGlobal(t('このPCに画像を保存できませんでした。ページを閉じると画像が消えます。', 'The image could not be saved on this device. It will be lost when you close this page.'));
     renderStepNav();
     return false;
   }
@@ -139,11 +144,13 @@ function renderSuitorFaces() {
     item.dataset.done = String(done);
     item.dataset.selected = String(selected);
     if (selected) item.setAttribute('aria-current', 'true');
-    const label = person.displayName + (selected ? '・選択中' : '') +
-      (done ? '・自分のポーズで進める' : choice === 'click' ? '・クリックで進める' : '・進め方は未設定');
+    const playback = done ? t('・自分のポーズで進める', ' · play with poses')
+      : choice === 'click' ? t('・クリックで進める', ' · play with clicks')
+        : t('・進め方は未設定', ' · playback method not set');
+    const label = person.displayName + (selected ? t('・選択中', ' · selected') : '') + playback;
     const button = document.createElement('button');
     button.type = 'button';
-    button.title = selected ? label : person.displayName + 'に切り替える';
+    button.title = selected ? label : t(person.displayName + 'に切り替える', 'Switch to ' + person.displayName);
     button.setAttribute('aria-pressed', String(selected));
     button.addEventListener('click', async () => {
       await selectWorkingSuitor(person.id);
@@ -206,7 +213,7 @@ function renderStepNav() {
     if (completed) link.dataset.done = 'true';
     else delete link.dataset.done;
     link.dataset.stage = active ? 'current' : skipped ? 'skipped' : completed ? 'done' : available ? 'available' : 'blocked';
-    link.setAttribute('aria-description', !available ? link.title : skipped ? '省略' : completed ? '完了' : '未完了');
+    link.setAttribute('aria-description', !available ? link.title : skipped ? t('省略', 'Skipped') : completed ? t('完了', 'Complete') : t('未完了', 'Incomplete'));
   });
   if (current === 'portal') renderResetButton();
   if (currentStep === 'tm') renderTmChoice();
@@ -254,7 +261,7 @@ function bindWorkshopTransfer() {
   $('#workshop-zip-export').addEventListener('click', async () => {
     if (portableBusy || switchingSuitor || clearing) return;
     setPortableBusy(true);
-    portableStatus('作業をまとめています…');
+    portableStatus(t('作業をまとめています…', 'Packing your work…'));
     try {
       const ids = workshopSuitorIds();
       const editor = readPortableEditors(portableEditorKeys(ids));
@@ -268,9 +275,9 @@ function bindWorkshopTransfer() {
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-      portableStatus('作業ZIPを書き出しました。');
+      portableStatus(t('作業ZIPを書き出しました。', 'ZIP exported.'));
     } catch {
-      portableStatus('書き出せませんでした。保存領域にアクセスできないか、作業ファイルが大きすぎます。');
+      portableStatus(t('書き出せませんでした。保存領域にアクセスできないか、作業ファイルが大きすぎます。', 'Export failed. The browser cannot access storage or the files are too large.'));
     } finally { setPortableBusy(false); }
   });
   $('#workshop-zip-open').addEventListener('click', () => {
@@ -281,13 +288,13 @@ function bindWorkshopTransfer() {
     picker.value = '';
     if (!file || portableBusy || switchingSuitor || clearing) return;
     setPortableBusy(true);
-    portableStatus('作業ZIPを確認しています…');
+    portableStatus(t('作業ZIPを確認しています…', 'Checking your ZIP…'));
     try {
       const ids = workshopSuitorIds();
       const snapshot = await readWorkshopZip(file, ids);
       if (!$('#step-nav-panel').open) {
         setPortableBusy(false);
-        portableStatus('読み込みをキャンセルしました。作業は変わっていません。');
+        portableStatus(t('読み込みをキャンセルしました。作業は変わっていません。', 'Import canceled. Your work is unchanged.'));
         return;
       }
       pendingPortableImport = {ids, snapshot};
@@ -296,7 +303,10 @@ function bindWorkshopTransfer() {
     } catch {
       pendingPortableImport = null;
       setPortableBusy(false);
-      portableStatus('読み込めませんでした。この教材で書き出した256 MB以下の作業ZIPを選んでください。今の作業は変わっていません。');
+      portableStatus(t(
+        '読み込めませんでした。この教材で書き出した256 MB以下の作業ZIPを選んでください。今の作業は変わっていません。',
+        'Import failed. Choose a ZIP exported from this workshop (up to 256 MB). Your work is unchanged.',
+      ));
     }
   });
   confirm.addEventListener('close', async () => {
@@ -304,7 +314,7 @@ function bindWorkshopTransfer() {
     pendingPortableImport = null;
     if (confirm.returnValue !== 'replace' || !pending || clearing) {
       setPortableBusy(false);
-      portableStatus('読み込みをキャンセルしました。作業は変わっていません。');
+      portableStatus(t('読み込みをキャンセルしました。作業は変わっていません。', 'Import canceled. Your work is unchanged.'));
       return;
     }
     const {ids, snapshot} = pending;
@@ -317,7 +327,7 @@ function bindWorkshopTransfer() {
     brokerJob?.abort();
     closeLocalPoseTrainer();
     stopCameraCheck();
-    portableStatus('作業を復元しています…');
+    portableStatus(t('作業を復元しています…', 'Restoring your work…'));
     try {
       oldEditors = readPortableEditors(keys);
       setPortableEditors(snapshot.editor, keys);
@@ -334,7 +344,7 @@ function bindWorkshopTransfer() {
       clearing = false;
       setPortableBusy(false);
       if (currentStep === 'train') enterTrain();
-      portableStatus('作業を保存できませんでした。保存容量を確認してからもう一度お試しください。');
+      portableStatus(t('作業を保存できませんでした。保存容量を確認してからもう一度お試しください。', 'Could not save your work. Check the available storage space and try again.'));
       return;
     }
     history.replaceState(null, '', '#/' + snapshot.state.step);
@@ -434,7 +444,7 @@ function renderStepContent(step, check) {
     notice.className = 'ws40-card ws40-required';
     notice.setAttribute('role', 'status');
     const message = document.createElement('p');
-    message.textContent = selectedSuitor().displayName + '：' + check.message;
+    message.textContent = selectedSuitor().displayName + t('：', ': ') + check.message;
     const link = document.createElement('a');
     link.className = 'ws40-button';
     link.href = '#/' + check.redirect;
@@ -457,7 +467,7 @@ function addCheck(label, ok, detail, kind) {
     $('#check-results').append(item);
   }
   item.dataset.ok = String(ok);
-  item.textContent = `${label}：${detail}`;
+  item.textContent = t(`${label}：${detail}`, `${label}: ${detail}`);
 }
 let cameraStream = null;
 let cameraTimer;
@@ -481,7 +491,10 @@ function enterPortal() {
       anchor.target = '_blank';
       anchor.rel = 'noopener';
       const seconds = link.storySeconds + link.poses * 15;
-      anchor.textContent = `${link.title}を体験する（約${Math.floor(seconds / 60)}分${seconds % 60}秒）`;
+      anchor.textContent = t(
+        `${link.title}を体験する（約${Math.floor(seconds / 60)}分${seconds % 60}秒）`,
+        `Try ${link.title} (about ${Math.floor(seconds / 60)} min ${seconds % 60} sec)`,
+      );
       return anchor;
     }));
   }
@@ -498,15 +511,18 @@ async function checkCamera() {
     video.hidden = false;
     await video.play().catch(() => {});
     if (request !== cameraRequest) return;
-    addCheck('カメラ', true, '映りました。3秒後に止めます（映像は保存・送信しません）。', 'camera');
+    addCheck(t('カメラ', 'Camera'), true, t(
+      '映りました。3秒後に止めます（映像は保存・送信しません）。',
+      'Your camera works. It will turn off in three seconds. The video stays on this device and is never saved.',
+    ), 'camera');
     cameraTimer = setTimeout(() => {
       stopCameraCheck();
-      addCheck('カメラ', true, '確認を終えてカメラを止めました。', 'camera');
+      addCheck(t('カメラ', 'Camera'), true, t('確認を終えてカメラを止めました。', 'Check complete. The camera is off.'), 'camera');
     }, 3000);
   } catch (error) {
     if (request !== cameraRequest) return;
     stopCameraCheck();
-    addCheck('カメラ', false, error.message, 'camera');
+    addCheck(t('カメラ', 'Camera'), false, workshopError(error), 'camera');
   }
 }
 async function checkAudio() {
@@ -520,14 +536,14 @@ async function checkAudio() {
     oscillator.start();
     oscillator.stop(context.currentTime + 0.4);
     oscillator.onended = () => context.close();
-    addCheck('音', true, '「ピッ」と鳴ったか確かめてください。鳴らないときは音量とミュートを確かめます。', 'audio');
+    addCheck(t('音', 'Sound'), true, t('「ピッ」と鳴ったか確かめてください。鳴らないときは音量とミュートを確かめます。', 'Did you hear a beep? If you didn’t, check the volume and mute settings.'), 'audio');
   } catch {
-    addCheck('音', false, '音を鳴らせませんでした。', 'audio');
+    addCheck(t('音', 'Sound'), false, t('音を鳴らせませんでした。', 'Could not play the sound.'), 'audio');
   }
 }
 async function checkNetwork() {
   const targets = [
-    ['このページの設定', new URL(SUITORS_URL, location.href).href, 'same-origin'],
+    [t('このページの設定', 'Workshop settings'), new URL(SUITORS_URL, location.href).href, 'same-origin'],
     ['Teachable Machine', 'https://teachablemachine.withgoogle.com/', 'no-cors'],
     ['Copilot', COPILOT_URL, 'no-cors'],
   ];
@@ -535,15 +551,24 @@ async function checkNetwork() {
     try {
       const response = await fetch(url, {mode, cache: 'no-store', signal: AbortSignal.timeout(8000)});
       const ok = mode === 'no-cors' || response.ok;
-      addCheck(`通信（${label}）`, ok, ok ? (mode === 'no-cors' ? '応答あり（利用できるかは未確認）。' : '設定を取得できました。') : `応答 ${response.status}`);
+      addCheck(t(`通信（${label}）`, `Connection (${label})`), ok, ok ? (mode === 'no-cors' ? t(
+        '応答あり（利用できるかは未確認）。',
+        'Received a response. You still need to test the service.',
+      ) : t('設定を取得できました。', 'Settings loaded.')) : t(`応答 ${response.status}`, `Response ${response.status}`));
       return ok;
     } catch {
-      addCheck(`通信（${label}）`, false, 'つながりません。Wi-Fiやフィルタリングの設定をスタッフに確かめてもらってください。');
+      addCheck(t(`通信（${label}）`, `Connection (${label})`), false, t(
+        'つながりません。Wi-Fiやフィルタリングの設定をスタッフに確かめてもらってください。',
+        'Could not connect. Ask a staff member to check Wi-Fi and filtering settings.',
+      ));
       return false;
     }
   }));
   const all = results.every(Boolean);
-  addCheck('通信', all, all ? '簡易確認は完了。外部サービスの利用可否は実際の操作で確認してください。' : '接続を確認できない相手があります。', 'network');
+  addCheck(t('通信', 'Connection'), all, all ? t(
+    '簡易確認は完了。外部サービスの利用可否は実際の操作で確認してください。',
+    'Basic check complete. Try the external services to see if they work.',
+  ) : t('接続を確認できない相手があります。', 'Could not reach some services.'), 'network');
 }
 
 // ---- 求婚者選択 ----
@@ -615,7 +640,7 @@ async function selectWorkingSuitor(id) {
       const previous = {state, images: personBlobs()};
       drafts.set(state.suitorId, previous);
       try { await store.set('draft:' + state.suitorId, previous); }
-      catch { showGlobal('このPCに保存できないため、ページを閉じると入力が消えます。'); }
+      catch { showGlobal(t('このPCに保存できないため、ページを閉じると入力が消えます。', 'This device cannot save your work. Closing this page will erase your changes.')); }
     }
     resetSuitorControls();
     sourceBitmap?.close();
@@ -628,7 +653,7 @@ async function selectWorkingSuitor(id) {
     await Promise.all(BLOB_KEYS.map(key => setBlob(key, saved?.images[key] ?? null)));
     await persistNow();
   } catch {
-    showGlobal('現在の作業を端末に保存できなかったため、求婚者を切り替えませんでした。');
+    showGlobal(t('現在の作業を端末に保存できなかったため、求婚者を切り替えませんでした。', 'Could not save your current work on this device. Your selected suitor is unchanged.'));
   } finally {
     switchingSuitor = false;
     $('.ws40-workspace').inert = false;
@@ -666,7 +691,7 @@ const REJECTED_STICK_FILENAME = 'rejected.png';
 function stickEditorUrl(filename) {
   const url = new URL(STICK_FIGURE_DRAW_URL, location.href);
   url.searchParams.set('filename', filename);
-  url.searchParams.set('lang', 'ja');
+  url.searchParams.set('lang', language);
   return url.href;
 }
 
@@ -721,7 +746,7 @@ function renderDrawMode() {
   $('#draw-tip-advanced').hidden = !state.advanced;
   $('#draw-next-hint').hidden = $('#stick-export').hidden = skipped;
   $('#draw-skip-next').hidden = !skipped;
-  $('#draw-destination').textContent = skipped ? '次のステップ　⑦ 紙芝居の進め方を選ぶ' : '次のステップ　④ AIに絵を描かせる';
+  $('#draw-destination').textContent = skipped ? t('次のステップ　⑦ 紙芝居の進め方を選ぶ', 'Next　⑦ Choose how to play') : t('次のステップ　④ AIに絵を描かせる', 'Next　④ Create art with AI');
   $('#draw-rejected').hidden = !state.advanced || skipped;
   const rejectedSource = $('#draw-rejected-source');
   const suitor = state.advanced ? selectedSuitor() : null;
@@ -769,14 +794,14 @@ async function loadRejectedEditor() {
   rejectedBridge = null;
   host.replaceChildren();
   fallback.hidden = true;
-  hint.textContent = '断られたときのポーズの棒人間エディタを読み込んでいます。';
+  hint.textContent = t('断られたときのポーズの棒人間エディタを読み込んでいます。', 'Loading the stick figure editor for the rejection pose…');
   const current = () => rejectedEditorRevision === revision && state.suitorId === suitorId;
   const editorUrl = stickEditorUrl(REJECTED_STICK_FILENAME);
   try {
     if (!(await fetch(editorUrl, {method: 'HEAD', cache: 'no-cache'})).ok) throw Error();
     if (!current()) return;
     const iframe = document.createElement('iframe');
-    iframe.title = '断られたときのポーズの棒人間エディタ';
+    iframe.title = t('断られたときのポーズの棒人間エディタ', 'Stick figure editor for the rejection pose');
     iframe.dataset.testid = 'stick-rejected-frame';
     iframe.allow = 'clipboard-write';
     iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: rejectedEditorWs(suitorId)});
@@ -787,23 +812,29 @@ async function loadRejectedEditor() {
       onConfirm: ({png}) => {
         if (current() && currentStep === 'draw' && state.advanced) void acceptRejectedStick(png);
       },
-      onError: (error) => { if (current()) showGlobal(error.message); },
+      onError: (error) => { if (current()) showGlobal(workshopError(error)); },
     });
     rejectedBridge = nextBridge;
     host.append(iframe);
     await nextBridge.ready;
-    if (current()) hint.textContent = blobs.has('stickRejectedPng') ? '断られたときのポーズを保存しました。' : '描いたら「決定して画像をコピー」を押してください。';
+    if (current()) hint.textContent = blobs.has('stickRejectedPng') ? t('断られたときのポーズを保存しました。', 'Rejection pose saved.') : t(
+      '描いたら「決定して画像をコピー」を押してください。',
+      'When you finish drawing, select “Confirm & copy image”.',
+    );
   } catch {
     if (!current()) return;
     fallback.hidden = false;
-    hint.textContent = 'エディタを読み込めなかったため、棒人間のPNGファイルを選んでください。';
+    hint.textContent = t('エディタを読み込めなかったため、棒人間のPNGファイルを選んでください。', 'Could not load the editor. Choose a PNG of your stick figure.');
   }
 }
 async function acceptRejectedStick(png) {
   const suitorId = state.suitorId;
   const saved = await setBlob('stickRejectedPng', png);
   if (state.suitorId !== suitorId) return;
-  $('#stick-rejected-hint').textContent = saved ? '断られたときのポーズを保存しました。' : '絵を一時保持しました。ページを閉じると消えます。';
+  $('#stick-rejected-hint').textContent = saved ? t('断られたときのポーズを保存しました。', 'Rejection pose saved.') : t(
+    '絵を一時保持しました。ページを閉じると消えます。',
+    'Your drawing is available until you close this page.',
+  );
   renderDrawMode();
 }
 async function chooseRejectedStickFile(file) {
@@ -811,7 +842,7 @@ async function chooseRejectedStickFile(file) {
   const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
   if (currentStep !== 'draw' || !state.advanced || suitorId !== state.suitorId) return;
   if (!result.ok || result.mime !== 'image/png') {
-    showGlobal(result.ok ? '棒人間はPNG画像を選んでください。' : result.message);
+    showGlobal(result.ok ? t('棒人間はPNG画像を選んでください。', 'Choose a PNG of your stick figure.') : workshopError(result));
     return;
   }
   await acceptRejectedStick(new Blob([file], {type: 'image/png'}));
@@ -822,10 +853,10 @@ function renderDrawNext() {
   const ready = kimeReady && !needsRejected;
   $('#stick-export').disabled = advancingStick || !ready;
   $('#stick-file-selected').hidden = !state.stickFromFile || !blobs.has('stickPng');
-  $('#draw-next-hint').textContent = advancingStick ? '棒人間を確認しています。'
-    : needsRejected ? '断られたときのポーズの棒人間を描いて決定すると進めます。'
-    : ready ? '使うポーズができたら「次へ」を押します。'
-      : drawLoading ? '棒人間エディタを読み込んでいます。' : '棒人間のPNGを選ぶと進めます。';
+  $('#draw-next-hint').textContent = advancingStick ? t('棒人間を確認しています。', 'Checking your stick figure…')
+    : needsRejected ? t('断られたときのポーズの棒人間を描いて決定すると進めます。', 'Draw and confirm the rejection pose to continue.')
+    : ready ? t('使うポーズができたら「次へ」を押します。', 'When your pose is ready, select “Next”.')
+      : drawLoading ? t('棒人間エディタを読み込んでいます。', 'Loading the stick figure editor…') : t('棒人間のPNGを選ぶと進めます。', 'Choose a stick figure PNG to continue.');
 }
 async function enterDraw() {
   const suitor = selectedSuitor();
@@ -866,7 +897,7 @@ async function enterDraw() {
     return;
   }
   const iframe = document.createElement('iframe');
-  iframe.title = '棒人間エディタ';
+  iframe.title = t('棒人間エディタ', 'Stick figure editor');
   iframe.dataset.testid = 'stick-figure-frame';
   iframe.allow = 'clipboard-write';
   iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: storageWs});
@@ -878,7 +909,7 @@ async function enterDraw() {
         void acceptStick(png);
       }
     },
-    onError: (error) => showGlobal(error.message),
+    onError: (error) => showGlobal(workshopError(error)),
   });
   const currentBridge = bridge;
   bridge.ready.then(() => {
@@ -891,7 +922,7 @@ async function enterDraw() {
     drawLoading = false;
     $('#stick-editor-fallback').hidden = false;
     renderDrawNext();
-    showGlobal(error.message);
+    showGlobal(workshopError(error));
   });
 }
 async function exportStick() {
@@ -910,7 +941,7 @@ async function exportStick() {
   } catch (error) {
     if (revision !== suitorRevision) return;
     $('#stick-editor-fallback').hidden = false;
-    showGlobal(error.message);
+    showGlobal(workshopError(error));
   } finally {
     advancingStick = false;
     renderDrawNext();
@@ -937,7 +968,7 @@ async function chooseStickFile(file) {
   const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
   if (currentStep !== 'draw' || suitorId !== state.suitorId) return;
   if (!result.ok || result.mime !== 'image/png') {
-    showGlobal(result.ok ? '棒人間はPNG画像を選んでください。' : result.message);
+    showGlobal(result.ok ? t('棒人間はPNG画像を選んでください。', 'Choose a PNG of your stick figure.') : workshopError(result));
     return;
   }
   await acceptStick(new Blob([file], {type: 'image/png'}), {fromFile: true});
@@ -991,16 +1022,16 @@ async function requestBrokerArt(pose) {
   const codeBox = $(kime ? '#openai-code' : '#openai-rejected-code');
   const status = $(kime ? '#openai-kime-status' : '#openai-rejected-status');
   const code = codeBox.value.trim();
-  if (!/^ws40_[A-Za-z0-9_-]{32}$/u.test(code)) { status.textContent = '先生から受け取った利用コードを入力してください。'; return; }
+  if (!/^ws40_[A-Za-z0-9_-]{32}$/u.test(code)) { status.textContent = t('先生から受け取った利用コードを入力してください。', 'Enter the access code from your teacher.'); return; }
   if (kime) clearBrokerPreview();
   const currentStick = blobs.get('stickPng');
   const controller = new AbortController();
   brokerJob = controller;
   button.disabled = true;
-  status.textContent = '画像を作っています。待つ間はTeachable Machineを進められます。';
+  status.textContent = t('画像を作っています。待つ間はTeachable Machineを進められます。', 'Creating your image. You can work on Teachable Machine while you wait.');
   try {
     const original = await rasterize(referenceArtUrl(suitor, pose)).catch(() => {
-      throw new Error('元の絵を読み込めませんでした。少し待ってからやり直してください。');
+      throw new Error(t('元の絵を読み込めませんでした。少し待ってからやり直してください。', 'Could not load the original image. Wait a moment and try again.'));
     });
     const reference = await pngInput(original);
     const stick = kime ? await pngInput(currentStick) : undefined;
@@ -1009,23 +1040,29 @@ async function requestBrokerArt(pose) {
       reference, stick, signal:AbortSignal.any([controller.signal, AbortSignal.timeout(110000)])});
     if (controller.signal.aborted || selectedSuitor()?.id !== suitor.id) return;
     if (kime) {
-      if (blobs.get('stickPng') !== currentStick) { status.textContent = '棒人間が変わったため、この結果は取り込みません。'; return; }
+      if (blobs.get('stickPng') !== currentStick) { status.textContent = t(
+        '棒人間が変わったため、この結果は取り込みません。',
+        'Your stick figure has changed. This result will not be imported.',
+      ); return; }
       brokerPreview = {image, suitorId:suitor.id, stick:currentStick};
       brokerPreviewUrl = URL.createObjectURL(image);
       $('#openai-preview').src = brokerPreviewUrl;
       $('#openai-preview-wrap').hidden = false;
       $('#openai-accept').hidden = false;
-      status.textContent = '画像ができました。確認してから「この絵を取り込む」を押してください。';
+      status.textContent = t('画像ができました。確認してから「この絵を取り込む」を押してください。', 'Your image is ready. Check it and select “Import this image”.');
     } else if (currentStep === 'copilot' ? state.advanced : useTwoImages()) {
       const imported = await importRejected(image);
       if (controller.signal.aborted) return;
-      status.textContent = imported ? '断られたときのポーズの絵を取り込みました。' : '結果を取り込めませんでした。' + imageAlternatives;
+      status.textContent = imported ? t('断られたときのポーズの絵を取り込みました。', 'Rejection pose imported.') : t('結果を取り込めませんでした。', 'Could not import the result.') + imageAlternatives;
     }
   } catch (error) {
     if (controller.signal.aborted) return;
-    status.textContent = error.name === 'TimeoutError' ? '待ち時間を超えました。自動では再送しません。' + imageAlternatives
-      : error instanceof TypeError ? '中継サーバーに接続できません。' + imageAlternatives
-      : error.message || '画像を作れませんでした。' + imageAlternatives;
+    status.textContent = error.name === 'TimeoutError' ? t(
+      '待ち時間を超えました。自動では再送しません。',
+      'The request timed out. It will not be sent again automatically.',
+    ) + imageAlternatives
+      : error instanceof TypeError ? t('中継サーバーに接続できません。', 'Cannot connect to the relay server.') + imageAlternatives
+      : workshopError(error) || t('画像を作れませんでした。', 'Could not create the image.') + imageAlternatives;
   } finally {
     if (brokerJob === controller) brokerJob = null;
     button.disabled = false;
@@ -1060,7 +1097,7 @@ function renderImageCourse() {
   workspace.hidden = fallback;
   $('#generate-next').disabled = !fallback && !checkStepRequirements('copilot', state, stepRequirementAssets()).ok;
   $('#openai-accept').disabled = fallback;
-  $('#image-kime-heading').textContent = advanced ? '1枚目：決めポーズ（kime）' : '決めポーズ（kime）';
+  $('#image-kime-heading').textContent = advanced ? t('1枚目：決めポーズ（kime）', 'Image 1: Proposal pose (kime)') : t('決めポーズ（kime）', 'Proposal pose (kime)');
   $('#image-rejected').hidden = !advanced;
   renderImageProvider();
   if (!advanced) return;
@@ -1074,7 +1111,10 @@ function renderImageCourse() {
   renderPrompt('rejected');
 }
 function enterCopilot() {
-  if (stickStorageWarning) showGlobal('このPCに棒人間を保存できませんでした。ページを閉じると入力が消えます。');
+  if (stickStorageWarning) showGlobal(t(
+    'このPCに棒人間を保存できませんでした。ページを閉じると入力が消えます。',
+    'Could not save your stick figure on this device. It will be lost when you close the page.',
+  ));
   const suitor = selectedSuitor();
   if (suitor) $('#copilot-source').src = referenceArtUrl(suitor, 'kime');
   $('#copilot-stick').src = blobUrl('stickPng');
@@ -1119,15 +1159,18 @@ async function saveImage(kind) {
     const blob = await imageFor(kind);
     if (blob) download(blob, name);
   } catch {
-    showGlobal('画像を保存できませんでした。画像を右クリックして保存してください。');
+    showGlobal(t('画像を保存できませんでした。画像を右クリックして保存してください。', 'Could not save the image. Right-click it and choose “Save image as”.'));
   }
 }
 async function copyImage(kind) {
   try {
     await navigator.clipboard.write([new ClipboardItem({'image/png': imageFor(kind)})]);
-    showGlobal('画像をコピーしました。Copilotの入力欄に貼り付けられます。');
+    showGlobal(t('画像をコピーしました。Copilotの入力欄に貼り付けられます。', 'Image copied. Paste it into Copilot.'));
   } catch {
-    showGlobal('このブラウザでは画像をコピーできません。絵の右上の「ダウンロード」で保存し、Copilotの入力欄の「＋」からアップロードしてください。');
+    showGlobal(t(
+      'このブラウザでは画像をコピーできません。絵の右上の「ダウンロード」で保存し、Copilotの入力欄の「＋」からアップロードしてください。',
+      'This browser cannot copy images. Select “Download” at the top right of the image, then use “+” in Copilot to upload it.',
+    ));
   }
 }
 async function copyPrompt(pose = 'kime') {
@@ -1135,9 +1178,9 @@ async function copyPrompt(pose = 'kime') {
   try {
     const selector = pose === 'rejected' ? '#copilot-rejected-prompt' : '#copilot-prompt';
     await navigator.clipboard.writeText($(selector).textContent);
-    showGlobal('依頼文をコピーしました。');
+    showGlobal(t('依頼文をコピーしました。', 'Prompt copied.'));
   } catch {
-    showGlobal('コピーできませんでした。依頼文を選んでコピーしてください。');
+    showGlobal(t('コピーできませんでした。依頼文を選んでコピーしてください。', 'Could not copy the prompt. Select the text and copy it manually.'));
   }
 }
 
@@ -1177,18 +1220,18 @@ function renderImportControls() {
   const second = useTwoImages() && blobs.has('rejectedPng');
   const needsSecond = useTwoImages() && !second;
   const registered = Number(first) + Number(second);
-  $('#import-registration-count').textContent = `${registered} / ${useTwoImages() ? 2 : 1} 枚を登録済み`;
+  $('#import-registration-count').textContent = t(`${registered} / ${useTwoImages() ? 2 : 1} 枚を登録済み`, `${registered} / ${useTwoImages() ? 2 : 1} registered`);
   const ready = Boolean(sourceBitmap) && !prepared;
   $('#adjust-panel').hidden = !ready;
   $('#kime-confirm').disabled = !ready || first;
   $('#save-kime').disabled = !ready;
   $('#import-next').disabled = prepared || !first || needsSecond;
-  $('#import-action-guide').textContent = first ? '決めポーズの絵を登録しました。'
-    : '位置と大きさを確認し、「決めポーズの絵を登録」を押します。';
+  $('#import-action-guide').textContent = first ? t('決めポーズの絵を登録しました。', 'Proposal pose registered.')
+    : t('位置と大きさを確認し、「決めポーズの絵を登録」を押します。', 'Check the position and size, then select “Register proposal pose”.');
   $('#import-next-hint').textContent = !first
-    ? (ready ? '「決めポーズの絵を登録」を押してください。' : '決めポーズの絵を1枚選んでください。')
-    : needsSecond ? '2枚目の「断られたときのポーズの絵」を取り込んでください。'
-      : '必要な絵を登録しました。「次へ」を押してください。';
+    ? (ready ? t('「決めポーズの絵を登録」を押してください。', 'Select “Register proposal pose”.') : t('決めポーズの絵を1枚選んでください。', 'Choose one image for the proposal pose.'))
+    : needsSecond ? t('2枚目の「断られたときのポーズの絵」を取り込んでください。', 'Import a second image for the rejection pose.')
+      : t('必要な絵を登録しました。「次へ」を押してください。', 'All images registered. Select “Next”.');
   renderAdvanced();
 }
 function showImportError(message) {
@@ -1202,7 +1245,7 @@ async function importFile(file) {
   const result = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
   if (revision !== suitorRevision) return;
   if (!result.ok) {
-    showImportError(result.message);
+    showImportError(workshopError(result));
     return;
   }
   const blob = new Blob([file], {type: result.mime});
@@ -1235,7 +1278,10 @@ async function loadGenerated(blob, reportErrors) {
     $('#adjust-panel').dataset.sourceType = blob.type;
     return true;
   } catch {
-    if (revision === suitorRevision && reportErrors) showImportError('画像を読み込めませんでした。ファイルが壊れている可能性があります。保存し直してから選んでください。');
+    if (revision === suitorRevision && reportErrors) showImportError(t(
+      '画像を読み込めませんでした。ファイルが壊れている可能性があります。保存し直してから選んでください。',
+      'Could not load the image. The file may be damaged. Save it again and select the new file.',
+    ));
     return false;
   }
 }
@@ -1291,7 +1337,7 @@ function changeAdjustment(adjust) {
     void setBlob('kimePng', null);
     invalidateBuild();
     renderImportControls();
-    showGlobal('配置を変更しました。「決めポーズの絵を登録」を押し直してください。');
+    showGlobal(t('配置を変更しました。「決めポーズの絵を登録」を押し直してください。', 'Position or size changed. Select “Register proposal pose” again.'));
   }
   updateState({adjust});
   renderKimePreview();
@@ -1311,7 +1357,7 @@ async function exportKime() {
   const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (adjust !== state.adjust) return;
   if (!png) {
-    showImportError('絵を書き出せませんでした。もう一度押してください。');
+    showImportError(t('絵を書き出せませんでした。もう一度押してください。', 'Could not export the image. Try again.'));
     return;
   }
   return png;
@@ -1348,7 +1394,7 @@ async function persistRoster() {
     await store.set('roster', [...roster.values()]);
     return true;
   } catch {
-    rosterMessage('端末に保存できませんでした。このページを閉じる前にSB3を保存してください。');
+    rosterMessage(t('端末に保存できませんでした。このページを閉じる前にSB3を保存してください。', 'Could not save your work to this device. Save the SB3 before closing this page.'));
     return false;
   }
 }
@@ -1359,20 +1405,20 @@ function renderRoster() {
     const suitor = suitors.find(item => item.id === person.suitorId);
     if (!suitor) continue;
     const li = document.createElement('li');
-    li.textContent = suitor.displayName + ((person.modelZip || person.modelUrl) ? (person.rejectedPng ? '（3ポーズ） ' : '（2ポーズ） ') : '（クリックで進める） ');
+    li.textContent = suitor.displayName + ((person.modelZip || person.modelUrl) ? (person.rejectedPng ? t('（3ポーズ） ', ' (3 poses) ') : t('（2ポーズ） ', ' (2 poses) ')) : t('（クリックで進める） ', ' (play with clicks) '));
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.textContent = '登録を外す';
-    remove.setAttribute('aria-label', suitor.displayName + 'の登録を外す');
+    remove.textContent = t('登録を外す', 'Remove');
+    remove.setAttribute('aria-label', t(suitor.displayName + 'の登録を外す', 'Remove ' + suitor.displayName));
     remove.addEventListener('click', async () => {
-      if (!confirm(suitor.displayName + 'の登録を外しますか？')) return;
+      if (!confirm(t(suitor.displayName + 'の登録を外しますか？', 'Remove ' + suitor.displayName + '?'))) return;
       roster.delete(suitor.id);
       invalidateBuild();
       renderRoster();
       renderBuildSummary();
       if (await persistRoster()) rosterMessage(suitor.id === state.suitorId
-        ? '登録を外しました。今選んでいる求婚者は本編に入ります。'
-        : '登録を外しました。');
+        ? t('登録を外しました。今選んでいる求婚者は本編に入ります。', 'Removed. The currently selected suitor will still appear in the full story.')
+        : t('登録を外しました。', 'Removed.'));
     });
     li.append(remove);
     list.append(li);
@@ -1393,7 +1439,7 @@ async function registerSuitor() {
     try {
       kimePng = (state.skipImageGeneration ? null : blobs.get('preparedKimePng')) ?? await rasterize(assetUrl(suitor.sourceImage), exportSize, true);
     } catch {
-      showGlobal('元の絵を読み込めませんでした。少し待ってからやり直してください。');
+      showGlobal(t('元の絵を読み込めませんでした。少し待ってからやり直してください。', 'Could not load the original image. Wait a moment and try again.'));
       return false;
     }
   }
@@ -1413,7 +1459,7 @@ async function registerSuitor() {
       updateState({rosterSavedRevision: savedRevision});
       await persistNow();
     }
-    rosterMessage(`${roster.size}人を登録しました（最大8人）。`);
+    rosterMessage(t(`${roster.size}人を登録しました（最大8人）。`, `Suitors registered: ${roster.size} of 8.`));
     return true;
   }
   // Keep the registration usable in this tab even when persistent storage is unavailable.
@@ -1434,11 +1480,11 @@ async function importRejected(file) {
   const revision = ++rejectedRequest, suitorId = state.suitorId;
   const current = () => (currentStep === 'copilot' ? state.advanced : useTwoImages()) && revision === rejectedRequest && state.suitorId === suitorId;
   const status = $('#rejected-status');
-  status.textContent = '絵を読み込んでいます…';
+  status.textContent = t('絵を読み込んでいます…', 'Loading the image…');
   let bitmap;
   try {
     const checked = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
-    if (!checked.ok) throw new Error(checked.message);
+    if (!checked.ok) throw new Error(workshopError(checked));
     bitmap = await createImageBitmap(new Blob([file], {type: checked.mime}));
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = exportSize;
@@ -1448,16 +1494,16 @@ async function importRejected(file) {
     context.scale(exportSize / KIME_CANVAS_SIZE, exportSize / KIME_CANVAS_SIZE);
     context.drawImage(bitmap, dx, dy, dw, dh);
     const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!png) throw new Error('画像をPNGに変換できませんでした。');
+    if (!png) throw new Error(t('画像をPNGに変換できませんでした。', 'Could not convert the image to PNG.'));
     if (!current()) return;
     await setBlob('rejectedPng', png);
     if (!current()) return;
     invalidateBuild();
     if (currentStep === 'import') renderImportControls();
-    status.textContent = '断られたときのポーズの絵を登録しました。';
+    status.textContent = t('断られたときのポーズの絵を登録しました。', 'Rejection pose registered.');
     return true;
   } catch (error) {
-    if (current()) status.textContent = error.message || '画像を取り込めませんでした。';
+    if (current()) status.textContent = workshopError(error) || t('画像を取り込めませんでした。', 'Could not import the image.');
   } finally {
     bitmap?.close();
   }
@@ -1512,18 +1558,18 @@ async function openLocalPoseTrainer() {
   closeLocalPoseTrainer();
   const generation = localTrainerOpen;
   localTrainerKey = key;
-  setLocalTrainerStatus('ポーズの学習画面を読み込んでいます…');
+  setLocalTrainerStatus(t('ポーズの学習画面を読み込んでいます…', 'Loading the pose trainer…'));
   const current = () => generation === localTrainerOpen && eligible();
   const fail = () => {
     if (!current()) return;
     closeLocalPoseTrainer();
-    setLocalTrainerStatus('ポーズの学習画面を開けませんでした。再読み込みするか、撮影せずに次へ進めます。', true);
+    setLocalTrainerStatus(t('ポーズの学習画面を開けませんでした。再読み込みするか、撮影せずに次へ進めます。', 'Could not open the pose trainer. Reload or continue without taking photos.'), true);
   };
   try {
     const path = await resolvePoseTrainerPath(location.origin);
     if (!current()) return;
     const frame = document.createElement('iframe');
-    frame.title = 'ポーズの学習';
+    frame.title = t('ポーズの学習', 'Pose training');
     frame.allow = 'camera';
     frame.dataset.loading = '';
     frame.src = localTrainerURL(suitorId, modelClassesFor(advanced), location.origin, path);
@@ -1560,13 +1606,13 @@ async function openLocalPoseTrainer() {
 }
 
 function readTrainer(frame) {
-  if (!frame?.isConnected) throw new Error('この求婚者の学習画面を開き直してください。');
+  if (!frame?.isConnected) throw new Error(t('この求婚者の学習画面を開き直してください。', 'Reopen the pose trainer for this suitor.'));
   const expected = localTrainerURL(state.suitorId, modelClassesFor(state.advanced), location.origin, new URL(frame.src).pathname);
   if (frame.contentWindow.location.href !== expected)
-    throw new Error('この求婚者の学習画面を開き直してください。');
+    throw new Error(t('この求婚者の学習画面を開き直してください。', 'Reopen the pose trainer for this suitor.'));
   const api = frame.contentWindow.poseModelStore;
   if (!api || typeof api.save !== 'function' || typeof api.exportSessions !== 'function')
-    throw new Error('学習画面がまだ開いていません。');
+    throw new Error(t('学習画面がまだ開いていません。', 'The pose trainer is not open yet.'));
   return {api, session: new URL(expected).searchParams.get('session')};
 }
 
@@ -1588,11 +1634,11 @@ async function registerLocalPoseModel(getModel) {
     invalidateBuild();
     closeLocalPoseTrainer(); // Removing the old frame releases its camera stream.
     $('#model-url').value = '';
-    status.textContent = selectedSuitor().displayName + 'のモデルを登録しました。';
+    status.textContent = t(selectedSuitor().displayName + 'のモデルを登録しました。', 'Model registered for ' + selectedSuitor().displayName + '.');
     await persistNow();
     if (current()) void openLocalPoseTrainer();
   } catch {
-    if (current()) status.textContent = 'モデルを登録できませんでした。このコースで学習してからもう一度お試しください。';
+    if (current()) status.textContent = t('モデルを登録できませんでした。このコースで学習してからもう一度お試しください。', 'Could not register the model. Train it for this course and try again.');
   }
 }
 let localModelRegistration = 0;
@@ -1603,7 +1649,10 @@ function enterTrain() {
   $('#local-pose-trainer').hidden = skipped;
   if (skipped) closeLocalPoseTrainer();
   else void openLocalPoseTrainer();
-  $('#local-pose-status').textContent = state.modelZip && hasModelForMode(state) ? selectedSuitor().displayName + 'のモデルを登録済みです。' : '';
+  $('#local-pose-status').textContent = state.modelZip && hasModelForMode(state) ? t(
+    selectedSuitor().displayName + 'のモデルを登録済みです。',
+    'Model already registered for ' + selectedSuitor().displayName + '.',
+  ) : '';
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
   $('#train-rejected-class').hidden = !state.advanced;
@@ -1620,9 +1669,15 @@ function enterTrain() {
   $('#model-url').value = state.modelUrl;
   if (verifyController && !verifyController.signal.aborted && $('#model-status').dataset.ok === 'pending') return;
   $('#model-verify').disabled = false;
-  if (hasModelForMode(state)) setModelStatus(`モデルを確認できました。使う欄の順番：${orderedClassGuide(state.advanced)}。`, true);
-  else if (state.modelSkipped) setModelStatus('クリックで進める設定です。ポーズを使う場合は、ここでモデルのURLを確認し、⑦で「自分のポーズで進める」を選びます。', true);
-  else if (state.modelVerifiedUrl) setModelStatus('このコースでポーズを使う場合は、モデルのURLを確認してください。', false);
+  if (hasModelForMode(state)) setModelStatus(t(
+    `モデルを確認できました。使う欄の順番：${orderedClassGuide(state.advanced)}。`,
+    `Model verified. Class order: ${orderedClassGuide(state.advanced)}.`,
+  ), true);
+  else if (state.modelSkipped) setModelStatus(t(
+    'クリックで進める設定です。ポーズを使う場合は、ここでモデルのURLを確認し、⑦で「自分のポーズで進める」を選びます。',
+    'Click playback is selected. To use poses, check the model URL here, then choose “Play with poses” in ⑦.',
+  ), true);
+  else if (state.modelVerifiedUrl) setModelStatus(t('このコースでポーズを使う場合は、モデルのURLを確認してください。', 'Check the model URL to use poses for this course.'), false);
   else setModelStatus('', true);
 }
 function enterTm() {
@@ -1642,17 +1697,23 @@ function renderTmChoice() {
   const recognize = canRecognize && recognizeInput.checked;
   const click = original || $('#model-skip').checked;
   $('#tm-choices').hidden = original;
-  $('#tm-recognize-description').textContent = !hasArt ? '⑥で絵を登録すると使えます。'
-    : !canRecognize ? '⑤でモデルのURLを確認すると使えます。'
-      : 'カメラの前で、⑤で学習させたポーズをとります。';
+  $('#tm-recognize-description').textContent = !hasArt ? t('⑥で絵を登録すると使えます。', 'Register your image in ⑥ to use this option.')
+    : !canRecognize ? t('⑤でモデルのURLを確認すると使えます。', 'Check the model URL in ⑤ to use this option.')
+      : t('カメラの前で、⑤で学習させたポーズをとります。', 'Stand in front of the camera and strike the poses you trained in ⑤.');
   $('#tm-fallback-note').hidden = !original;
   $('#tm-fallback-note').textContent =
-    '「やめる」を選んだので、元の絵とクリックで進めます。変更するときは「やめる」を選んだステップに戻ってください。';
+    t(
+      '「やめる」を選んだので、元の絵とクリックで進めます。変更するときは「やめる」を選んだステップに戻ってください。',
+      'You selected “Skip”, so you’ll use the original art and play with clicks. To change this, return to the step you skipped.',
+    );
   $('#tm-learn').hidden = original || click || canRecognize || !hasArt;
   const hint = original ? ''
-    : !blobs.has('kimePng') ? '⑥で使う絵を選び、登録してください。'
-    : useTwoImages() && !blobs.has('rejectedPng') ? '⑥で断られたときのポーズの絵も登録してください。'
-    : !recognize && !click ? (canRecognize ? '進め方をどちらか選んでください。' : '撮影を省いた場合は「クリックで進める」を選んでください。') : '';
+    : !blobs.has('kimePng') ? t('⑥で使う絵を選び、登録してください。', 'Choose and register your image in ⑥.')
+    : useTwoImages() && !blobs.has('rejectedPng') ? t('⑥で断られたときのポーズの絵も登録してください。', 'Register the rejection pose in ⑥ as well.')
+    : !recognize && !click ? (canRecognize ? t('進め方をどちらか選んでください。', 'Choose how to play.') : t(
+      '撮影を省いた場合は「クリックで進める」を選んでください。',
+      'If you skipped taking photos, choose “Play with clicks”.',
+    )) : '';
   $('#tm-next-hint').textContent = hint;
   $('#tm-next-hint').hidden = !hint;
   $('#tm-continue').disabled = $('#tm-add-suitor').disabled = Boolean(hint);
@@ -1702,10 +1763,10 @@ async function verifyModel(event) {
     baseUrl = normalizeModelUrl(raw, {allowedHosts: ALLOWED_MODEL_HOSTS});
   } catch (error) {
     updateState({modelUrl: raw, modelVerifiedUrl: '', modelLabels: []});
-    setModelStatus(error.message, false, error.code);
+    setModelStatus(workshopError(error), false, error.code);
     return;
   }
-  setModelStatus('モデルを確かめています…', 'pending');
+  setModelStatus(t('モデルを確かめています…', 'Checking the model…'), 'pending');
   $('#model-verify').disabled = true;
   try {
     const result = await verifyOrderedPoseModel(baseUrl, {fetch: fetch.bind(globalThis), advanced, signal: controller.signal});
@@ -1715,11 +1776,11 @@ async function verifyModel(event) {
     $('#model-url').value = baseUrl;
     await persistNow();
     if (controller.signal.aborted) return;
-    setModelStatus(`モデルを確認できました。使う欄の順番：${orderedClassGuide(advanced)}。`, true);
+    setModelStatus(t(`モデルを確認できました。使う欄の順番：${orderedClassGuide(advanced)}。`, `Model verified. Class order: ${orderedClassGuide(advanced)}.`), true);
   } catch (error) {
     if (controller.signal.aborted) return;
     updateState({modelUrl: baseUrl, modelVerifiedUrl: '', modelLabels: []});
-    setModelStatus(error.message, false, error.code ?? 'unknown');
+    setModelStatus(workshopError(error), false, error.code ?? 'unknown');
   } finally {
     if (verifyController === controller) $('#model-verify').disabled = false;
   }
@@ -1748,11 +1809,11 @@ function enterBuild() {
 function renderBuildSummary() {
   const suitor = selectedSuitor();
   const rows = [
-    ['求婚者', suitor?.displayName ?? ''],
-    ['決めポーズの絵', useOriginalArt() ? '元の絵' : blobs.has('kimePng') ? '取り込み済み' : '未'],
-    ...(useTwoImages() ? [['断られたときのポーズの絵', blobs.has('rejectedPng') ? '取り込み済み' : '未']] : []),
-    ['本編に入る求婚者', [...new Set([state.suitorId, ...roster.keys()])].map(id => suitors.find(item => item.id === id)?.displayName).filter(Boolean).join('、')],
-    ['ポーズのモデル', hasPlaybackModel(state) && !state.modelSkipped ? (state.modelZip ? '作品に同梱する学習モデル' : state.modelVerifiedUrl) : 'なし（ポーズ認識はしない）'],
+    [t('求婚者', 'Suitor'), suitor?.displayName ?? ''],
+    [t('決めポーズの絵', 'Proposal pose'), useOriginalArt() ? t('元の絵', 'Original art') : blobs.has('kimePng') ? t('取り込み済み', 'Imported') : t('未', 'Missing')],
+    ...(useTwoImages() ? [[t('断られたときのポーズの絵', 'Rejection pose'), blobs.has('rejectedPng') ? t('取り込み済み', 'Imported') : t('未', 'Missing')]] : []),
+    [t('本編に入る求婚者', 'Suitors in the full story'), [...new Set([state.suitorId, ...roster.keys()])].map(id => suitors.find(item => item.id === id)?.displayName).filter(Boolean).join(t('、', ', '))],
+    [t('ポーズのモデル', 'Pose model'), hasPlaybackModel(state) && !state.modelSkipped ? (state.modelZip ? t('作品に同梱する学習モデル', 'Trained model included in the story') : state.modelVerifiedUrl) : t('なし（ポーズ認識はしない）', 'None (pose recognition off)')],
   ];
   $('#build-summary').replaceChildren(...rows.flatMap(([term, value]) => {
     const dt = document.createElement('dt');
@@ -1772,7 +1833,7 @@ async function ensureSb3(mode) {
   const controller = new AbortController();
   buildController = controller;
   const started = performance.now();
-  $('#build-status').textContent = mode === 'scene' ? '選んだ求婚者の場面をつくっています…' : '作品全体をつくっています…';
+  $('#build-status').textContent = mode === 'scene' ? t('選んだ求婚者の場面をつくっています…', 'Building your suitor’s scene…') : t('作品全体をつくっています…', 'Building the full story…');
   const snapshot = state;
   const fallback = useOriginalArt();
   const kimePng = fallback ? ((state.skipImageGeneration ? null : blobs.get('preparedKimePng')) ?? await rasterize(assetUrl(selectedSuitor().sourceImage), exportSize, true)) : blobs.get('kimePng');
@@ -1781,7 +1842,7 @@ async function ensureSb3(mode) {
     reachableModelUrl(controller.signal),
     ...extras.map(async person => ({...person, modelUrl: await recheckModel(person.modelUrl, Boolean(person.rejectedPng), controller.signal)})),
   ]);
-  if (state.inputsRevision !== snapshot.inputsRevision || controller.signal.aborted) throw new DOMException('入力が変わりました。', 'AbortError');
+  if (state.inputsRevision !== snapshot.inputsRevision || controller.signal.aborted) throw new DOMException(t('入力が変わりました。', 'Input changed.'), 'AbortError');
   const bytes = await buildWorkSb3({
     suitorId: state.suitorId,
     kimePng,
@@ -1796,12 +1857,15 @@ async function ensureSb3(mode) {
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   sb3Cache = {revision: state.inputsRevision, mode, bytes};
   const noModel = !fallback && !state.modelSkipped && hasPlaybackModel(state) && !state.modelZip && !modelUrl
-    ? 'モデルを読み込めなかったので、この求婚者のポーズ認識はしない作品にしました。'
+    ? t('モデルを読み込めなかったので、この求婚者のポーズ認識はしない作品にしました。', ' The model could not be loaded. Pose recognition is off for this suitor.')
     : '';
   const unavailable = participants.filter((person, i) => extras[i].modelUrl && !person.modelUrl).length;
-  const otherModels = unavailable ? 'モデルを読み込めなかった他の求婚者はクリックで進めます。' : '';
-  const retry = noModel || unavailable ? '回線が戻ったら「作品を作り直す（任意）」を開いて「作品を作り直す」を押してください。' : '';
-  $('#build-status').textContent = `できました（${seconds}秒）。${noModel}${otherModels}${retry}`;
+  const otherModels = unavailable ? t('モデルを読み込めなかった他の求婚者はクリックで進めます。', ' Click to continue for other suitors whose models could not be loaded.') : '';
+  const retry = noModel || unavailable ? t(
+    '回線が戻ったら「作品を作り直す（任意）」を開いて「作品を作り直す」を押してください。',
+    ' When you’re back online, open “Rebuild story (optional)” and select “Rebuild story”.',
+  ) : '';
+  $('#build-status').textContent = t(`できました（${seconds}秒）。${noModel}${otherModels}${retry}`, `Ready in ${seconds} sec.${noModel}${otherModels}${retry}`);
   return bytes;
 }
 /**
@@ -1847,7 +1911,7 @@ async function runBuildAction(action) {
   } catch (error) {
     if (revision !== suitorRevision) return;
     if (error?.name === 'AbortError') {
-      $('#build-status').textContent = '停止しました。';
+      $('#build-status').textContent = t('停止しました。', 'Stopped.');
       return;
     }
     showBuildError(error);
@@ -1857,15 +1921,15 @@ async function runBuildAction(action) {
 }
 function showBuildError(error) {
   $('#build-status').textContent = '';
-  const message = error instanceof Error && error.message ? error.message : '原因の分からないエラーです。';
-  $('#build-error-text').textContent = `作品をつくれませんでした：${message}`;
+  const message = error instanceof Error && error.message ? workshopError(error) : t('原因の分からないエラーです。', 'An unknown error occurred.');
+  $('#build-error-text').textContent = t(`作品をつくれませんでした：${message}`, `Could not build the story: ${message}`);
   const fix = $('#build-error-fix');
   // 作品をつくる仕組みがまだない・材料を読めないときは、入力を見直しても直らない。
   fix.hidden = error?.code === 'WS40-BUILDER-UNAVAILABLE';
   const modelRelated = /model|モデル/iu.test(message);
   const selectPerson = error?.code === 'WS40-ROSTER-PNG' || error?.code === 'WS40-SUITOR';
   fix.href = selectPerson ? '#/suitor' : modelRelated ? '#/train' : '#/import';
-  fix.textContent = selectPerson ? '②で求婚者を選び直す' : modelRelated ? '⑤でモデルのURLを見直す' : '⑥で絵を見直す';
+  fix.textContent = selectPerson ? t('②で求婚者を選び直す', 'Choose a suitor again in ②') : modelRelated ? t('⑤でモデルのURLを見直す', 'Check your model URL in ⑤') : t('⑥で絵を見直す', 'Check your image in ⑥');
   $('#build-error').hidden = false;
 }
 
@@ -1890,7 +1954,7 @@ async function restore() {
       if (value instanceof Blob) blobs.set(key, value);
     }
   } catch {
-    showGlobal('保存した入力を読み込めませんでした。最初から始めます。');
+    showGlobal(t('保存した入力を読み込めませんでした。最初から始めます。', 'Could not load your saved work. Starting over.'));
   }
 }
 // The same file-only clipboard and drop rules apply to either pose.
@@ -1901,7 +1965,10 @@ function bindImageDropzone(dropzone, onFile, onError) {
     const file = Array.from(clipboard?.files ?? []).find(entry => !entry.type || entry.type.startsWith('image/')) ??
       Array.from(clipboard?.items ?? []).find(entry => entry.kind === 'file' && entry.type.startsWith('image/'))?.getAsFile();
     if (file) void onFile(file);
-    else onError('画像が貼り付けられませんでした。リンクや文字列ではなく「画像をコピー」するか、画像ファイルを使ってください。');
+    else onError(t(
+      '画像が貼り付けられませんでした。リンクや文字列ではなく「画像をコピー」するか、画像ファイルを使ってください。',
+      'Could not paste an image. Choose “Copy image” instead of copying a link or text, or select an image file.',
+    ));
   });
   dropzone.addEventListener('dragover', event => {
     event.preventDefault();
@@ -1913,7 +1980,7 @@ function bindImageDropzone(dropzone, onFile, onError) {
     delete dropzone.dataset.over;
     const file = event.dataTransfer?.files?.[0];
     if (file) void onFile(file);
-    else onError('画像ファイルをドロップしてください。');
+    else onError(t('画像ファイルをドロップしてください。', 'Drop an image file here.'));
   });
 }
 
@@ -1933,14 +2000,17 @@ function bind() {
     clearing = true;
     renderResetButton();
     clearTimeout(saveTimer);
-    showGlobal('保存データを削除しています…');
+    showGlobal(t('保存データを削除しています…', 'Deleting saved data…'));
     try {
       await clearTrainerSessions();
     } catch {
       clearing = false;
       renderResetButton();
       persist();
-      showGlobal('ポーズ学習データの削除を確認できなかったため、教材の作業データは消していません。ポーズ学習の画面を閉じ、通信を確認してからもう一度お試しください。');
+      showGlobal(t(
+        'ポーズ学習データの削除を確認できなかったため、教材の作業データは消していません。ポーズ学習の画面を閉じ、通信を確認してからもう一度お試しください。',
+        'Could not confirm deletion of pose training data. Your workshop data is unchanged. Close the trainer, check your connection and try again.',
+      ));
       return;
     }
     try {
@@ -1951,7 +2021,10 @@ function bind() {
     } catch {
       clearing = false;
       renderResetButton();
-      showGlobal('保存データをすべて削除できませんでした。ポーズ学習データは削除済みです。他に開いている教材のタブを閉じて、もう一度お試しください。');
+      showGlobal(t(
+        '保存データをすべて削除できませんでした。ポーズ学習データは削除済みです。他に開いている教材のタブを閉じて、もう一度お試しください。',
+        'Pose training data was deleted, but some workshop data remains. Close other workshop tabs and try again.',
+      ));
       return;
     }
     clearBrokerPreview();
@@ -2013,10 +2086,13 @@ function bind() {
         if (useOriginalArt()) setCourseOptOut(null);
         clearBrokerPreview();
         if (activeImageCourse() === 'advanced') {
-          $('#openai-kime-status').textContent = '決めポーズの絵を用意しました。断られたときのポーズの絵も作ってから次へ進みます。';
+          $('#openai-kime-status').textContent = t(
+            '決めポーズの絵を用意しました。断られたときのポーズの絵も作ってから次へ進みます。',
+            'Your proposal pose is ready. Create the rejection pose before continuing.',
+          );
         } else location.hash = '#/train';
       }
-      else $('#openai-kime-status').textContent = '画像を取り込めませんでした。' + imageAlternatives;
+      else $('#openai-kime-status').textContent = t('画像を取り込めませんでした。', 'Could not import the image.') + imageAlternatives;
     } finally { button.disabled = false; }
   });
   for (const selector of ['#copilot-open', '#copilot-rejected-open']) {
@@ -2077,7 +2153,7 @@ function bind() {
     await setBlob('rejectedPng', null);
     invalidateBuild();
     renderImportControls();
-    $('#rejected-status').textContent = '追加した絵を外しました。';
+    $('#rejected-status').textContent = t('追加した絵を外しました。', 'Extra image removed.');
   });
   $('#local-pose-retry').addEventListener('click', openLocalPoseTrainer);
   $('#local-pose-files').addEventListener('change', event => {
@@ -2090,7 +2166,7 @@ function bind() {
     void registerLocalPoseModel(async (labels, current) => {
       const {api, session} = readTrainer(frame);
       await api.save(session);
-      if (!current() || readTrainer(frame).api !== api) throw new Error('学習先が変わりました。');
+      if (!current() || readTrainer(frame).api !== api) throw new Error(t('学習先が変わりました。', 'The training session changed.'));
       return extractTrainerModel(await api.exportSessions([session]), session, labels);
     });
   });
@@ -2113,7 +2189,10 @@ function bind() {
   $('#model-url').addEventListener('input', (event) => {
     verifyController?.abort();
     $('#model-verify').disabled = false;
-    if (state.modelVerifiedUrl || state.modelSkipped || $('#model-status').dataset.ok === 'pending') setModelStatus('URLが変わりました。もう一度「確認」を押してください。', false, 'changed');
+    if (state.modelVerifiedUrl || state.modelSkipped || $('#model-status').dataset.ok === 'pending') setModelStatus(t(
+      'URLが変わりました。もう一度「確認」を押してください。',
+      'URL changed. Select “Check” again.',
+    ), false, 'changed');
     updateState({modelZip: null, modelUrl: event.target.value, modelVerifiedUrl: '', modelLabels: [], modelSkipped: false});
   });
   $('#play-scene').addEventListener('click', () => runBuildAction('scene'));
@@ -2123,7 +2202,7 @@ function bind() {
   $('#play-stop').addEventListener('click', () => {
     stopPlayer();
     $('#play-stop').hidden = true;
-    $('#build-status').textContent = '停止しました。';
+    $('#build-status').textContent = t('停止しました。', 'Stopped.');
   });
   $('#build-retry').addEventListener('click', () => {
     sb3Cache = null;
@@ -2153,7 +2232,7 @@ async function main() {
   void readImageBrokerConfig();
   try {
     const loaded = await loadSuitors({fetch: fetch.bind(globalThis), url: SUITORS_URL, baseUrl: location.href});
-    suitors = loaded.suitors;
+    suitors = loaded.suitors.map(person => ({...person, displayName: suitorName(person)}));
     exportSize = loaded.exportSize;
     for (const person of suitors.filter(person => person.selectable).slice(0, 8)) {
       const draft = await store.get('draft:' + person.id);
@@ -2174,12 +2253,15 @@ async function main() {
         await setBlob('kimePng', null);
         state.step = 'import';
         history.replaceState(null, '', '#/import');
-        showGlobal('絵の保存サイズが変わりました。配置を確認し、「決めポーズの絵を登録」を押し直してください。');
+        showGlobal(t(
+          '絵の保存サイズが変わりました。配置を確認し、「決めポーズの絵を登録」を押し直してください。',
+          'The saved image size has changed. Check its position and select “Register proposal pose” again.',
+        ));
       }
     }
     assetsBase = new URL(STORY_ASSETS_BASE, location.href);
   } catch (error) {
-    showGlobal(error.message);
+    showGlobal(workshopError(error));
   }
   if (state.suitorId && !suitors.some((suitor) => suitor.id === state.suitorId && suitor.selectable)) {
     updateState({suitorId: null});
@@ -2188,6 +2270,19 @@ async function main() {
   if (!location.hash || location.hash === '#') location.replace(`#/${state.step}`);
   bindStepOutline();
   route();
+  $('#workshop-language').addEventListener('click', async () => {
+    if (clearing || switchingSuitor || portableBusy) return;
+    if (brokerJob || brokerPreview) {
+      const warning = brokerJob
+        ? t('言語を切り替えると画像生成の結果を受け取れません。切り替えますか？', 'You will lose the image being generated. Switch languages anyway?')
+        : t('言語を切り替えると取り込み前の画像が消えます。切り替えますか？', 'You will lose the image you haven’t imported. Switch languages anyway?');
+      if (!confirm(warning)) return;
+    }
+    const url = new URL(location.href);
+    url.searchParams.set('lang', language === 'ja' ? 'en' : 'ja');
+    if (!state.suitorId || await persistNow() !== false) location.assign(url);
+  });
+  $('#workshop-language').disabled = false;
   document.documentElement.dataset.ready = 'true';
 }
 

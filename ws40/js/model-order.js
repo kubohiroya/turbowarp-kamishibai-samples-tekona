@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import {ModelUrlError, verifyTeachableMachineModel} from '../vendor/kamishibai-ws/model-url.js';
 
 export function hasOrderedClasses(labels, advanced) {
@@ -22,13 +23,22 @@ function modelFileFetcher(fetchImpl) {
 export async function verifyOrderedPoseModel(url, {advanced, fetch, ...options}) {
   const result = await verifyTeachableMachineModel(url, {...options, fetch: modelFileFetcher(fetch), requiredClasses: []});
   if (!hasOrderedClasses(result.labels, advanced)) {
-    const expected = advanced ? '1番目に気をつけ、2番目に決めポーズ、3番目に断られたときのポーズ' : '1番目に気をつけ、2番目に決めポーズ';
-    throw new ModelUrlError('class-order', `クラスの数を確認してください（現在：${result.labels.length}）。${expected}を撮影し、クラス名は変えずにモデルを公開し直してください。`);
+    const expected = advanced ? t(
+      '1番目に気をつけ、2番目に決めポーズ、3番目に断られたときのポーズ',
+      'standing pose first, proposal pose second and rejection pose third',
+    ) : t(
+      '1番目に気をつけ、2番目に決めポーズ',
+      'standing pose first and proposal pose second',
+    );
+    throw new ModelUrlError('class-order', t(
+      `クラスの数を確認してください（現在：${result.labels.length}）。${expected}を撮影し、クラス名は変えずにモデルを公開し直してください。`,
+      `Check the number of classes (currently ${result.labels.length}). Record the ${expected}, then publish the model again without changing class names.`,
+    ));
   }
   return result;
 }
 
 export function orderedClassGuide(advanced) {
-  return advanced ? '1番目：気をつけ、2番目：決めポーズ、3番目：断られたときのポーズ'
-    : '1番目：気をつけ、2番目：決めポーズ';
+  return advanced ? t('1番目：気をつけ、2番目：決めポーズ、3番目：断られたときのポーズ', '1. Standing pose, 2. Proposal pose, 3. Rejection pose')
+    : t('1番目：気をつけ、2番目：決めポーズ', '1. Standing pose, 2. Proposal pose');
 }

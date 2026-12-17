@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 // 工程と入力状態。IndexedDBへ保存する前後で必ず normalizeState を通し、壊れた保存値でも起動できるようにする。
 
 import {ALLOWED_MODEL_HOSTS} from './config.js';
@@ -8,14 +9,14 @@ export const STATE_VERSION = 1;
 
 /** 工程の順序。hash（#/suitor など）と一致させる。 */
 export const STEPS = Object.freeze([
-  {id: 'portal', title: 'イントロダクション'},
-  {id: 'suitor', title: '求婚者を選ぶ'},
-  {id: 'draw', title: '棒人間を描く'},
-  {id: 'copilot', title: 'AIに絵を描かせる'},
-  {id: 'train', title: 'AIにポーズを学習させる'},
-  {id: 'import', title: 'AI絵を取り込む'},
-  {id: 'tm', title: '紙芝居の進め方を選ぶ'},
-  {id: 'build', title: '試演・保存'},
+  {id: 'portal', title: t('イントロダクション', 'Introduction')},
+  {id: 'suitor', title: t('求婚者を選ぶ', 'Choose a suitor')},
+  {id: 'draw', title: t('棒人間を描く', 'Draw a stick figure')},
+  {id: 'copilot', title: t('AIに絵を描かせる', 'Create art with AI')},
+  {id: 'train', title: t('AIにポーズを学習させる', 'Train a pose model')},
+  {id: 'import', title: t('AI絵を取り込む', 'Import AI art')},
+  {id: 'tm', title: t('紙芝居の進め方を選ぶ', 'Choose how to play')},
+  {id: 'build', title: t('試演・保存', 'Preview and save')},
 ]);
 
 /** IndexedDBに保存する画像のキー。 */
@@ -151,7 +152,7 @@ export function hasPlaybackModel(state) {
  * @returns {{ok: true} | {ok: false, message: string, redirect: string}}
  */
 export function checkStepRequirements(stepId, state, blobs) {
-  const needSuitor = {ok: false, message: '先に求婚者を選んでください。', redirect: 'suitor'};
+  const needSuitor = {ok: false, message: t('先に求婚者を選んでください。', 'Choose a suitor first.'), redirect: 'suitor'};
   switch (stepId) {
     case 'portal':
     case 'suitor':
@@ -164,18 +165,30 @@ export function checkStepRequirements(stepId, state, blobs) {
     case 'copilot':
       if (!state.suitorId) return needSuitor;
       if (state.skipFrom && state.skipFrom <= 4) return {ok: true};
-      if (!blobs.stickPng) return {ok: false, message: '先に棒人間を描いて「次へ」を押してください。', redirect: 'draw'};
-      if (state.advanced && !blobs.stickRejectedPng) return {ok: false, message: 'B. 発展では断られたときのポーズの棒人間も描いてください。', redirect: 'draw'};
+      if (!blobs.stickPng) return {ok: false, message: t('先に棒人間を描いて「次へ」を押してください。', 'Draw a stick figure first, then select “Next”.'), redirect: 'draw'};
+      if (state.advanced && !blobs.stickRejectedPng) return {ok: false, message: t(
+        'B. 発展では断られたときのポーズの棒人間も描いてください。',
+        'In B. Advanced, draw a stick figure for the rejection pose too.',
+      ), redirect: 'draw'};
       return {ok: true};
     case 'build':
       if (!state.suitorId) return needSuitor;
       if (selectedImportMode(state) === 'fallback') return {ok: true};
-      if (!blobs.kimePng) return {ok: false, message: '先に⑥で決めポーズの絵を選び、「決めポーズの絵を登録」を押してください。', redirect: 'import'};
-      if (selectedImportMode(state) === 'advanced' && !blobs.rejectedPng) return {ok: false, message: '⑥のB. 発展で断られたときのポーズの絵も取り込んでください。', redirect: 'import'};
-      if (!hasPlaybackModel(state) && !state.modelSkipped) return {ok: false, message: '⑤でこの求婚者のモデルのURLを確認するか、⑦で「クリックで進める」を選んでください。', redirect: 'tm'};
+      if (!blobs.kimePng) return {ok: false, message: t(
+        '先に⑥で決めポーズの絵を選び、「決めポーズの絵を登録」を押してください。',
+        'Choose the proposal image in ⑥ and select “Register proposal pose”.',
+      ), redirect: 'import'};
+      if (selectedImportMode(state) === 'advanced' && !blobs.rejectedPng) return {ok: false, message: t(
+        '⑥のB. 発展で断られたときのポーズの絵も取り込んでください。',
+        'In ⑥, import the rejection pose for B. Advanced as well.',
+      ), redirect: 'import'};
+      if (!hasPlaybackModel(state) && !state.modelSkipped) return {ok: false, message: t(
+        '⑤でこの求婚者のモデルのURLを確認するか、⑦で「クリックで進める」を選んでください。',
+        'Check this suitor’s model URL in ⑤ or choose “Play with clicks” in ⑦.',
+      ), redirect: 'tm'};
       return {ok: true};
     default:
-      return {ok: false, message: 'その画面はありません。', redirect: 'portal'};
+      return {ok: false, message: t('その画面はありません。', 'This step does not exist.'), redirect: 'portal'};
   }
 }
 
