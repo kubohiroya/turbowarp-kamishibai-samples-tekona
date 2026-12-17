@@ -12,7 +12,7 @@ import path from 'node:path';
 import {after, before, test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8, unzipSync, zipSync} from 'fflate';
 import type {Page} from 'playwright';
 
 import {stageWs40Builder, stageWs40Portal, type StagedWs40Builder} from './ws40-portal.ts';
@@ -323,11 +323,15 @@ test('発展モードで2人を登録し、再読込しても絵と認識の設�
     await checkConnectedTabs(train);
     assert(await train.getByRole('tab', {name: 'A. 基本'}).isDisabled());
     await train.locator('#train-rejected-class').waitFor({state: 'visible'});
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.fill('#model-url', MODEL);
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.click('#model-verify');
     await page.getByTestId('model-url-error').waitFor();
     assert.match(await page.textContent('#model-status'), /3番目に断られたときのポーズ/u);
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.fill('#model-url', advancedModel);
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.click('#model-verify');
     await page.getByTestId('model-url-ok').waitFor();
     await page.locator('#step-nav a[href="#/tm"]').click();
@@ -633,7 +637,9 @@ test('⑤と⑧でTeachable Machineの転送先から同じモデルの3ファ�
   await open(page, '#/suitor');
   await page.getByTestId('suitor-option-ryoshi').check();
   await openTraining(page);
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await page.fill('#model-url', base);
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await page.click('#model-verify');
   await page.getByTestId('model-url-ok').waitFor();
   assert.equal(await page.inputValue('#model-url'), base);
@@ -724,14 +730,32 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   const download = page.waitForEvent('download');
   await page.getByRole('button', {name: '棒人間の絵をダウンロード', exact: true}).click();
   assert.equal((await download).suggestedFilename(), 'kime.png');
-  async function checkTeachableMachineButton(container: ReturnType<typeof page.locator>) {
-    const [tmTab] = await Promise.all([
-      page.waitForEvent('popup'),
-      container.getByRole('button', {name: 'Teachable Machineを別のタブで開く', exact: true}).click(),
-    ]);
-    assert.equal(tmTab.url(), 'https://teachablemachine.withgoogle.com/train/pose');
-    assert.equal(await tmTab.evaluate(() => window.opener === null), true);
-    await tmTab.close();
+  async function checkLocalTrainer(container: ReturnType<typeof page.locator>) {
+    await page.route('**/teachable-machine-training/**', async route => {
+      const url = new URL(route.request().url());
+      assert.equal(url.searchParams.get('profile'), 'kyozai');
+      assert.equal(url.searchParams.get('classes'), 'stand,kime');
+      const session = url.searchParams.get('session')!;
+      assert.match(session, /^ws40-.*-2$/u);
+      const data = new TextEncoder();
+      const bundle = zipSync({
+        [`${session}/project.json`]: data.encode('private training sample should not be copied'),
+        [`${session}/model.json`]: data.encode(JSON.stringify({modelTopology: {}, weightsManifest: [{paths: ['weights.bin']}]})),
+        [`${session}/metadata.json`]: data.encode(JSON.stringify({labels: ['stand', 'kime']})),
+        [`${session}/weights.bin`]: Uint8Array.of(1, 2, 3),
+      });
+      await route.fulfill({contentType: 'text/html', body: `<script>
+        const session = ${JSON.stringify(session)};
+        window.poseModelStore = {save(name) { if(name !== session) throw Error('wrong session'); },
+          exportSessions(names) { if(names.length !== 1 || names[0] !== session) throw Error('wrong session');
+            return new Blob([Uint8Array.from(${JSON.stringify([...bundle])})]); }};
+      </script>`});
+    });
+    await container.getByRole('button', {name: 'この教材でポーズを学習する', exact: true}).click();
+    await page.locator('#local-pose-trainer iframe').waitFor();
+    await page.locator('#local-pose-register').click();
+    await page.locator('#local-pose-status').filter({hasText: 'のモデルを登録しました'}).waitFor();
+    await page.locator('#local-pose-trainer iframe').waitFor({state: 'detached'});
   }
   assert(await page.locator('#tm-early').isHidden(), '学習は独立した工程⑤');
   await next(page, 'copilot');
@@ -747,7 +771,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.match(await referenceImages.nth(0).getAttribute('src') ?? '', /stand-pose\.svg$/u);
   assert.match(await referenceImages.nth(1).getAttribute('src') ?? '', /^blob:/u);
   assert.match(instructions, /モデルをトレーニングする/u);
-  await checkTeachableMachineButton(step5);
+  await checkLocalTrainer(step5);
   await next(page, 'train');
 
   // 取り込み：不正なファイル→日本語エラー、D&DでJPEG、ファイル選択でPNG
@@ -821,12 +845,13 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
   assert.equal(await page.locator('[data-adjust="chromaKey"]').isChecked(), true);
   assert.equal(await page.inputValue('[data-adjust="pivotY"]'), '400');
-  assert.equal(await page.locator('#step-nav a[data-done="true"]').count(), 4);
+  assert.equal(await page.locator('#step-nav a[data-done="true"]').count(), 5);
   await page.click('#import-next');
   await page.locator('#step-tm:not([hidden])').waitFor();
-  assert(await page.locator('#model-recognize').isDisabled());
-  assert(await page.locator('#tm-continue').isDisabled());
+  assert(await page.locator('#model-recognize').isEnabled(), '再読み込み後も登録済みモデルを使える');
+  assert(await page.locator('#tm-continue').isEnabled());
   const learn = await openTraining(page);
+  await page.locator('#legacy-model-url summary').click();
   assert(await learn.getByTestId('model-url-input').isVisible());
 
   // TM：不正入力は日本語エラー
@@ -839,7 +864,9 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     ['https://teachablemachine.withgoogle.com/models/Missing1/', /model\.json が見つかりません|metadata\.json が見つかりません/u],
     [BAD_CLASSES, /クラスの数を確認/u],
   ] as const) {
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.fill('#model-url', input);
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.click('#model-verify');
     await page.waitForFunction(() => document.querySelector('#model-status')!.getAttribute('data-ok') === 'false');
     assert.match(await page.textContent('#model-status'), pattern, input);
@@ -855,7 +882,9 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     [{packageName: '@teachablemachine/pose', labels: ['stand', 'kime', 'rejected']}, null],
   ] as const) {
     await context.route(MODEL + 'metadata.json', (route: any) => metadata ? route.fulfill({json: metadata}) : route.abort(), {times: 1});
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.fill('#model-url', MODEL);
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.click('#model-verify');
     if (code) {
       const error = page.locator(`[data-testid="model-url-error"][data-code="${code}"]`);
@@ -865,10 +894,14 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
       await page.waitForSelector('[data-testid="model-url-ok"]:has-text("使う欄の順番")');
     }
   }
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await page.fill('#model-url', DEFAULT_CLASSES);
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await page.click('#model-verify');
   await page.waitForSelector('#model-status[data-ok="true"]:has-text("1番目：気をつけ")');
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await page.fill('#model-url', '  ' + MODEL + 'model.json  ');
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await page.click('#model-verify');
   await page.waitForSelector('#model-status[data-ok="true"]:has-text("確認できました")');
   assert.equal(await page.inputValue('#model-url'), MODEL);
@@ -936,6 +969,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.reload();
   await page.waitForSelector('#step-build:not([hidden])');
   await page.goto(`${origin}/ws40/#/train`);
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await page.click('#model-verify');
   await page.waitForSelector('#model-status[data-ok="true"]:has-text("確認できました")');
   await page.locator('#step-nav a[href="#/tm"]').click();
@@ -1684,7 +1718,9 @@ test('⑥は③のコースとやめるだけをキーボードで切り替え�
   assert.equal(runtimeAsset(basic.project, 'ryoshi-kime').data, kime);
   assert.equal(runtimeAsset(basic.project, 'ryoshi-rejected'), undefined, 'Aでは保存してあるrejectedを作品に入れない');
   const train = await openTraining(page);
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await train.locator('#model-url').fill(MODEL);
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await train.locator('#model-verify').click();
   await train.getByTestId('model-url-ok').waitFor();
   await page.locator('#step-nav a[href="#/import"]').click();
@@ -1864,6 +1900,7 @@ test('顔アイコンで今のステップを保ち、人物ごとのコース�
   assert.equal(await page.inputValue('#description'), '両手を大きく広げる');
   await page.click('#step-nav-train');
   const url = 'https://teachablemachine.withgoogle.com/models/Ryoshi/';
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await page.fill('#model-url', url);
   await switchTo('train', 'sato');
   assert.equal(await page.inputValue('#model-url'), '');
@@ -1943,7 +1980,9 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
     page.locator(id).setInputFiles({name: 'pose.png', mimeType: 'image/png', buffer: await image(color)});
   const finish = async (model: string, color: string, rejected = false) => {
     await step('train');
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.fill('#model-url', model);
+    await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
     await page.click('#model-verify');
     await page.getByTestId('model-url-ok').waitFor();
     await step('import');
@@ -2013,6 +2052,7 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
   await step('draw');
   await page.click('#draw-mode-advanced');
   await step('train');
+  await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
   await page.fill('#model-url', 'この途中入力は保存する');
   await step('suitor');
   await choose('ryoshi');
@@ -2124,7 +2164,9 @@ test('③〜⑥の「やめる」は本人だけ起点から⑥まで➖、絵�
       await step(stepIds[index]);
     }
     if (index === 2) {
+      await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
       await page.fill('#model-url', MODEL);
+      await page.locator('#legacy-model-url').evaluate((el: HTMLDetailsElement) => { el.open = true; });
       await page.click('#model-verify');
       await page.locator('#model-status[data-ok="true"]:has-text("確認できました")').waitFor();
       assert(await page.locator('#train-mode-advanced').isDisabled());

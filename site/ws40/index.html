@@ -92,10 +92,10 @@
     <details class="ws40-card" id="data-notice">
       <summary>外部サービスに渡すデータと、このページが保存するデータ</summary>
       <ul>
-        <li><strong>このページ</strong>：選んだ求婚者・描いた棒人間・取り込んだ絵・モデルのURLを、下書きとしてこのPCのブラウザに保存します。モデルの確認や再生時にはモデルの配信元に接続します。このページはカメラ映像を保存・送信しません。</li>
+        <li><strong>このページ</strong>：選んだ求婚者・描いた棒人間・取り込んだ絵・登録したモデルを、下書きとしてこのPCのブラウザに保存します。以前のモデルURLを使う場合だけ、その配信元からモデルを読み込みます。</li>
         <li><strong>Copilot（Microsoft）</strong>：あなたが自分でアップロードした元の絵・棒人間の絵と、貼り付けた依頼文がMicrosoftに送られます。顔写真や名前など個人が分かる情報は入れないでください。</li>
         <li><strong>OpenAI画像生成（学校が許可した場合のみ）</strong>：授業用の中継サーバーに利用コードと絵の材料を送ります。OpenAIには元の絵、棒人間の絵、補足文を送ります。断られたときのポーズの絵を作る補助機能では、画像は元の絵だけを送ります。</li>
-        <li><strong>Teachable Machine（Google）</strong>：ポーズの撮影と学習は、Teachable Machineのページの中で行います。「クラウドモデルをアップロード」を押すと、学習済みモデル（撮影した写真そのものではありません）がGoogleに保存され、リンクを知っている人が使えるようになります。</li>
+        <li><strong>ポーズの学習画面</strong>：撮影サンプルと学習モデルは同じブラウザー内に保存されます。教材からGoogleへの公開操作は行いません。作品SB3には登録したモデルだけが入り、撮影サンプルは含まれません。</li>
         <li><strong>このページは学習用の映像を集めません。</strong></li>
       </ul>
     </details>
@@ -353,14 +353,14 @@
       <p id="train-panel-basic" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-basic" tabindex="0">気をつけと決めポーズの2つを学習します。</p>
       <p id="train-panel-advanced" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-advanced" tabindex="0" hidden>気をつけ、決めポーズ、断られたときのポーズの3つを学習します。</p>
       <p id="train-panel-fallback" class="ws40-tab-panel" role="tabpanel" aria-labelledby="train-mode-fallback" tabindex="0" hidden>「やめる」を選ぶと⑥の絵の取り込みも省略し、元の絵とクリックで進めます。作った絵を使う場合は、③で選んだコースのタブに戻ってください。</p>
-      <ol class="ws40-howto" id="tm-early-steps">
+      <div class="ws40-local-training"><ol class="ws40-howto" id="tm-early-steps">
         <li>
           <p>紙芝居を演じるときに、パソコンがポーズを見分けられるように、自分でポーズをしてカメラで撮ります。</p>
           <div class="ws40-actions">
-            <button type="button" id="tm-early">Teachable Machineを別のタブで開く</button>
+            <button type="button" id="tm-early">この教材でポーズを学習する</button>
           </div>
-          <p>Teachable Machineで写真のグループ（クラス）を、<span id="train-basic-count">A. 基本は次の2つ</span><span id="train-advanced-count" hidden>B. 発展は次の3つ</span>用意し、上からこの順番で撮影します。クラス名は初期設定のままでかまいません。</p>
-          <p>下の棒人間の絵を上から順に見て、自分で同じポーズをとり、Teachable Machineの各クラスでカメラ撮影してください。</p>
+          <p>学習画面には撮影先を、<span id="train-basic-count">A. 基本は次の2つ</span><span id="train-advanced-count" hidden>B. 発展は次の3つ</span>表示します。</p>
+          <p>下の棒人間の絵を上から順に見て、自分で同じポーズをとり、学習画面の対応する欄でカメラ撮影してください。</p>
           <ol class="ws40-training-poses" aria-label="撮影するポーズの見本">
             <li>
               <figure>
@@ -388,15 +388,24 @@
               <summary><span aria-hidden="true">💬</span> どうして「気をつけ」も覚えさせるの？</summary>
               <p>決めポーズだけでなく、決めポーズではない例もあると、二つを見分ける練習ができます。同じ場所で両方を撮り、体の位置や向きを少しずつ変えましょう。背景だけが違うと、ポーズではなく背景を手がかりにすることがあります。</p>
             </details>
-          <p>Teachable Machineのタブで「モデルをエクスポートする」→「クラウドモデルをアップロード」を押します。リンクを知っている人はモデルを使えます。共有リンクをコピーし、教材の⑤に戻って「モデルのURL」に貼り付け、「確認」を押します。公開しない人はプレビューまでで終えます。試演前にTeachable Machineのタブを保存せず閉じてください。</p>
+          <p>学習できたらモデルを登録します。作品SB3にはモデルだけが入り、撮影サンプルは入りません。学習画面の作業データはこのブラウザーに残ります。</p>
+          <button id="local-pose-register" type="button" disabled>この求婚者にモデルを登録</button>
+          <details><summary>保存した3ファイルから登録する</summary>
+          <label for="local-pose-files">この求婚者のモデルを登録（ファイル3点）</label>
+          <input id="local-pose-files" type="file" accept=".json,.bin" multiple>
+          </details>
+          <p id="local-pose-status" role="status"></p>
+        <details id="legacy-model-url">
+          <summary>以前の教材で作ったモデルURLを使う</summary>
         <form id="model-form" novalidate>
           <label for="model-url">モデルのURL</label>
           <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
           <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
           <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
         </form>
+        </details>
         </li>
-      </ol>
+      </ol><div id="local-pose-trainer"></div></div>
     </div>
     </div>
     <p class="ws40-note">次のステップ　⑥ AI絵を取り込む</p>
@@ -512,7 +521,7 @@
     </fieldset>
     <section class="ws40-card" id="tm-learn" aria-labelledby="tm-learn-heading" hidden>
       <h3 id="tm-learn-heading">ポーズで進めたい場合</h3>
-      <a href="#/train">⑤でモデルのURLを確かめる</a>
+      <a href="#/train">⑤で学習モデルまたは以前のモデルURLを確かめる</a>
     </section>
     <div class="ws40-actions">
       <button type="button" id="tm-add-suitor" aria-describedby="tm-next-hint" disabled>別の求婚者を選ぶ</button>

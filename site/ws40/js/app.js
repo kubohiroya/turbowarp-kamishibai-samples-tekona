@@ -1,8 +1,9 @@
+import {extractTrainerModel, localTrainerURL, packPoseModel} from './local-pose-model.js';
 // 40分WSポータルの画面制御。工程ごとの処理は純粋なモジュールとアダプターへ分け、ここでは配線だけを行う。
 import {
   ALLOWED_MODEL_HOSTS, COPILOT_URL, EXPERIENCE_LINKS, KIME_CANVAS_SIZE, MAX_IMAGE_BYTES,
   MODEL_RECHECK_TIMEOUT_MS, modelClassesFor, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, STORY_ASSETS_BASE, SUITORS_URL,
-  TEACHABLE_MACHINE_POSE_URL, WORKSHOP_ID,
+  WORKSHOP_ID,
 } from './config.js';
 import {suitorProfiles} from './suitor-profiles.js';
 import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
@@ -26,7 +27,7 @@ const $$ = (selector) => /** @type {any[]} */ ([...document.querySelectorAll(sel
 let state = defaultState();
 /** @type {Map<string, Blob>} */
 const blobs = new Map();
-/** @type {Map<string, {suitorId: string, kimePng: Blob, rejectedPng: Blob, stickPng?: Blob, stickRejectedPng?: Blob, modelUrl: string}>} */
+/** @type {Map<string, {suitorId: string, kimePng: Blob, rejectedPng: Blob, stickPng?: Blob, stickRejectedPng?: Blob, modelZip?: Blob, modelUrl: string}>} */
 const roster = new Map();
 const drafts = new Map();
 let switchingSuitor = false;
@@ -35,7 +36,7 @@ const pngBlob = value => value instanceof Blob && value.type === 'image/png';
 const personBlobs = () => Object.fromEntries(blobs);
 const workFor = id => id === state.suitorId ? {state, images: personBlobs()} : drafts.get(id);
 const playbackChoiceFor = id => workFor(id)?.state.playbackChoice ??
-  (roster.has(id) ? (roster.get(id).modelUrl ? 'pose' : 'click') : null);
+  (roster.has(id) ? ((roster.get(id).modelZip || roster.get(id).modelUrl) ? 'pose' : 'click') : null);
 /** @type {Array<Record<string, any>>} */
 let suitors = [];
 let exportSize;
@@ -246,6 +247,11 @@ function route() {
   guardedStep = '';
   if (currentStep === 'portal' && step !== 'portal') stopCameraCheck();
   if (currentStep === 'build' && step !== 'build') stopPlayer();
+  if (step !== 'train') {
+    $('#local-pose-trainer').replaceChildren();
+    $('#local-pose-register').disabled = true;
+    localModelRegistration++;
+  }
   currentStep = step;
   for (const section of $$('.ws40-step')) section.hidden = section.dataset.step !== step;
   updateState({step});
@@ -423,15 +429,16 @@ function savedWork(id) {
   const advanced = Boolean(saved.rejectedPng);
   return {images: saved, state: {...defaultState(), suitorId: id, advanced,
     stickFromFile: Boolean(saved.stickPng),
-    modelUrl: saved.modelUrl, modelVerifiedUrl: saved.modelUrl,
-    modelLabels: saved.modelUrl ? [...modelClassesFor(advanced)] : [],
-    modelTrainingMode: saved.modelUrl ? (advanced ? 'advanced' : 'basic') : null,
-    modelSkipped: !saved.modelUrl, playbackChoice: saved.modelUrl ? 'pose' : 'click'}};
+    modelZip: saved.modelZip ?? null, modelUrl: saved.modelUrl, modelVerifiedUrl: saved.modelUrl,
+    modelLabels: (saved.modelZip || saved.modelUrl) ? [...modelClassesFor(advanced)] : [],
+    modelTrainingMode: (saved.modelZip || saved.modelUrl) ? (advanced ? 'advanced' : 'basic') : null,
+    modelSkipped: !(saved.modelZip || saved.modelUrl), playbackChoice: (saved.modelZip || saved.modelUrl) ? 'pose' : 'click'}};
 }
 async function selectWorkingSuitor(id) {
   if (switchingSuitor || id === state.suitorId) return;
   switchingSuitor = true;
   suitorRevision++;
+  $('#local-pose-trainer').replaceChildren();
   $('.ws40-workspace').inert = true;
   $('.ws40-steps').inert = true;
   showGlobal('');
@@ -1188,7 +1195,7 @@ function renderRoster() {
     const suitor = suitors.find(item => item.id === person.suitorId);
     if (!suitor) continue;
     const li = document.createElement('li');
-    li.textContent = suitor.displayName + (person.modelUrl ? (person.rejectedPng ? '（3ポーズ） ' : '（2ポーズ） ') : '（クリックで進める） ');
+    li.textContent = suitor.displayName + ((person.modelZip || person.modelUrl) ? (person.rejectedPng ? '（3ポーズ） ' : '（2ポーズ） ') : '（クリックで進める） ');
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = '登録を外す';
@@ -1230,6 +1237,7 @@ async function registerSuitor() {
   const person = {
     suitorId: state.suitorId, kimePng, ...(useTwoImages() ? {rejectedPng: blobs.get('rejectedPng')} : {}),
     stickPng: blobs.get('stickPng'), stickRejectedPng: blobs.get('stickRejectedPng'),
+    modelZip: hasPlaybackModel(state) && !state.modelSkipped ? state.modelZip : null,
     modelUrl: hasPlaybackModel(state) && !state.modelSkipped ? state.modelVerifiedUrl : '',
   };
   roster.set(person.suitorId, person);
@@ -1292,14 +1300,64 @@ async function importRejected(file) {
 }
 
 // ---- Teachable Machine ----
-function openTeachableMachine() {
+function openLocalPoseTrainer() {
   stopAllMedia();
-  window.open(TEACHABLE_MACHINE_POSE_URL, '_blank', 'noopener,noreferrer');
+  const frame = document.createElement('iframe');
+  frame.title = 'ポーズの学習';
+  frame.allow = 'camera';
+  frame.src = localTrainerURL(state.suitorId, modelClassesFor(state.advanced), location.origin);
+  $('#local-pose-register').disabled = true;
+  frame.addEventListener('load', () => {
+    if (!frame.isConnected) return;
+    try { $('#local-pose-register').disabled = !readTrainer(frame).api; }
+    catch { $('#local-pose-register').disabled = true; }
+  });
+  $('#local-pose-trainer').replaceChildren(frame);
 }
+
+function readTrainer(frame) {
+  const expected = localTrainerURL(state.suitorId, modelClassesFor(state.advanced), location.origin);
+  if (!frame?.isConnected || frame.contentWindow.location.href !== expected)
+    throw new Error('この求婚者の学習画面を開き直してください。');
+  const api = frame.contentWindow.poseModelStore;
+  if (!api || typeof api.save !== 'function' || typeof api.exportSessions !== 'function')
+    throw new Error('学習画面がまだ開いていません。');
+  return {api, session: new URL(expected).searchParams.get('session')};
+}
+
+async function registerLocalPoseModel(getModel) {
+  const revision = suitorRevision;
+  const {suitorId, advanced} = state;
+  const status = $('#local-pose-status');
+  const generation = ++localModelRegistration;
+  const current = () => revision === suitorRevision && suitorId === state.suitorId &&
+    advanced === state.advanced && currentStep === 'train' && !(state.skipFrom && state.skipFrom <= 5) && generation === localModelRegistration;
+  if (!suitorId || (state.skipFrom && state.skipFrom <= 5)) return;
+  try {
+    const labels = modelClassesFor(advanced);
+    const modelZip = await getModel(labels, current);
+    if (!current()) return;
+    verifyController?.abort();
+    updateState({modelZip, modelUrl: '', modelVerifiedUrl: '', modelLabels: labels,
+      modelTrainingMode: advanced ? 'advanced' : 'basic', modelSkipped: state.playbackChoice === 'click'});
+    invalidateBuild();
+    $('#local-pose-trainer').replaceChildren();
+    $('#local-pose-register').disabled = true;
+    $('#model-url').value = '';
+    status.textContent = selectedSuitor().displayName + 'のモデルを登録しました。';
+    await persistNow();
+  } catch {
+    if (current()) status.textContent = 'モデルを登録できませんでした。このコースで学習してからもう一度お試しください。';
+  }
+}
+let localModelRegistration = 0;
 function enterTrain() {
   const skipped = Boolean(state.skipFrom && state.skipFrom <= 5);
   renderCourseTabs('train', skipped ? 'fallback' : drawingCourse(state));
   $('#tm-early-steps').hidden = skipped;
+  $('#local-pose-trainer').hidden = skipped;
+  if (skipped) $('#local-pose-trainer').replaceChildren();
+  $('#local-pose-status').textContent = state.modelZip && hasModelForMode(state) ? selectedSuitor().displayName + 'のモデルを登録済みです。' : '';
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
   $('#train-rejected-class').hidden = !state.advanced;
@@ -1448,7 +1506,7 @@ function renderBuildSummary() {
     ['決めポーズの絵', useOriginalArt() ? '元の絵' : blobs.has('kimePng') ? '取り込み済み' : '未'],
     ...(useTwoImages() ? [['断られたときのポーズの絵', blobs.has('rejectedPng') ? '取り込み済み' : '未']] : []),
     ['本編に入る求婚者', [...new Set([state.suitorId, ...roster.keys()])].map(id => suitors.find(item => item.id === id)?.displayName).filter(Boolean).join('、')],
-    ['ポーズのモデル', hasPlaybackModel(state) && !state.modelSkipped ? state.modelVerifiedUrl : 'なし（ポーズ認識はしない）'],
+    ['ポーズのモデル', hasPlaybackModel(state) && !state.modelSkipped ? (state.modelZip ? '作品に同梱する学習モデル' : state.modelVerifiedUrl) : 'なし（ポーズ認識はしない）'],
   ];
   $('#build-summary').replaceChildren(...rows.flatMap(([term, value]) => {
     const dt = document.createElement('dt');
@@ -1483,6 +1541,7 @@ async function ensureSb3(mode) {
     kimePng,
     ...(useTwoImages() ? {rejectedPng: blobs.get('rejectedPng')} : {}),
     modelUrl,
+    ...(hasPlaybackModel(snapshot) && !snapshot.modelSkipped ? {modelZip: snapshot.modelZip} : {}),
     ...(participants.length ? {participants} : {}),
     mode,
     signal: controller.signal,
@@ -1490,7 +1549,7 @@ async function ensureSb3(mode) {
   controller.signal.throwIfAborted();
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   sb3Cache = {revision: state.inputsRevision, mode, bytes};
-  const noModel = !fallback && !state.modelSkipped && hasPlaybackModel(state) && !modelUrl
+  const noModel = !fallback && !state.modelSkipped && hasPlaybackModel(state) && !state.modelZip && !modelUrl
     ? 'モデルを読み込めなかったので、この求婚者のポーズ認識はしない作品にしました。'
     : '';
   const unavailable = participants.filter((person, i) => extras[i].modelUrl && !person.modelUrl).length;
@@ -1578,7 +1637,7 @@ async function restore() {
       for (const key of ['stickPng', 'stickRejectedPng']) {
         if (item[key] instanceof Blob && item[key].type === 'image/png') extra[key] = item[key];
       }
-      roster.set(item.suitorId, {suitorId: item.suitorId, kimePng: item.kimePng, rejectedPng: item.rejectedPng, modelUrl, ...extra});
+      roster.set(item.suitorId, {suitorId: item.suitorId, kimePng: item.kimePng, rejectedPng: item.rejectedPng, modelUrl, modelZip: normalizeState({...defaultState(), modelZip: item.modelZip}).modelZip, ...extra});
     }
     for (const key of BLOB_KEYS) {
       const value = await store.get(key);
@@ -1773,7 +1832,21 @@ function bind() {
     renderImportControls();
     $('#rejected-status').textContent = '追加した絵を外しました。';
   });
-  $('#tm-early').addEventListener('click', openTeachableMachine);
+  $('#tm-early').addEventListener('click', openLocalPoseTrainer);
+  $('#local-pose-files').addEventListener('change', event => {
+    const files = Array.from(event.target.files);
+    event.target.value = '';
+    if (files.length) void registerLocalPoseModel(labels => packPoseModel(files, labels));
+  });
+  $('#local-pose-register').addEventListener('click', () => {
+    const frame = $('#local-pose-trainer iframe');
+    void registerLocalPoseModel(async (labels, current) => {
+      const {api, session} = readTrainer(frame);
+      await api.save(session);
+      if (!current() || readTrainer(frame).api !== api) throw new Error('学習先が変わりました。');
+      return extractTrainerModel(await api.exportSessions([session]), session, labels);
+    });
+  });
   $('#model-form').addEventListener('submit', verifyModel);
   for (const choice of document.querySelectorAll('[name="tm-choice"]')) {
     choice.addEventListener('change', () => {
@@ -1794,7 +1867,7 @@ function bind() {
     verifyController?.abort();
     $('#model-verify').disabled = false;
     if (state.modelVerifiedUrl || state.modelSkipped || $('#model-status').dataset.ok === 'pending') setModelStatus('URLが変わりました。もう一度「確認」を押してください。', false, 'changed');
-    updateState({modelUrl: event.target.value, modelVerifiedUrl: '', modelLabels: [], modelSkipped: false});
+    updateState({modelZip: null, modelUrl: event.target.value, modelVerifiedUrl: '', modelLabels: [], modelSkipped: false});
   });
   $('#play-scene').addEventListener('click', () => runBuildAction('scene'));
   $('#play-full').addEventListener('click', () => runBuildAction('full'));

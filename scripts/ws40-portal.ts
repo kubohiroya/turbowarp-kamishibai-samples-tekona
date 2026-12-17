@@ -29,12 +29,18 @@ async function stageWorkshopModules(outputDirectory: string) {
   const target = path.join(outputDirectory, 'vendor/kamishibai-ws');
   await cp(source, target, {recursive: true});
   await copyFile(path.join(source, '../LICENSE'), path.join(target, 'LICENSE'));
+  const zipPackage = path.join(path.dirname(fileURLToPath(import.meta.resolve('fflate'))), '..');
+  const zipTarget = path.join(outputDirectory, 'vendor/fflate');
+  await mkdir(zipTarget, {recursive: true});
+  await copyFile(path.join(zipPackage, 'esm/browser.js'), path.join(zipTarget, 'browser.js'));
+  await copyFile(path.join(zipPackage, 'LICENSE'), path.join(zipTarget, 'LICENSE'));
   const scripts = path.join(outputDirectory, 'js');
   for (const name of await readdir(scripts)) {
     if (!name.endsWith('.js')) continue;
     const file = path.join(scripts, name);
     const input = await readFile(file, 'utf8');
-    const output = input.replace(/(from\s+['"])@kubohiroya\/turbowarp-kamishibai-ws\//gu, '$1../vendor/kamishibai-ws/');
+    const output = input.replace(/(from\s+['"])@kubohiroya\/turbowarp-kamishibai-ws\//gu, '$1../vendor/kamishibai-ws/')
+      .replace(/(from\s+['"])fflate(?=['"])/gu, '$1../vendor/fflate/browser.js');
     if (output !== input) await writeFile(file, output);
   }
 }
