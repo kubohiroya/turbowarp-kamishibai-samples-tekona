@@ -2,6 +2,7 @@
   "formatVersion": 1,
   "capturedAt": "2026-12-17",
   "captureUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/9b167f3a1e301a5dbbbbb198926605668f46f4b8/stories/tekona/web-4.0/index.html",
+  "captureProjectUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261217-e6bcadbc/tekona-4.0.sb3",
   "sourceCommit": "9b167f3a1e301a5dbbbbb198926605668f46f4b8",
   "method": "コミットのApp 4.0.103生成済みオフラインWeb版をループバック経由でChromiumに読み込み、ロード済みタイトルと、実プロジェクトの背景・コスチュームで記録済みの静止3構図を再撮影。カメラ・認識は使わない。",
   "frames": [
