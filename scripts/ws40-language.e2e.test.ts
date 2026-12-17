@@ -43,6 +43,32 @@ test('教材の全工程を英語で表示し、言語切替後も選択と入�
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
   };
   const url = origin + '/ws40/';
+  for (const [languages, expected] of [
+    [['en-GB', 'ja-JP'], 'en'],
+    [['fr-FR', 'en-US'], 'en'],
+    [['fr-FR'], 'ja'],
+  ] as const) {
+    const fresh = await browser.newPage({locale: languages[0], viewport: {width: 375, height: 720}});
+    try {
+      await fresh.route('https://**/*', route => route.abort());
+      await fresh.addInitScript(preferred => {
+        Object.defineProperty(navigator, 'languages', {value: preferred});
+      }, languages);
+      const check = (lang: string) => fresh.locator('html[data-ready=true][lang=' + lang + ']').waitFor();
+      await fresh.goto(url);
+      await check(expected);
+      assert.equal(await fresh.evaluate(() => localStorage.getItem('tekona-ws40:language')), null);
+      if (languages[0] === 'en-GB') {
+        assert.equal(await fresh.locator('a[href$="/handouts/participant.en.html"]').count(), 1);
+        await fresh.getByRole('button', {name: '日本語', exact: true}).click();
+        await check('ja');
+        await fresh.goto(url);
+        await check('ja');
+      }
+    } finally {
+      await fresh.close();
+    }
+  }
   await page.goto(url + '?extra=1');
   await ready('ja');
   await page.getByRole('button', {name: 'English'}).click();

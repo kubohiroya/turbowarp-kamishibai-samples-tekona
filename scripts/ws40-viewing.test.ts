@@ -14,7 +14,7 @@ test('配布ポータルから教材と鑑賞版を開く。鑑賞はカメラ�
   t.after(() => server.close());
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const context = await browser.newContext();
+  const context = await browser.newContext({locale: 'ja-JP'});
   let cameras = 0;
   await context.exposeFunction('unexpectedCamera', () => { cameras++; });
   await context.addInitScript(() => {
