@@ -1,14 +1,15 @@
 // Trainer and WS40 are served on the same GitHub Pages origin.
 // Do not clear IndexedDB by name here: the trainer owns the deletion scope.
-export const TRAINER_RESET_PATH = '/teachable-machine-training/';
+import {resolvePoseTrainerPath} from './trainer-page.js';
 
 export async function clearTrainerSessions({timeoutMs = 12000} = {}) {
+  const path = await resolvePoseTrainerPath(location.origin, {timeoutMs});
   const frame = document.createElement('iframe');
   frame.hidden = true;
   frame.title = 'ポーズ学習データの削除';
   frame.setAttribute('allow', "camera 'none'; microphone 'none'");
   frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
-  const url = new URL(TRAINER_RESET_PATH, location.origin);
+  const url = new URL(path, location.origin);
   let timer;
   try {
     return await Promise.race([

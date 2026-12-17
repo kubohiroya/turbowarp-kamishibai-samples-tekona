@@ -5942,7 +5942,7 @@ function checkModelUrl(modelUrl) {
 * rejectedFile optionally adds a costume and, with modelUrl, enables the rejected pose guard.
 * Without modelUrl no pose guards wait for the camera.
 */
-function ws40StoryModules(source, config, { mode, suitorId, kimeFile, rejectedFile, participants = [], modelUrl, switches = {}, entryPath = "tekona.k4.yml" } = {}) {
+function ws40StoryModules(source, config, { mode, suitorId, kimeFile, rejectedFile, participants = [], modelUrl, modelFile, switches = {}, entryPath = "tekona.k4.yml" } = {}) {
 	if (!ws40Modes.includes(mode)) fail("WS40-MODE", `unknown mode ${mode}`);
 	const story = parse(source);
 	const suitor = suitorId === void 0 ? void 0 : config.suitors.find(({ id }) => id === suitorId);
@@ -5951,10 +5951,10 @@ function ws40StoryModules(source, config, { mode, suitorId, kimeFile, rejectedFi
 		if (!suitor.selectable) fail("WS40-SUITOR", `${suitorId} is not selectable`);
 	}
 	if (!Array.isArray(participants) || participants.length > 7 || mode !== "full" && participants.length) fail("WS40-SUITOR", "additional suitors are only allowed in a full story, up to eight including the current suitor");
-	if (mode === "appreciation" && (kimeFile || rejectedFile || modelUrl)) fail("WS40-MODE", "appreciation plays the story as it is, without replacement images or a model");
+	if (mode === "appreciation" && (kimeFile || rejectedFile || modelUrl || modelFile)) fail("WS40-MODE", "appreciation plays the story as it is, without replacement images or a model");
 	const selected = /* @__PURE__ */ new Map();
 	const assignedFiles = /* @__PURE__ */ new Set();
-	function add(person, { kimeFile, rejectedFile, modelUrl }) {
+	function add(person, { kimeFile, rejectedFile, modelUrl, modelFile }) {
 		if (!person?.selectable || selected.has(person.sprite)) fail("WS40-SUITOR", "unknown or duplicate additional suitor");
 		for (const file of [kimeFile, rejectedFile]) {
 			if (file === void 0) continue;
@@ -5962,17 +5962,20 @@ function ws40StoryModules(source, config, { mode, suitorId, kimeFile, rejectedFi
 			if (assignedFiles.has(file)) fail("WS40-REJECTED-FILE", "costume file paths must be distinct");
 			assignedFiles.add(file);
 		}
+		if (modelFile && (modelUrl || !/^ws40\/(?:roster\/[a-z][a-z0-9-]*\/)?model\.zip$/u.test(modelFile))) fail("WS40-MODEL-FILE", "invalid local pose model");
 		selected.set(person.sprite, {
 			person,
 			kimeFile,
 			rejectedFile,
+			modelFile,
 			url: modelUrl ? checkModelUrl(modelUrl) : void 0
 		});
 	}
 	if (suitor) add(suitor, {
 		kimeFile,
 		rejectedFile,
-		modelUrl
+		modelUrl,
+		modelFile
 	});
 	for (const entry of participants) {
 		if (!entry?.kimeFile) fail("WS40-SUITOR", "additional suitors need a kime image");
@@ -5983,21 +5986,27 @@ function ws40StoryModules(source, config, { mode, suitorId, kimeFile, rejectedFi
 	for (const section of ws40PoseSections(story)) {
 		const entry = selected.get(section.actor);
 		const pose = section.poses.includes("kime") ? "kime" : entry?.rejectedFile && section.poses.includes("rejected") ? "rejected" : void 0;
-		const on = Boolean(entry?.url && pose) && mode !== "appreciation";
+		const on = Boolean((entry?.url || entry?.modelFile) && pose) && mode !== "appreciation";
 		section.guard.condition = on;
 		if (on) recognised.push(`${section.sceneId}:${section.actor}:${pose}`);
 	}
 	for (const other of config.suitors) if (other.poseSwitch) story.constants[other.poseSwitch] = false;
-	for (const { person, kimeFile, rejectedFile, url } of selected.values()) {
+	for (const { person, kimeFile, rejectedFile, url, modelFile } of selected.values()) {
 		if (person.sceneSwitch) story.constants[person.sceneSwitch] = true;
-		if (url) story.assets[person.model] = {
+		if (url || modelFile) story.assets[person.model] = {
 			...story.assets[person.model],
-			source: { url },
-			classOrder: rejectedFile ? [
-				"stand",
-				"kime",
-				"rejected"
-			] : ["stand", "kime"]
+			...modelFile ? {
+				file: modelFile,
+				delivery: "embedded",
+				source: void 0
+			} : {
+				source: { url },
+				classOrder: rejectedFile ? [
+					"stand",
+					"kime",
+					"rejected"
+				] : ["stand", "kime"]
+			}
 		};
 		const bitmapResolution = config.kimeImage?.bitmapResolution ?? 2;
 		if (kimeFile) story.assets[person.kimeAsset] = {

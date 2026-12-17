@@ -12,8 +12,15 @@ import {playSb3 as playWorkshopSb3} from '../vendor/kamishibai-ws/player.js';
 
 /**
  * modelUrl が空文字ならモデルなし（決めポーズの認識をしない作品）。
- * @typedef {{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string, mode: 'full'|'scene', signal?: AbortSignal, participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelUrl: string}>}} BuildWorkSb3Request
+ * @typedef {{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelZip?: Blob, modelUrl: string, mode: 'full'|'scene', signal?: AbortSignal, participants?: Array<{suitorId: string, kimePng: Blob, rejectedPng?: Blob, modelZip?: Blob, modelUrl: string}>}} BuildWorkSb3Request
  */
+
+function checkModelZip(person) {
+  const blob = person.modelZip;
+  if (blob != null && (!(blob instanceof Blob) || blob.type !== 'application/zip' ||
+      blob.size === 0 || blob.size > 13 * 1024 * 1024 || person.modelUrl))
+    throw new TypeError('作品に入れるモデルは登録済みのZIPか、以前のモデルURLのどちらかにしてください。');
+}
 
 /** @param {BuildWorkSb3Request} request */
 export function validateBuildRequest(request) {
@@ -24,6 +31,7 @@ export function validateBuildRequest(request) {
   if (typeof request.modelUrl !== 'string' || (request.modelUrl !== '' && !request.modelUrl.startsWith('https://'))) {
     throw new TypeError('modelUrl はhttpsのURLか、モデルなしの空文字にしてください。');
   }
+  checkModelZip(request);
   if (request.mode !== 'full' && request.mode !== 'scene') throw new TypeError('mode は full か scene にしてください。');
   if (request.participants !== undefined) {
     if (!Array.isArray(request.participants) || request.participants.length > 7 || request.mode !== 'full') throw new TypeError('追加の求婚者を登録できるのは本編の最大7人までです。');
@@ -35,6 +43,7 @@ export function validateBuildRequest(request) {
           (person.rejectedPng !== undefined && (!(person.rejectedPng instanceof Blob) || person.rejectedPng.type !== 'image/png')))
         throw new TypeError('決めポーズと、追加する場合は断られたときのポーズをPNG画像にしてください。');
       if (typeof person.modelUrl !== 'string' || (person.modelUrl && !person.modelUrl.startsWith('https://'))) throw new TypeError('追加のモデルにはHTTPSのURLが必要です。');
+      checkModelZip(person);
     }
   }
 }

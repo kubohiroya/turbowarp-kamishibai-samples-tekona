@@ -47,6 +47,7 @@ export function defaultState() {
     skipFrom: null,
     preparedKime: false,
     rosterSavedRevision: null,
+    modelZip: null,
     modelUrl: '',
     modelLabels: [],
     modelTrainingMode: null,
@@ -93,6 +94,8 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
       // Preserve editable input without trusting a stored URL.
     }
   }
+  const modelZip = input.modelZip instanceof Blob && input.modelZip.type === 'application/zip' &&
+    input.modelZip.size > 0 && input.modelZip.size <= 13 * 1024 * 1024 ? input.modelZip : null;
   return {
     version: STATE_VERSION,
     step,
@@ -110,12 +113,13 @@ export function normalizeState(raw, {canvasSize = 480} = {}) {
         : input.preparedKime === true || input.importMode === 'fallback' ? 6 : null,
     preparedKime: input.preparedKime === true,
     rosterSavedRevision: Number.isInteger(input.rosterSavedRevision) && input.rosterSavedRevision >= 0 ? input.rosterSavedRevision : null,
+    modelZip,
     modelUrl,
-    modelLabels: modelVerifiedUrl && Array.isArray(input.modelLabels)
+    modelLabels: (modelZip || modelVerifiedUrl) && Array.isArray(input.modelLabels)
       ? input.modelLabels.filter((label) => typeof label === 'string')
       : [],
     modelVerifiedUrl,
-    modelTrainingMode: modelVerifiedUrl && ['basic', 'advanced'].includes(input.modelTrainingMode) ? input.modelTrainingMode : null,
+    modelTrainingMode: (modelZip || modelVerifiedUrl) && ['basic', 'advanced'].includes(input.modelTrainingMode) ? input.modelTrainingMode : null,
     modelSkipped: input.modelSkipped === true,
     playbackChoice: ['pose', 'click'].includes(input.playbackChoice) ? input.playbackChoice : null,
     inputsRevision: Number.isInteger(input.inputsRevision) && input.inputsRevision >= 0 ? input.inputsRevision : 0,
@@ -127,7 +131,7 @@ export function drawingCourse(state) {
 }
 
 export function hasModelForMode(state) {
-  return Boolean(state.modelVerifiedUrl && state.modelTrainingMode === drawingCourse(state) &&
+  return Boolean((state.modelZip || state.modelVerifiedUrl) && state.modelTrainingMode === drawingCourse(state) &&
     hasOrderedClasses(state.modelLabels, state.advanced));
 }
 
