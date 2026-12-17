@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="site-shell.css">
 <link rel="stylesheet" href="ws40.css?v=toc-drawer-3">
-<script type="module" src="js/app.js?v=toc-drawer-2"></script>
+<script type="module" src="js/app.js?v=pose-entry-1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -362,9 +362,6 @@
       <div class="ws40-local-training"><ol class="ws40-howto" id="tm-early-steps">
         <li>
           <p>紙芝居を演じるときに、パソコンがポーズを見分けられるように、自分でポーズをしてカメラで撮ります。</p>
-          <div class="ws40-actions">
-            <button type="button" id="tm-early">この教材でポーズを学習する</button>
-          </div>
           <p>学習画面には撮影先を、<span id="train-basic-count">A. 基本は次の2つ</span><span id="train-advanced-count" hidden>B. 発展は次の3つ</span>表示します。</p>
           <p>下の棒人間の絵を上から順に見て、自分で同じポーズをとり、学習画面の対応する欄でカメラ撮影してください。</p>
           <ol class="ws40-training-poses" aria-label="撮影するポーズの見本">
@@ -411,7 +408,12 @@
         </form>
         </details>
         </li>
-      </ol><div id="local-pose-trainer"></div></div>
+      </ol>
+      <div id="local-pose-trainer">
+        <p id="local-pose-load-status" role="status" hidden></p>
+        <button id="local-pose-retry" type="button" hidden>学習画面を再読み込み</button>
+        <div id="local-pose-frame"></div>
+      </div></div>
     </div>
     </div>
     <p class="ws40-note">次のステップ　⑥ AI絵を取り込む</p>

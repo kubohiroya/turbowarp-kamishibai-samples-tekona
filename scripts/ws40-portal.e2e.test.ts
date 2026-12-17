@@ -735,7 +735,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   const download = page.waitForEvent('download');
   await page.getByRole('button', {name: '棒人間の絵をダウンロード', exact: true}).click();
   assert.equal((await download).suggestedFilename(), 'kime.png');
-  async function checkLocalTrainer(container: ReturnType<typeof page.locator>) {
+  async function installLocalTrainer() {
     await page.route('**/teachable-machine-training/pose.html**', async route => {
       if (route.request().method() === 'HEAD') return route.fulfill({status: 200});
       const url = new URL(route.request().url());
@@ -755,6 +755,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
       <style>:root[data-theme=dark] { color-scheme: dark; background: black; }
       :root[data-theme=light] { color-scheme: light; background: white; }</style>
       <button id="themeBtn">テーマを切り替える</button>
+      <button id="savedBtn" style="display:block">保存済みモデルを開く</button>
       <div style="height:810px">カメラと学習</div><details id="sample-panel">
         <summary>撮影した画像を開く</summary><div style="height:360px">撮影した画像</div>
       </details><button id="bottom-control">下端の操作</button><script>
@@ -766,8 +767,11 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     });
     await page.emulateMedia({colorScheme: 'dark'});
     await page.evaluate(() => localStorage.setItem('webkit-pose-teach-theme', 'dark'));
-    await container.getByRole('button', {name: 'この教材でポーズを学習する', exact: true}).click();
-    await page.locator('#local-pose-trainer iframe').waitFor();
+  }
+  async function checkLocalTrainer() {
+    const iframe = page.locator('#local-pose-trainer iframe:not([data-loading])');
+    await iframe.waitFor();
+    const originalFrame = await iframe.elementHandle();
     const frame = page.frameLocator('#local-pose-trainer iframe');
     assert.deepEqual(await frame.locator('html').evaluate(document => [
       document.dataset.theme, getComputedStyle(document).backgroundColor,
@@ -775,6 +779,9 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     ]), ['light', 'rgb(255, 255, 255)', 'dark']);
     assert(await frame.locator('#themeBtn').isHidden());
     assert(await frame.locator('#themeBtn').isDisabled());
+    assert(await frame.locator('#savedBtn').isHidden());
+    assert(await frame.locator('#savedBtn').isDisabled());
+    assert.equal(await frame.locator('html').evaluate(() => (window as any).__streams.length), 0);
     const metrics = () => frame.locator('#bottom-control').evaluate(el => ({
       height: window.innerHeight,
       scrollHeight: document.documentElement.scrollHeight,
@@ -799,9 +806,11 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     await page.setViewportSize(size);
     await page.locator('#local-pose-register').click();
     await page.locator('#local-pose-status').filter({hasText: 'のモデルを登録しました'}).waitFor();
-    await page.locator('#local-pose-trainer iframe').waitFor({state: 'detached'});
+    await page.waitForFunction(frame => frame && !frame.isConnected, originalFrame);
+    await iframe.waitFor();
   }
-  assert(await page.locator('#tm-early').isHidden(), '学習は独立した工程⑤');
+  assert.equal(await page.locator('#local-pose-trainer iframe').count(), 0, '学習は独立した工程⑤');
+  await installLocalTrainer();
   await next(page, 'copilot');
   await page.locator('#step-train:not([hidden])').waitFor();
   const step5 = page.locator('#tm-early-steps > li');
@@ -815,8 +824,10 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.match(await referenceImages.nth(0).getAttribute('src') ?? '', /stand-pose\.svg$/u);
   assert.match(await referenceImages.nth(1).getAttribute('src') ?? '', /^blob:/u);
   assert.match(instructions, /モデルを学習/u);
-  await checkLocalTrainer(step5);
+  assert.equal(await step5.getByRole('button', {name: 'この教材でポーズを学習する', exact: true}).count(), 0);
+  await checkLocalTrainer();
   await next(page, 'train');
+  await page.locator('#local-pose-trainer iframe').waitFor({state: 'detached'});
 
   // 取り込み：不正なファイル→日本語エラー、D&DでJPEG、ファイル選択でPNG
   await page.setInputFiles('#generated-file', {name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('<svg></svg>')});
@@ -1803,6 +1814,47 @@ test('⑥は③のコースとやめるだけをキーボードで切り替え�
   assert.equal(await page.inputValue('#model-url'), MODEL, '「やめる」を選んでもモデルの確認情報は失わない');
   assert.deepEqual(errors, []);
 });
+test('⑤の学習画面は自動表示し、失敗時だけ再読み込み、やめると破棄する', async t => {
+  const {context, page} = await newPage();
+  t.after(() => context.close());
+  let allow = false;
+  const sessions: string[] = [];
+  await page.route('**/teachable-machine-training/pose.html**', async route => {
+    if (route.request().method() === 'HEAD') return route.fulfill({status: allow ? 200 : 503});
+    const session = new URL(route.request().url()).searchParams.get('session')!;
+    sessions.push(session);
+    await route.fulfill({contentType: 'text/html', body: `<!doctype html><button id="startBtn">カメラを開始</button>
+      <button id="savedBtn">保存済みモデルを開く</button>
+      <script>window.poseModelStore = {save() {},exportSessions() {}}</script>`});
+  });
+  await open(page, '#/suitor');
+  await page.getByTestId('suitor-option-ryoshi').check();
+  await chooseOutlineStep(page, '#step-nav-train');
+  const iframe = page.locator('#local-pose-trainer iframe:not([data-loading])');
+  const retry = page.locator('#local-pose-retry');
+  await retry.waitFor();
+  assert.equal(await iframe.count(), 0);
+  allow = true;
+  await retry.click();
+  await iframe.waitFor();
+  assert(await retry.isHidden());
+  assert(await page.frameLocator('#local-pose-trainer iframe').locator('#startBtn').isVisible());
+  await page.locator('#train-mode-fallback').click();
+  await iframe.waitFor({state: 'detached'});
+  assert.equal(sessions.length, 1);
+  await page.locator('#train-mode-basic').click();
+  await iframe.waitFor();
+  assert.equal(sessions.length, 2);
+  assert.equal(sessions[0], sessions[1], '同じ人物・コースの学習を再開');
+  await page.locator('#step-nav-toggle').click();
+  await page.locator('#step-suitors [data-suitor-id="sato"] button').click();
+  await page.waitForFunction(() => {
+    const frame = document.querySelector<HTMLIFrameElement>('#local-pose-trainer iframe:not([data-loading])');
+    return frame && new URL(frame.src).searchParams.get('session') === 'ws40-sato-2';
+  });
+  assert.deepEqual(sessions, ['ws40-ryoshi-2', 'ws40-ryoshi-2', 'ws40-sato-2']);
+});
+
 test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、キー・背景・移動で閉じる', async (t) => {
   for (const width of [1280, 390]) {
     const {context, page} = await newPage();
