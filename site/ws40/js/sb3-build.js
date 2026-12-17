@@ -25,7 +25,7 @@ function extraOptions(person) {
   if (!/^[a-z][a-z0-9-]*$/u.test(person.suitorId)) throw new Ws40BuildError('WS40-SUITOR', '求婚者IDが正しくありません。');
   const base = `ws40/roster/${person.suitorId}`;
   return {suitorId: person.suitorId, kimeFile: base + '/kime.png', ...(person.rejectedPng ? {rejectedFile: base + '/rejected.png'} : {}),
-    ...(person.modelUrl ? {modelUrl: person.modelUrl} : {})};
+    ...(person.modelZip ? {modelFile: base + '/model.zip'} : person.modelUrl ? {modelUrl: person.modelUrl} : {})};
 }
 export function storyModuleOptions(request, {config, workshop}) {
   return {
@@ -33,7 +33,7 @@ export function storyModuleOptions(request, {config, workshop}) {
     suitorId: request.suitorId,
     kimeFile: config.kimeImage.file,
     ...(request.rejectedPng ? {rejectedFile: 'ws40/rejected.png'} : {}),
-    ...(request.modelUrl ? {modelUrl: request.modelUrl} : {}),
+    ...(request.modelZip ? {modelFile: 'ws40/model.zip'} : request.modelUrl ? {modelUrl: request.modelUrl} : {}),
     ...(request.mode === 'full' && request.participants?.length ? {participants: request.participants.map(extraOptions)} : {}),
     switches: workshop.sceneSwitches ?? {},
   };
@@ -66,8 +66,10 @@ export async function buildWs40Sb3({app, ws40StoryModules, materials, request}) 
   const options = storyModuleOptions(request, materials);
   const {files: documents, entryPath, summary} = ws40StoryModules(materials.storyText, materials.config, options);
   const extra = {};
+  if (options.modelFile) extra[options.modelFile] = new Uint8Array(await request.modelZip.arrayBuffer());
   if (options.participants) for (const [index, person] of options.participants.entries()) {
     const requestPerson = request.participants[index];
+    if (person.modelFile) extra[person.modelFile] = new Uint8Array(await requestPerson.modelZip.arrayBuffer());
     for (const [name, blob] of [[person.kimeFile, requestPerson.kimePng], [person.rejectedFile, requestPerson.rejectedPng]]) {
       if (!name) continue;
       const bytes = new Uint8Array(await blob.arrayBuffer());

@@ -63,3 +63,18 @@ pnpm test:ws40:e2e
 ```
 
 `WS_COMMIT` にはマージ後の完全なコミット SHA を設定します。公開用ビルドでは `stageWs40Portal` が共通モジュールとライセンスを `ws40/vendor/kamishibai-ws/` に配置し、画面と Worker の両方から相対パスで読み込めるようにします。参加者のブラウザーから GitHub に取りに行く必要はありません。手児奈の保存領域は従来と同じ `tekona-ws40` です。
+
+### WS40 ⑤ ポーズの学習
+
+学習画面には、同じ GitHub Pages オリジンの `/teachable-machine-training/pose.html` を
+`profile=kyozai` で表示します。入口の保存データリセットも同じ URL を使います。
+`pose.html` が未配信（HTTP 404/410）の間だけ、旧 URL `/teachable-machine-training/` に戻ります。
+授業用に選んだクラスは基本が `stand,kime`、
+発展が `stand,kime,rejected` です。求婚者・コース別のセッションを使います。
+登録には Trainer PR #7（`2dd6783`）で確認した `poseModelStore.save` と
+`exportSessions` を使用します。公開URLはTrainer側のデプロイを参照し、固定ビルドは同梱しません。
+
+学習後、教材の「この求婚者にモデルを登録」を押すと、作品SB3にモデルの3ファイルだけを
+同梱します。撮影サンプルは作品に入りません。Trainer側のセッションは同じブラウザーに残ります。
+学習画面で保存した3ファイルを明示的に選んで登録することもできます。
+以前の参加者が作成済みのモデルURLは「以前の教材で作ったモデルURLを使う」から利用できます。

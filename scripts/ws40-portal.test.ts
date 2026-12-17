@@ -375,7 +375,7 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
     assert.equal([...html.matchAll(/id="model-form"/gu)].length, 1);
     assert.match(html, /id="step-train"[^]*id="model-form"[^]*id="step-import"/u);
     assert.match(html, /棒人間の絵を上から順に見て、自分で同じポーズをとり/u);
-    assert.match(html, /クラス名は初期設定のままでかまいません/u);
+    assert.match(html, /作品SB3にはモデルだけが入り、撮影サンプルは入りません/u);
     assert.doesNotMatch(html, /クラス名は半角の小文字で入力/u);
     assert.doesNotMatch(html, /turbowarp-plus-(site-)?header/u, 'AGENTS.md: 共有ヘッダーを組み込まない');
     for (const match of html.matchAll(/(?:href|src)="([a-z0-9./-]+)"/giu)) {
