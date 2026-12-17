@@ -53,6 +53,7 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.getByRole('button', {name: '次へ'}).click();
   await page.locator('#step-copilot:not([hidden])').waitFor();
   await next(page, 'copilot');
+  await page.getByText('以前の教材で作ったモデルURLを使う', {exact: true}).click();
   await page.getByTestId('model-url-input').fill(model);
   await page.getByTestId('model-url-verify').click();
   await page.getByTestId('model-url-ok').waitFor();
