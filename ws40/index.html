@@ -6,12 +6,12 @@
 <title>真間の手児奈 40分ワークショップ | TurboWarp紙芝居</title>
 <link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
 <link rel="stylesheet" href="site-shell.css">
-<link rel="stylesheet" href="ws40.css">
-<script type="module" src="js/app.js"></script>
+<link rel="stylesheet" href="ws40.css?v=toc-drawer-2">
+<script type="module" src="js/app.js?v=toc-drawer-1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">本文へ移動</a>
-<header class="site-header">
+<header class="site-header ws40-site-header">
   <div class="site-header__inner">
     <a class="site-brand" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/">
       <img class="site-brand__symbol" src="favicon.png" width="40" height="40" alt="">
@@ -28,18 +28,23 @@
 <main id="main-content" class="ws40">
   <h1 class="ws40__title">真間の手児奈 ― 手児奈の求婚者の決めポーズを描きかえる</h1>
   <p id="builder-notice" class="ws40-notice" hidden>個人作品の試演・SB3保存は準備中です。鑑賞版と絵の作成・保存は利用できます。</p>
-  <div class="ws40-layout">
-  <nav class="ws40-steps" aria-label="教材の目次" data-open="false">
-    <button type="button" id="step-nav-toggle" aria-controls="step-nav-panel" aria-expanded="false">
-      <span>目次</span><span id="step-nav-current"></span>
-      <span class="ws40-steps__chevron" aria-hidden="true"></span>
+  <div class="ws40-toolbar">
+    <button type="button" id="step-nav-toggle" aria-controls="step-nav-panel" aria-haspopup="dialog" aria-expanded="false" disabled>
+      <span class="ws40-menu-icon" aria-hidden="true">☰</span><span>目次</span>
     </button>
-    <div id="step-nav-panel" hidden>
+    <span id="step-nav-current"></span>
+  </div>
+  <dialog class="ws40-drawer" id="step-nav-panel" aria-labelledby="step-nav-heading">
+    <div class="ws40-drawer__header">
+      <h2 id="step-nav-heading">教材の目次</h2>
+      <button type="button" id="step-nav-close" aria-label="目次を閉じる" autofocus>×</button>
+    </div>
+    <nav class="ws40-steps" aria-label="教材の目次">
       <ol id="step-nav"></ol>
       <p id="face-hint">顔を押して求婚者を切り替え</p>
       <ul id="step-suitors" aria-label="作業する求婚者" aria-describedby="face-hint"></ul>
-    </div>
-  </nav>
+    </nav>
+  </dialog>
   <div class="ws40-workspace">
   <p id="global-message" class="ws40-message" role="alert" hidden></p>
 
@@ -582,7 +587,6 @@
       <a class="ws40-button ws40-button--primary" href="https://forms.cloud.microsoft/r/3K8MpTCBDZ?origin=lprLink" target="_blank" rel="noopener noreferrer">体験授業のアンケート（12/22まで）</a>
     </div>
   </section>
-  </div>
   </div>
 </main>
 <footer class="ws40-credit">千葉商科大学 総合政策学部 久保裕也</footer>
