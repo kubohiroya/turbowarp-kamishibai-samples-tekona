@@ -1,4 +1,5 @@
 import {unzipSync, zipSync} from 'fflate';
+import {POSE_TRAINER_PATH} from './trainer-page.js';
 
 const names = ['model.json', 'metadata.json', 'weights.bin'];
 const maxModelBytes = 12 * 1024 * 1024;
@@ -22,9 +23,9 @@ export async function packPoseModel(files, expectedLabels) {
   return new Blob([zipSync(contents, {level: 0})], {type: 'application/zip'});
 }
 
-export function localTrainerURL(suitorId, labels, origin) {
+export function localTrainerURL(suitorId, labels, origin, path = POSE_TRAINER_PATH) {
   if (!/^[a-z][a-z0-9-]{0,20}$/u.test(suitorId)) throw new Error('求婚者を選んでください。');
-  const url = new URL('/teachable-machine-training/', origin);
+  const url = new URL(path, origin);
   url.search = new URLSearchParams({profile: 'kyozai', classes: labels.join(','),
     session: `ws40-${suitorId}-${labels.length}`, submit: 'モデルの3ファイルを保存'});
   return url.href;

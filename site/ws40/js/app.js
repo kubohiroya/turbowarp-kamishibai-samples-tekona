@@ -18,6 +18,7 @@ import {download, rasterize} from '@kubohiroya/turbowarp-kamishibai-ws/browser.j
 import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
 import {store} from './store.js';
 import {clearTrainerSessions} from './trainer-reset.js';
+import {resolvePoseTrainerPath} from './trainer-page.js';
 import {loadSuitors} from './suitors.js';
 import {imageAlternatives, brokerEndpoint, generateWorkshopImage, pngInput} from './image-broker.js';
 
@@ -251,6 +252,7 @@ function route() {
     $('#local-pose-trainer').replaceChildren();
     $('#local-pose-register').disabled = true;
     localModelRegistration++;
+    localTrainerOpen++;
   }
   currentStep = step;
   for (const section of $$('.ws40-step')) section.hidden = section.dataset.step !== step;
@@ -1300,24 +1302,42 @@ async function importRejected(file) {
 }
 
 // ---- Teachable Machine ----
-function openLocalPoseTrainer() {
+let localTrainerOpen = 0;
+async function openLocalPoseTrainer() {
+  const generation = ++localTrainerOpen;
+  const revision = suitorRevision;
+  const {suitorId, advanced} = state;
+  const current = () => generation === localTrainerOpen && revision === suitorRevision &&
+    currentStep === 'train' && suitorId === state.suitorId && advanced === state.advanced &&
+    !(state.skipFrom && state.skipFrom <= 5);
   stopAllMedia();
-  const frame = document.createElement('iframe');
-  frame.title = 'ポーズの学習';
-  frame.allow = 'camera';
-  frame.src = localTrainerURL(state.suitorId, modelClassesFor(state.advanced), location.origin);
+  $('#local-pose-trainer').replaceChildren();
   $('#local-pose-register').disabled = true;
-  frame.addEventListener('load', () => {
-    if (!frame.isConnected) return;
-    try { $('#local-pose-register').disabled = !readTrainer(frame).api; }
-    catch { $('#local-pose-register').disabled = true; }
-  });
-  $('#local-pose-trainer').replaceChildren(frame);
+  try {
+    const path = await resolvePoseTrainerPath(location.origin);
+    if (!current()) return;
+    const frame = document.createElement('iframe');
+    frame.title = 'ポーズの学習';
+    frame.allow = 'camera';
+    frame.src = localTrainerURL(suitorId, modelClassesFor(advanced), location.origin, path);
+    frame.addEventListener('load', () => {
+      if (!frame.isConnected || !current()) return;
+      try {
+        $('#local-pose-register').disabled = !readTrainer(frame).api;
+      } catch {
+        $('#local-pose-status').textContent = 'ポーズの学習画面を開けませんでした。もう一度お試しください。';
+      }
+    });
+    $('#local-pose-trainer').replaceChildren(frame);
+  } catch {
+    if (current()) $('#local-pose-status').textContent = 'ポーズの学習画面を開けませんでした。もう一度お試しください。';
+  }
 }
 
 function readTrainer(frame) {
-  const expected = localTrainerURL(state.suitorId, modelClassesFor(state.advanced), location.origin);
-  if (!frame?.isConnected || frame.contentWindow.location.href !== expected)
+  if (!frame?.isConnected) throw new Error('この求婚者の学習画面を開き直してください。');
+  const expected = localTrainerURL(state.suitorId, modelClassesFor(state.advanced), location.origin, new URL(frame.src).pathname);
+  if (frame.contentWindow.location.href !== expected)
     throw new Error('この求婚者の学習画面を開き直してください。');
   const api = frame.contentWindow.poseModelStore;
   if (!api || typeof api.save !== 'function' || typeof api.exportSessions !== 'function')

@@ -66,8 +66,10 @@ pnpm test:ws40:e2e
 
 ### WS40 ⑤ ポーズの学習
 
-学習画面には、同じGitHub Pagesオリジンの `/teachable-machine-training/` を
-`profile=kyozai` で表示します。授業用に選んだクラスは基本が `stand,kime`、
+学習画面には、同じ GitHub Pages オリジンの `/teachable-machine-training/pose.html` を
+`profile=kyozai` で表示します。入口の保存データリセットも同じ URL を使います。
+`pose.html` が未配信（HTTP 404/410）の間だけ、旧 URL `/teachable-machine-training/` に戻ります。
+授業用に選んだクラスは基本が `stand,kime`、
 発展が `stand,kime,rejected` です。求婚者・コース別のセッションを使います。
 登録には Trainer PR #7（`2dd6783`）で確認した `poseModelStore.save` と
 `exportSessions` を使用します。公開URLはTrainer側のデプロイを参照し、固定ビルドは同梱しません。

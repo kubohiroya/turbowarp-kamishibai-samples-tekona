@@ -731,8 +731,10 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.getByRole('button', {name: '棒人間の絵をダウンロード', exact: true}).click();
   assert.equal((await download).suggestedFilename(), 'kime.png');
   async function checkLocalTrainer(container: ReturnType<typeof page.locator>) {
-    await page.route('**/teachable-machine-training/**', async route => {
+    await page.route('**/teachable-machine-training/pose.html**', async route => {
+      if (route.request().method() === 'HEAD') return route.fulfill({status: 200});
       const url = new URL(route.request().url());
+      assert.equal(url.pathname, '/teachable-machine-training/pose.html');
       assert.equal(url.searchParams.get('profile'), 'kyozai');
       assert.equal(url.searchParams.get('classes'), 'stand,kime');
       const session = url.searchParams.get('session')!;
@@ -1090,7 +1092,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.locator('#step-copilot:not([hidden])').waitFor();
 
   // 同一オリジンの学習ツールが所有するセッションだけ、既存のリセットと一緒に消す。
-  await context.route('**/teachable-machine-training/', route => route.fulfill({
+  await context.route('**/teachable-machine-training/pose.html', route => route.fulfill({
     contentType: 'text/html',
     body: `<!doctype html><script>
       window.poseModelStore = { removeSessions: async (...args) => {
@@ -1163,6 +1165,7 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
 test('リセットAPIが未配信なら教材の作業データを残し、再試行できる', async () => {
   const {context, page, errors} = await newPage();
   try {
+    await context.route('**/teachable-machine-training/pose.html', route => route.fulfill({status: 404}));
     await context.route('**/teachable-machine-training/', route =>
       route.fulfill({status: 200, contentType: 'text/html', body: '<!doctype html><title>旧バージョン</title>'}));
     await open(page);

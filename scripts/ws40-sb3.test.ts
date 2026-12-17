@@ -1,3 +1,4 @@
+import {resolvePoseTrainerPath} from '../site/ws40/js/trainer-page.js';
 import {File} from 'node:buffer';
 import {unzipSync, zipSync} from 'fflate';
 import {extractTrainerModel, localTrainerURL, packPoseModel} from '../site/ws40/js/local-pose-model.js';
@@ -316,7 +317,7 @@ test('ブラウザ生成の有効時は固定コミットと配布ファイル�
 test('教材の学習画面を求婚者とコースで分離し、モデルのみをSB3材料として扱う', async () => {
   const labels = ['stand', 'kime'];
   const url = new URL(localTrainerURL('ryoshi', labels, 'https://example.test'));
-  assert.equal(url.pathname, '/teachable-machine-training/');
+  assert.equal(url.pathname, '/teachable-machine-training/pose.html');
   assert.equal(url.searchParams.get('profile'), 'kyozai');
   assert.equal(url.searchParams.get('classes'), 'stand,kime');
   assert.notEqual(url.searchParams.get('session'), new URL(localTrainerURL('ryoshi', ['stand', 'kime', 'rejected'], url.origin)).searchParams.get('session'));
@@ -363,4 +364,22 @@ test('教材の学習画面を求婚者とコースで分離し、モデルの�
   assert(modelAssets.some(file => file.data === 'AQID'), 'synthetic weights must be present in the reopened SB3');
   assert(!JSON.stringify(assets).includes('synthetic private training samples'));
 
+});
+
+test('姿勢学習ページは pose.html を優先し、未配信のときだけ旧入口に戻る', async () => {
+  const origin = 'https://example.test';
+  const fetchWithStatus = (status: number) => async (url: URL, options: RequestInit) => {
+    assert.equal(url.href, origin + '/teachable-machine-training/pose.html');
+    assert.equal(options.method, 'HEAD');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.cache, 'no-store');
+    return new Response(null, {status});
+  };
+  assert.equal(await resolvePoseTrainerPath(origin, {fetchPage: fetchWithStatus(200)}), '/teachable-machine-training/pose.html');
+  for (const status of [404, 410]) {
+    assert.equal(await resolvePoseTrainerPath(origin, {fetchPage: fetchWithStatus(status)}), '/teachable-machine-training/');
+  }
+  for (const status of [403, 503]) {
+    await assert.rejects(resolvePoseTrainerPath(origin, {fetchPage: fetchWithStatus(status)}), /unavailable/u);
+  }
 });
