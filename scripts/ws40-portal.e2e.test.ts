@@ -1818,6 +1818,7 @@ test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、
     assert(await drawer.isHidden());
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
 
+    assert.equal(await page.locator('#portal-heading').innerText(), '1. イントロダクション');
     const before = (await portal.boundingBox())!;
     await toggle.focus();
     await page.keyboard.press('Enter');
@@ -1837,6 +1838,7 @@ test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、
     assert(await close.evaluate(button => button === document.activeElement));
     await page.keyboard.press('Tab');
     assert(await outline.locator('[aria-current="step"]').evaluate(link => link === document.activeElement));
+    assert.equal(await outline.locator('[aria-current="step"]').textContent(), '1. イントロダクション');
     await page.keyboard.press('Escape');
     assert(await drawer.isHidden());
     assert(await toggle.evaluate(button => button === document.activeElement));
@@ -1858,7 +1860,9 @@ test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、
     await outline.locator('#step-nav-suitor').press('Enter');
     await page.waitForFunction(() => location.hash === '#/suitor' && document.activeElement?.id === 'suitor-heading');
     assert(await drawer.isHidden());
-    assert.match(await page.locator('#step-nav-current').innerText(), /求婚者/u);
+    assert.equal(await page.locator('.ws40-toolbar').innerText().then(text => text.replace(/☰\s*/u, '').trim()), '目次');
+    assert.match(await page.locator('#suitor-heading').innerText(), /求婚者/u);
+    assert.equal(await drawer.locator('[aria-current="step"]').getAttribute('id'), 'step-nav-suitor');
     await page.getByTestId('suitor-option-ryoshi').check();
     await drawer.locator('#step-nav-suitor[data-done="true"]').waitFor({state: 'attached'});
     await toggle.click();
