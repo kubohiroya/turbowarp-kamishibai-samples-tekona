@@ -9,7 +9,7 @@
 - **進行役**　[配布用QR](https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/portal-qr.svg)、短縮URL、SSID、時計を映す。[参加者資料](participant.md)と[振り返りシート](reflection-worksheet.md)を配る。学校の許可に応じて撮影・画像生成の可否を掲示する。
 - **フロア担当**　カメラと音、他人の映り込み、周囲とぶつからない動作を確認。撮影しない人にも同じ時間で取り組める設計課題を案内する。
 - **回線・記録担当**　[事前確認表](preflight-checklist.md)で本番URLからの試演・保存を確認する。生成機能が出ていない場合は、初めから[代替授業](fallback.md)を案内する。
-- **鑑賞準備**　入口の「ポーズ待ちなしで鑑賞する」を開き、スクリーンの音を確認する。[#61の鑑賞版の実測](https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/61)は22場面で約558秒（9分18秒）。全編は授業前後に回す。当日は冒頭を約1分見せ、続けて選択画面で8人の絵を見せる。特定の求婚場面を見せる場合は、事前にその場面の手前まで進めておく。
+- **鑑賞準備**　①「イントロダクション」の「ポーズ待ちなしで鑑賞する」を開き、スクリーンの音を確認する。[#61の鑑賞版の実測](https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/issues/61)は22場面で約558秒（9分18秒）。全編は授業前後に回す。当日は冒頭を約1分見せ、続けて選択画面で8人の絵を見せる。特定の求婚場面を見せる場合は、事前にその場面の手前まで進めておく。
 
 ## 35分の進行と予備5分
 

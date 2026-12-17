@@ -1818,6 +1818,7 @@ test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、
     assert(await drawer.isHidden());
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
 
+    assert.equal(await page.locator('#portal-heading').innerText(), '1. イントロダクション');
     const before = (await portal.boundingBox())!;
     await toggle.focus();
     await page.keyboard.press('Enter');
@@ -1837,6 +1838,7 @@ test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、
     assert(await close.evaluate(button => button === document.activeElement));
     await page.keyboard.press('Tab');
     assert(await outline.locator('[aria-current="step"]').evaluate(link => link === document.activeElement));
+    assert.equal(await outline.locator('[aria-current="step"]').textContent(), '1. イントロダクション');
     await page.keyboard.press('Escape');
     assert(await drawer.isHidden());
     assert(await toggle.evaluate(button => button === document.activeElement));

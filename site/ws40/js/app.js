@@ -13,7 +13,7 @@ import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia
 import {normalizeModelUrl} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 import {orderedClassGuide, verifyOrderedPoseModel} from './model-order.js';
 import {buildWorkSb3, playSb3} from './sb3-adapter.js';
-import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, drawingCourse, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js';
+import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, drawingCourse, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js?v=introduction-1';
 import {download, rasterize} from '@kubohiroya/turbowarp-kamishibai-ws/browser.js';
 import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
 import {store} from './store.js';

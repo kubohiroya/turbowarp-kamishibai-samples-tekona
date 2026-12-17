@@ -8,7 +8,7 @@ export const STATE_VERSION = 1;
 
 /** 工程の順序。hash（#/suitor など）と一致させる。 */
 export const STEPS = Object.freeze([
-  {id: 'portal', title: '入口'},
+  {id: 'portal', title: 'イントロダクション'},
   {id: 'suitor', title: '求婚者を選ぶ'},
   {id: 'draw', title: '棒人間を描く'},
   {id: 'copilot', title: 'AIに絵を描かせる'},
