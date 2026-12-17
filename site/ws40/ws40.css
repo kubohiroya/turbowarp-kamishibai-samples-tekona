@@ -260,7 +260,8 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 #reset-confirmation::backdrop { background: rgb(0 0 0 / .35); }
 
 .ws40-local-training:has(iframe) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1rem; }
-#local-pose-trainer iframe { width: 100%; min-height: 620px; border: 0; color-scheme: only light; }
+#local-pose-trainer { align-self: start; min-width: 0; }
+#local-pose-trainer iframe { display: block; width: 100%; border: 0; color-scheme: only light; }
 #local-pose-trainer iframe[data-loading] { visibility: hidden; }
 @media (max-width: 780px) {
   .ws40-local-training:has(iframe) { grid-template-columns: 1fr; }

@@ -749,7 +749,10 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
       await route.fulfill({contentType: 'text/html', body: `<!doctype html><html data-theme="dark">
       <style>:root[data-theme=dark] { color-scheme: dark; background: black; }
       :root[data-theme=light] { color-scheme: light; background: white; }</style>
-      <button id="themeBtn">テーマを切り替える</button><script>
+      <button id="themeBtn">テーマを切り替える</button>
+      <div style="height:810px">カメラと学習</div><details id="sample-panel">
+        <summary>撮影した画像を開く</summary><div style="height:360px">撮影した画像</div>
+      </details><button id="bottom-control">下端の操作</button><script>
         const session = ${JSON.stringify(session)};
         window.poseModelStore = {save(name) { if(name !== session) throw Error('wrong session'); },
           exportSessions(names) { if(names.length !== 1 || names[0] !== session) throw Error('wrong session');
@@ -767,6 +770,28 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
     ]), ['light', 'rgb(255, 255, 255)', 'dark']);
     assert(await frame.locator('#themeBtn').isHidden());
     assert(await frame.locator('#themeBtn').isDisabled());
+    const metrics = () => frame.locator('#bottom-control').evaluate(el => ({
+      height: window.innerHeight,
+      scrollHeight: document.documentElement.scrollHeight,
+      bottom: el.getBoundingClientRect().bottom,
+    }));
+    const initial = await metrics();
+    assert(initial.height > 810 && initial.scrollHeight <= initial.height + 1 && initial.bottom <= initial.height);
+    await frame.locator('#sample-panel summary').click();
+    await page.waitForFunction(() => {
+      const el = document.querySelector<HTMLIFrameElement>('#local-pose-trainer iframe')!;
+      return el.clientHeight > 1150 && el.contentDocument!.documentElement.scrollHeight <= el.clientHeight + 1;
+    });
+    assert((await metrics()).height >= initial.height + 350);
+    const size = page.viewportSize()!;
+    await page.setViewportSize({width: 390, height: 844});
+    await frame.locator('#sample-panel summary').click();
+    await page.waitForFunction(() => {
+      const el = document.querySelector<HTMLIFrameElement>('#local-pose-trainer iframe')!;
+      const bottom = el.contentDocument!.getElementById('bottom-control')!.getBoundingClientRect().bottom;
+      return el.clientHeight < 1050 && bottom <= el.clientHeight && el.contentDocument!.documentElement.scrollHeight <= el.clientHeight + 1;
+    });
+    await page.setViewportSize(size);
     await page.locator('#local-pose-register').click();
     await page.locator('#local-pose-status').filter({hasText: 'のモデルを登録しました'}).waitFor();
     await page.locator('#local-pose-trainer iframe').waitFor({state: 'detached'});
