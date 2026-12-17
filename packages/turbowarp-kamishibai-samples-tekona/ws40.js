@@ -256,7 +256,7 @@ export function ws40StoryModules(source, config, {
     story.scenes = scenes;
     sceneSwitches = {};
   }
-  const files = tekonaSourceModules(stringify(story, {lineWidth: 0}), entryPath, sceneSwitches);
+  const files = tekonaSourceModules(stringify(story, {lineWidth: 0}), entryPath, sceneSwitches, {localized: true});
   return {
     files,
     entryPath,

@@ -43,7 +43,7 @@ export async function ws40Lock(tekonaLock?: {
       ...(await Promise.all(['tekona.k4.yml', 'project-assets-dsl4.yml', 'workshop.config.json', 'ws40/suitors.json',
         'assets/dialogue/next-a.svg', 'assets/dialogue/next-b.svg', 'assets/opening/moon-approach.mp4']
         .map((name) => record(storyRoot, name)))).map((entry) => ({...entry, path: `stories/tekona/${entry.path}`})),
-      ...(await Promise.all(['ws40.js', 'source-modules-core.js'].map((name) => record(tekonaPackageRoot, name)))),
+      ...(await Promise.all(['ws40.js', 'source-modules-core.js', 'localization.js', 'stories/tekona/subtitles.json'].map((name) => record(tekonaPackageRoot, name)))),
     ],
   };
 }

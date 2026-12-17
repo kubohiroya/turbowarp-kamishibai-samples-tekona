@@ -11,6 +11,12 @@ TurboWarp 紙芝居の作品ソース、ビルド、GitHub Pages の公開設定
 - [Web 版の生成に使う App 4.0.103](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.103)
 - [配布・編集用 SB3 の App 4.0.103](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.103)
 
+## 字幕と教材の言語
+
+Web 版、台本埋め込み SB3、40分ワークショップの鑑賞版と試演・保存用 SB3 は、日英の字幕を同梱しています。タイトル画面の「設定」→「作品の言語」→「字幕」で切り替えます。英語表示では **Config → Story languages → Subtitles** です。再生中の変更は次のセリフから反映されます。初期選択はブラウザーの優先言語に従い、対応する言語がない場合は日本語になります。音声の吹き替えはありません。
+
+ワークショップのタイトル横にある「English」「日本語」で教材の表示言語を変更できます。初回は日本語で、同じブラウザーでは前回の選択を使います。英語で案内する場合は [英語版の入口](https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ws40/?lang=en) を使えます。教材と作品の字幕は別々に設定できます。参加者用資料も日英で切り替えられます。考証メモや運営資料は日本語で、外部のポーズ学習画面はブラウザーの言語設定に従います。
+
 ## Web 版の再生
 
 Web 本編だけが `remote-cacheable` を使用します。ブラウザは上演前に GitHub Releases で互換性のある App 4.0 の公開安定版を探し、jsDelivr のファイル情報と照合してサイズ・SHA-256・拡張 ID・必要な機能を検証します。上演中の版は固定され、次の読み込みから新しい互換版を使えます。実際の選択結果はプレーヤーの `html` 要素の `data-runtime-version` で確認できます。

@@ -106,7 +106,7 @@ test('App の buildDsl4RuntimeComponent へ、CLI の build-dsl4（build-tekona-
     controlProfile: 'production', // --control-profile production
     channel: 'bundled', // --channel bundled
     maxSourceBytes: 1, maxAssetFileBytes: 2, maxAssetFiles: 3, maxTotalAssetBytes: 4,
-    featureFlags: {dsl4NarrativeControl: true, dsl4ActionMacros: false},
+    featureFlags: {dsl4NarrativeControl: true, dsl4ActionMacros: false, dsl4LocalizedStory: true},
     historyNavigationAvailable: true, // --history-navigation-available
     replaceExisting: true, // --replace-existing
     embeddedSourceDocuments: true, // --embedded-source-documents
@@ -116,7 +116,7 @@ test('App の buildDsl4RuntimeComponent へ、CLI の build-dsl4（build-tekona-
   // --source tekona.k4.yml（マニフェストなし）
   assert.deepEqual(calls.validateDsl4ExternalSourceManifest, [{formatVersion: 1, mode: 'external', sourceId: 'main', path: 'tekona.k4.yml'}]);
   assert.deepEqual(calls.createDsl4ProductionSourceFrontend, [{schema: true}, {
-    actionMacrosEnabled: false, narrativeControlEnabled: true, localizedStoryEnabled: false, limits: {maxCanonicalSourceBytes: 1},
+    actionMacrosEnabled: false, narrativeControlEnabled: true, localizedStoryEnabled: true, limits: {maxCanonicalSourceBytes: 1},
   }]);
   assert.deepEqual(calls.createDsl4MemoryFileSystem, [files]);
   assert.deepEqual(await poseNetBundle({network: 'allowed'}), {from: 'createDsl4PoseNetRemoteDescriptor'});

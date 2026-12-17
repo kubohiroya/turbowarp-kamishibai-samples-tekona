@@ -88,6 +88,12 @@ test('Tekona requires a verified runtime, retries and reopens the player offline
   assert.equal(await start.count(), 0);
   mode = 'online';
   await retry.click();
+  await page.locator('[data-dsl4-title-action=config]').click();
+  const subtitles = page.locator('[data-dsl4-settings-language=subtitle]');
+  assert.equal(await subtitles.inputValue(), 'ja');
+  await subtitles.selectOption('en');
+  assert.equal(await subtitles.inputValue(), 'en');
+  await page.locator('[data-dsl4-settings-done]').click();
   await start.click();
   // The opening animation precedes the first dialogue by more than thirty seconds.
   await page.waitForFunction(() => {

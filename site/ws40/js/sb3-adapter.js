@@ -1,3 +1,4 @@
+import {language, t} from './i18n.js';
 // SB3生成・再生のアダプター（契約2）。
 //
 // 生成：#61 の ws40StoryModules が台本を書き、App の ./browser（npm公開版を vendor/kamishibai-app-browser に同梱）の
@@ -5,7 +6,7 @@
 // 画面を止めない。中止は Worker の terminate。新しいビルダーはここに書かない。
 // 再生：同じオリジンの空の再生ページ（player/index.html、Packager製）を iframe で開き、Scratch.vm.loadProject で読ませる。
 import {SB3_MATERIALS_URL, SB3_PLAYER_TIMEOUT_MS, SB3_PLAYER_URL, SB3_WORKER_URL} from './config.js';
-import {japaneseBuildMessage} from './sb3-build.js';
+import {buildMessage} from './sb3-build.js';
 import {fetchVerifiedFile} from '@kubohiroya/turbowarp-kamishibai-ws/materials.js';
 import {buildInWorker, untilAborted} from '@kubohiroya/turbowarp-kamishibai-ws/worker.js';
 import {playSb3 as playWorkshopSb3} from '@kubohiroya/turbowarp-kamishibai-ws/player.js';
@@ -19,30 +20,42 @@ function checkModelZip(person) {
   const blob = person.modelZip;
   if (blob != null && (!(blob instanceof Blob) || blob.type !== 'application/zip' ||
       blob.size === 0 || blob.size > 13 * 1024 * 1024 || person.modelUrl))
-    throw new TypeError('作品に入れるモデルは登録済みのZIPか、以前のモデルURLのどちらかにしてください。');
+    throw new TypeError(t('作品に入れるモデルは登録済みのZIPか、以前のモデルURLのどちらかにしてください。', 'Choose either a registered model ZIP or an existing model URL.'));
 }
 
 /** @param {BuildWorkSb3Request} request */
 export function validateBuildRequest(request) {
-  if (!request || typeof request.suitorId !== 'string' || !request.suitorId) throw new TypeError('suitorId が必要です。');
-  if (!(request.kimePng instanceof Blob) || request.kimePng.type !== 'image/png') throw new TypeError('kimePng はPNGのBlobにしてください。');
-  if (request.rejectedPng !== undefined && (!(request.rejectedPng instanceof Blob) || request.rejectedPng.type !== 'image/png')) throw new TypeError('rejectedPng はPNGのBlobにしてください。');
+  if (!request || typeof request.suitorId !== 'string' || !request.suitorId) throw new TypeError(t('suitorId が必要です。', 'A suitor ID is required.'));
+  if (!(request.kimePng instanceof Blob) || request.kimePng.type !== 'image/png') throw new TypeError(t(
+    'kimePng はPNGのBlobにしてください。',
+    'The proposal image must be a PNG file.',
+  ));
+  if (request.rejectedPng !== undefined && (!(request.rejectedPng instanceof Blob) || request.rejectedPng.type !== 'image/png')) throw new TypeError(t(
+    'rejectedPng はPNGのBlobにしてください。',
+    'The rejection image must be a PNG file.',
+  ));
   // 空文字はモデルなし（決めポーズの認識をしない。#61 ws40.js の fallback）。
   if (typeof request.modelUrl !== 'string' || (request.modelUrl !== '' && !request.modelUrl.startsWith('https://'))) {
-    throw new TypeError('modelUrl はhttpsのURLか、モデルなしの空文字にしてください。');
+    throw new TypeError(t('modelUrl はhttpsのURLか、モデルなしの空文字にしてください。', 'Use an HTTPS URL for the model or leave it blank.'));
   }
   checkModelZip(request);
-  if (request.mode !== 'full' && request.mode !== 'scene') throw new TypeError('mode は full か scene にしてください。');
+  if (request.mode !== 'full' && request.mode !== 'scene') throw new TypeError(t('mode は full か scene にしてください。', 'Choose full story or scene mode.'));
   if (request.participants !== undefined) {
-    if (!Array.isArray(request.participants) || request.participants.length > 7 || request.mode !== 'full') throw new TypeError('追加の求婚者を登録できるのは本編の最大7人までです。');
+    if (!Array.isArray(request.participants) || request.participants.length > 7 || request.mode !== 'full') throw new TypeError(t(
+      '追加の求婚者を登録できるのは本編の最大7人までです。',
+      'You can add up to seven other suitors to the full story only.',
+    ));
     const seen = new Set([request.suitorId]);
     for (const person of request.participants) {
-      if (!person || typeof person.suitorId !== 'string' || !/^[a-z][a-z0-9-]*$/u.test(person.suitorId) || seen.has(person.suitorId)) throw new TypeError('求婚者が重複しています。');
+      if (!person || typeof person.suitorId !== 'string' || !/^[a-z][a-z0-9-]*$/u.test(person.suitorId) || seen.has(person.suitorId)) throw new TypeError(t('求婚者が重複しています。', 'A suitor has been added twice.'));
       seen.add(person.suitorId);
       if (!(person.kimePng instanceof Blob) || person.kimePng.type !== 'image/png' ||
           (person.rejectedPng !== undefined && (!(person.rejectedPng instanceof Blob) || person.rejectedPng.type !== 'image/png')))
-        throw new TypeError('決めポーズと、追加する場合は断られたときのポーズをPNG画像にしてください。');
-      if (typeof person.modelUrl !== 'string' || (person.modelUrl && !person.modelUrl.startsWith('https://'))) throw new TypeError('追加のモデルにはHTTPSのURLが必要です。');
+        throw new TypeError(t('決めポーズと、追加する場合は断られたときのポーズをPNG画像にしてください。', 'Use PNG files for the proposal pose and any rejection pose.'));
+      if (typeof person.modelUrl !== 'string' || (person.modelUrl && !person.modelUrl.startsWith('https://'))) throw new TypeError(t(
+        '追加のモデルにはHTTPSのURLが必要です。',
+        'Additional models require an HTTPS URL.',
+      ));
       checkModelZip(person);
     }
   }
@@ -53,11 +66,14 @@ const portalRoot = new URL('../', import.meta.url);
 
 /** 作品をつくる仕組みをまだ置いていない（Appのブラウザ向けエントリーの公開版を同梱する前）。 */
 export const BUILDER_UNAVAILABLE_MESSAGE =
-  'このページでは、まだ作品をつくれません（作品をつくる仕組みの準備ができていません）。③の棒人間を保存し、先生と一緒に鑑賞版を見て振り返りに進んでください。';
+  t(
+    'このページでは、まだ作品をつくれません（作品をつくる仕組みの準備ができていません）。③の棒人間を保存し、先生と一緒に鑑賞版を見て振り返りに進んでください。',
+    'The story builder is not available yet. Save your stick figure in ③, watch the story with your teacher and continue to the reflection.',
+  );
 
-/** 失敗を日本語のメッセージにした Error（app.js の showBuildError が表示する）。 */
+/** Preserve diagnostics for the localized error shown by the portal. */
 function buildError(record) {
-  return Object.assign(new Error(japaneseBuildMessage(record)), {code: record.code, stage: record.stage, diagnostics: record.diagnostics});
+  return Object.assign(new Error(buildMessage(record)), {code: record.code, stage: record.stage, diagnostics: record.diagnostics});
 }
 
 /** @type {Promise<any> | null} */
@@ -74,10 +90,10 @@ function loadMaterials() {
     try {
       response = await fetch(listUrl, {cache: 'no-cache'});
     } catch {
-      throw new Error('作品の材料を読み込めませんでした。回線を確かめて「もう一度試す」を押してください。');
+      throw new Error(t('作品の材料を読み込めませんでした。回線を確かめて「もう一度試す」を押してください。', 'Could not load the story files. Check your connection and select “Try again”.'));
     }
     if (response.status === 404) throw Object.assign(new Error(BUILDER_UNAVAILABLE_MESSAGE), {code: 'WS40-BUILDER-UNAVAILABLE'});
-    if (!response.ok) throw new Error(`作品の材料の一覧を読み込めませんでした（HTTP ${response.status}）。`);
+    if (!response.ok) throw new Error(t(`作品の材料の一覧を読み込めませんでした（HTTP ${response.status}）。`, `Could not load the list of story files (HTTP ${response.status}).`));
     const list = await response.json();
     const fetchFile = (entry) => fetchVerifiedFile(entry, portalRoot);
     const text = (bytes) => new TextDecoder().decode(bytes);
@@ -110,7 +126,9 @@ function loadMaterials() {
 export async function buildWorkSb3(request) {
   validateBuildRequest(request);
   const materials = await untilAborted(loadMaterials(), request.signal);
-  return buildInWorker({workerUrl: new URL(SB3_WORKER_URL, portalRoot), materials, request, buildError});
+  const workerUrl = new URL(SB3_WORKER_URL, portalRoot);
+  if (language === 'en') workerUrl.searchParams.set('lang', language);
+  return buildInWorker({workerUrl, materials, request, buildError});
 }
 
 export function playSb3({container, sb3, mode, signal}) {
@@ -119,9 +137,12 @@ export function playSb3({container, sb3, mode, signal}) {
     playerUrl: new URL(SB3_PLAYER_URL, portalRoot).href,
     timeoutMs: SB3_PLAYER_TIMEOUT_MS,
     classPrefix: 'ws40-player',
-    title: mode === 'scene' ? '選んだ求婚者の場面の試演' : '本編の試演',
+    title: mode === 'scene' ? t('選んだ求婚者の場面の試演', 'Preview of your suitor’s scene') : t('本編の試演', 'Full story preview'),
     description: mode === 'scene'
-      ? '選んだ求婚者の場面を再生しています。モデルを使うときは、決めポーズの場面でポーズをしてください。'
-      : '本編を再生しています。',
+      ? t(
+        '選んだ求婚者の場面を再生しています。モデルを使うときは、決めポーズの場面でポーズをしてください。',
+        'Playing your suitor’s scene. If you’re using a model, strike the proposal pose when prompted.',
+      )
+      : t('本編を再生しています。', 'Playing the full story.'),
   });
 }

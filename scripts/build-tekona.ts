@@ -264,9 +264,10 @@ export async function buildTekona({writeLock = false, outputDirectory, preview, 
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
     });
-  const build = (projectDirectory: string, base: string, output: string, webCli?: string) =>
+  const build = (projectDirectory: string, base: string, output: string, localized: boolean, webCli?: string) =>
     run([
       'build-dsl4', '--embedded-source-documents',
+      ...(localized ? ['--localized-story'] : []),
       '--base', base,
       '--project-root', projectDirectory,
       '--source', sourceName,
@@ -373,22 +374,26 @@ export async function buildTekona({writeLock = false, outputDirectory, preview, 
     run(['validate-dsl4', '--input', sourcePath]);
     const authoringRoot = path.join(temporary, 'authoring');
     const switches = config.sceneSwitches ?? {};
-    await writeTekonaSourceModules(authoringRoot, source, switches);
+    await writeTekonaSourceModules(authoringRoot, source, switches, {localized: true});
     for (const asset of storyFileAssets) {
       const destination = path.join(authoringRoot, asset);
       await mkdir(path.dirname(destination), {recursive: true});
       await copyFile(path.join(storyRoot, asset), destination);
     }
+    // The localized CLI keeps its input runtime. Build the standard narrative
+    // base first so it also supports disabled recognition and its preload guard.
+    const playbackBasePath = path.join(temporary, 'playback-base.sb3');
+    build(storyRoot, storyBasePath, playbackBasePath, false);
     const yamlPath = path.join(temporary, tekonaYamlOutput);
-    build(authoringRoot, storyBasePath, yamlPath);
+    build(authoringRoot, playbackBasePath, yamlPath, true);
     await arrangeSb3File(yamlPath);
 
-    // Build the Web carrier before the workshop step rewrites the source modules.
+    // Use the same track documents in the remote player.
     const carrier = path.join(temporary, 'tekona-remote.sb3');
     if (webRelease) {
       assert(outputDirectory && !preview && !writeLock);
       const {verifiedWebCli} = await import('./tekona-remote-web.ts');
-      build(authoringRoot, yamlPath, carrier, await verifiedWebCli(webRelease));
+      build(authoringRoot, yamlPath, carrier, true, await verifiedWebCli(webRelease));
       await arrangeSb3File(carrier);
     }
 
@@ -399,11 +404,10 @@ export async function buildTekona({writeLock = false, outputDirectory, preview, 
     await writeFile(composedPath, composeParticipants(source, [submission]));
     run(['validate-dsl4', '--input', composedPath]);
 
-    // Rebuild the authoring base so its embedded file placeholders match the split graph.
-    // The player uses the YAML build above, and its workshop preview keeps the same false guards.
+    // Keep the original Japanese narration and ruby for block editing.
     await writeTekonaSourceModules(authoringRoot, source, switches, {splitAssets: true});
     const authoringBasePath = path.join(temporary, 'block-authoring-base.sb3');
-    build(authoringRoot, storyBasePath, authoringBasePath);
+    build(authoringRoot, storyBasePath, authoringBasePath, false);
     const authoredPath = path.join(temporary, 'authored-blocks.sb3');
     run([
       'author-block-dsl',
@@ -479,6 +483,8 @@ export async function buildTekona({writeLock = false, outputDirectory, preview, 
         await record(storyRoot, workshopConfigName),
         await record(tekonaPackageRoot, 'source-modules.js'),
         await record(tekonaPackageRoot, 'source-modules-core.js'),
+        await record(tekonaPackageRoot, 'localization.js'),
+        await record(storyRoot, 'subtitles.json'),
       ],
       outputs: {
         workshop: await record(temporary, tekonaWorkshopOutput),
@@ -559,6 +565,7 @@ export async function buildTekona({writeLock = false, outputDirectory, preview, 
         'music-credit.json',
         'prepare-music.mjs',
         sourceName,
+        'subtitles.json',
         projectAssetsName,
         workshopConfigName,
         'dsl4-artifacts.lock.json',

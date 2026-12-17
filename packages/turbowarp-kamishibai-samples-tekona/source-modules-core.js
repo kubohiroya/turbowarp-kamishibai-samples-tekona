@@ -1,5 +1,6 @@
 // 台本の分割（ブラウザでも使える部分）。node:* を使わない。ws40.js もここだけを読む。
 import {parse, stringify} from 'yaml';
+import {localizeTekona} from './localization.js';
 
 /** Throw an AssertionError-like error without node:assert, so browsers can bundle this module. */
 function check(condition, message) {
@@ -79,11 +80,12 @@ export function tekonaSourceModules(
   source,
   entryPath = 'tekona.k4.yml',
   switches = {},
-  {splitAssets = false} = {},
+  {splitAssets = false, localized = false} = {},
 ) {
   const document = parse(source);
   check(document.scenes && !document.include && !document.invalidate,
     'Tekona input must be the composed authoring source.');
+  const tracks = localized ? localizeTekona(document, switches) : {};
   const {scenes, ...definitions} = document;
   const byAssetGroup = splitAssets ? definitionModules(definitions) : new Map();
   if (byAssetGroup.size) byAssetGroup.set(definitionIndex, {include: [...byAssetGroup.keys()]});
@@ -110,6 +112,7 @@ export function tekonaSourceModules(
     check(Object.hasOwn(scenes, scene), `Switched scene ${scene} is not in the story.`);
   check(!byAssetGroup.has(entryPath), 'The entry uses a generated asset document name.');
   return {
+    ...tracks,
     [entryPath]: stringify(
       {
         ...definitions,

@@ -344,7 +344,20 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
       }
     }
     const files = unzipSync(await readFile(path.join(output, 'handouts.zip')));
-    assert.equal(Object.keys(files).length, 11);
+    assert.equal(Object.keys(files).length, 15);
+    for (const name of ['README', 'participant', 'privacy', 'reflection-worksheet']) {
+      const ja = Buffer.from(files[name + '.html']!).toString();
+      const en = Buffer.from(files[name + '.en.html']!).toString();
+      assert(ja.includes(`href="${name}.en.html" lang="en">English</a>`));
+      assert(en.includes(`href="${name}.html" lang="ja">日本語</a>`));
+      assert.match(en, /<html lang="en">/u);
+      assert.match(en, /ws40\/\?lang=en"/u);
+      assert.match(en, /href="participant\.en\.html">Participant guide/u);
+    }
+    const englishGuide = Buffer.from(files['participant.en.html']!).toString();
+    assert.match(englishGuide, /<h1>Give Tekona’s suitor a new pose<\/h1>/u);
+    assert.match(englishGuide, /href="privacy\.en\.html"/u);
+    assert.match(englishGuide, /href="reflection-worksheet\.en\.html"/u);
     const notes = Buffer.from(files['research-notes.html']!).toString();
     assert.match(notes, /<h1>手児奈 考証メモ（進行役用）<\/h1>/u);
     assert.match(notes, /〔要確認〕/u);
@@ -364,7 +377,8 @@ test('ポータルを公開ディレクトリへ配置し、参照する求婚�
       if (!name.endsWith('.html')) continue;
       const source = Buffer.from(contents).toString();
       assert.match(source, /<h1>/u);
-      assert.match(source, credit, name);
+      assert.match(source, name.endsWith('.en.html')
+        ? /<footer>Hiroya Kubo, Chiba University of Commerce<\/footer>/u : credit, name);
       assert.doesNotMatch(source, /予備の絵|「予備」|取り込むのをやめる|絵を描かせるのをやめる|「モデルなしで進む」|Start Kamishibai|「再生を止める」|「SB3をダウンロード」|7工程|4\.0\.96/u, name);
       for (const [, href] of source.matchAll(/href="([^"]+)"/gu)) {
         if (href!.startsWith('#')) {
