@@ -249,7 +249,7 @@ function route() {
   if (currentStep === 'portal' && step !== 'portal') stopCameraCheck();
   if (currentStep === 'build' && step !== 'build') stopPlayer();
   if (step !== 'train') {
-    $('#local-pose-trainer').replaceChildren();
+    closeLocalPoseTrainer();
     $('#local-pose-register').disabled = true;
     localModelRegistration++;
     localTrainerOpen++;
@@ -440,7 +440,7 @@ async function selectWorkingSuitor(id) {
   if (switchingSuitor || id === state.suitorId) return;
   switchingSuitor = true;
   suitorRevision++;
-  $('#local-pose-trainer').replaceChildren();
+  closeLocalPoseTrainer();
   $('.ws40-workspace').inert = true;
   $('.ws40-steps').inert = true;
   showGlobal('');
@@ -1303,6 +1303,31 @@ async function importRejected(file) {
 
 // ---- Teachable Machine ----
 let localTrainerOpen = 0;
+let disconnectLocalTrainerResize;
+function closeLocalPoseTrainer() {
+  disconnectLocalTrainerResize?.();
+  disconnectLocalTrainerResize = undefined;
+  $('#local-pose-trainer').replaceChildren();
+}
+
+function fitLocalTrainerHeight(frame, trainer) {
+  const {body, defaultView: view} = trainer;
+  const fit = () => {
+    if (!frame.isConnected || frame.contentDocument !== trainer) return;
+    // The root's scrollHeight is at least the iframe viewport height, so
+    // measuring it would prevent the iframe shrinking when a panel closes.
+    const bounds = body.getBoundingClientRect();
+    const marginEnd = parseFloat(view.getComputedStyle(body).marginBottom) || 0;
+    const height = Math.ceil(bounds.top + view.scrollY + Math.max(bounds.height, body.scrollHeight) + marginEnd);
+    if (height > 0 && frame.style.height !== `${height}px`) frame.style.height = `${height}px`;
+  };
+  fit();
+  disconnectLocalTrainerResize?.();
+  const resize = new view.ResizeObserver(fit);
+  resize.observe(body, {box: 'border-box'});
+  disconnectLocalTrainerResize = () => resize.disconnect();
+}
+
 async function openLocalPoseTrainer() {
   const generation = ++localTrainerOpen;
   const revision = suitorRevision;
@@ -1311,7 +1336,7 @@ async function openLocalPoseTrainer() {
     currentStep === 'train' && suitorId === state.suitorId && advanced === state.advanced &&
     !(state.skipFrom && state.skipFrom <= 5);
   stopAllMedia();
-  $('#local-pose-trainer').replaceChildren();
+  closeLocalPoseTrainer();
   $('#local-pose-register').disabled = true;
   try {
     const path = await resolvePoseTrainerPath(location.origin);
@@ -1319,12 +1344,27 @@ async function openLocalPoseTrainer() {
     const frame = document.createElement('iframe');
     frame.title = 'ポーズの学習';
     frame.allow = 'camera';
+    frame.dataset.loading = '';
     frame.src = localTrainerURL(suitorId, modelClassesFor(advanced), location.origin, path);
     frame.addEventListener('load', () => {
       if (!frame.isConnected || !current()) return;
       try {
-        $('#local-pose-register').disabled = !readTrainer(frame).api;
+        readTrainer(frame); // Check the same-origin page and session before accessing its document.
+        const trainer = frame.contentDocument;
+        // The trainer's theme preference may be shared by its standalone page.
+        // Override this iframe only; do not change localStorage.
+        trainer.documentElement.dataset.theme = 'light';
+        const toggle = trainer.getElementById('themeBtn');
+        if (toggle) {
+          toggle.hidden = true;
+          toggle.disabled = true;
+        }
+        fitLocalTrainerHeight(frame, trainer);
+        delete frame.dataset.loading;
+        $('#local-pose-register').disabled = false;
       } catch {
+        closeLocalPoseTrainer();
+        $('#local-pose-register').disabled = true;
         $('#local-pose-status').textContent = 'ポーズの学習画面を開けませんでした。もう一度お試しください。';
       }
     });
@@ -1361,7 +1401,7 @@ async function registerLocalPoseModel(getModel) {
     updateState({modelZip, modelUrl: '', modelVerifiedUrl: '', modelLabels: labels,
       modelTrainingMode: advanced ? 'advanced' : 'basic', modelSkipped: state.playbackChoice === 'click'});
     invalidateBuild();
-    $('#local-pose-trainer').replaceChildren();
+    closeLocalPoseTrainer();
     $('#local-pose-register').disabled = true;
     $('#model-url').value = '';
     status.textContent = selectedSuitor().displayName + 'のモデルを登録しました。';
@@ -1376,7 +1416,7 @@ function enterTrain() {
   renderCourseTabs('train', skipped ? 'fallback' : drawingCourse(state));
   $('#tm-early-steps').hidden = skipped;
   $('#local-pose-trainer').hidden = skipped;
-  if (skipped) $('#local-pose-trainer').replaceChildren();
+  if (skipped) closeLocalPoseTrainer();
   $('#local-pose-status').textContent = state.modelZip && hasModelForMode(state) ? selectedSuitor().displayName + 'のモデルを登録済みです。' : '';
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
