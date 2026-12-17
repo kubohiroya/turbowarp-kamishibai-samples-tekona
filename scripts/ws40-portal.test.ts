@@ -16,7 +16,8 @@ import {validateBuildRequest} from '../site/ws40/js/sb3-adapter.js';
 import {DEFAULT_ADJUST, checkStepRequirements, defaultState, normalizeState, stepFromHash} from '../site/ws40/js/state.js';
 import {ERROR_MESSAGES, buildEmbedUrl, describeChildError, isStickState, parseChildMessage} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
 import {loadSuitors, parseSuitors} from '../site/ws40/js/suitors.js';
-import {unzipSync} from 'fflate';
+import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {readWorkshopZip, writeWorkshopZip} from '../site/ws40/js/workshop-zip.js';
 import {stageWs40Handouts} from './ws40-handouts.ts';
 import {stageWs40Portal} from './ws40-portal.ts';
 
@@ -27,6 +28,25 @@ const fixture = JSON.parse(await readFile(path.join(packageRoot, 'stories/tekona
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13];
 const JPEG = [0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1];
 const WEBP = [...Buffer.from('RIFF'), 0x24, 0, 0, 0, ...Buffer.from('WEBPVP8 ')];
+
+test('作業ZIPは画像・入力状態を往復し、改変・余分なファイル・他教材を拒否する', async () => {
+  const ids = new Set(['ryoshi','sato']);
+  const state = {...defaultState(), suitorId: 'ryoshi', step: 'import', description: '波の静かな海辺'};
+  const image = new Blob([Uint8Array.from(PNG)], {type:'image/png'});
+  const response = await writeWorkshopZip({state, images:{kimePng:image}, drafts:[], roster:[], editor:{}}, ids);
+  const snapshot = await readWorkshopZip(response, ids);
+  assert.deepEqual(snapshot.state, state);
+  assert.deepEqual(new Uint8Array(await snapshot.images.kimePng.arrayBuffer()), Uint8Array.from(PNG));
+  const archive = unzipSync(new Uint8Array(await response.arrayBuffer()));
+  const wrap = files => new Blob([zipSync(files)],{type:'application/zip'});
+  await assert.rejects(readWorkshopZip(wrap({...archive,'../unrelated':Uint8Array.of(1)}), ids));
+  const edited = Uint8Array.from(PNG);
+  edited[edited.length - 1] ^= 1;
+  await assert.rejects(readWorkshopZip(wrap({...archive,'current/kimePng.img':edited}), ids));
+  const manifest = JSON.parse(strFromU8(archive['manifest.json']));
+  manifest.workshop = 'other-workshop';
+  await assert.rejects(readWorkshopZip(wrap({...archive,'manifest.json':strToU8(JSON.stringify(manifest))}), ids));
+});
 
 test('画像形式をマジックバイトで判定する', () => {
   assert.equal(detectImageFormat(Uint8Array.from(PNG)), 'image/png');
