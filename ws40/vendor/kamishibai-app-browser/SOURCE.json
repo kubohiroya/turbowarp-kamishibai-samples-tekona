@@ -1,31 +1,31 @@
 {
   "package": "@kubohiroya/turbowarp-kamishibai-app",
-  "version": "4.0.100",
+  "version": "4.0.103",
   "export": "./browser",
   "release": {
     "formatVersion": 1,
     "repository": "kubohiroya/turbowarp-kamishibai-app",
-    "version": "4.0.100",
-    "tag": "v4.0.100",
-    "commit": "a0782cfd33eae4509f28545b9a64c1469b83dfb8",
-    "publishedAt": "2026-12-15T10:46:06Z",
-    "sourceIdentity": "sha256:df484545d873cd6d2ff514fe5f1c725965601330c2b1845854e06f3ece373ebc",
+    "version": "4.0.103",
+    "tag": "v4.0.103",
+    "commit": "e1e52ccecc01517f360cdbc9a01533f6500cfe50",
+    "publishedAt": "2026-12-16T10:55:54Z",
+    "sourceIdentity": "sha256:c53b2a829071065f849c5d522b78a2c3eabbed3b2e3dc1faad47d06c0107d519",
     "artifact": {
-      "filename": "kamishibai-4.0.100.sb3",
-      "sha256": "a0f6e67f529f2ed5303ebe8f1e7a8bb917a873e4c086888efa44e4e11fb1ca96",
-      "size": 1779243,
-      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/download/v4.0.100/kamishibai-4.0.100.sb3"
+      "filename": "kamishibai-4.0.103.sb3",
+      "sha256": "35ae0f537f3eb057295fed65164b4746a0429f8148a0646e50c5cfcab863fd8a",
+      "size": 1784800,
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/download/v4.0.103/kamishibai-4.0.103.sb3"
     }
   },
   "registry": {
-    "tarball": "https://registry.npmjs.org/@kubohiroya/turbowarp-kamishibai-app/-/turbowarp-kamishibai-app-4.0.100.tgz",
-    "integrity": "sha512-BadvW9N4olXpFfUfD0CvOA+RTBkceYZKNBztwR8ORv4f4sLKQv0tK5oBAq7NDtpT9OEr9CnCjrZWHTISwIaDrg==",
-    "shasum": "6d76e768d6ae0f79a9ae62cedce654d6791e050d",
-    "tarballSha256": "b3e3e18c2489f70597409a1837f34bb622ab3a3f3618fabf66ee0fa5d64d52e2"
+    "tarball": "https://registry.npmjs.org/@kubohiroya/turbowarp-kamishibai-app/-/turbowarp-kamishibai-app-4.0.103.tgz",
+    "integrity": "sha512-H15Nw1ZJxPG31WqeSJegxUX0x17UNhDR3O8WGsFdtF7q8X+3WgLGld6Xu1GeD7fkZ9hFFaZj4WKIqpoXP9K6Rg==",
+    "shasum": "ad568e363b09c28c975373f0b63f1a66110f5b1a",
+    "tarballSha256": "a6102d7b022f7be3e638d0bff7e196fa9e646734391a718e39c74eaa0b4f8a4f"
   },
   "build": {
     "tool": "esbuild@0.28.2",
-    "command": "node scripts/ws40-vendor-app-browser.ts --version 4.0.100",
+    "command": "node scripts/ws40-vendor-app-browser.ts --version 4.0.103",
     "options": {
       "bundle": true,
       "format": "esm",
@@ -45,7 +45,7 @@
       },
       "dist/builder/constants.js": {
         "size": 657,
-        "sha256": "d26c0e52841fc280cb96561cb17c4d3b4496564cee0165de7a275570cb78d70c"
+        "sha256": "5ede7240b25eb06fd0326deb11f79667e996cec3262f05f428d68eca7cf15474"
       },
       "dist/builder/dsl4-binary-entry-sb3.js": {
         "size": 17916,
@@ -119,9 +119,13 @@
         "size": 2700,
         "sha256": "1308383634fa0ffbcfd643e8e4b6681027eaa440025619cf5c4695aca6fc7e09"
       },
+      "dist/dsl4/action-fragments.js": {
+        "size": 7214,
+        "sha256": "5f072f1df91835bd682d464efa673816710580252645466a9875e5a4f2992abd"
+      },
       "dist/dsl4/action-macros.js": {
-        "size": 8356,
-        "sha256": "a5e0be0450cc254960300b6fabd4a020d8ce94043209173dd9c30aabe6687cdc"
+        "size": 9153,
+        "sha256": "1484cb38ca3ef77e684caf874ff4620c8801a417ae0a3335612cfb558a255646"
       },
       "dist/dsl4/action-registry.js": {
         "size": 9612,
@@ -152,8 +156,8 @@
         "sha256": "9941aff5537f8dfa313eb14ba3dfbfb3c8489dda5973851d7bc2beacdfaf8d70"
       },
       "dist/dsl4/block-palette-i18n.js": {
-        "size": 25034,
-        "sha256": "5d937d4b08a719081704cd09c149c1291a8c2e846bf35674e0100bae67f7ac2a"
+        "size": 25355,
+        "sha256": "694985d039897ab68dd7a05026888b05268bd70d79403348a0bf134d12c5da26"
       },
       "dist/dsl4/block-source-export.js": {
         "size": 10267,
@@ -164,8 +168,8 @@
         "sha256": "99b21e8744ea2b4b3ca75c61f6edea1c17734fe1ed68db3193b83fd044047a6e"
       },
       "dist/dsl4/block-source-shared.js": {
-        "size": 9323,
-        "sha256": "013c883cc9cea950b23161748b03888f5e1dbd844fc8e0b6331a28bacd6a3f96"
+        "size": 9367,
+        "sha256": "04e705fc7de6718b62f46a9fc3e3dad3140002bc465e2b264bae15943db83f41"
       },
       "dist/dsl4/bubble-style.js": {
         "size": 3556,
@@ -384,16 +388,16 @@
         "sha256": "eeea28cebf3d02826f2d2d31f2da6a26dcf70ce0b0bcdd0e29b2a9c1173ce549"
       },
       "dist/dsl4/source-frontend.js": {
-        "size": 48202,
-        "sha256": "2d4450dbcedff24790b94739586d1c44bc27867414089f87beeda1428f8e5c89"
+        "size": 49456,
+        "sha256": "42dfbe62f9bc186b333c556a0fc66c2ec01f6e57a40aa71bcbda2d7a6782ad0c"
       },
       "dist/dsl4/source-graph-frontend.js": {
-        "size": 19127,
-        "sha256": "9d2aa607a10f4b041cb05b0ac4f2587efad72fa6703a81bf2a9d74e15f3fd422"
+        "size": 24132,
+        "sha256": "53dd6ddb193406f98800d0abb6790e1ba84463581a98b8ace5f03da6c2760fd6"
       },
       "dist/dsl4/source-graph.js": {
-        "size": 40215,
-        "sha256": "c607bd7730f9b3177e8896ed2aa6b2d424a1990ec3b5a4963cfff092012c2c4c"
+        "size": 44535,
+        "sha256": "20cbc46f9286411229013541228360f97cf93366c60a1f0926012955f4f8573e"
       },
       "dist/dsl4/source-include-detection.js": {
         "size": 1246,
@@ -424,8 +428,8 @@
         "sha256": "80129fa7c9e36f5b66eb4e24f4c701e0a0e2c1b470928fbb297136b08d4c2c07"
       },
       "dist/dsl4/structured-block-source-codec.js": {
-        "size": 92593,
-        "sha256": "20cb7fa8e621f7316e359bd92351f03cd4584d2cf90232c6761e6132a3db2d73"
+        "size": 95052,
+        "sha256": "06aa00971af0843ce84e87f738cd829cef19cd8f28c70fdc6b25c19b2031f31c"
       },
       "dist/dsl4/text-interpolation.js": {
         "size": 10825,
@@ -452,8 +456,8 @@
         "sha256": "7774e2fc5da4c6b300e20979cbb8a652bb27b3d2237245c083a3830d139436d2"
       },
       "schema/dsl-4.schema.json": {
-        "size": 106940,
-        "sha256": "6e875aba47b3df61482355be2ff6498f1017a42775a6ad563024e31f0a0dc4f2"
+        "size": 107389,
+        "sha256": "f885285b1d79af85b89af154f5f8c0e5a74c84f82effa30b5ac7b3c05d7cdb74"
       }
     },
     "bundledPackages": {
@@ -534,15 +538,15 @@
     },
     "THIRD_PARTY_LICENSES.txt": {
       "size": 127151,
-      "sha256": "b0dcdd55628ee8e72e107cc683514c37d22dd65941b726d1c045d2f19b1ce2c4"
+      "sha256": "113635bf0a56d8d54070980160f701ae51bb153b58419353bc2d382f2b4c0552"
     },
     "dsl4-narrative-playback-runtime-extension.js": {
-      "size": 3672964,
-      "sha256": "b3c9f959afa03992071639f017a66c0b940647f7f1035b4eb343d5d047a4e16b"
+      "size": 3685475,
+      "sha256": "4b5198b9892bb1479685998a4215151848aa51ed0e57e365662d8108921e63a1"
     },
     "kamishibai-app-browser.js": {
-      "size": 1034336,
-      "sha256": "0fc2d3936670eb264f9665ed484ab3e30fd2f4435ce3bc0358434cf9e88b79c1"
+      "size": 1042287,
+      "sha256": "7e87718ea6a1f2eb7207380ee3e6314e17c360735c61487755d79881d3b38714"
     },
     "package-lock.json": {
       "size": 36974,

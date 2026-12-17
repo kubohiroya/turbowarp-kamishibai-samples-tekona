@@ -17,5 +17,6 @@
     "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona.git",
     "commit": "ea23f3f2cb4a5df6521f28dcb258b0b4c1accf38",
     "publicationUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/ea23f3f2cb4a5df6521f28dcb258b0b4c1accf38/editions/app-4.0.82-f654ab6/publication.json"
-  }
+  },
+  "onlineWorkPage": "https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/editions/app-4.0.82-f654ab6/stories/tekona/"
 }

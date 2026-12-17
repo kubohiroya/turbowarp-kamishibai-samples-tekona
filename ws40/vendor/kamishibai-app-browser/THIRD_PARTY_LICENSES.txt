@@ -1,4 +1,4 @@
-Packages bundled into kamishibai-app-browser.js with @kubohiroya/turbowarp-kamishibai-app@4.0.100.
+Packages bundled into kamishibai-app-browser.js with @kubohiroya/turbowarp-kamishibai-app@4.0.103.
 
 == @kubohiroya/turbowarp-asset-cache@0.10.3 (MPL-2.0) ==
 
