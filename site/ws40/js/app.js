@@ -206,7 +206,6 @@ function renderStepNav() {
     else delete link.dataset.done;
     link.dataset.stage = active ? 'current' : skipped ? 'skipped' : completed ? 'done' : available ? 'available' : 'blocked';
     link.setAttribute('aria-description', !available ? link.title : skipped ? '省略' : completed ? '完了' : '未完了');
-    if (active) $('#step-nav-current').textContent = link.textContent;
   });
   if (current === 'portal') renderResetButton();
   if (currentStep === 'tm') renderTmChoice();
