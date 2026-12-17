@@ -1319,12 +1319,25 @@ async function openLocalPoseTrainer() {
     const frame = document.createElement('iframe');
     frame.title = 'ポーズの学習';
     frame.allow = 'camera';
+    frame.dataset.loading = '';
     frame.src = localTrainerURL(suitorId, modelClassesFor(advanced), location.origin, path);
     frame.addEventListener('load', () => {
       if (!frame.isConnected || !current()) return;
       try {
-        $('#local-pose-register').disabled = !readTrainer(frame).api;
+        readTrainer(frame); // Check the same-origin page and session before accessing its document.
+        const trainer = frame.contentDocument;
+        // The trainer's theme preference may be shared by its standalone page.
+        // Override this iframe only; do not change localStorage.
+        trainer.documentElement.dataset.theme = 'light';
+        const toggle = trainer.getElementById('themeBtn');
+        if (toggle) {
+          toggle.hidden = true;
+          toggle.disabled = true;
+        }
+        delete frame.dataset.loading;
+        $('#local-pose-register').disabled = false;
       } catch {
+        frame.remove();
         $('#local-pose-status').textContent = 'ポーズの学習画面を開けませんでした。もう一度お試しください。';
       }
     });

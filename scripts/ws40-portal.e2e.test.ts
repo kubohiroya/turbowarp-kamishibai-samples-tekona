@@ -746,15 +746,27 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
         [`${session}/metadata.json`]: data.encode(JSON.stringify({labels: ['stand', 'kime']})),
         [`${session}/weights.bin`]: Uint8Array.of(1, 2, 3),
       });
-      await route.fulfill({contentType: 'text/html', body: `<script>
+      await route.fulfill({contentType: 'text/html', body: `<!doctype html><html data-theme="dark">
+      <style>:root[data-theme=dark] { color-scheme: dark; background: black; }
+      :root[data-theme=light] { color-scheme: light; background: white; }</style>
+      <button id="themeBtn">テーマを切り替える</button><script>
         const session = ${JSON.stringify(session)};
         window.poseModelStore = {save(name) { if(name !== session) throw Error('wrong session'); },
           exportSessions(names) { if(names.length !== 1 || names[0] !== session) throw Error('wrong session');
             return new Blob([Uint8Array.from(${JSON.stringify([...bundle])})]); }};
       </script>`});
     });
+    await page.emulateMedia({colorScheme: 'dark'});
+    await page.evaluate(() => localStorage.setItem('webkit-pose-teach-theme', 'dark'));
     await container.getByRole('button', {name: 'この教材でポーズを学習する', exact: true}).click();
     await page.locator('#local-pose-trainer iframe').waitFor();
+    const frame = page.frameLocator('#local-pose-trainer iframe');
+    assert.deepEqual(await frame.locator('html').evaluate(document => [
+      document.dataset.theme, getComputedStyle(document).backgroundColor,
+      localStorage.getItem('webkit-pose-teach-theme'),
+    ]), ['light', 'rgb(255, 255, 255)', 'dark']);
+    assert(await frame.locator('#themeBtn').isHidden());
+    assert(await frame.locator('#themeBtn').isDisabled());
     await page.locator('#local-pose-register').click();
     await page.locator('#local-pose-status').filter({hasText: 'のモデルを登録しました'}).waitFor();
     await page.locator('#local-pose-trainer iframe').waitFor({state: 'detached'});
