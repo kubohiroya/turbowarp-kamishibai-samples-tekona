@@ -6,8 +6,8 @@
 <title>真間の手児奈 40分ワークショップ | TurboWarp紙芝居</title>
 <link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
 <link rel="stylesheet" href="site-shell.css">
-<link rel="stylesheet" href="ws40.css?v=toc-drawer-2">
-<script type="module" src="js/app.js?v=toc-drawer-1"></script>
+<link rel="stylesheet" href="ws40.css?v=toc-drawer-3">
+<script type="module" src="js/app.js?v=pose-entry-1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -32,7 +32,6 @@
     <button type="button" id="step-nav-toggle" aria-controls="step-nav-panel" aria-haspopup="dialog" aria-expanded="false" disabled>
       <span class="ws40-menu-icon" aria-hidden="true">☰</span><span>目次</span>
     </button>
-    <span id="step-nav-current"></span>
   </div>
   <dialog class="ws40-drawer" id="step-nav-panel" aria-labelledby="step-nav-heading">
     <div class="ws40-drawer__header">
@@ -49,7 +48,7 @@
   <p id="global-message" class="ws40-message" role="alert" hidden></p>
 
   <section id="step-portal" class="ws40-step" data-step="portal" aria-labelledby="portal-heading" hidden>
-    <h2 id="portal-heading">1. 入口</h2>
+    <h2 id="portal-heading">1. イントロダクション</h2>
     <div class="ws40-actions">
       <a class="ws40-button ws40-button--primary" href="#/suitor">求婚者を選んで始める</a>
       <button type="button" id="clear-data" data-testid="reset-all" disabled>保存データを消して最初から始める</button>
@@ -363,9 +362,6 @@
       <div class="ws40-local-training"><ol class="ws40-howto" id="tm-early-steps">
         <li>
           <p>紙芝居を演じるときに、パソコンがポーズを見分けられるように、自分でポーズをしてカメラで撮ります。</p>
-          <div class="ws40-actions">
-            <button type="button" id="tm-early">この教材でポーズを学習する</button>
-          </div>
           <p>学習画面には撮影先を、<span id="train-basic-count">A. 基本は次の2つ</span><span id="train-advanced-count" hidden>B. 発展は次の3つ</span>表示します。</p>
           <p>下の棒人間の絵を上から順に見て、自分で同じポーズをとり、学習画面の対応する欄でカメラ撮影してください。</p>
           <ol class="ws40-training-poses" aria-label="撮影するポーズの見本">
@@ -412,7 +408,12 @@
         </form>
         </details>
         </li>
-      </ol><div id="local-pose-trainer"></div></div>
+      </ol>
+      <div id="local-pose-trainer">
+        <p id="local-pose-load-status" role="status" hidden></p>
+        <button id="local-pose-retry" type="button" hidden>学習画面を再読み込み</button>
+        <div id="local-pose-frame"></div>
+      </div></div>
     </div>
     </div>
     <p class="ws40-note">次のステップ　⑥ AI絵を取り込む</p>

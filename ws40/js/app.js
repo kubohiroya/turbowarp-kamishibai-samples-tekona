@@ -13,7 +13,7 @@ import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia
 import {normalizeModelUrl} from '../vendor/kamishibai-ws/model-url.js';
 import {orderedClassGuide, verifyOrderedPoseModel} from './model-order.js';
 import {buildWorkSb3, playSb3} from './sb3-adapter.js';
-import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, drawingCourse, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js';
+import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, drawingCourse, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js?v=introduction-1';
 import {download, rasterize} from '../vendor/kamishibai-ws/browser.js';
 import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '../vendor/kamishibai-ws/stick-figure-bridge.js';
 import {store} from './store.js';
@@ -206,7 +206,6 @@ function renderStepNav() {
     else delete link.dataset.done;
     link.dataset.stage = active ? 'current' : skipped ? 'skipped' : completed ? 'done' : available ? 'available' : 'blocked';
     link.setAttribute('aria-description', !available ? link.title : skipped ? '省略' : completed ? '完了' : '未完了');
-    if (active) $('#step-nav-current').textContent = link.textContent;
   });
   if (current === 'portal') renderResetButton();
   if (currentStep === 'tm') renderTmChoice();
@@ -284,9 +283,7 @@ function route() {
   if (currentStep === 'build' && step !== 'build') stopPlayer();
   if (step !== 'train') {
     closeLocalPoseTrainer();
-    $('#local-pose-register').disabled = true;
     localModelRegistration++;
-    localTrainerOpen++;
   }
   currentStep = step;
   for (const section of $$('.ws40-step')) section.hidden = section.dataset.step !== step;
@@ -1337,11 +1334,22 @@ async function importRejected(file) {
 
 // ---- Teachable Machine ----
 let localTrainerOpen = 0;
+let localTrainerKey = '';
 let disconnectLocalTrainerResize;
+function setLocalTrainerStatus(text, canRetry = false) {
+  const status = $('#local-pose-load-status');
+  status.textContent = text;
+  status.hidden = !text;
+  $('#local-pose-retry').hidden = !canRetry;
+}
 function closeLocalPoseTrainer() {
+  localTrainerOpen++;
+  localTrainerKey = '';
   disconnectLocalTrainerResize?.();
   disconnectLocalTrainerResize = undefined;
-  $('#local-pose-trainer').replaceChildren();
+  $('#local-pose-frame').replaceChildren();
+  $('#local-pose-register').disabled = true;
+  setLocalTrainerStatus('');
 }
 
 function fitLocalTrainerHeight(frame, trainer) {
@@ -1363,15 +1371,23 @@ function fitLocalTrainerHeight(frame, trainer) {
 }
 
 async function openLocalPoseTrainer() {
-  const generation = ++localTrainerOpen;
   const revision = suitorRevision;
   const {suitorId, advanced} = state;
-  const current = () => generation === localTrainerOpen && revision === suitorRevision &&
-    currentStep === 'train' && suitorId === state.suitorId && advanced === state.advanced &&
+  const eligible = () => revision === suitorRevision && currentStep === 'train' &&
+    suitorId === state.suitorId && advanced === state.advanced &&
     !(state.skipFrom && state.skipFrom <= 5);
-  stopAllMedia();
+  const key = `${revision}:${suitorId}:${advanced}`;
+  if (!suitorId || !eligible() || localTrainerKey === key) return;
   closeLocalPoseTrainer();
-  $('#local-pose-register').disabled = true;
+  const generation = localTrainerOpen;
+  localTrainerKey = key;
+  setLocalTrainerStatus('ポーズの学習画面を読み込んでいます…');
+  const current = () => generation === localTrainerOpen && eligible();
+  const fail = () => {
+    if (!current()) return;
+    closeLocalPoseTrainer();
+    setLocalTrainerStatus('ポーズの学習画面を開けませんでした。再読み込みするか、撮影せずに次へ進めます。', true);
+  };
   try {
     const path = await resolvePoseTrainerPath(location.origin);
     if (!current()) return;
@@ -1388,23 +1404,27 @@ async function openLocalPoseTrainer() {
         // The trainer's theme preference may be shared by its standalone page.
         // Override this iframe only; do not change localStorage.
         trainer.documentElement.dataset.theme = 'light';
-        const toggle = trainer.getElementById('themeBtn');
-        if (toggle) {
-          toggle.hidden = true;
-          toggle.disabled = true;
+        // This workshop opens the matching suitor/course session itself; the
+        // standalone tool's cross-session browser is not a workshop step.
+        for (const id of ['themeBtn', 'savedBtn']) {
+          const button = trainer.getElementById(id);
+          if (button) {
+            button.hidden = true;
+            button.disabled = true;
+            button.style.display = 'none';
+          }
         }
         fitLocalTrainerHeight(frame, trainer);
         delete frame.dataset.loading;
         $('#local-pose-register').disabled = false;
+        setLocalTrainerStatus('');
       } catch {
-        closeLocalPoseTrainer();
-        $('#local-pose-register').disabled = true;
-        $('#local-pose-status').textContent = 'ポーズの学習画面を開けませんでした。もう一度お試しください。';
+        fail();
       }
     });
-    $('#local-pose-trainer').replaceChildren(frame);
+    $('#local-pose-frame').replaceChildren(frame);
   } catch {
-    if (current()) $('#local-pose-status').textContent = 'ポーズの学習画面を開けませんでした。もう一度お試しください。';
+    fail();
   }
 }
 
@@ -1435,11 +1455,11 @@ async function registerLocalPoseModel(getModel) {
     updateState({modelZip, modelUrl: '', modelVerifiedUrl: '', modelLabels: labels,
       modelTrainingMode: advanced ? 'advanced' : 'basic', modelSkipped: state.playbackChoice === 'click'});
     invalidateBuild();
-    closeLocalPoseTrainer();
-    $('#local-pose-register').disabled = true;
+    closeLocalPoseTrainer(); // Removing the old frame releases its camera stream.
     $('#model-url').value = '';
     status.textContent = selectedSuitor().displayName + 'のモデルを登録しました。';
     await persistNow();
+    if (current()) void openLocalPoseTrainer();
   } catch {
     if (current()) status.textContent = 'モデルを登録できませんでした。このコースで学習してからもう一度お試しください。';
   }
@@ -1451,6 +1471,7 @@ function enterTrain() {
   $('#tm-early-steps').hidden = skipped;
   $('#local-pose-trainer').hidden = skipped;
   if (skipped) closeLocalPoseTrainer();
+  else void openLocalPoseTrainer();
   $('#local-pose-status').textContent = state.modelZip && hasModelForMode(state) ? selectedSuitor().displayName + 'のモデルを登録済みです。' : '';
   $('#train-basic-count').hidden = state.advanced;
   $('#train-advanced-count').hidden = !state.advanced;
@@ -1926,7 +1947,7 @@ function bind() {
     renderImportControls();
     $('#rejected-status').textContent = '追加した絵を外しました。';
   });
-  $('#tm-early').addEventListener('click', openLocalPoseTrainer);
+  $('#local-pose-retry').addEventListener('click', openLocalPoseTrainer);
   $('#local-pose-files').addEventListener('change', event => {
     const files = Array.from(event.target.files);
     event.target.value = '';
