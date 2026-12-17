@@ -112,6 +112,7 @@
     "ref": "legacy/pages-app-4.0.82-f654ab6",
     "commit": "ea23f3f2cb4a5df6521f28dcb258b0b4c1accf38",
     "edition": "editions/app-4.0.82-f654ab6",
+    "retainUrl": true,
     "archive": {
       "name": "pages-app-4.0.82-f654ab6.zip",
       "size": 35174029,
@@ -148,7 +149,6 @@
     "ref": "legacy/pages-app-4.0.85-32a59c7",
     "commit": "6ca3a33e78e1767257c29f024a164363a4353d15",
     "edition": "editions/app-4.0.85-32a59c7",
-    "retainUrl": true,
     "archive": {
       "name": "pages-app-4.0.85-32a59c7.zip",
       "size": 35777200,
@@ -221,7 +221,6 @@
     "ref": "legacy/pages-app-4.0.86-b289299",
     "commit": "7802e90ed4d39b3d2714d4ca02d9ab23fe431f85",
     "edition": "editions/app-4.0.86-b289299",
-    "retainUrl": true,
     "archive": {
       "name": "pages-app-4.0.86-b289299.zip",
       "size": 45180491,
@@ -234,7 +233,6 @@
     "ref": "legacy/pages-app-4.0.88-1c38a9f",
     "commit": "e0bce0910656f93049c0186d07a4c2756104f4f9",
     "edition": "editions/app-4.0.88-1c38a9f",
-    "retainUrl": true,
     "archive": {
       "name": "pages-app-4.0.88-1c38a9f.zip",
       "size": 45490377,
@@ -247,7 +245,6 @@
     "ref": "legacy/pages-app-4.0.88-ea1a7e4",
     "commit": "ac04cc979c47115f8c7576dbec1056b882878995",
     "edition": "editions/app-4.0.88-ea1a7e4",
-    "retainUrl": true,
     "archive": {
       "name": "pages-app-4.0.88-ea1a7e4.zip",
       "size": 84633692,
@@ -260,7 +257,6 @@
     "ref": "legacy/pages-app-4.0.93-5ee71a2",
     "commit": "e7d2302c85f6a75f730b01e7b3250c5b6d268492",
     "edition": "editions/app-4.0.93-5ee71a2",
-    "retainUrl": true,
     "archive": {
       "name": "pages-app-4.0.93-5ee71a2.zip",
       "size": 84647477,
@@ -273,7 +269,6 @@
     "ref": "legacy/pages-app-4.0.98-39deb26",
     "commit": "78837ea9193c213d66a463cb4e9daec46cd2b6d4",
     "edition": "editions/app-4.0.98-39deb26",
-    "retainUrl": true,
     "archive": {
       "name": "pages-app-4.0.98-39deb26.zip",
       "size": 84648554,
@@ -286,12 +281,23 @@
     "ref": "legacy/pages-app-4.0.99-39deb26",
     "commit": "c73088b107a768f33532c9e7b849c75c8d3a40f4",
     "edition": "editions/app-4.0.99-39deb26",
-    "retainUrl": true,
     "archive": {
       "name": "pages-app-4.0.99-39deb26.zip",
       "size": 81409527,
       "sha256": "9d2efe6a3dd49379206f9e5eeeb334cd3c20ff68b488eec0f01988bae3393db4",
       "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/pages-20261216-e4a5285e/pages-app-4.0.99-39deb26.zip"
+    }
+  },
+  {
+    "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona.git",
+    "ref": "legacy/pages-app-4.0.99-426283d",
+    "commit": "155a789b4a7f52992186da69209e0662ad7773d4",
+    "edition": "editions/app-4.0.99-426283d",
+    "archive": {
+      "name": "pages-app-4.0.99-426283d.zip",
+      "size": 81411819,
+      "sha256": "dc0e450501babe98d9060fcbf4d329530c43fbe4f2793faee0e720bdd5803be2",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/pages-20261217-e89e479e/pages-app-4.0.99-426283d.zip"
     }
   }
 ]
