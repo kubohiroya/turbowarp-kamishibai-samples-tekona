@@ -103,7 +103,7 @@ async function fakeSb3Backend(context: any) {
 /** editor: mock＝契約1の模擬、real＝同梱した実エディタ、none＝未同梱（404）。backend: fake＝模擬の生成・再生、real＝実物 */
 async function newPage({editor = 'mock', backend = 'fake', otherBrowser}: {editor?: 'mock' | 'real' | 'none'; backend?: 'fake' | 'real'; otherBrowser?: Browser} = {}) {
   const context = await (otherBrowser ?? browser).newContext({
-    permissions: otherBrowser ? [] : ['camera', 'clipboard-read', 'clipboard-write'], acceptDownloads: true,
+    permissions: otherBrowser ? [] : ['camera', 'clipboard-read', 'clipboard-write'], locale: 'ja-JP', acceptDownloads: true,
   });
   await context.addInitScript(() => {
     const streams: MediaStream[] = [];

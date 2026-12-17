@@ -195,7 +195,7 @@ async function checkDownload(page: Page, suitor: Suitor) {
 
 for (const [index, suitor] of suitors.entries()) {
   test('E02/E05–10 ' + suitor.id + ' の画像と2クラスのモデルを復元し、SB3生成と試演を開始する', {timeout: 240_000}, async (t) => {
-    const context = await browser.newContext({permissions: ['camera'], acceptDownloads: true, serviceWorkers: 'block'});
+    const context = await browser.newContext({locale: 'ja-JP', permissions: ['camera'], acceptDownloads: true, serviceWorkers: 'block'});
     t.after(() => context.close());
     context.setDefaultTimeout(30_000);
     const errors: string[] = [];
