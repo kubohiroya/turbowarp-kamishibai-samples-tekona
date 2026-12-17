@@ -1055,6 +1055,48 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await page.click('#stick-export');
   await page.locator('#step-copilot:not([hidden])').waitFor();
 
+  // 同一オリジンの学習ツールが所有するセッションだけ、既存のリセットと一緒に消す。
+  await context.route('**/teachable-machine-training/', route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><script>
+      window.poseModelStore = { removeSessions: async (...args) => {
+        if (args.length !== 0) throw new Error('expected all trainer sessions');
+        const owned = Array.from({length: 8}, (_, i) => 'trainer-session-' + i);
+        const count = await new Promise((resolve, reject) => {
+          const db = indexedDB.open('trainer-reset-fixture', 1);
+          db.onupgradeneeded = () => db.result.createObjectStore('models');
+          db.onerror = () => reject(db.error);
+          db.onsuccess = () => {
+            const tx = db.result.transaction('models', 'readwrite');
+            const models = tx.objectStore('models');
+            for (const key of owned) models.delete(key);
+            tx.oncomplete = () => { db.result.close(); resolve(owned.length); };
+            tx.onerror = () => reject(tx.error);
+          };
+        });
+        return count;
+      } };
+    </script>`,
+  }));
+  async function trainerKeys(seed: boolean) {
+    return page.evaluate((seed: boolean) => new Promise<string[]>((resolve, reject) => {
+      const req = indexedDB.open('trainer-reset-fixture', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('models');
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction('models', 'readwrite');
+        const models = tx.objectStore('models');
+        if (seed) {
+          for (let i = 0; i < 8; i++) models.put('data', 'trainer-session-' + i);
+          models.put('keep', 'other-app-model');
+        }
+        const keys = models.getAllKeys();
+        tx.onerror = () => reject(tx.error);
+        tx.oncomplete = () => { req.result.close(); resolve(keys.result as string[]); };
+      };
+    }), seed);
+  }
+  assert.equal((await trainerKeys(true)).length, 9);
   // 保存データの消去でエディタの保存も消える
   await page.goto(`${origin}/ws40/#/portal`);
   await page.waitForSelector('html[data-ready="true"]');
@@ -1069,17 +1111,38 @@ test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受�
   await cancel.click();
   await dialog.waitFor({state: 'hidden'});
   assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state')), saved);
+  assert.equal((await trainerKeys(false)).length, 9, 'キャンセルは学習データも残す');
   await reset.click();
   await Promise.all([page.waitForEvent('load'), dialog.getByRole('button', {name: '削除して最初から'}).click()]);
   await page.waitForSelector('html[data-ready="true"]');
   await page.waitForFunction(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state') === null);
   assert.equal(new URL(page.url()).hash, '#/portal');
-  assert.equal(await reset.isDisabled(), true);
+  assert.deepEqual(await trainerKeys(false), ['other-app-model']);
+  assert.equal(await reset.isEnabled(), true, '教材に下書きがなくても学習データを消せる');
   assert.equal(await page.evaluate(() => localStorage.getItem('other-workshop:state')), 'keep');
   await page.goto(`${origin}/ws40/#/draw`);
   await page.waitForFunction(() => location.hash === '#/suitor');
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('リセットAPIが未配信なら教材の作業データを残し、再試行できる', async () => {
+  const {context, page, errors} = await newPage();
+  try {
+    await context.route('**/teachable-machine-training/', route =>
+      route.fulfill({status: 200, contentType: 'text/html', body: '<!doctype html><title>旧バージョン</title>'}));
+    await open(page);
+    await page.evaluate(() => localStorage.setItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state', 'keep'));
+    await page.click('#clear-data');
+    await page.getByRole('button', {name: '削除して最初から'}).click();
+    await page.getByText(/ポーズ学習データの削除を確認できなかった/u).waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem('stick-figure-draw:tekona-ws40-kime-ryoshi:state')), 'keep');
+    assert.equal(await page.locator('iframe[title="ポーズ学習データの削除"]').count(), 0);
+    assert.equal(await page.locator('#clear-data').isEnabled(), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
 });
 
 test('作品をつくる仕組みを置いていない公開では、日本語でそう案内する', async () => {
