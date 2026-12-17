@@ -53,6 +53,7 @@ async function prepareWork(page: Page, suitor: Suitor) {
   await page.getByRole('button', {name: '次へ'}).click();
   await page.locator('#step-copilot:not([hidden])').waitFor();
   await next(page, 'copilot');
+  await page.getByText('以前の教材で作ったモデルURLを使う', {exact: true}).click();
   await page.getByTestId('model-url-input').fill(model);
   await page.getByTestId('model-url-verify').click();
   await page.getByTestId('model-url-ok').waitFor();
@@ -251,6 +252,9 @@ async function recognitionAssets() {
   const metadata = new URL(import.meta.resolve('@kubohiroya/turbowarp-teachable-machine/package.json'));
   const {version} = JSON.parse(await readFile(metadata, 'utf8'));
   const files = new Map<string, {body: Buffer; contentType: string}>();
+  // The public shell uses the App favicon. Stub only this known cosmetic request
+  // so the test still fails on any unexpected external resource.
+  files.set(site + 'favicon.png', {body: await readFile(new URL('../site/favicon.png', import.meta.url)), contentType: 'image/png'});
   for (const file of ['runtime.js', 'backend-webgpu.js', 'backend-wasm.js',
     'wasm/tfjs-backend-wasm.wasm', 'wasm/tfjs-backend-wasm-simd.wasm', 'wasm/tfjs-backend-wasm-threaded-simd.wasm',
     'wasm/tfjs-backend-wasm-threaded-simd.worker.js']) {
