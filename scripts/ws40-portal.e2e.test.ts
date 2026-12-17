@@ -1044,9 +1044,12 @@ test('棒人間の確定時に保存できなければ、プレビューと保�
   await open(page, '#/suitor');
   await page.check('input[value="ryoshi"]');
   await next(page, 'suitor');
-  await page.evaluate(async () => {
-    const {store} = await import('./js/store.js');
-    store.set = async () => { throw new Error('Storage unavailable'); };
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function(value, key) {
+      if (this.transaction.db.name === 'tekona-ws40') throw new DOMException('Storage unavailable', 'QuotaExceededError');
+      return put.call(this, value, key);
+    };
   });
   await page.frameLocator('#stick-editor-host iframe').locator('#confirm').click();
   await page.waitForSelector('#stick-preview[data-accepted="true"]');
