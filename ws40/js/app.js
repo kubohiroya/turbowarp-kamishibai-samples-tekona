@@ -16,6 +16,7 @@ import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, d
 import {download, rasterize} from '../vendor/kamishibai-ws/browser.js';
 import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '../vendor/kamishibai-ws/stick-figure-bridge.js';
 import {store} from './store.js';
+import {clearTrainerSessions} from './trainer-reset.js';
 import {loadSuitors} from './suitors.js';
 import {imageAlternatives, brokerEndpoint, generateWorkshopImage, pngInput} from './image-broker.js';
 
@@ -164,10 +165,8 @@ function isWorkshopEditorKey(key) {
                                key.startsWith('stick-figure-draw:' + rejectedEditorWs(''))));
 }
 function renderResetButton() {
-  let hasEditorDraft = false;
-  try { hasEditorDraft = Object.keys(localStorage).some(isWorkshopEditorKey); }
-  catch { /* Storage is not always available. */ }
-  $('#clear-data').disabled = clearing || !(state.suitorId || blobs.size || drafts.size || roster.size || hasEditorDraft);
+  // The trainer can have saved sessions even when the workshop has no draft.
+  $('#clear-data').disabled = clearing;
 }
 function renderStepNav() {
   if (switchingSuitor) return;
@@ -1628,6 +1627,16 @@ function bind() {
     clearing = true;
     renderResetButton();
     clearTimeout(saveTimer);
+    showGlobal('保存データを削除しています…');
+    try {
+      await clearTrainerSessions();
+    } catch {
+      clearing = false;
+      renderResetButton();
+      persist();
+      showGlobal('ポーズ学習データの削除を確認できなかったため、教材の作業データは消していません。ポーズ学習の画面を閉じ、通信を確認してからもう一度お試しください。');
+      return;
+    }
     try {
       await store.clear();
       for (const key of Object.keys(localStorage)) {
@@ -1636,7 +1645,7 @@ function bind() {
     } catch {
       clearing = false;
       renderResetButton();
-      showGlobal('保存データをすべて削除できませんでした。他に開いている教材のタブを閉じて、もう一度お試しください。');
+      showGlobal('保存データをすべて削除できませんでした。ポーズ学習データは削除済みです。他に開いている教材のタブを閉じて、もう一度お試しください。');
       return;
     }
     clearBrokerPreview();
