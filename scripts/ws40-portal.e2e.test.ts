@@ -772,7 +772,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   const referenceImages = references.locator('img');
   assert.match(await referenceImages.nth(0).getAttribute('src') ?? '', /stand-pose\.svg$/u);
   assert.match(await referenceImages.nth(1).getAttribute('src') ?? '', /^blob:/u);
-  assert.match(instructions, /モデルをトレーニングする/u);
+  assert.match(instructions, /モデルを学習/u);
   await checkLocalTrainer(step5);
   await next(page, 'train');
 
