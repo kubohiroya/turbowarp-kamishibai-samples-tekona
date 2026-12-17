@@ -1,6 +1,6 @@
 {
   "name": "turbowarp-kamishibai-tekona-publication",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "type": "module",
   "description": "TurboWarp紙芝居「真間の手児奈」の生成と作品別 GitHub Pages",
