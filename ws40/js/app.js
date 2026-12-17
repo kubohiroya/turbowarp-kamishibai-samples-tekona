@@ -16,7 +16,8 @@ import {buildWorkSb3, playSb3} from './sb3-adapter.js';
 import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, drawingCourse, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js?v=introduction-1';
 import {download, rasterize} from '../vendor/kamishibai-ws/browser.js';
 import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '../vendor/kamishibai-ws/stick-figure-bridge.js';
-import {store} from './store.js';
+import {store, replaceWorkshopEntries} from './store.js?v=workshop-zip-1';
+import {readWorkshopZip, writeWorkshopZip} from './workshop-zip.js';
 import {clearTrainerSessions} from './trainer-reset.js';
 import {resolvePoseTrainerPath} from './trainer-page.js';
 import {loadSuitors} from './suitors.js';
@@ -209,6 +210,136 @@ function renderStepNav() {
   });
   if (current === 'portal') renderResetButton();
   if (currentStep === 'tm') renderTmChoice();
+}
+
+// ---- 作業の書き出し・読み込み ----
+const workshopSuitorIds = () => new Set(suitors.filter(person => person.selectable).slice(0, 8).map(person => person.id));
+function portableEditorKeys(ids) {
+  return Object.fromEntries([
+    ['legacy', STICK_FIGURE_STORAGE_KEY],
+    ['migrated', STICK_FIGURE_STORAGE_KEY + ':migrated'],
+    ...[...ids].flatMap(id => [
+      ['kime:' + id, 'stick-figure-draw:' + kimeEditorWs(id) + ':state'],
+      ['rejected:' + id, 'stick-figure-draw:' + rejectedEditorWs(id) + ':state'],
+    ]),
+  ]);
+}
+function readPortableEditors(keys) {
+  return Object.fromEntries(Object.entries(keys).flatMap(([id, key]) => {
+    const value = localStorage.getItem(key);
+    return value === null ? [] : [[id, value]];
+  }));
+}
+function setPortableEditors(values, keys) {
+  for (const [id, key] of Object.entries(keys)) {
+    if (Object.hasOwn(values, id)) localStorage.setItem(key, values[id]);
+    else localStorage.removeItem(key);
+  }
+}
+let portableBusy = false;
+let pendingPortableImport = null;
+function portableStatus(text) {
+  const status = $('#workshop-zip-status');
+  status.textContent = text;
+  status.hidden = !text;
+}
+function setPortableBusy(value) {
+  portableBusy = value;
+  $('#workshop-zip-export').disabled = value;
+  $('#workshop-zip-open').disabled = value;
+}
+function bindWorkshopTransfer() {
+  const picker = $('#workshop-zip-file');
+  const confirm = $('#workshop-zip-confirm');
+  $('#workshop-zip-export').addEventListener('click', async () => {
+    if (portableBusy || switchingSuitor || clearing) return;
+    setPortableBusy(true);
+    portableStatus('作業をまとめています…');
+    try {
+      const ids = workshopSuitorIds();
+      const editor = readPortableEditors(portableEditorKeys(ids));
+      const zip = await writeWorkshopZip({state, images: personBlobs(), drafts: [...drafts], roster: [...roster.values()], editor}, ids);
+      const date = new Date().toISOString().slice(0, 10);
+      // The drawer is modal; the download link must belong to its active subtree.
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(zip);
+      link.download = `tekona-workshop-${date}.zip`;
+      $('#workshop-transfer').append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      portableStatus('作業ZIPを書き出しました。');
+    } catch {
+      portableStatus('書き出せませんでした。保存領域にアクセスできないか、作業ファイルが大きすぎます。');
+    } finally { setPortableBusy(false); }
+  });
+  $('#workshop-zip-open').addEventListener('click', () => {
+    if (!portableBusy && !clearing) picker.click();
+  });
+  picker.addEventListener('change', async () => {
+    const file = picker.files[0];
+    picker.value = '';
+    if (!file || portableBusy || switchingSuitor || clearing) return;
+    setPortableBusy(true);
+    portableStatus('作業ZIPを確認しています…');
+    try {
+      const ids = workshopSuitorIds();
+      const snapshot = await readWorkshopZip(file, ids);
+      if (!$('#step-nav-panel').open) {
+        setPortableBusy(false);
+        portableStatus('読み込みをキャンセルしました。作業は変わっていません。');
+        return;
+      }
+      pendingPortableImport = {ids, snapshot};
+      confirm.returnValue = '';
+      confirm.showModal();
+    } catch {
+      pendingPortableImport = null;
+      setPortableBusy(false);
+      portableStatus('読み込めませんでした。この教材で書き出した256 MB以下の作業ZIPを選んでください。今の作業は変わっていません。');
+    }
+  });
+  confirm.addEventListener('close', async () => {
+    const pending = pendingPortableImport;
+    pendingPortableImport = null;
+    if (confirm.returnValue !== 'replace' || !pending || clearing) {
+      setPortableBusy(false);
+      portableStatus('読み込みをキャンセルしました。作業は変わっていません。');
+      return;
+    }
+    const {ids, snapshot} = pending;
+    const keys = portableEditorKeys(ids);
+    let oldEditors;
+    clearing = true; // Block pending autosaves, including the pagehide save on reload.
+    clearTimeout(saveTimer);
+    suitorRevision++;
+    verifyController?.abort();
+    brokerJob?.abort();
+    closeLocalPoseTrainer();
+    stopCameraCheck();
+    portableStatus('作業を復元しています…');
+    try {
+      oldEditors = readPortableEditors(keys);
+      setPortableEditors(snapshot.editor, keys);
+      const replace = [
+        ['state', snapshot.state], ['roster', snapshot.roster],
+        ...Object.entries(snapshot.images),
+        ...snapshot.drafts.map(([id, draft]) => ['draft:' + id, draft]),
+      ];
+      await replaceWorkshopEntries([...BLOB_KEYS, ...[...ids].map(id => 'draft:' + id)], replace);
+    } catch {
+      if (oldEditors) {
+        try { setPortableEditors(oldEditors, keys); } catch {}
+      }
+      clearing = false;
+      setPortableBusy(false);
+      if (currentStep === 'train') enterTrain();
+      portableStatus('作業を保存できませんでした。保存容量を確認してからもう一度お試しください。');
+      return;
+    }
+    history.replaceState(null, '', '#/' + snapshot.state.step);
+    location.reload();
+  });
 }
 
 // ---- 画面遷移 ----
@@ -1790,6 +1921,7 @@ function bind() {
   $('#check-camera').addEventListener('click', checkCamera);
   $('#check-audio').addEventListener('click', checkAudio);
   $('#check-network').addEventListener('click', checkNetwork);
+  bindWorkshopTransfer();
   const resetDialog = $('#reset-confirmation');
   $('#clear-data').addEventListener('click', () => {
     if (clearing) return;

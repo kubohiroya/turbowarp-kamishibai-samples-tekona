@@ -269,3 +269,8 @@ html:has(.ws40-drawer[open]) { overflow: hidden; }
 @media (max-width: 780px) {
   .ws40-local-training:has(iframe) { grid-template-columns: 1fr; }
 }
+
+.ws40-portable { margin-block-start: .85rem; padding-block-start: .65rem; border-block-start: 1px solid var(--site-line, #dbc9bb); }
+.ws40-portable > summary { min-block-size: 44px; padding: .5rem .3rem; box-sizing: border-box; cursor: pointer; font-weight: 700; }
+.ws40-portable p { margin: .35rem 0 .6rem; font-size: .85rem; }
+.ws40-portable .ws40-actions { margin: .5rem 0; }

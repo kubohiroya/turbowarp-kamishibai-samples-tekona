@@ -6,8 +6,8 @@
 <title>真間の手児奈 40分ワークショップ | TurboWarp紙芝居</title>
 <link rel="icon" type="image/png" sizes="256x256" href="https://kubohiroya.github.io/turbowarp-kamishibai-app/favicon.png">
 <link rel="stylesheet" href="site-shell.css">
-<link rel="stylesheet" href="ws40.css?v=toc-drawer-3">
-<script type="module" src="js/app.js?v=pose-entry-1"></script>
+<link rel="stylesheet" href="ws40.css?v=workshop-zip-1">
+<script type="module" src="js/app.js?v=workshop-zip-1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">本文へ移動</a>
@@ -43,6 +43,17 @@
       <p id="face-hint">顔を押して求婚者を切り替え</p>
       <ul id="step-suitors" aria-label="作業する求婚者" aria-describedby="face-hint"></ul>
     </nav>
+    <details class="ws40-portable" id="workshop-transfer">
+      <summary>作業の書き出し・読み込み</summary>
+      <p>作業中の内容をZIPで保存し、別のブラウザーで続きを始められます。作品を再生するSB3とは異なります。</p>
+      <p>画像や登録済みモデルを含みますが、カメラで撮影した学習サンプルは入りません。作業ZIPは提出せず、自分の端末で管理してください。</p>
+      <div class="ws40-actions">
+        <button id="workshop-zip-export" type="button">書き出す（ZIP）</button>
+        <button id="workshop-zip-open" type="button">読み込む（ZIP）</button>
+        <input id="workshop-zip-file" type="file" accept=".zip,application/zip" hidden>
+      </div>
+      <p id="workshop-zip-status" role="status" hidden></p>
+    </details>
   </dialog>
   <div class="ws40-workspace">
   <p id="global-message" class="ws40-message" role="alert" hidden></p>
@@ -589,6 +600,14 @@
     </div>
   </section>
   </div>
+  <dialog class="ws40-card" id="workshop-zip-confirm" aria-labelledby="workshop-zip-confirm-heading">
+    <h3 id="workshop-zip-confirm-heading">作業ZIPを読み込みますか？</h3>
+    <p>このブラウザーの教材の作業内容が置き換わります。残したい作業がある場合は、先に「書き出す（ZIP）」で保存してください。同じ教材を開いている他のタブがあれば、閉じてから読み込んでください。</p>
+    <form method="dialog" class="ws40-actions">
+      <button value="cancel" autofocus>キャンセル</button>
+      <button value="replace">置き換えて再開する</button>
+    </form>
+  </dialog>
 </main>
 <footer class="ws40-credit">千葉商科大学 総合政策学部 久保裕也</footer>
 </body>
