@@ -1827,6 +1827,11 @@ test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、
     const after = (await portal.boundingBox())!;
     assert.deepEqual(after, before, '目次の開閉で本文を押しのけない');
     assert.equal(overlay.x, 0);
+    const corners = await drawer.evaluate(el => {
+      const c = getComputedStyle(el);
+      return [c.marginLeft, c.borderTopLeftRadius, c.borderBottomLeftRadius, c.borderTopRightRadius, c.borderBottomRightRadius];
+    });
+    assert.deepEqual(corners, ['0px', '0px', '0px', '16px', '16px']);
     assert(overlay.x + overlay.width > before.x);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
     assert(await close.evaluate(button => button === document.activeElement));
@@ -2008,7 +2013,7 @@ test('複数人：②の完了表示は本人だけ、⑦から2人目へ、B・
   const face = (id: string) => page.locator('[data-suitor-id="' + id + '"]');
   const choose = async (id: string) => {
     await page.getByTestId('suitor-option-' + id).check();
-    await face(id).and(page.locator('[data-selected="true"]')).waitFor();
+    await face(id).and(page.locator('[data-selected="true"]')).waitFor({state: 'attached'});
     await page.locator('#step-suitor [data-next][aria-disabled="false"]').waitFor();
   };
   const image = async (color: string) => Buffer.from(await page.evaluate(fill => {
@@ -2123,7 +2128,7 @@ test('⑤：確定した本人の棒人間をカメラ撮影の順に縦に並�
   };
   const choose = async (id: string) => {
     await page.getByTestId('suitor-option-' + id).check();
-    await page.locator('[data-suitor-id="' + id + '"][data-selected="true"]').waitFor();
+    await page.locator('[data-suitor-id="' + id + '"][data-selected="true"]').waitFor({state: 'attached'});
   };
   const upload = async (id: string) => {
     await page.locator(id).setInputFiles({

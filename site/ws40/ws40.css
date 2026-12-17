@@ -16,7 +16,7 @@ html:has(.ws40-drawer[open]) { overflow: hidden; }
 .ws40-drawer { box-sizing: border-box; position: fixed; inset: 0 auto 0 0; margin: 0;
   inline-size: min(22rem, calc(100% - 2rem)); max-inline-size: none; block-size: 100%; block-size: 100dvh; max-block-size: none;
   padding: 0 1rem 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); overflow: auto; overscroll-behavior: contain;
-  color: var(--site-ink, #3f302b); background: var(--site-paper, #fffdf8); border: 0; box-shadow: .3rem 0 1.4rem #25180e33; }
+  color: var(--site-ink, #3f302b); background: var(--site-paper, #fffdf8); border: 0; border-radius: 0 1rem 1rem 0; box-shadow: .3rem 0 1.4rem #25180e33; }
 .ws40-drawer::backdrop { background: rgb(37 24 14 / 45%); }
 .ws40-drawer__header { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
   gap: .65rem; padding-block: .55rem; background: var(--site-paper, #fffdf8); border-block-end: 1px solid var(--site-line, #dbc9bb); }
@@ -24,7 +24,7 @@ html:has(.ws40-drawer[open]) { overflow: hidden; }
 .ws40 #step-nav-close { flex: none; min-inline-size: 44px; min-block-size: 44px; padding: 0; border: 0; font-size: 1.55rem; line-height: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .ws40-drawer[open] { animation: ws40-slide-in 160ms ease-out; }
-  @keyframes ws40-slide-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  @keyframes ws40-slide-in { from { transform: translateX(calc(-100% - 1.5rem)); } to { transform: translateX(0); } }
 }
 .ws40-steps ol { list-style: none; padding: 0; margin: .35rem 0 0; }
 .ws40-steps li a { display: flex; align-items: center; min-block-size: 44px; box-sizing: border-box; border-inline-start: 3px solid transparent; padding: .5rem .55rem;
