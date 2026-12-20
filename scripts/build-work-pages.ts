@@ -1,3 +1,4 @@
+import {loaderProject, publishLoaderProjects} from './publish-loader-projects.ts';
 import assert from 'node:assert/strict';
 import {copyFile, cp, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -100,7 +101,8 @@ await rm(viewingRoot, {recursive: true, force: true});
 const [viewing] = await buildWs40({suitorIds: [], web: () => true, outputRoot: viewingRoot});
 assert(viewing?.html && viewing.summary.recognised.length === 0);
 await cp(path.dirname(viewing.html), path.join(ws40.outputDirectory, 'appreciation/web-4.0'), {recursive: true});
-await copyFile(path.join(viewingRoot, 'appreciation.sb3'), path.join(ws40.outputDirectory, 'appreciation.sb3'));
+const viewingDownload = loaderProject(await readFile(path.join(viewingRoot, 'appreciation.sb3')), sb3AppVersion);
+await writeFile(path.join(ws40.outputDirectory, 'appreciation.sb3'), viewingDownload.bytes);
 const ws40Builder = await stageWs40Builder(ws40);
 console.log(ws40Builder.available
   ? `ws40: browser builds with ${'@kubohiroya/turbowarp-kamishibai-app'}@${ws40Builder.appVersion} (${ws40Builder.bytes} bytes of materials).`
@@ -133,3 +135,6 @@ for (const [html, directory] of [[storyHtml, story], [details, pages]] as const)
     assert((await stat(target)).isFile(), `Missing public file ${relative}`);
   }
 }
+
+await publishLoaderProjects(pages, publish.publicUrl, (await readAppRelease()).version, ['dsl4-artifacts.lock.json']);
+await copyFile(path.join(pages, 'latest/tekona-blocks-4.0.sb3'), path.join(pages, 'latest/downloads/blocks.sb3'));
