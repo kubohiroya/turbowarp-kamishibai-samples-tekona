@@ -59,6 +59,13 @@ const DEFAULT_CLASSES = 'https://teachablemachine.withgoogle.com/models/Default1
 /** 生成を失敗させる（模擬の生成で、次の1回だけ）。 */
 const fakeControl: {fail: boolean | string} = {fail: false};
 const fakeBytes = new TextEncoder().encode('{}');
+const fakeProject = (model: string) => zipSync({'project.json': Buffer.from(JSON.stringify({
+  extensions: ['kubohiroyakamishibai4'],
+  extensionURLs: {kubohiroyakamishibai4: 'data:text/javascript;base64,' + Buffer.from(fakeBytes).toString('base64')},
+  model
+}))}, {level: 0});
+const withModel = fakeProject('test-model');
+const withoutModel = fakeProject('');
 
 /**
  * 画面の流れを確かめるテストでは、16MBの生成と再生の代わりに模擬を使う（生成・再生そのものは下の実物のテスト）。
@@ -68,7 +75,7 @@ const fakeBytes = new TextEncoder().encode('{}');
 async function fakeSb3Backend(context: any) {
   const fake = {path: 'build/fake.json', size: fakeBytes.length, sha256: createHash('sha256').update(fakeBytes).digest('hex')};
   await context.route('**/ws40/build/materials.json', (route: any) => route.fulfill({json: {
-    formatVersion: 1, app: {package: '@kubohiroya/turbowarp-kamishibai-app', version: '0.0.0', bundle: 'build/fake.json', runtimeExtension: fake},
+    formatVersion: 1, app: {package: '@kubohiroya/turbowarp-kamishibai-app', version: '4.0.0', bundle: 'build/fake.json', runtimeExtension: fake},
     base: fake, story: fake, suitors: fake, workshop: fake, storyAdapter: 'build/fake.json', storyFiles: {},
   }}));
   await context.route('**/ws40/build/fake.json', (route: any) => route.fulfill({contentType: 'application/json', body: '{}'}));
@@ -84,16 +91,14 @@ async function fakeSb3Backend(context: any) {
       const control = await (await fetch('/ws40/__test/control', {cache: 'no-store'})).json();
       await new Promise((resolve) => setTimeout(resolve, 300));
       if (control.fail) return self.postMessage({ok: false, error: {name: 'Error', message: 'テスト用の失敗', code: typeof control.fail === 'string' ? control.fail : null, stage: null, diagnostics: null}});
-      const bytes = new Uint8Array(22);
-      bytes.set([0x50, 0x4b, 0x05, 0x06]);
-      bytes[21] = Number(data.request.modelUrl === '');
+      const bytes = new Uint8Array(data.request.modelUrl === '' ? ${JSON.stringify([...withoutModel])} : ${JSON.stringify([...withModel])});
       self.postMessage({ok: true, bytes, summary: {}, milliseconds: 300}, [bytes.buffer]);
     };`,
   }));
   await context.route('**/ws40/player/index.html', (route: any) => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     body: `<!DOCTYPE html><div id="loading" hidden></div><div id="error" hidden></div><script>
-      window.vm = {loadProject: async (buffer) => { document.body.dataset.loaded = String(buffer.byteLength); document.body.dataset.noModel = String(new Uint8Array(buffer)[21]); },
+      window.vm = {loadProject: async (buffer) => { document.body.dataset.loaded = String(buffer.byteLength); document.body.dataset.noModel = String(Number(buffer.byteLength === ${withoutModel.length})); },
         greenFlag() { document.body.dataset.playing = 'true'; }, stopAll() {}, runtime: {}};
       window.Scratch = {vm: window.vm};
     </script>`,
@@ -978,7 +983,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await page.waitForSelector('#player[data-state="playing"] :text("選んだ求婚者の場面")');
   assert.match(await page.textContent('#build-status'), /できました（\d+\.\d秒）/u);
   const player = page.frameLocator('[data-testid="player-frame"]');
-  assert.equal(await player.locator('body').getAttribute('data-loaded'), '22', '生成したSB3を再生ページへ渡す');
+  assert.equal(await player.locator('body').getAttribute('data-loaded'), String(withModel.length), '生成したSB3を再生ページへ渡す');
   assert.equal(await player.locator('body').getAttribute('data-playing'), 'true');
   assert.match(await page.getAttribute('[data-testid="player-frame"]', 'allow'), /camera/u);
   await page.click('#play-full');

@@ -1,3 +1,4 @@
+import {pinnedRuntime} from './release-runtime.ts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -211,6 +212,8 @@ export async function stageWs40Builder({projectRoot, packageRoot, outputDirector
   const [output] = (Array.isArray(bundled) ? bundled[0]! : bundled as {output: {code?: string}[]}).output;
   assert(output?.code, 'Could not bundle ws40.js');
   await writeFile(path.join(outputDirectory, materials.storyAdapter), output.code);
+  const playback = pinnedRuntime(source.version, 'playback');
+  assert.equal(materials.app.runtimeExtension.sha256, playback.sha256);
   await writeFile(path.join(outputDirectory, ws40MaterialsFile), JSON.stringify(materials, null, 2) + '\n');
 
   // 試演用の再生ページ。作品は sb3-adapter.js が Scratch.vm.loadProject で読み込ませる。

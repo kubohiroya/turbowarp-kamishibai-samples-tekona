@@ -74,3 +74,37 @@ test('latest/ records the Web builder separately from the embedded SB3 runtime',
   await writeFile(path.join(root, 'dsl4-artifacts.lock.json'), JSON.stringify({runtime, output, web}));
   assert.deepEqual(await assertLatestProject(root, output.path), {sb3: runtime.version, web: '4.0.99'});
 });
+
+test('a loader download must match both its delivery digest and the original Web input', async t => {
+  const {pages, story} = await fixture();
+  t.after(() => rm(pages, {recursive: true, force: true}));
+  const dir = path.join(pages, story);
+  const name = 'work-4.0.sb3';
+  const output = entry(name, 'sb3');
+  const delivery = {...entry(name, 'small'), inputSha256: output.sha256};
+  const save = () => writeFile(path.join(dir, 'dsl4-artifacts.lock.json'), JSON.stringify({
+    runtime, output, deliveries: {[name]: delivery}, web: {input: output, output: entry('web-4.0/index.html', 'web')},
+  }));
+  await save();
+  await assert.rejects(assertLatestProject(dir, name));
+  await writeFile(path.join(dir, name), 'small');
+  assert.equal((await assertLatestProject(dir, name)).sb3, runtime.version);
+  delivery.inputSha256 = '0'.repeat(64);
+  await save();
+  await assert.rejects(assertLatestProject(dir, name));
+});
+
+test('only official JS for the selected release can be referenced', async () => {
+  const {pinnedRuntime, identifyRuntime} = await import('./release-runtime.ts');
+  const {readAppRelease} = await import('./app-dependency.ts');
+  const {version} = await readAppRelease();
+  for (const profile of ['playback', 'narrative'] as const) {
+    const spec = pinnedRuntime(version, profile);
+    assert.equal(spec.source.type, 'remote-cacheable');
+    assert(spec.source.url.includes('turbowarp-kamishibai-app@' + version + '/'));
+    assert.deepEqual(identifyRuntime(version, spec.sha256), spec);
+    assert.throws(() => pinnedRuntime('latest', profile));
+    assert.throws(() => pinnedRuntime('4.0.999999', profile));
+    assert.throws(() => identifyRuntime(version, '0'.repeat(64)));
+  }
+});
