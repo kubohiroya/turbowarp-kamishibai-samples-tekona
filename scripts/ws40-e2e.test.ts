@@ -22,6 +22,7 @@ const defaultNamedModelMetadata = {...modelMetadata, labels: ['Class 1', 'Class 
 let base = process.env.WS40_BASE_URL;
 let server: Server | undefined;
 let browser: Browser;
+const {playback} = JSON.parse(await readFile(new URL('../runtime-assets.json', import.meta.url), 'utf8'));
 const assets = await recognitionAssets();
 
 before(async () => {
@@ -145,6 +146,11 @@ async function checkDownload(page: Page, suitor: Suitor) {
   const file = await download.path();
   const entries = unzipSync(await readFile(file), {filter: ({name}) => name === 'project.json'});
   const project = JSON.parse(strFromU8(entries['project.json']!));
+  assert.equal(project.extensionURLs?.kubohiroyakamishibai4, undefined);
+  assert.deepEqual(project.turboWarpPlus.extensions, [{
+    id: 'kubohiroyakamishibai4', execution: 'unsandboxed', sha256: playback.sha256,
+    source: {type: 'remote-cacheable', url: playback.url}
+  }]);
   const runtime = project.extensionStorage.kubohiroyakamishibai4.components.kubohiroyakamishibairuntime4;
   const story = parse(runtime.source.text);
   assert.equal(story.assets[suitor.model].source.url, model);
@@ -263,6 +269,9 @@ async function recognitionAssets() {
   const metadata = new URL(import.meta.resolve('@kubohiroya/turbowarp-teachable-machine/package.json'));
   const {version} = JSON.parse(await readFile(metadata, 'utf8'));
   const files = new Map<string, {body: Buffer; contentType: string}>();
+  const runtime = await readFile(new URL('../site/ws40/vendor/kamishibai-app-browser/dsl4-narrative-playback-runtime-extension.js', import.meta.url));
+  assert.equal(createHash('sha256').update(runtime).digest('hex'), playback.sha256);
+  files.set(playback.url, {body: runtime, contentType: 'text/javascript'});
   // The public shell uses the App favicon. Stub only this known cosmetic request
   // so the test still fails on any unexpected external resource.
   files.set(site + 'favicon.png', {body: await readFile(new URL('../site/favicon.png', import.meta.url)), contentType: 'image/png'});
