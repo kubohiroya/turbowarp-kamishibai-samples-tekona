@@ -359,13 +359,37 @@ let currentStep = '';
 let guardedStep = '';
 function closeStepOutline() {
   const drawer = $('#step-nav-panel');
-  if (!drawer.open) return;
+  if (!drawer.matches(':modal')) return;
   drawer.close();
   $('#step-nav-toggle').setAttribute('aria-expanded', 'false');
 }
 function bindStepOutline() {
   const toggle = $('#step-nav-toggle');
   const drawer = $('#step-nav-panel');
+  const main = $('#main-content');
+  const fitOutline = () => {
+    const gutter = main.getBoundingClientRect().left;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // Reserve 17rem for the outline and 1rem between it and the workspace.
+    const pinned = gutter >= 18 * rem;
+    main.style.setProperty('--outline-gutter', gutter + 'px');
+    if (pinned === drawer.hasAttribute('data-pinned')) return;
+    const focused = document.activeElement;
+    if (drawer.open) drawer.close();
+    drawer.toggleAttribute('data-pinned', pinned);
+    toggle.setAttribute('aria-expanded', String(pinned));
+    if (pinned) {
+      // A non-modal outline must not autofocus or make the workshop inert.
+      drawer.open = true;
+      if (focused === toggle || focused === $('#step-nav-close')) {
+        $('#step-nav [aria-current="step"]')?.focus({preventScroll: true});
+      } else if (drawer.contains(focused)) focused.focus({preventScroll: true});
+    } else if (drawer.contains(focused)) {
+      toggle.focus({preventScroll: true});
+    }
+  };
+  fitOutline();
+  window.addEventListener('resize', fitOutline);
   toggle.addEventListener('click', () => {
     if (drawer.open) return;
     drawer.scrollTop = 0;
