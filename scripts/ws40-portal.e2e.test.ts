@@ -1082,6 +1082,72 @@ test('実エディタで確定直後に再読み込みしても工程3の求婚�
   assert(await page.locator('#stick-preview').isVisible());
 });
 
+test('画面幅に応じて作業領域を広げ、狭い画面では1列に戻す', async (t) => {
+  const {context, page} = await newPage();
+  t.after(() => context.close());
+  const bounds = async (selector: string) => {
+    const box = await page.locator(selector).boundingBox();
+    assert(box, selector);
+    return box;
+  };
+  const noOverflow = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.setViewportSize({width: 1920, height: 900});
+  await open(page, '#/suitor');
+  const cardFirst = await bounds('.ws40-suitor:first-child');
+  const cardLast = await bounds('.ws40-suitor:last-child');
+  assert.equal(cardFirst.y, cardLast.y, '大画面では8人を1行に並べる');
+  await page.getByTestId('suitor-option-ryoshi').check();
+  await next(page, 'suitor');
+  await page.frameLocator('#stick-editor-host iframe').locator('#c').waitFor();
+  for (const width of [320, 390, 768, 900, 1050, 1280, 1440, 1920, 2560]) {
+    await page.setViewportSize({width, height: 900});
+    await noOverflow();
+    const editor = await bounds('#stick-editor-host iframe');
+    const workspace = await bounds('.ws40');
+    const source = await bounds('#draw-source');
+    if (width < 1050) {
+      assert(editor.y > source.y);
+      assert(editor.width >= workspace.width - 60, `幅${width}: エディタが行全体を使う`);
+    } else {
+      assert(editor.x > source.x);
+      assert(editor.width > 760, `幅${width}: 横並びに十分な編集幅`);
+    }
+    if (width >= 1920) assert(workspace.width >= 1850 && editor.width >= 1200);
+    if (width === 1280) assert(editor.width >= 950);
+  }
+  await page.setViewportSize({width: 1920, height: 900});
+  await page.click('#stick-export');
+  await page.locator('#step-copilot:not([hidden])').waitFor();
+  const materials = '#copilot-panel > ol > li:nth-child(2)';
+  const textField = '#copilot-panel > ol > li:nth-child(3)';
+  assert((await bounds(materials)).x < (await bounds(textField)).x);
+  await page.setViewportSize({width: 390, height: 844});
+  assert((await bounds(materials)).y < (await bounds(textField)).y);
+  await noOverflow();
+
+  await page.route('**/teachable-machine-training/pose.html**', route => route.fulfill({
+    status: 200, contentType: 'text/html',
+    body: '<!doctype html><div style="height:300px">trainer</div><script>window.poseModelStore={save(){},exportSessions(){}}</script>',
+  }));
+  await next(page, 'copilot');
+  await page.locator('#local-pose-trainer iframe:not([data-loading])').waitFor();
+  await page.setViewportSize({width: 1920, height: 900});
+  assert((await bounds('#local-pose-trainer iframe')).width >= 1200);
+  await page.setViewportSize({width: 900, height: 900});
+  assert((await bounds('#local-pose-trainer iframe')).y >= (await bounds('#tm-early-steps')).y + (await bounds('#tm-early-steps')).height);
+  await noOverflow();
+
+  await next(page, 'train');
+  await page.setInputFiles('#generated-file', {name: 'art.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
+  await page.locator('#adjust-panel:not([hidden])').waitFor();
+  await page.setViewportSize({width: 1920, height: 900});
+  assert((await bounds('#kime-preview')).width >= 580);
+  assert((await bounds('.ws40-adjust')).x > (await bounds('#kime-preview')).x);
+  await page.setViewportSize({width: 390, height: 844});
+  assert((await bounds('.ws40-adjust')).y > (await bounds('#kime-preview')).y);
+  await noOverflow();
+});
+
 test('実エディタの高さと後続ボタンの位置は画面幅を変えても安定する', async (t) => {
   const {context, page} = await newPage({editor: 'real'});
   t.after(() => context.close());
