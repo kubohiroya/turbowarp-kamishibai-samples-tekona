@@ -12,6 +12,7 @@ import {suitorProfiles, suitorName} from './suitor-profiles.js';
 import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
 import {validateImageFile} from '@kubohiroya/turbowarp-kamishibai-ws/image-format.js';
 import {applyChromaKey, computeImageLayout} from '@kubohiroya/turbowarp-kamishibai-ws/image-layout.js';
+import {detectBitmapGreenBackground} from './green-background.js';
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from '@kubohiroya/turbowarp-kamishibai-ws/media.js';
 import {normalizeModelUrl} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 import {orderedClassGuide, verifyOrderedPoseModel} from './model-order.js';
@@ -1256,7 +1257,7 @@ async function importFile(file) {
     await Promise.all([setBlob('generatedImage', blob), setBlob('kimePng', null)]);
     if (revision !== suitorRevision) return;
     invalidateBuild();
-    updateState({adjust: {...DEFAULT_ADJUST, pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
+    updateState({adjust: {...DEFAULT_ADJUST, chromaKey: detectBitmapGreenBackground(sourceBitmap, DEFAULT_ADJUST.tolerance), pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
     syncAdjustInputs();
     renderImportControls();
     renderKimePreview();
@@ -1487,6 +1488,8 @@ async function importRejected(file) {
     const checked = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
     if (!checked.ok) throw new Error(workshopError(checked));
     bitmap = await createImageBitmap(new Blob([file], {type: checked.mime}));
+    if (!current()) return;
+    const chromaKey = detectBitmapGreenBackground(bitmap, DEFAULT_ADJUST.tolerance);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = exportSize;
     const context = canvas.getContext('2d');
@@ -1494,6 +1497,11 @@ async function importRejected(file) {
     const {dx, dy, dw, dh} = layout.export;
     context.scale(exportSize / KIME_CANVAS_SIZE, exportSize / KIME_CANVAS_SIZE);
     context.drawImage(bitmap, dx, dy, dw, dh);
+    if (chromaKey) {
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      applyChromaKey(pixels.data, {tolerance: DEFAULT_ADJUST.tolerance});
+      context.putImageData(pixels, 0, 0);
+    }
     const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!png) throw new Error(t('画像をPNGに変換できませんでした。', 'Could not convert the image to PNG.'));
     if (!current()) return;
