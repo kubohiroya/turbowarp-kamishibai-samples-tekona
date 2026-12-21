@@ -19,7 +19,7 @@ import {orderedClassGuide, verifyOrderedPoseModel} from './model-order.js';
 import {buildWorkSb3, loadMaterials, playSb3} from './sb3-adapter.js';
 import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, drawingCourse, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js?v=introduction-1';
 import {download, rasterize} from '@kubohiroya/turbowarp-kamishibai-ws/browser.js';
-import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
+import {StickFigureBridge, buildEmbedUrl} from '@kubohiroya/turbowarp-kamishibai-ws/stick-figure-bridge.js';
 import {store, replaceWorkshopEntries} from './store.js?v=workshop-zip-1';
 import {readWorkshopZip, writeWorkshopZip} from './workshop-zip.js';
 import {clearTrainerSessions} from './trainer-reset.js';
@@ -807,9 +807,7 @@ async function loadRejectedEditor() {
     iframe.dataset.testid = 'stick-rejected-frame';
     iframe.allow = 'clipboard-write';
     iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: rejectedEditorWs(suitorId)});
-    // A second auto-fit observer can make the action below both editors
-    // move on every frame at the responsive breakpoint. Use the normal
-    // iframe height and let the embedded editor scroll if it needs room.
+    // Both editors use width-based CSS sizing, not a height feedback observer.
     const nextBridge = new StickFigureBridge(iframe, {
       onConfirm: ({png}) => {
         if (current() && currentStep === 'draw' && state.advanced) void acceptRejectedStick(png);
@@ -904,7 +902,7 @@ async function enterDraw() {
   iframe.allow = 'clipboard-write';
   iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: storageWs});
   $('#stick-editor-host').replaceChildren(iframe);
-  iframe.addEventListener('load', () => fitFrameToContent(iframe));
+  // Height is determined by CSS from the available width, not the child's viewport height.
   bridge = new StickFigureBridge(iframe, {
     onConfirm: ({png}) => {
       if (currentStep === 'draw' && state.suitorId === suitorId) {
