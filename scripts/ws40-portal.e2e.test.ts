@@ -862,6 +862,8 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   await paste.press('ControlOrMeta+v');
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
   assert.equal(await page.locator('#import-error').isHidden(), true);
+  await page.waitForFunction(() => document.querySelector<HTMLInputElement>('[data-adjust="chromaKey"]')?.checked === true);
+  assert.equal(await page.locator('#kime-preview').evaluate((canvas: HTMLCanvasElement) => canvas.getContext('2d')!.getImageData(100, 120, 1, 1).data[3]), 0, '貼り付け直後に透過する');
   assert.equal(await page.locator('#step-nav a[href="#/import"][data-done="true"]').count(), 0);
 
   const jpeg = (await makeImage(page, 'image/jpeg')).toString('base64');
@@ -875,7 +877,8 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(await page.locator('#import-error').isHidden(), true);
   await page.setInputFiles('#generated-file', {name: 'copilot.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png')});
   await page.waitForSelector('#adjust-panel[data-source-type="image/png"]');
-  await page.check('[data-adjust="chromaKey"]');
+  await page.waitForFunction(() => document.querySelector<HTMLInputElement>('[data-adjust="chromaKey"]')?.checked === true);
+  assert.equal(await page.locator('[data-adjust="chromaKey"]').isChecked(), true, '取り込み時に緑背景の透過を自動で有効化する');
   await page.locator('[data-adjust="pivotY"]').fill('400');
   const cornerAlpha = await page.evaluate(() => {
     const canvas = document.querySelector('#kime-preview') as HTMLCanvasElement;
@@ -1736,6 +1739,16 @@ test('⑥は③のコースとやめるだけをキーボードで切り替え�
   }
   await transfer('image/webp', 'rejected.webp', await makeImage(page, 'image/webp'), 'paste');
   await page.locator('#rejected-preview').waitFor();
+  const rejectedAlpha = await page.locator('#rejected-preview').evaluate(async (image: HTMLImageElement) => {
+    const bitmap = await createImageBitmap(await (await fetch(image.src)).blob());
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return [ctx.getImageData(Math.floor(canvas.width * 0.25), Math.floor(canvas.height * 0.25), 1, 1).data[3], ctx.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data[3]];
+  });
+  assert.deepEqual(rejectedAlpha, [0, 255], 'Bの2枚目も貼り付け時に緑背景を透過し人物を保持する');
   const webpPreview = await page.locator('#rejected-preview').getAttribute('src');
   await transfer('image/png', 'broken.png', Buffer.from('not an image'), 'drop');
   await page.locator('#rejected-status').filter({hasText: 'PNG・JPEG・WebPの画像ではありません'}).waitFor();
