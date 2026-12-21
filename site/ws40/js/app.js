@@ -12,6 +12,7 @@ import {suitorProfiles, suitorName} from './suitor-profiles.js';
 import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
 import {validateImageFile} from '@kubohiroya/turbowarp-kamishibai-ws/image-format.js';
 import {applyChromaKey, computeImageLayout} from '@kubohiroya/turbowarp-kamishibai-ws/image-layout.js';
+import {detectBitmapGreenBackground, keyedGreenCanvas} from './green-background.js';
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from '@kubohiroya/turbowarp-kamishibai-ws/media.js';
 import {normalizeModelUrl} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 import {orderedClassGuide, verifyOrderedPoseModel} from './model-order.js';
@@ -1256,7 +1257,7 @@ async function importFile(file) {
     await Promise.all([setBlob('generatedImage', blob), setBlob('kimePng', null)]);
     if (revision !== suitorRevision) return;
     invalidateBuild();
-    updateState({adjust: {...DEFAULT_ADJUST, pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
+    updateState({adjust: {...DEFAULT_ADJUST, chromaKey: Boolean(detectBitmapGreenBackground(sourceBitmap)), pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
     syncAdjustInputs();
     renderImportControls();
     renderKimePreview();
@@ -1297,6 +1298,12 @@ function keyedSource() {
   if (!state.adjust.chromaKey) return sourceBitmap;
   const key = `${state.adjust.tolerance}`;
   if (keyedCanvas && keyedFor === key) return keyedCanvas;
+  const detected = detectBitmapGreenBackground(sourceBitmap);
+  if (detected) {
+    keyedCanvas = keyedGreenCanvas(sourceBitmap, detected, state.adjust.tolerance);
+    keyedFor = key;
+    return keyedCanvas;
+  }
   keyedCanvas = document.createElement('canvas');
   keyedCanvas.width = sourceBitmap.width;
   keyedCanvas.height = sourceBitmap.height;
@@ -1487,13 +1494,16 @@ async function importRejected(file) {
     const checked = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
     if (!checked.ok) throw new Error(workshopError(checked));
     bitmap = await createImageBitmap(new Blob([file], {type: checked.mime}));
+    if (!current()) return;
+    const detected = detectBitmapGreenBackground(bitmap);
+    const source = detected ? keyedGreenCanvas(bitmap, detected, DEFAULT_ADJUST.tolerance) : bitmap;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = exportSize;
     const context = canvas.getContext('2d');
     const layout = computeImageLayout({imageWidth: bitmap.width, imageHeight: bitmap.height, canvasSize: KIME_CANVAS_SIZE, adjust: DEFAULT_ADJUST});
     const {dx, dy, dw, dh} = layout.export;
     context.scale(exportSize / KIME_CANVAS_SIZE, exportSize / KIME_CANVAS_SIZE);
-    context.drawImage(bitmap, dx, dy, dw, dh);
+    context.drawImage(source, dx, dy, dw, dh);
     const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!png) throw new Error(t('画像をPNGに変換できませんでした。', 'Could not convert the image to PNG.'));
     if (!current()) return;
