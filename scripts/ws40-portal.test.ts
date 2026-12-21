@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {ALLOWED_MODEL_HOSTS, REQUIRED_MODEL_CLASSES, STICK_FIGURE_DRAW_URL, STICK_FIGURE_STORAGE_KEY, WORKSHOP_ID} from '../site/ws40/js/config.js';
 import {buildCopilotPrompt} from '../site/ws40/js/copilot.js';
 import {detectImageFormat, validateImageFile} from '@kubohiroya/turbowarp-kamishibai-ws/image-format.js';
-import {greenBackgroundKey, removeGreenBackground} from '../site/ws40/js/green-background.js';
+import {hasGreenBackground} from '../site/ws40/js/green-background.js';
 import {applyChromaKey, computeImageLayout} from '@kubohiroya/turbowarp-kamishibai-ws/image-layout.js';
 import {ModelUrlError, normalizeModelUrl, validateModelMetadata, verifyTeachableMachineModel} from '@kubohiroya/turbowarp-kamishibai-ws/model-url.js';
 import {validateBuildRequest} from '../site/ws40/js/sb3-adapter.js';
@@ -259,22 +259,24 @@ test('緑の背景を透明にし、境界はなめらかにする', () => {
 });
 
 
-test('緑背景の自動検出は人物内の緑や透明済み画像を保護する', () => {
+test('緑背景の自動判定は既存のクロマキー処理のオン・オフだけを決める', () => {
   const width = 12, height = 12;
   const pixels = new Uint8ClampedArray(width * height * 4);
   const put = (x: number, y: number, color: number[]) => pixels.set(color, (y * width + x) * 4);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) put(x, y, [12, 180, 24, 255]);
+  assert.equal(hasGreenBackground(pixels, width, height, 80), false, '緑一色');
   for (let y = 3; y <= 8; y++) for (let x = 3; x <= 8; x++) put(x, y, [120, 60, 30, 255]);
-  put(5, 5, [12, 180, 24, 255]);
-  const key = greenBackgroundKey(pixels, width, height);
-  assert.deepEqual(key, [12, 180, 24]);
-  assert.equal(removeGreenBackground(pixels, width, height, key), 108);
+  const original = pixels.slice();
+  assert.equal(hasGreenBackground(pixels, width, height, 80), true);
+  assert.deepEqual(pixels, original, '検出は元画像を書き換えない');
+  assert.equal(hasGreenBackground(pixels, width, height, 20), false, '既存キーの許容値に従う');
+  applyChromaKey(pixels, {tolerance: 80});
   assert.equal(pixels[3], 0);
-  assert.equal(pixels[(5 * width + 5) * 4 + 3], 255, '人物内部の緑は残す');
-  assert.equal(greenBackgroundKey(pixels, width, height), null, '透明済み');
+  assert.equal(pixels[(5 * width + 5) * 4 + 3], 255);
+  assert.equal(hasGreenBackground(pixels, width, height, 80), false, '透明済み');
   const ordinary = Uint8ClampedArray.from({length: width * height * 4}, (_, i) => i % 4 === 3 ? 255 : 85);
   ordinary.set([0, 255, 0, 255], 4);
-  assert.equal(greenBackgroundKey(ordinary, width, height), null, '緑の部分があっても背景でなければ処理しない');
+  assert.equal(hasGreenBackground(ordinary, width, height, 80), false, '緑の部分があっても背景でなければOFF');
 });
 
 test('契約1: 埋め込みURLと子からのメッセージを検証する', () => {
