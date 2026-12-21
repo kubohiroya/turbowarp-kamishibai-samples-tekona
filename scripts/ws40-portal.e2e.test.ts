@@ -763,6 +763,7 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
       :root[data-theme=light] { color-scheme: light; background: white; }</style>
       <button id="themeBtn">テーマを切り替える</button>
       <button id="savedBtn" style="display:block">保存済みモデルを開く</button>
+      <button id="exportBtn" disabled>書き出し</button>
       <div style="height:810px">カメラと学習</div><details id="sample-panel">
         <summary>撮影した画像を開く</summary><div style="height:360px">撮影した画像</div>
       </details><button id="bottom-control">下端の操作</button><script>
@@ -811,6 +812,8 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
       return el.clientHeight < 1050 && bottom <= el.clientHeight && el.contentDocument!.documentElement.scrollHeight <= el.clientHeight + 1;
     });
     await page.setViewportSize(size);
+    assert(await page.locator('#local-pose-register').isDisabled());
+    await frame.locator('#exportBtn').evaluate((el: HTMLButtonElement) => { el.disabled = false; });
     await page.locator('#local-pose-register').click();
     await page.locator('#local-pose-status').filter({hasText: 'のモデルを登録しました'}).waitFor();
     await page.waitForFunction(frame => frame && !frame.isConnected, originalFrame);
@@ -1954,11 +1957,21 @@ test('⑥は③のコースとやめるだけをキーボードで切り替え�
 });
 // Point WS40_TRAINER_DIST at the built teachable-machine-training site.
 const trainerDist = process.env.WS40_TRAINER_DIST;
-test('⑤で保存済みの撮影例をカメラなしで学習し、求婚者に登録できる', {
-  skip: !trainerDist && 'WS40_TRAINER_DIST 未指定',
-}, async t => {
+const trainerOptions = {skip: !trainerDist && 'WS40_TRAINER_DIST 未指定'};
+async function openRestoredTrainer(t: import('node:test').TestContext, camera: 'blocked' | 'fake') {
   const {context, page, errors} = await newPage();
   t.after(() => context.close());
+  if (camera === 'blocked') {
+    let requests = 0;
+    await page.exposeFunction('recordCameraRequest', () => { requests++; });
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        await (window as any).recordCameraRequest();
+        throw new Error('Camera unavailable');
+      };
+    });
+    t.after(() => assert.equal(requests, 0));
+  }
   const trainer = path.join(root, 'teachable-machine-training');
   t.after(() => rm(trainer, {recursive: true, force: true}));
   await cp(path.join(trainerDist!, 'assets'), path.join(trainer, 'assets'), {recursive: true});
@@ -1973,12 +1986,6 @@ test('⑤で保存済みの撮影例をカメラなしで学習し、求婚者�
     await page.route('https://storage.googleapis.com/**/' + name, route =>
       route.fulfill({path: fileURLToPath(asset), headers: {'access-control-allow-origin': '*'}}));
   }
-  await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      document.documentElement.dataset.cameraRequested = 'true';
-      throw new Error('Camera unavailable');
-    };
-  });
   await open(page, '#/suitor');
   await page.getByTestId('suitor-option-ryoshi').check();
   await page.evaluate(async () => {
@@ -2002,13 +2009,68 @@ test('⑤で保存済みの撮影例をカメラなしで学習し、求婚者�
   });
   await openTraining(page);
   const frame = page.frameLocator('#local-pose-trainer iframe');
+  const register = page.locator('#local-pose-register');
+  assert(await register.isDisabled());
   await frame.locator('#epochs').evaluate((el: HTMLInputElement) => { el.value = '2'; });
   await frame.locator('#trainBtn').click();
-  await frame.locator('#trainBtn[aria-busy="false"]').waitFor();
+  await frame.locator('#trainBtn[aria-busy="false"]').waitFor({timeout: 90000});
   assert(await frame.locator('#exportBtn').isEnabled(), await frame.locator('#status').textContent());
-  await page.locator('#local-pose-register').click();
+  assert(await register.isEnabled());
+  return {page, frame, register, errors};
+}
+
+test('⑤で保存済みの撮影例をカメラなしで学習し、求婚者に登録できる', trainerOptions, async t => {
+  const {page, register, errors} = await openRestoredTrainer(t, 'blocked');
+  assert(await register.evaluate(el => el.getBoundingClientRect().top >=
+    document.querySelector('#local-pose-frame')!.getBoundingClientRect().bottom));
+  await register.click();
   await page.locator('#local-pose-status').filter({hasText: 'のモデルを登録しました'}).waitFor();
-  assert.equal(await frame.locator('html').getAttribute('data-camera-requested'), null);
+  assert(await register.isDisabled());
+  assert.deepEqual(errors, []);
+});
+
+test('⑤の④でデータ操作を開閉し、プレビュー時だけカメラを起動する', trainerOptions, async t => {
+  const {frame, register, errors} = await openRestoredTrainer(t, 'fake');
+  const panel = frame.locator('#stepPreview');
+  assert.equal(await panel.locator('.step').innerText(), '4プレビューとモデルの保存');
+  const preview = panel.locator('#previewBtn');
+  const data = panel.locator('#modelData');
+  const summary = data.locator('summary');
+  assert.equal(await summary.innerText(), 'データの読み込み・書き出し・保存');
+  assert(await data.locator('#exportBtn').isHidden());
+  await summary.click();
+  assert(await data.locator('#exportBtn').isVisible());
+  assert.match(await data.locator('#saveHelp').innerText(), /学習済みモデルの3ファイル/u);
+  await summary.click();
+  assert(await data.locator('#exportBtn').isHidden());
+  const streams = () => frame.locator('html').evaluate(() => (window as any).__streams.length);
+  assert.equal(await streams(), 0);
+  await preview.evaluate(() => {
+    const original = navigator.mediaDevices.getUserMedia;
+    navigator.mediaDevices.getUserMedia = async () => {
+      navigator.mediaDevices.getUserMedia = original;
+      throw new DOMException('Camera blocked', 'NotAllowedError');
+    };
+  });
+  await preview.click();
+  await panel.locator('#previewHelp').filter({hasText: 'Camera blocked'}).waitFor();
+  assert.equal(await preview.getAttribute('aria-pressed'), 'false');
+  assert(await register.isEnabled());
+  await preview.click();
+  await frame.locator('#pvPanel').waitFor();
+  assert.equal(await streams(), 1);
+  assert(await register.isEnabled());
+  await preview.click();
+  await preview.click();
+  assert.equal(await streams(), 1);
+  await frame.locator('#stopBtn').click();
+  assert.equal(await preview.getAttribute('aria-pressed'), 'false');
+  await frame.locator('#epochs').evaluate((el: HTMLInputElement) => { el.value = '50'; });
+  await frame.locator('#trainBtn').click();
+  assert(await register.isDisabled());
+  await frame.locator('#trainCancel').click();
+  await frame.locator('#trainBtn[aria-busy="false"]').waitFor();
+  assert(await register.isDisabled());
   assert.deepEqual(errors, []);
 });
 

@@ -1519,7 +1519,7 @@ async function importRejected(file) {
 // ---- Teachable Machine ----
 let localTrainerOpen = 0;
 let localTrainerKey = '';
-let disconnectLocalTrainerResize;
+let disconnectLocalTrainer;
 function setLocalTrainerStatus(text, canRetry = false) {
   const status = $('#local-pose-load-status');
   status.textContent = text;
@@ -1529,14 +1529,22 @@ function setLocalTrainerStatus(text, canRetry = false) {
 function closeLocalPoseTrainer() {
   localTrainerOpen++;
   localTrainerKey = '';
-  disconnectLocalTrainerResize?.();
-  disconnectLocalTrainerResize = undefined;
+  disconnectLocalTrainer?.();
+  disconnectLocalTrainer = undefined;
   $('#local-pose-frame').replaceChildren();
   $('#local-pose-register').disabled = true;
+  $('#local-pose-register').removeAttribute('aria-busy');
   setLocalTrainerStatus('');
 }
 
-function fitLocalTrainerHeight(frame, trainer) {
+function syncPoseRegistration(frame, trainer) {
+  if (!frame.isConnected || frame.contentDocument !== trainer) return;
+  const register = $('#local-pose-register');
+  // Only a trained model can be exported. A loaded preview alone is insufficient.
+  register.disabled = register.hasAttribute('aria-busy') || trainer.getElementById('exportBtn')?.disabled !== false;
+}
+
+function connectLocalTrainer(frame, trainer) {
   const {body, defaultView: view} = trainer;
   const fit = () => {
     if (!frame.isConnected || frame.contentDocument !== trainer) return;
@@ -1548,10 +1556,17 @@ function fitLocalTrainerHeight(frame, trainer) {
     if (height > 0 && frame.style.height !== `${height}px`) frame.style.height = `${height}px`;
   };
   fit();
-  disconnectLocalTrainerResize?.();
+  disconnectLocalTrainer?.();
   const resize = new view.ResizeObserver(fit);
   resize.observe(body, {box: 'border-box'});
-  disconnectLocalTrainerResize = () => resize.disconnect();
+  const exportButton = trainer.getElementById('exportBtn');
+  const readiness = new view.MutationObserver(() => syncPoseRegistration(frame, trainer));
+  if (exportButton) readiness.observe(exportButton, {attributeFilter: ['disabled']});
+  syncPoseRegistration(frame, trainer);
+  disconnectLocalTrainer = () => {
+    resize.disconnect();
+    readiness.disconnect();
+  };
 }
 
 async function openLocalPoseTrainer() {
@@ -1598,9 +1613,8 @@ async function openLocalPoseTrainer() {
             button.style.display = 'none';
           }
         }
-        fitLocalTrainerHeight(frame, trainer);
+        connectLocalTrainer(frame, trainer);
         delete frame.dataset.loading;
-        $('#local-pose-register').disabled = false;
         setLocalTrainerStatus('');
       } catch {
         fail();
@@ -2168,14 +2182,26 @@ function bind() {
     event.target.value = '';
     if (files.length) void registerLocalPoseModel(labels => packPoseModel(files, labels));
   });
-  $('#local-pose-register').addEventListener('click', () => {
+  $('#local-pose-register').addEventListener('click', async event => {
     const frame = $('#local-pose-trainer iframe');
-    void registerLocalPoseModel(async (labels, current) => {
-      const {api, session} = readTrainer(frame);
-      await api.save(session);
-      if (!current() || readTrainer(frame).api !== api) throw new Error(t('学習先が変わりました。', 'The training session changed.'));
-      return extractTrainerModel(await api.exportSessions([session]), session, labels);
-    });
+    const trainer = frame?.contentDocument;
+    const button = event.currentTarget;
+    if (!trainer || button.disabled || trainer.getElementById('exportBtn')?.disabled !== false) return;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    try {
+      await registerLocalPoseModel(async (labels, current) => {
+        const {api, session} = readTrainer(frame);
+        await api.save(session);
+        if (!current() || readTrainer(frame).api !== api) throw new Error(t('学習先が変わりました。', 'The training session changed.'));
+        return extractTrainerModel(await api.exportSessions([session]), session, labels);
+      });
+    } finally {
+      if (frame.isConnected && frame.contentDocument === trainer) {
+        button.removeAttribute('aria-busy');
+        syncPoseRegistration(frame, trainer);
+      }
+    }
   });
   $('#model-form').addEventListener('submit', verifyModel);
   for (const choice of document.querySelectorAll('[name="tm-choice"]')) {
