@@ -1,3 +1,4 @@
+import {downloadProject} from './runtime-reference.js';
 import {language, t} from './i18n.js';
 import {workshopError} from './workshop-errors.js';
 import {extractTrainerModel, localTrainerURL, packPoseModel} from './local-pose-model.js';
@@ -14,7 +15,7 @@ import {applyChromaKey, computeImageLayout} from '../vendor/kamishibai-ws/image-
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from '../vendor/kamishibai-ws/media.js';
 import {normalizeModelUrl} from '../vendor/kamishibai-ws/model-url.js';
 import {orderedClassGuide, verifyOrderedPoseModel} from './model-order.js';
-import {buildWorkSb3, playSb3} from './sb3-adapter.js';
+import {buildWorkSb3, loadMaterials, playSb3} from './sb3-adapter.js';
 import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, drawingCourse, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js?v=introduction-1';
 import {download, rasterize} from '../vendor/kamishibai-ws/browser.js';
 import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '../vendor/kamishibai-ws/stick-figure-bridge.js';
@@ -1898,7 +1899,7 @@ async function runBuildAction(action) {
       sb3Cache = null;
       await ensureSb3('full');
     } else if (action === 'download') {
-      const bytes = await ensureSb3('full');
+      const bytes = await downloadProject(await ensureSb3('full'), loadMaterials);
       download(new Blob([bytes], {type: 'application/x.scratch.sb3'}), `tekona-${state.suitorId}.sb3`);
     } else {
       const mode = action === 'scene' ? 'scene' : 'full';

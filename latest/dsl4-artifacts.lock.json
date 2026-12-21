@@ -216,5 +216,67 @@
       "sha256": "1538c2b6db5ed8c5ee49fe8e60e3de6c9bfaf392dd2a5158df0dd9fd9cc333fe",
       "size": 14686636
     }
+  },
+  "deliveries": {
+    "tekona-workshop-4.0.sb3": {
+      "path": "tekona-workshop-4.0.sb3",
+      "sha256": "e3024045ccd301d4781e279181fde5fd1843f1fb2adc3d15a343fbf872336447",
+      "size": 14199274,
+      "inputSha256": "1df24fdc4ff8cf857010be3b0a9afaa9d5faf1182fbc2e5082483c264bf38853",
+      "runtime": {
+        "id": "kubohiroyakamishibai4",
+        "execution": "unsandboxed",
+        "sha256": "6c8e375f627edc85d6b19cf46c56808d38ca25172f052e7d1af0463d8a34c666",
+        "source": {
+          "type": "remote-cacheable",
+          "url": "https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-kamishibai-app@4.0.103/dist/builder/generated/dsl4-narrative-authoring-runtime-extension.js"
+        }
+      }
+    },
+    "tekona-4.0.sb3": {
+      "path": "tekona-4.0.sb3",
+      "sha256": "97ead3d71d46bf04191cd7508cff526063780e5efe06add198fbe63668aa195a",
+      "size": 14686653,
+      "inputSha256": "5630f92618f65618b13191fad2a6426784c527fd5cbd7a56f99fed7fee1eec1d",
+      "runtime": {
+        "id": "kubohiroyakamishibai4",
+        "execution": "unsandboxed",
+        "sha256": "4b5198b9892bb1479685998a4215151848aa51ed0e57e365662d8108921e63a1",
+        "source": {
+          "type": "remote-cacheable",
+          "url": "https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-kamishibai-app@4.0.103/dist/builder/generated/dsl4-playback-runtime-extension.js"
+        }
+      }
+    },
+    "tekona-blocks-4.0.sb3": {
+      "path": "tekona-blocks-4.0.sb3",
+      "sha256": "69c91555200c3ddb6863004464f90dd491ab91c674a1aaa20a5b8ddfe78dfda3",
+      "size": 14732689,
+      "inputSha256": "404cf55192c98d7f32a419d98a0b2c6d7d4e5ab01d41261f0b8a07483538b99c",
+      "runtime": {
+        "id": "kubohiroyakamishibai4",
+        "execution": "unsandboxed",
+        "sha256": "6c8e375f627edc85d6b19cf46c56808d38ca25172f052e7d1af0463d8a34c666",
+        "source": {
+          "type": "remote-cacheable",
+          "url": "https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-kamishibai-app@4.0.103/dist/builder/generated/dsl4-narrative-authoring-runtime-extension.js"
+        }
+      }
+    },
+    "tekona-workshop-blocks-4.0.sb3": {
+      "path": "tekona-workshop-blocks-4.0.sb3",
+      "sha256": "69c91555200c3ddb6863004464f90dd491ab91c674a1aaa20a5b8ddfe78dfda3",
+      "size": 14732689,
+      "inputSha256": "404cf55192c98d7f32a419d98a0b2c6d7d4e5ab01d41261f0b8a07483538b99c",
+      "runtime": {
+        "id": "kubohiroyakamishibai4",
+        "execution": "unsandboxed",
+        "sha256": "6c8e375f627edc85d6b19cf46c56808d38ca25172f052e7d1af0463d8a34c666",
+        "source": {
+          "type": "remote-cacheable",
+          "url": "https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-kamishibai-app@4.0.103/dist/builder/generated/dsl4-narrative-authoring-runtime-extension.js"
+        }
+      }
+    }
   }
 }

@@ -1,3 +1,4 @@
+import {previewProject} from './runtime-reference.js';
 import {language, t} from './i18n.js';
 // SB3生成・再生のアダプター（契約2）。
 //
@@ -83,7 +84,7 @@ let materialsPromise = null;
  * 材料（16MBの土台SB3・台本・設定・ランタイム）を一度だけ取得し、一覧のsha256と照合する。
  * 失敗したら次の呼び出しで取り直す。
  */
-function loadMaterials() {
+export function loadMaterials() {
   materialsPromise ??= (async () => {
     const listUrl = new URL(SB3_MATERIALS_URL, portalRoot);
     let response;
@@ -104,6 +105,7 @@ function loadMaterials() {
     ]);
     return {
       appVersion: list.app.version,
+      playbackSha256: list.app.runtimeExtension.sha256,
       baseSb3Bytes,
       storyText: text(story),
       config: JSON.parse(text(suitors)),
@@ -131,9 +133,10 @@ export async function buildWorkSb3(request) {
   return buildInWorker({workerUrl, materials, request, buildError});
 }
 
-export function playSb3({container, sb3, mode, signal}) {
+export async function playSb3({container, sb3, mode, signal}) {
+  const preview = await previewProject(sb3, loadMaterials);
   return playWorkshopSb3({
-    container, sb3, signal,
+    container, sb3: preview, signal,
     playerUrl: new URL(SB3_PLAYER_URL, portalRoot).href,
     timeoutMs: SB3_PLAYER_TIMEOUT_MS,
     classPrefix: 'ws40-player',
