@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {makeImage, modelJson, modelMetadata, modelWeights, next, servePortal} from './ws40-e2e-helpers.ts';
 import type {Server} from 'node:http';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {cp, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -1952,6 +1952,66 @@ test('⑥は③のコースとやめるだけをキーボードで切り替え�
   assert.equal(await page.inputValue('#model-url'), MODEL, '「やめる」を選んでもモデルの確認情報は失わない');
   assert.deepEqual(errors, []);
 });
+// Point WS40_TRAINER_DIST at the built teachable-machine-training site.
+const trainerDist = process.env.WS40_TRAINER_DIST;
+test('⑤で保存済みの撮影例をカメラなしで学習し、求婚者に登録できる', {
+  skip: !trainerDist && 'WS40_TRAINER_DIST 未指定',
+}, async t => {
+  const {context, page, errors} = await newPage();
+  t.after(() => context.close());
+  const trainer = path.join(root, 'teachable-machine-training');
+  t.after(() => rm(trainer, {recursive: true, force: true}));
+  await cp(path.join(trainerDist!, 'assets'), path.join(trainer, 'assets'), {recursive: true});
+  await cp(path.join(trainerDist!, 'pose.html'), path.join(trainer, 'pose.html'));
+  const pkg = new URL(import.meta.resolve('@kubohiroya/turbowarp-teachable-machine/package.json'));
+  const {version} = JSON.parse(await readFile(pkg, 'utf8'));
+  await page.route(`https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-teachable-machine@${version}/dist/runtime.js`,
+    route => route.fulfill({path: fileURLToPath(new URL('dist/runtime.js', pkg))}));
+  await page.route('https://accounts.google.com/gsi/client', route => route.fulfill({contentType: 'text/javascript', body: ''}));
+  for (const name of ['model-stride16.json', 'group1-shard1of2.bin', 'group1-shard2of2.bin']) {
+    const asset = import.meta.resolve('@kubohiroya/turbowarp-teachable-machine/posenet-assets/' + name);
+    await page.route('https://storage.googleapis.com/**/' + name, route =>
+      route.fulfill({path: fileURLToPath(asset), headers: {'access-control-allow-origin': '*'}}));
+  }
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      document.documentElement.dataset.cameraRequested = 'true';
+      throw new Error('Camera unavailable');
+    };
+  });
+  await open(page, '#/suitor');
+  await page.getByTestId('suitor-option-ryoshi').check();
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('webkit-pose-teach-sessions', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('sessions');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const classes = ['stand', 'kime'].map((name, i) => ({
+      name, color: '#008800',
+      samples: Array.from({length: 2}, () => ({x: Array(17 * 17 * 51).fill(i), kp: Array(51).fill(0)})),
+    }));
+    const tx = db.transaction('sessions', 'readwrite');
+    tx.objectStore('sessions').put({colorNext: 2, classes}, 'ws40-ryoshi-2');
+    await new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  });
+  await openTraining(page);
+  const frame = page.frameLocator('#local-pose-trainer iframe');
+  await frame.locator('#epochs').evaluate((el: HTMLInputElement) => { el.value = '2'; });
+  await frame.locator('#trainBtn').click();
+  await frame.locator('#trainBtn[aria-busy="false"]').waitFor();
+  assert(await frame.locator('#exportBtn').isEnabled(), await frame.locator('#status').textContent());
+  await page.locator('#local-pose-register').click();
+  await page.locator('#local-pose-status').filter({hasText: 'のモデルを登録しました'}).waitFor();
+  assert.equal(await frame.locator('html').getAttribute('data-camera-requested'), null);
+  assert.deepEqual(errors, []);
+});
+
 test('⑤の学習画面は自動表示し、失敗時だけ再読み込み、やめると破棄する', async t => {
   const {context, page} = await newPage();
   t.after(() => context.close());
