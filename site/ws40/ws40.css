@@ -1,9 +1,12 @@
 /* 40分WSポータル。紙芝居サイトの配色（site-shell.css の変数）に合わせる。 */
 body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink, #3f302b); font-family: system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; line-height: 1.6; }
-.ws40 { width: min(1920px, calc(100% - 32px)); margin: 0 auto; padding: 1.5rem 0 3rem; }
+.ws40 { --workspace-limit: 1920px; max-width: var(--workspace-limit); margin: 0 16px; padding: 1.5rem 0 3rem; }
+/* Reserve the outline and its gap on desktop, then center the workspace once it fits. */
+@media (min-width: 1920px) {
+  .ws40 { margin-inline-start: max(18rem, (100% - var(--workspace-limit)) / 2); }
+}
 .ws40-credit { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 1rem 0 1.5rem; border-top: 1px solid var(--site-line, #dbc9bb); font-size: .9rem; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .ws40__title { font-size: clamp(1.4rem, 3.5vw, 2.1rem); line-height: 1.3; margin: 0 0 .8rem; }
-/* Keep the workspace centered whether the outline is pinned or modal. */
 html { scrollbar-gutter: stable; scroll-padding-top: 4rem; }
 html:has(.ws40-drawer:modal) { overflow: hidden; }
 .site-header.ws40-site-header { position: static; }
@@ -372,4 +375,14 @@ html:lang(en) .ws40 :is(input, button, .ws40-button, select, fieldset) { max-inl
 }
 @media (min-width: 1700px) {
   .ws40-suitors { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (min-width: 1920px) {
+  /* Let supporting columns shrink first to keep 1200px for the editor and trainer. */
+  #draw-workspace .ws40-columns {
+    --figure-width: clamp(150px, (100% - 1200px - 2rem) / 2, 260px);
+    grid-template-columns: var(--figure-width) minmax(0, 1fr) var(--figure-width);
+  }
+  .ws40-local-training:has(iframe) {
+    grid-template-columns: clamp(18rem, 100% - 1200px - 1rem, 30rem) minmax(0, 1fr);
+  }
 }
