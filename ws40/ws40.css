@@ -3,26 +3,32 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 .ws40 { width: min(1920px, calc(100% - 32px)); margin: 0 auto; padding: 1.5rem 0 3rem; }
 .ws40-credit { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 1rem 0 1.5rem; border-top: 1px solid var(--site-line, #dbc9bb); font-size: .9rem; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .ws40__title { font-size: clamp(1.4rem, 3.5vw, 2.1rem); line-height: 1.3; margin: 0 0 .8rem; }
-/* 本文は常に1カラム。目次だけを左から重ねて表示する。 */
+/* Keep the workspace centered whether the outline is pinned or modal. */
 html { scrollbar-gutter: stable; scroll-padding-top: 4rem; }
-html:has(.ws40-drawer[open]) { overflow: hidden; }
+html:has(.ws40-drawer:modal) { overflow: hidden; }
 .site-header.ws40-site-header { position: static; }
 .ws40-workspace { min-width: 0; }
 .ws40-toolbar { position: sticky; inset-block-start: 0; z-index: 10; display: flex; align-items: center;
   padding-block: .35rem; margin-block-end: .75rem; background: var(--site-canvas, #fff8ee); }
-.ws40 #step-nav-toggle { display: inline-flex; align-items: center; gap: .45rem; min-block-size: 44px; padding: .35rem .65rem; flex: none; }
+.ws40-toolbar:has(+ .ws40-drawer[data-pinned]) { display: none; }
+.ws40 #step-nav-toggle { display: inline-flex; align-items: center; gap: .45rem; min-block-size: 44px; flex: none;
+  margin-inline-start: calc(-1 * var(--outline-gutter, 16px)); padding: .35rem 1rem .35rem max(.75rem, env(safe-area-inset-left));
+  border-inline-start: 0; border-radius: 0 20px 20px 0; }
 .ws40-menu-icon { line-height: 1; }
 .ws40-drawer { box-sizing: border-box; position: fixed; inset: 0 auto 0 0; margin: 0;
   inline-size: min(22rem, calc(100% - 2rem)); max-inline-size: none; block-size: 100%; block-size: 100dvh; max-block-size: none;
   padding: 0 1rem 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); overflow: auto; overscroll-behavior: contain;
   color: var(--site-ink, #3f302b); background: var(--site-paper, #fffdf8); border: 0; border-radius: 0 1rem 1rem 0; box-shadow: .3rem 0 1.4rem #25180e33; }
 .ws40-drawer::backdrop { background: rgb(37 24 14 / 45%); }
+.ws40-drawer[data-pinned] { z-index: 101; inline-size: min(22rem, var(--outline-gutter) - 1rem);
+  border-inline-end: 1px solid var(--site-line, #dbc9bb); box-shadow: none; }
+.ws40 .ws40-drawer[data-pinned] #step-nav-close { display: none; }
 .ws40-drawer__header { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
   gap: .65rem; padding-block: .55rem; background: var(--site-paper, #fffdf8); border-block-end: 1px solid var(--site-line, #dbc9bb); }
 .ws40-drawer__header h2 { margin: 0; font-size: 1.15rem; }
 .ws40 #step-nav-close { flex: none; min-inline-size: 44px; min-block-size: 44px; padding: 0; border: 0; font-size: 1.55rem; line-height: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .ws40-drawer[open] { animation: ws40-slide-in 160ms ease-out; }
+  .ws40-drawer:modal { animation: ws40-slide-in 160ms ease-out; }
   @keyframes ws40-slide-in { from { transform: translateX(calc(-100% - 1.5rem)); } to { transform: translateX(0); } }
 }
 .ws40-steps ol { list-style: none; padding: 0; margin: .35rem 0 0; }
@@ -307,8 +313,7 @@ html:lang(en) .ws40 :is(input, button, .ws40-button, select, fieldset) { max-inl
 
 
 /* Responsive workshop workspaces: reading remains comfortably sized, while
-   editing, training and comparing artwork use the available desktop width.
-   The table of contents remains an overlay; source order is unchanged. */
+   editing, training and comparing artwork use the available desktop width. */
 .ws40 :is(#step-portal, #step-tm) { max-inline-size: 76rem; }
 .ws40-step > p:not(.ws40-message, .ws40-error),
 .ws40-tab-body > p,
