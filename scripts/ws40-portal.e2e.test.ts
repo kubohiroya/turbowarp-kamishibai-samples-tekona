@@ -2210,6 +2210,54 @@ test('目次の作業ZIPで、別ブラウザーへ求婚者・絵・棒人間�
   assert.deepEqual(b.errors, []);
 });
 
+test('目次は左余白に収まるときだけ常時表示し、幅を変えても本文を操作できる', async t => {
+  const {context, page, errors} = await newPage();
+  t.after(() => context.close());
+  const resize = (width: number) => page.setViewportSize({width, height: 720});
+  const outline = page.locator('#step-nav-panel');
+  const toggle = page.locator('#step-nav-toggle');
+  await resize(2560);
+  await open(page);
+  const checkPinned = async () => {
+    await page.locator('#step-nav-panel[data-pinned]:not(:modal)').waitFor();
+    assert(await toggle.isHidden());
+    assert(await page.locator('#step-nav-close').isHidden());
+    const panel = (await outline.boundingBox())!;
+    const main = (await page.locator('#main-content').boundingBox())!;
+    assert.equal(panel.x, 0);
+    assert(panel.width > 0 && panel.width < main.x);
+    assert.equal(main.width, 1920);
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
+  };
+  await checkPinned();
+  await page.locator('#step-nav-suitor').click();
+  await page.locator('#step-suitor:not([hidden])').waitFor();
+  await page.getByTestId('suitor-option-ryoshi').check();
+  await page.locator('#step-suitors [data-suitor-id="sato"] button').click();
+  await page.locator('#step-suitors [data-suitor-id="sato"][data-selected="true"]').waitFor();
+  await page.keyboard.press('Escape');
+  await checkPinned();
+  await page.locator('#step-nav-suitor').focus();
+  await resize(2200);
+  await toggle.waitFor();
+  assert(await outline.isHidden());
+  assert(await toggle.evaluate(button => button === document.activeElement));
+  assert.equal((await toggle.boundingBox())!.x, 0);
+  await toggle.click();
+  await page.locator('#step-nav-panel:modal').waitFor();
+  await resize(2880);
+  await checkPinned();
+  await page.locator('#step-nav-draw').click();
+  await page.locator('#step-draw:not([hidden])').waitFor();
+  await checkPinned();
+  await resize(390);
+  await toggle.waitFor();
+  await toggle.click();
+  await page.keyboard.press('Escape');
+  await outline.waitFor({state: 'hidden'});
+  assert.deepEqual(errors, []);
+});
+
 test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、キー・背景・移動で閉じる', async (t) => {
   for (const width of [1280, 390, 320]) {
     const {context, page} = await newPage();
@@ -2224,6 +2272,11 @@ test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、
     const portal = page.locator('#step-portal');
     assert(await drawer.isHidden());
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal((await toggle.boundingBox())!.x, 0);
+    assert.deepEqual(await toggle.evaluate(button => {
+      const style = getComputedStyle(button);
+      return [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius];
+    }), ['0px', '20px', '20px', '0px']);
 
     assert.equal(await page.locator('#portal-heading').innerText(), '1. イントロダクション');
     const before = (await portal.boundingBox())!;
