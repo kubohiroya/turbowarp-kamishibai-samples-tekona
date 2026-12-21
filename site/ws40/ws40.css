@@ -3,13 +3,15 @@ body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink
 .ws40 { --workspace-limit: 1920px; max-width: var(--workspace-limit); margin: 0 16px; padding: 1.5rem 0 3rem; }
 .ws40__title { font-size: clamp(1.4rem, 3.5vw, 2.1rem); line-height: 1.3; margin: 0 0 .8rem; }
 /* Reserve the outline and its gap on desktop, then center the workspace once it fits. */
-@media (min-width: 1280px) {
+@media (min-width: 1024px) {
   body { --outline-space: 18rem; }
   .ws40 { margin-inline-start: max(var(--outline-space), (100% - var(--workspace-limit)) / 2); }
-  .ws40__title { font-size: clamp(1.4rem, 2.5vw, 2.1rem); text-wrap: balance; }
-  .ws40-site-header .site-header__inner, .ws40-credit {
-    max-width: min(1080px, 100% - 2 * var(--outline-space));
+  .ws40__title { font-size: clamp(1.4rem, 3.5vw - .8rem, 2.1rem); text-wrap: balance; }
+  .ws40-site-header .site-header__inner {
+    margin-inline-start: max(var(--outline-space), (100% - 1080px) / 2);
+    padding-inline-start: 0;
   }
+  .ws40-credit { max-width: calc(100% - 2 * var(--outline-space)); }
 }
 .ws40-credit { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 1rem 0 1.5rem; border-top: 1px solid var(--site-line, #dbc9bb); font-size: .9rem; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 html { scrollbar-gutter: stable; scroll-padding-top: 4rem; }
@@ -293,7 +295,7 @@ html:has(.ws40-drawer:modal) { overflow: hidden; }
 #local-pose-hint { margin-top: 0; }
 #local-pose-registration details + details { margin-top: .6rem; }
 #local-pose-registration input { max-width: 100%; box-sizing: border-box; }
-@media (min-width: 1180px) {
+@media (min-width: 1280px) {
   .ws40-local-training:has(iframe) { grid-template-columns: minmax(15rem, .8fr) minmax(0, 2.2fr); }
 }
 @media (min-width: 1440px) {
@@ -341,7 +343,7 @@ html:lang(en) .ws40 :is(input, button, .ws40-button, select, fieldset) { max-inl
 #draw-workspace .ws40-columns { display: grid; grid-template-columns: minmax(0, 1fr); }
 #draw-workspace .ws40-columns > .ws40-figure { width: min(220px, 100%); }
 #draw-workspace .ws40-editor { min-width: 0; }
-@media (min-width: 1050px) {
+@media (min-width: 1280px) {
   #draw-workspace .ws40-columns {
     /* Shrink the reference column before the editor hits its 760px breakpoint. */
     grid-template-columns: clamp(120px, 100% - 780px - 1rem, 170px) minmax(0, 1fr);
