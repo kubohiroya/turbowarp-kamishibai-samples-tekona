@@ -1076,6 +1076,52 @@ test('実エディタで確定直後に再読み込みしても工程3の求婚�
   assert(await page.locator('#stick-preview').isVisible());
 });
 
+test('実エディタの高さと後続ボタンの位置は画面幅を変えても安定する', async (t) => {
+  const {context, page} = await newPage({editor: 'real'});
+  t.after(() => context.close());
+  await page.setViewportSize({width: 1440, height: 900});
+  await open(page, '#/suitor');
+  await page.check('[data-testid="suitor-option-ryoshi"]');
+  await next(page, 'suitor');
+  const kime = '[data-testid="stick-figure-frame"]';
+  const rejected = '[data-testid="stick-rejected-frame"]';
+  await page.frameLocator(kime).locator('#copy').waitFor();
+  await page.locator('#draw-mode-advanced').click();
+  await page.frameLocator(rejected).locator('#copy').waitFor();
+
+  for (const width of [1440, 1100, 760, 390, 320, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    await page.waitForTimeout(150);
+    const measure = () => page.evaluate(() => {
+      const frames = Array.from(document.querySelectorAll<HTMLIFrameElement>('#stick-editor-host iframe, #stick-rejected-editor-host iframe'));
+      return {
+        frames: frames.map(frame => {
+          const box = frame.getBoundingClientRect();
+          return [box.width, box.height, box.top + scrollY, frame.style.height];
+        }),
+        nextTop: document.querySelector('#stick-export')!.getBoundingClientRect().top + scrollY,
+        scrollY,
+      };
+    });
+    const initial = await measure();
+    assert.equal(initial.frames.length, 2);
+    assert(initial.frames.every(frame => frame[3] === ''), 'iframe の高さはCSSだけで決める');
+    for (let i = 0; i < 5; i++) {
+      await page.waitForTimeout(100);
+      assert.deepEqual(await measure(), initial, `viewport ${width}px: パネル位置と高さが静止する`);
+    }
+    for (const selector of [kime, rejected]) {
+      const frame = page.frameLocator(selector);
+      assert(await frame.locator('#canvas').isVisible());
+      await frame.locator('#copy').scrollIntoViewIfNeeded();
+      assert(await frame.locator('#copy').isVisible());
+    }
+  }
+  await page.frameLocator(rejected).locator('#copy').click();
+  await page.locator('#stick-export').waitFor();
+  await page.waitForFunction(() => !(document.querySelector('#stick-export') as HTMLButtonElement).disabled);
+});
+
 test('同梱した実エディタ（契約1 v1）：export・確定でPNGを受け取り、再読込後もポーズが残り、消去で消える', async () => {
   const {context, page, errors} = await newPage({editor: 'real'});
   await open(page, '#/suitor');
