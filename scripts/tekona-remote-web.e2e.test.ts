@@ -49,7 +49,9 @@ test('Tekona requires a verified runtime, retries and reopens the player offline
   const address = server.address();
   assert(address && typeof address !== 'string');
   const url = 'http://127.0.0.1:' + address.port + '/web/';
-  const browser = await chromium.launch(process.env.TEKONA_CHROME ? {channel: 'chrome'} : {});
+  const browser = await chromium.launch(process.env.WS40_TEST_CHROMIUM
+    ? {executablePath: process.env.WS40_TEST_CHROMIUM}
+    : process.env.TEKONA_CHROME ? {channel: 'chrome'} : {});
   t.after(() => browser.close());
   const page = await browser.newPage({locale: 'ja-JP'});
   const version = lock.web.builder.version;

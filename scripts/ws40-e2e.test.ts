@@ -8,7 +8,7 @@ import path from 'node:path';
 import {after, before, test} from 'node:test';
 
 import {strFromU8, unzipSync} from 'fflate';
-import {chromium, type Browser, type Page} from 'playwright';
+import {chromium, type Page} from 'playwright';
 import {ws40PoseSections} from 'turbowarp-kamishibai-samples-tekona/ws40';
 import {parse} from 'yaml';
 
@@ -21,7 +21,6 @@ const model = 'https://teachablemachine.withgoogle.com/models/ws40-e2e/';
 const defaultNamedModelMetadata = {...modelMetadata, labels: ['Class 1', 'Class 2']};
 let base = process.env.WS40_BASE_URL;
 let server: Server | undefined;
-let browser: Browser;
 const {playback} = JSON.parse(await readFile(new URL('../runtime-assets.json', import.meta.url), 'utf8'));
 const assets = await recognitionAssets();
 
@@ -36,11 +35,9 @@ before(async () => {
     server = portal.server;
     base = portal.origin + '/ws40/';
   }
-  browser = await chromium.launch({executablePath: process.env.WS40_TEST_CHROMIUM || undefined, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
 });
 
 after(async () => {
-  await browser?.close();
   server?.close();
 });
 
@@ -176,7 +173,13 @@ async function checkDownload(page: Page, suitor: Suitor) {
 
   // Reopen the actual downloaded bytes with a fresh player after discarding the build cache.
   await page.getByTestId('play-stop').click();
-  await page.reload();
+  // A reload can retain the old renderer and its WebGL/VM allocations.
+  // Close it before opening the downloaded SB3 in a new tab of the same context.
+  const url = page.url();
+  const context = page.context();
+  await page.close();
+  page = await context.newPage();
+  await page.goto(url);
   await page.waitForSelector('html[data-ready="true"]');
   await page.evaluate(() => {
     const input = document.createElement('input');
@@ -201,8 +204,11 @@ async function checkDownload(page: Page, suitor: Suitor) {
 
 for (const [index, suitor] of suitors.entries()) {
   test('E02/E05–10 ' + suitor.id + ' の画像と2クラスのモデルを復元し、SB3生成と試演を開始する', {timeout: 240_000}, async (t) => {
+    // Isolate each real player/pose run so one renderer crash or retained GPU
+    // allocation cannot poison the following suitor's verification.
+    const browser = await chromium.launch({executablePath: process.env.WS40_TEST_CHROMIUM || undefined, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
+    t.after(() => browser.close());
     const context = await browser.newContext({locale: 'ja-JP', permissions: ['camera'], acceptDownloads: true, serviceWorkers: 'block'});
-    t.after(() => context.close());
     context.setDefaultTimeout(30_000);
     const errors: string[] = [];
     const unexpected: string[] = [];
@@ -233,7 +239,7 @@ for (const [index, suitor] of suitors.entries()) {
       return route.abort();
     });
     const page = await context.newPage();
-    page.on('pageerror', (e) => errors.push(e.message));
+    context.on('weberror', (e) => errors.push(e.error().message));
     const registrationMs = await prepareWork(page, suitor);
     const scene = await play(page, suitor, 'scene');
     t.diagnostic(JSON.stringify({registrationMs, scene}));

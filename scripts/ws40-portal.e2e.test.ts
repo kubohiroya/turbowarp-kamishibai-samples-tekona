@@ -2089,7 +2089,7 @@ test('目次の作業ZIPで、別ブラウザーへ求婚者・絵・棒人間�
 });
 
 test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、キー・背景・移動で閉じる', async (t) => {
-  for (const width of [1280, 390]) {
+  for (const width of [1280, 390, 320]) {
     const {context, page} = await newPage();
     t.after(() => context.close());
     await page.setViewportSize({width, height: 850});
@@ -2138,8 +2138,15 @@ test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、
       assert(await portal.isVisible());
       assert(await drawer.isVisible());
     }
-    await page.mouse.click(width - 8, 350);
-    assert(await drawer.isHidden());
+    // Click the real backdrop, not the reserved scrollbar gutter at the viewport edge.
+    const backdropPoint = await drawer.evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      const right = document.documentElement.clientWidth;
+      return {x: (bounds.right + right) / 2, y: bounds.top + bounds.height / 2, available: right - bounds.right};
+    });
+    assert(backdropPoint.available > 0, '目次の外側に背景が見えている');
+    await page.mouse.click(backdropPoint.x, backdropPoint.y);
+    await drawer.waitFor({state: 'hidden'});
 
     await toggle.click();
     await outline.locator('#step-nav-suitor').press('Enter');

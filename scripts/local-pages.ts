@@ -20,11 +20,15 @@ function sourceTree() {
   return sourceGit('rev-parse', 'HEAD^{tree}');
 }
 
-function run(...args: string[]) {
+function runWithEnv(overrides: NodeJS.ProcessEnv, ...args: string[]) {
   const app = path.join(temp, 'app');
-  const env = {...process.env, TZ: 'Asia/Tokyo', WS40_BASE_URL: '',
+  const env = {...process.env, ...overrides, TZ: 'Asia/Tokyo', WS40_BASE_URL: '',
     TURBOWARP_KAMISHIBAI_APP_ROOT: app, TURBOWARP_KAMISHIBAI_BLOCK_AUTHORING_ROOT: app};
   execFileSync(process.execPath, args, {cwd: projectRoot, stdio: 'inherit', env});
+}
+
+function run(...args: string[]) {
+  runWithEnv({}, ...args);
 }
 
 export function handoutOnly(name: string) {
@@ -105,7 +109,16 @@ async function prepare(handouts: boolean) {
       tests.push('scripts/ws40-e2e.test.ts');
     }
   }
-  run('--test', '--test-concurrency=2', ...tests);
+  // The packaged players and PoseNet use substantial browser/GPU memory.
+  // Run Chromium suites serially and keep their temporary files on the workspace
+  // filesystem rather than a potentially memory-backed system temp directory.
+  const browserTemp = await mkdtemp(path.join(temp, 'browser-tests-'));
+  try {
+    runWithEnv({TMPDIR: browserTemp, TMP: browserTemp, TEMP: browserTemp},
+      '--test', '--test-concurrency=1', ...tests);
+  } finally {
+    await rm(browserTemp, {recursive: true, force: true});
+  }
   assert.equal(await siteDigest(output), digest);
   assert.equal(sourceTree(), tree);
   await writeFile(record, JSON.stringify({tree, digest, previous}) + '\n');

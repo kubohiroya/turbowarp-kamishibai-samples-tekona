@@ -12,7 +12,7 @@ test('配布ポータルから教材と鑑賞版を開く。鑑賞はカメラ�
   const root = path.resolve(import.meta.dirname, '../dist/pages');
   const {server, origin} = await servePortal(root);
   t.after(() => server.close());
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath: process.env.WS40_TEST_CHROMIUM || undefined});
   t.after(() => browser.close());
   const context = await browser.newContext({locale: 'ja-JP'});
   let cameras = 0;

@@ -39,7 +39,7 @@ pnpm pages:prepare
 
 `dist/pages/` が公開成果物です。公開中の版付きパスは `site/publication.json` にあります。
 
-1. 変更をコミットし、作業ツリーが空の状態で `pnpm pages:prepare` を実行します。入力取得、版とハッシュの検査、ビルド、旧版と配布物の確認、Chromium での動作確認を行い、成功時に `.tmp/pages-verified.json` を保存します。画像生成用の接続先を設定する場合は、ビルド前に `WS40_IMAGE_BROKER_URL` を指定します。
+1. 変更をコミットし、作業ツリーが空の状態で `pnpm pages:prepare` を実行します。入力取得、版とハッシュの検査、ビルド、旧版と配布物の確認、Chromium での動作確認を行い、成功時に `.tmp/pages-verified.json` を保存します。ブラウザ検証は再生・ポーズ推論時のメモリ競合を避けるため直列実行し、一時ファイルは作業ツリーの `.tmp` 配下に置き、終了時に削除します。標準の Playwright Chromium が使えない場合は、互換 Chromium 実行ファイルの絶対パスを `WS40_TEST_CHROMIUM` で指定できます（全 Chromium E2E に適用）。画像生成用の接続先を設定する場合は、ビルド前に `WS40_IMAGE_BROKER_URL` を指定します。
 2. ①の配布資料やポータル HTML だけの更新には、代わりに `pnpm pages:handouts` を使えます。配信済みのツリーを取り出し、HTML と ZIP を再生成して検証します。考証メモの原稿は `packages/turbowarp-kamishibai-samples-tekona/resources/tekona-workshop/research-notes.md` です。前回の公開以降に対象外の変更があれば全体の準備に戻ります。
 3. PR では生成物の混入だけを検査します。マージ後に同じ端末で `main` を最新化し、`pnpm pages:deploy` を実行します。検証時のソースツリー、成果物、公開ブランチの先端を照合し、`gh-pages` パッケージが作ったコミットを確認して `gh-pages` だけに送信します。タグは送りません。検証後に内容が変わったら準備をやり直します。
 4. GitHub Pages の配信元は「Deploy from a branch」の `gh-pages`、`/ (root)` です。`.nojekyll` を含む静的ファイルを配信します。標準の配信処理の完了後、公開 URL で教材と配布物を確認します。`main` の更新だけでは公開されません。
