@@ -864,6 +864,9 @@ test('全工程：選択→棒人間→Copilot→取り込み→TM→試演・�
   assert.equal(await page.locator('#import-error').isHidden(), true);
   await page.waitForFunction(() => document.querySelector<HTMLInputElement>('[data-adjust="chromaKey"]')?.checked === true);
   assert.equal(await page.locator('#kime-preview').evaluate((canvas: HTMLCanvasElement) => canvas.getContext('2d')!.getImageData(100, 120, 1, 1).data[3]), 0, '貼り付け直後に透過する');
+  await page.uncheck('[data-adjust="chromaKey"]');
+  assert.equal(await page.locator('#kime-preview').evaluate((canvas: HTMLCanvasElement) => canvas.getContext('2d')!.getImageData(100, 120, 1, 1).data[3]), 255, '手動OFFで元の緑背景に戻る');
+  await page.check('[data-adjust="chromaKey"]');
   assert.equal(await page.locator('#step-nav a[href="#/import"][data-done="true"]').count(), 0);
 
   const jpeg = (await makeImage(page, 'image/jpeg')).toString('base64');
