@@ -1102,7 +1102,7 @@ test('画面幅に応じて作業領域を広げ、狭い画面では1列に戻�
   await page.getByTestId('suitor-option-ryoshi').check();
   await next(page, 'suitor');
   await page.frameLocator('#stick-editor-host iframe').locator('#c').waitFor();
-  for (const width of [320, 390, 768, 900, 1050, 1280, 1440, 1920, 2560]) {
+  for (const width of [320, 390, 768, 900, 1050, 1280, 1439, 1440, 1600, 1680, 1920, 2560]) {
     await page.setViewportSize({width, height: 900});
     await noOverflow();
     const editor = await bounds('#stick-editor-host iframe');
@@ -1116,6 +1116,11 @@ test('画面幅に応じて作業領域を広げ、狭い画面では1列に戻�
       assert(editor.width > 760, `幅${width}: 横並びに十分な編集幅`);
     }
     if (width >= 1920) assert(editor.width >= 1200);
+    if (width === 1440) {
+      const preview = await bounds('#draw-workspace > .ws40-columns > .ws40-figure:last-child');
+      assert.equal(preview.x, source.x);
+      assert(preview.y > source.y && editor.width >= 880);
+    }
     if (width === 1280) assert(editor.width >= 950);
   }
   await page.setViewportSize({width: 1920, height: 900});
@@ -1134,10 +1139,19 @@ test('画面幅に応じて作業領域を広げ、狭い画面では1列に戻�
   }));
   await next(page, 'copilot');
   await page.locator('#local-pose-trainer iframe:not([data-loading])').waitFor();
+  await page.setViewportSize({width: 1440, height: 900});
+  assert((await bounds('#local-pose-trainer iframe')).width >= 760);
+  await noOverflow();
   await page.setViewportSize({width: 1920, height: 900});
   assert((await bounds('#local-pose-trainer iframe')).width >= 1200);
   await page.setViewportSize({width: 900, height: 900});
-  assert((await bounds('#local-pose-trainer iframe')).y >= (await bounds('#tm-early-steps')).y + (await bounds('#tm-early-steps')).height);
+  await page.locator('#step-nav-toggle').waitFor();
+  // Measure both edges together after the toolbar reappears.
+  assert(await page.evaluate(() => {
+    const trainer = document.querySelector('#local-pose-trainer iframe')!.getBoundingClientRect();
+    const instructions = document.querySelector('#tm-early-steps')!.getBoundingClientRect();
+    return trainer.top >= instructions.bottom;
+  }));
   await noOverflow();
 
   await next(page, 'train');
@@ -2210,13 +2224,13 @@ test('目次の作業ZIPで、別ブラウザーへ求婚者・絵・棒人間�
   assert.deepEqual(b.errors, []);
 });
 
-test('1920pxから左に目次を常時表示し、幅を変えても本文を操作できる', async t => {
+test('1440pxから左に目次を常時表示し、幅を変えても本文を操作できる', async t => {
   const {context, page, errors} = await newPage();
   t.after(() => context.close());
   const resize = (width: number) => page.setViewportSize({width, height: 720});
   const outline = page.locator('#step-nav-panel');
   const toggle = page.locator('#step-nav-toggle');
-  await resize(1920);
+  await resize(1440);
   await open(page);
   const checkPinned = async () => {
     await page.locator('#step-nav-panel[data-pinned]:not(:modal)').waitFor();
@@ -2226,6 +2240,9 @@ test('1920pxから左に目次を常時表示し、幅を変えても本文を�
     const main = (await page.locator('#main-content').boundingBox())!;
     assert.equal(panel.x, 0);
     assert(panel.width > 0 && panel.width < main.x);
+    for (const selector of ['.site-brand', '.site-nav', '.ws40-credit']) {
+      assert((await page.locator(selector).boundingBox())!.x >= panel.width, selector);
+    }
     const available = await page.evaluate(() => document.body.clientWidth);
     assert.equal(main.x, Math.max(288, (available - 1920) / 2));
     assert.equal(main.width, Math.min(1920, available - main.x - 16));
@@ -2239,17 +2256,19 @@ test('1920pxから左に目次を常時表示し、幅を変えても本文を�
   await page.locator('#step-suitors [data-suitor-id="sato"][data-selected="true"]').waitFor();
   await page.keyboard.press('Escape');
   await checkPinned();
+  await resize(1920);
+  await checkPinned();
   await resize(2200);
   await checkPinned();
   await page.locator('#step-nav-suitor').focus();
-  await resize(1919);
+  await resize(1439);
   await toggle.waitFor();
   assert(await outline.isHidden());
   assert(await toggle.evaluate(button => button === document.activeElement));
   assert.equal((await toggle.boundingBox())!.x, 0);
   await toggle.click();
   await page.locator('#step-nav-panel:modal').waitFor();
-  await resize(1920);
+  await resize(1440);
   await checkPinned();
   await page.locator('#step-nav-draw').click();
   await page.locator('#step-draw:not([hidden])').waitFor();
