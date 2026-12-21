@@ -275,6 +275,10 @@ html:has(.ws40-drawer[open]) { overflow: hidden; }
 #local-pose-trainer { align-self: start; min-width: 0; }
 #local-pose-trainer iframe { display: block; width: 100%; border: 0; color-scheme: only light; }
 #local-pose-trainer iframe[data-loading] { visibility: hidden; }
+#local-pose-registration { box-sizing: border-box; max-width: 720px; margin: .75rem auto 0; overflow-wrap: anywhere; }
+#local-pose-hint { margin-top: 0; }
+#local-pose-registration details + details { margin-top: .6rem; }
+#local-pose-registration input { max-width: 100%; box-sizing: border-box; }
 @media (min-width: 1180px) {
   .ws40-local-training:has(iframe) { grid-template-columns: minmax(15rem, .8fr) minmax(0, 2.2fr); }
 }
