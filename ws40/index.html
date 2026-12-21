@@ -403,33 +403,37 @@
             </li>
           </ol>
           <p>初めて撮るときは、自分だけが映るようにし、少しずつ位置を変えながら各ポーズを撮ります。</p>
-          <p>各ポーズの撮影例が2件以上保存されていれば、カメラを開始せずに「モデルを学習」を押せます。学習後にポーズを試すときは、カメラを開始して「プレビュー」を押します。</p>
+          <p>各ポーズの撮影例が2件以上保存されていれば、カメラを開始せずに「モデルを学習」を押せます。学習後に④の「プレビュー」を押すとカメラが起動し、ポーズを試せます。</p>
             <details class="ws40-learning" id="learning-model">
               <summary><span aria-hidden="true">💬</span> どうして「気をつけ」も覚えさせるの？</summary>
               <p>決めポーズだけでなく、決めポーズではない例もあると、二つを見分ける練習ができます。同じ場所で両方を撮り、体の位置や向きを少しずつ変えましょう。背景だけが違うと、ポーズではなく背景を手がかりにすることがあります。</p>
             </details>
-          <p>学習できたらモデルを登録します。作品SB3にはモデルだけが入り、撮影サンプルは入りません。学習画面の作業データはこのブラウザーに残ります。</p>
-          <button id="local-pose-register" type="button" disabled>この求婚者にモデルを登録</button>
-          <details><summary>保存した3ファイルから登録する</summary>
-          <label for="local-pose-files">この求婚者のモデルを登録（ファイル3点）</label>
-          <input id="local-pose-files" type="file" accept=".json,.bin" multiple>
-          </details>
-          <p id="local-pose-status" role="status"></p>
-        <details id="legacy-model-url">
-          <summary>以前の教材で作ったモデルURLを使う</summary>
-        <form id="model-form" novalidate>
-          <label for="model-url">モデルのURL</label>
-          <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
-          <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
-          <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
-        </form>
-        </details>
         </li>
       </ol>
       <div id="local-pose-trainer">
         <p id="local-pose-load-status" role="status" hidden></p>
         <button id="local-pose-retry" type="button" hidden>学習画面を再読み込み</button>
         <div id="local-pose-frame"></div>
+        <div class="ws40-card" id="local-pose-registration">
+          <p id="local-pose-hint">学習が終わると、この求婚者にモデルを登録できます。プレビューは省略できます。</p>
+          <button id="local-pose-register" class="ws40-button--primary" type="button" aria-describedby="local-pose-hint" disabled>この求婚者にモデルを登録</button>
+          <p id="local-pose-status" class="ws40-message" role="status"></p>
+          <p class="ws40-note">作品SB3にはモデルだけが入り、撮影サンプルは入りません。学習画面の作業データはこのブラウザーに残ります。</p>
+          <details>
+            <summary>保存した3ファイルから登録する</summary>
+            <label for="local-pose-files">この求婚者のモデルを登録（ファイル3点）</label>
+            <input id="local-pose-files" type="file" accept=".json,.bin" multiple>
+          </details>
+          <details id="legacy-model-url">
+            <summary>以前の教材で作ったモデルURLを使う</summary>
+            <form id="model-form" novalidate>
+              <label for="model-url">モデルのURL</label>
+              <input type="url" id="model-url" data-testid="model-url-input" inputmode="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/…/">
+              <button type="submit" id="model-verify" data-testid="model-url-verify">確認</button>
+              <p id="model-status" class="ws40-message" role="status" aria-live="polite"></p>
+            </form>
+          </details>
+        </div>
       </div></div>
     </div>
     </div>
