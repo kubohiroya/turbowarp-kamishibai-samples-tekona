@@ -1,0 +1,484 @@
+{
+  "avant": {
+    "poem": {
+      "ja": "歌人、高橋虫麻呂が、\n『万葉集』巻九（1807番歌）において、\n「鶏が鳴く 東の国に 古に ありけることと\n　今までに 絶えず 言ひける」\nと詠み起こしたように、",
+      "en": "In the Man’yōshū (IX, 1807),\nTakahashi no Mushimaro begins,\n“Far in the east, where the cock crows,\nthey still tell a tale\nof long ago.”"
+    },
+    "legend": {
+      "ja": "ここで取り上げる手児奈（てこな）の物語は、\n遠く離れた国々にも伝わり、\n長く語り継がれてきました。",
+      "en": "The story of Tekona traveled far\nand has been told and retold\nfor generations."
+    },
+    "retelling": {
+      "ja": "人々の心を動かした悲劇の結末に思いを致しつつも、\n希望を込めての再話を試みるものとします。",
+      "en": "We remember the tragedy that moved so many.\nThis time, we tell the tale with hope."
+    },
+    "setting": {
+      "ja": "市川市国府台の伝承物語",
+      "en": "A tale from Kōnodai, Ichikawa"
+    },
+    "title": {
+      "ja": "真間の手児奈",
+      "en": "Tekona of Mama"
+    }
+  },
+  "kurashi": {
+    "inlet": {
+      "ja": "下総国、葛飾の真間（まま）は、\n山のすぐ下にまで入江がせまる土地でした。",
+      "en": "At Mama in Katsushika, Shimōsa Province,\nthe inlet reached the foot of the hills."
+    },
+    "fishing": {
+      "ja": "この地の男たちは、\n遠浅の海に丸木舟を出して漁をし、",
+      "en": "The men fished the shallows in dugout canoes."
+    },
+    "gathering": {
+      "ja": "女たちは、浜辺で貝や海藻を拾い集めて暮らしていました。",
+      "en": "The women gathered shellfish and seaweed on the shore."
+    },
+    "freshWater": {
+      "ja": "この地では、どこに井戸を掘っても、\n塩辛い水が出るばかりでしたが、\n真水が湧く井戸が、ひとつだけありました。",
+      "en": "Wherever they dug, the water was salty. Only one well had fresh water."
+    },
+    "village": {
+      "ja": "人々は、この「真間の井」の周辺に集落を作るようになりました。",
+      "en": "A village grew up around it. People called it the Well of Mama."
+    },
+    "tekona": {
+      "ja": "その中に、手児奈（てこな）という名前の娘がおりました。",
+      "en": "Among the villagers was a young woman named Tekona."
+    },
+    "kindness": {
+      "ja": "手児奈は、気立ての良い、自分を飾らない娘でした。",
+      "en": "Tekona was kind and never put on airs."
+    },
+    "barefoot": {
+      "ja": "青い衿のついた着物を着て、髪もとかさず、裸足で歩きました。",
+      "en": "She went barefoot, her hair uncombed, in a robe with a blue collar."
+    },
+    "reeds": {
+      "ja": "里の人々は「葦の茂る中を手児奈が歩くときには、葦までもが手児奈を愛おしむのだよ」とか、",
+      "en": "“When Tekona walks through the reeds,” the villagers would say, “even the reeds love her.”"
+    },
+    "leaves": {
+      "ja": "「その裸足に傷がつかないようにと、葉を片方しか出さない気づかいをするのだよ」などと言い交わすのでした。",
+      "en": "“They grow leaves on just one side of their stems so they won’t cut her bare feet.”"
+    },
+    "brocade": {
+      "ja": "錦の衣を着て大切に育てられた貴族の娘も、手児奈の美しさには及ばなかったことでしょう。",
+      "en": "Even a nobleman’s daughter, dressed in brocade and tenderly raised, could hardly rival her beauty."
+    },
+    "smile": {
+      "ja": "手児奈が笑うと、満月のような顔に、まるで花が咲いたようだったといいます。",
+      "en": "They say a smile would bloom like a flower on her face, round as the full moon."
+    },
+    "firstAtWell": {
+      "ja": "その朝も、手児奈は、誰より早く真間の井に水を汲みに来ていました。",
+      "en": "That morning, as always, Tekona was the first to draw water at the well."
+    }
+  },
+  "well": {
+    "gathering": {
+      "ja": "やがて里の人々も、この真間の井に集まって来て、いつものように、おしゃべりに花を咲かせました。",
+      "en": "Soon the others gathered at the well, chatting away as they always did."
+    },
+    "proposal": {
+      "ja": "ねぇ手児奈、あなた、\nまた結婚を申し込まれたんだって？",
+      "en": "Tekona, is it true?\nAnother proposal?"
+    },
+    "secondSon": {
+      "ja": "今度は網元の次男だって？",
+      "en": "The fishing boss’s\nsecond son this time?"
+    },
+    "declined": {
+      "ja": "そうなの……でも、もう断りました",
+      "en": "Yes… but I’ve already\nturned him down."
+    },
+    "eldest": {
+      "ja": "この前も、あそこの長男をフったでしょ？",
+      "en": "Didn’t you turn down\nhis big brother too?"
+    },
+    "rough": {
+      "ja": "あそこの兄弟はね、\nガサツなのよ、問題外！",
+      "en": "Those brothers are so rough!\nOut of the question!"
+    },
+    "agree": {
+      "ja": "ほんと、いやよね！",
+      "en": "Oh, aren’t they awful!"
+    },
+    "presumption": {
+      "ja": "身の程を弁えろって感じだわ！",
+      "en": "Who do they think they are?"
+    },
+    "worry": {
+      "ja": "手児奈は優しすぎるから、\n私は心配だよ……",
+      "en": "You’re too kind, Tekona.\nI worry about you…"
+    },
+    "protect": {
+      "ja": "私たちが守らなきゃ！",
+      "en": "We’ll look after you!"
+    },
+    "yes": {
+      "ja": "ほんと、そうよね！",
+      "en": "Of course we will!"
+    },
+    "ownWords": {
+      "ja": "…みんな、ありがとう。\nでも、私がしっかり考えて、\nきちんと自分の言葉でお返事したいの",
+      "en": "Thank you, everyone.\nBut I want to think it over\nand answer in my own words."
+    },
+    "rumor": {
+      "ja": "手児奈の美しさは、里の人々の口の端にとどまることなく、下総国はおろか、遠く都にまでも広がりました。",
+      "en": "Word of Tekona’s beauty spread beyond the village, beyond Shimōsa, all the way to the capital."
+    },
+    "suitors": {
+      "ja": "やがて様々な男たちが、手児奈を自分の妻にしたいと、この地を訪れるようになるのでした。",
+      "en": "Soon men from all walks of life came to Mama, each hoping to marry her."
+    }
+  },
+  "haru": {
+    "spring": {
+      "ja": "春。田に水がはられ、\n入江の葦が芽ぶくころのことです。",
+      "en": "Spring came. Water filled the rice paddies, and reeds sprouted along the inlet."
+    }
+  },
+  "ryoshi": {
+    "shore": {
+      "ja": "潮の引いた朝。浜辺で玉藻を刈る手児奈に、\n網を上げて浜へ戻った漁師が、声をかけました。",
+      "en": "One morning at low tide, Tekona was cutting seaweed. A fisherman hauling in his nets called out to her."
+    },
+    "name": {
+      "ja": "入江の漁師",
+      "en": "The Fisherman"
+    },
+    "brothers": {
+      "ja": "なあ手児奈、この間の返事を\n聞かせてくれよ。兄貴たちより、\n俺の方がずっと本気なんだ",
+      "en": "Tekona, have you decided?\nI’m serious about you,\nmore than my brothers ever were."
+    },
+    "proposal": {
+      "ja": "この入江でいちばんの魚を、\n毎朝とどけよう！",
+      "en": "I’ll bring you the finest fish\nin the inlet every morning!"
+    },
+    "answer": {
+      "ja": "ありがとう。その魚は、\n里のみんなに分けてください",
+      "en": "Thank you. Please share them\nwith everyone in the village."
+    },
+    "reaction": {
+      "ja": "うへぇ、そこまでは無理だ",
+      "en": "Whoa! That’s a tall order!"
+    }
+  },
+  "sato": {
+    "name": {
+      "ja": "里の若者",
+      "en": "The Village Lad"
+    },
+    "proposal": {
+      "ja": "毎日、水がめを運ぶのを手伝います！ \nおよめさんになってください！",
+      "en": "I’ll help carry your water jar\nevery day. Will you marry me?"
+    },
+    "answer": {
+      "ja": "ありがとう。でも、\n水がめは自分で運べます",
+      "en": "Thank you, but I can carry\nmy own water jar."
+    },
+    "reaction": {
+      "ja": "とほほ……",
+      "en": "Oh, dear…"
+    }
+  },
+  "utabito": {
+    "springEvening": {
+      "ja": "春の夕。里の若い男女が集まって歌をかけ合う\n「歌垣」の場がありました。",
+      "en": "One spring evening, the young people gathered for an utagaki, trading verses in song."
+    },
+    "passing": {
+      "ja": "水をくんで通りかかった手児奈に、\n歌の上手な若者が歌を詠みかけます。",
+      "en": "As Tekona passed with her water, a young man sang to her."
+    },
+    "name": {
+      "ja": "歌の上手な若者",
+      "en": "The Young Poet"
+    },
+    "proposal": {
+      "ja": "真間の井に　水くむ君の\n手のしずく　玉かとまがう\n朝のひかりに",
+      "en": "At the Well of Mama,\ndrops fall from your hands like\npearls in the morning light."
+    },
+    "answer": {
+      "ja": "よき歌を　うれしく聞きぬ\nされどわが　心は誰の\nものにもあらず",
+      "en": "Your song delights me,\nyet this heart of mine\nbelongs to no one."
+    },
+    "reaction": {
+      "ja": "……歌は、とどいたのだけれど",
+      "en": "At least my song reached her…"
+    }
+  },
+  "natsu": {
+    "summer": {
+      "ja": "夏。",
+      "en": "Summer."
+    },
+    "waterside": {
+      "ja": "この水辺の地では、さまざまな生き物たちが、豊かに暮らしていました",
+      "en": "All kinds of creatures flourished by the water’s edge."
+    }
+  },
+  "hataori": {
+    "weaving": {
+      "ja": "伏屋の中で麻を績み、機で布を織る若者がいました。\n国へ納める布とは別に、特別な一反を織り上げました。",
+      "en": "In a low hut, a young man spun hemp and wove cloth. Besides the cloth he owed in taxes, he wove one special bolt."
+    },
+    "name": {
+      "ja": "機織りの名人の若者",
+      "en": "The Master Weaver"
+    },
+    "proposal": {
+      "ja": "あなたのために、\nいちばん美しい布を織りました",
+      "en": "I’ve woven the loveliest cloth\njust for you."
+    },
+    "answer": {
+      "ja": "見事な織りですね。この布は、\n里の娘たちみんなに織ってください",
+      "en": "Such fine work! Please weave\nsome for all the girls\nin the village."
+    },
+    "reaction": {
+      "ja": "あなたを思って織ったのに…",
+      "en": "But I wove it thinking of you…"
+    }
+  },
+  "kokuga": {
+    "construction": {
+      "ja": "そのころ国府では、新しい役所の建物を建てていました。\n役人たちは木簡を広げ、大工の棟梁と工事の進み具合を話し合います。",
+      "en": "A new government hall was going up. Officials laid out their wooden tablets and discussed the work with the master carpenter."
+    },
+    "distracted": {
+      "ja": "けれども若い役人の心は、\n真間の井の手児奈のことでいっぱいでした。",
+      "en": "But one young official could think only of Tekona at the Well of Mama."
+    }
+  },
+  "kokufu": {
+    "name": {
+      "ja": "国府の役人",
+      "en": "The Provincial Official"
+    },
+    "proposal": {
+      "ja": "国府の役人として、\nあなたを一生守ってみせましょう",
+      "en": "As a provincial official,\nI pledge to protect you\nall my life."
+    },
+    "answer": {
+      "ja": "お役目、ごくろうさまです。\nでも、お受けできません",
+      "en": "Thank you for your service.\nBut I cannot accept."
+    },
+    "reaction": {
+      "ja": "……役目にもどります",
+      "en": "Back to my duties, then…"
+    }
+  },
+  "aki": {
+    "autumn": {
+      "ja": "秋。葛飾早稲が実り、\n北から雁がわたってきました。",
+      "en": "Autumn. The early rice of Katsushika ripened, and wild geese flew in from the north."
+    }
+  },
+  "gunji": {
+    "taxes": {
+      "ja": "このあたりの田を持つ郡司の家は、\n収穫した稲と、織った麻布を国府へ納めていました。",
+      "en": "The district chief’s family owned the fields here. They sent rice and hemp cloth to the provincial capital."
+    },
+    "passing": {
+      "ja": "田のそばを通りかかった手児奈を、\n郡司の息子が呼び止めました。",
+      "en": "As Tekona passed the fields, the district chief’s son called out to her."
+    },
+    "name": {
+      "ja": "郡司の息子",
+      "en": "The District Chief’s Son"
+    },
+    "proposal": {
+      "ja": "見ろ、今年もよく実ったぞ。\nこの葛飾でいちばん広い、わが家の田だ",
+      "en": "Look at this year’s fine crop!\nOur fields are the largest\nin all of Katsushika."
+    },
+    "answer": {
+      "ja": "稲がよく実りましたね。\nでも、わたしは、あなたのことを\n知りません",
+      "en": "The rice has grown well.\nBut I don’t know you."
+    },
+    "reaction": {
+      "ja": "ぐっ、この俺を……",
+      "en": "What? You don’t know me?"
+    }
+  },
+  "uma": {
+    "arrival": {
+      "ja": "手児奈のうわさは、遠い都にまで届いていました。\n都の貴族が、従者に馬を引かせて真間へやって来ます。",
+      "en": "Word of Tekona had reached the distant capital. A nobleman rode to Mama, his servant leading his horse."
+    },
+    "bridge": {
+      "ja": "入江の板橋をわたる馬の上から、浜で働く女たちをながめ、\n貴族は「手児奈はどこにいるのだろう」と思いました。",
+      "en": "Crossing the wooden bridge over the inlet, he watched the women working on the shore. “Which one is Tekona?” he wondered."
+    }
+  },
+  "miyako": {
+    "name": {
+      "ja": "都の貴族",
+      "en": "The Nobleman from the Capital"
+    },
+    "proposal": {
+      "ja": "都の屋敷も、絹の着物も、\nぜんぶあなたのものです！",
+      "en": "My mansion in the capital,\nmy silken robes…\nthey’re all yours!"
+    },
+    "answer": {
+      "ja": "私は、自分が生まれ育った\nこの真間の自然と人々が好き。\n私はここを離れるつもりはありません",
+      "en": "I love this land and its people.\nI grew up here in Mama,\nand here I intend to stay."
+    },
+    "reaction": {
+      "ja": "都に帰るとするか……",
+      "en": "Back to the capital, I suppose…"
+    }
+  },
+  "sakimori": {
+    "guards": {
+      "ja": "防人は、九州北部の海辺を守る兵士です。\n東国の男たちまでもが、家族と離れて3年間の務めに旅立つのでした。",
+      "en": "The sakimori guarded the coast of northern Kyushu. Even men from the far east had to leave their families to serve for three years."
+    },
+    "farewell": {
+      "ja": "旅立ちを前に、青年は真間の井へ\n水を飲みに寄りました。",
+      "en": "Before setting out, a young man stopped for a drink at the Well of Mama."
+    },
+    "name": {
+      "ja": "防人に出る若者",
+      "en": "The Young Border Guard"
+    },
+    "proposal": {
+      "ja": "遠い九州から帰ったら、\n妻になってくれないか",
+      "en": "When I return from faraway\nKyushu, will you marry me?"
+    },
+    "answer": {
+      "ja": "......あなたが無事に戻ることを、心からお祈りしています",
+      "en": "…I pray with all my heart\nthat you come home safely."
+    },
+    "reaction": {
+      "ja": "……その言葉を、持っていく",
+      "en": "I’ll take those words with me."
+    }
+  },
+  "quarrel": {
+    "winter": {
+      "ja": "冬。断られても、男たちはあきらめません。\n「手児奈にふさわしいのは、このわたしだ！」",
+      "en": "Winter. The men still wouldn’t give up. Each insisted, “I’m the one for Tekona!”"
+    },
+    "fight": {
+      "ja": "手児奈に求婚する男たちは、互いに憎しみ、\nやがて激しく争うようになりました。",
+      "en": "The suitors grew to hate one another. Soon they were fighting bitterly."
+    },
+    "waves": {
+      "ja": "そのさわぎは、真間の磯辺の波が\nとどろくほどだったといいます。",
+      "en": "They say the uproar made even the waves roar along the shore of Mama."
+    },
+    "oneHeart": {
+      "ja": "わたしの心はひとつ。からだもひとつ。",
+      "en": "I have only one heart,\nonly one body."
+    },
+    "blame": {
+      "ja": "わたしのせいで、みんながあらそう\nなんて……。",
+      "en": "And they’re all fighting\nbecause of me…"
+    }
+  },
+  "inlet": {
+    "sunrise": {
+      "ja": "嵐がすぎた朝、手児奈は小川にそって歩き、\n東の丘から朝日が昇る、真間の入江にやってきました。",
+      "en": "The morning after the storm, Tekona followed a stream to the inlet. The sun rose over the eastern hills."
+    },
+    "choice": {
+      "ja": "だれかを選ばなければ、いけないのかしら。",
+      "en": "Must I choose one of them?"
+    },
+    "heart": {
+      "ja": "いいえ。わたしの心は、わたしのもの。",
+      "en": "No. My heart is my own."
+    },
+    "resolve": {
+      "ja": "だれかひとりのものには、なりません。",
+      "en": "I won’t belong to any of them."
+    }
+  },
+  "tsugihashi": {
+    "return": {
+      "ja": "里にもどった手児奈は、\n男たちの前で、はっきりと言いました。",
+      "en": "Back in the village, Tekona stood before the men and spoke plainly."
+    },
+    "stop": {
+      "ja": "あらそうのは、もうやめてください",
+      "en": "Please stop fighting."
+    },
+    "strength": {
+      "ja": "その力を、みんなのために\n使ってほしいのです",
+      "en": "Use your strength to help\neveryone instead."
+    },
+    "crossing": {
+      "ja": "入江をこえて、だれもが\n真間の井に来られるように",
+      "en": "Let everyone cross the inlet\nto reach the Well of Mama."
+    },
+    "shame": {
+      "ja": "……おれたち、\nはずかしいことをしていたな",
+      "en": "We ought to be ashamed\nof ourselves…"
+    },
+    "building": {
+      "ja": "男たちは力をあわせ、入江に板をつないで\n橋をかけました。",
+      "en": "Together the men joined planks to build a bridge across the inlet."
+    },
+    "fisherman": {
+      "ja": "入江の漁師は丸木舟を出し、\n橋の杭を運びました。",
+      "en": "The fisherman carried the bridge posts in his dugout canoe."
+    },
+    "weaver": {
+      "ja": "機織りの名人は、橋板を結ぶ綱を\nより合わせました。",
+      "en": "The weaver twisted rope to lash the planks together."
+    },
+    "poet": {
+      "ja": "歌の上手な若者は、みんなの手が\nそろうように歌で音頭をとりました。",
+      "en": "The poet led a song to keep everyone working in time."
+    },
+    "chiefsSon": {
+      "ja": "郡司の息子は、わが家の人手と\n木材を出しました。",
+      "en": "The district chief’s son brought workers and timber from home."
+    },
+    "guard": {
+      "ja": "九州の守りに出た若者は、できた橋を\nわたって旅立っていきました。",
+      "en": "The young guard crossed the finished bridge on his way to Kyushu."
+    },
+    "today": {
+      "ja": "そして手児奈は、今日も真間の井で\nみんなといっしょに水をくんでいます。",
+      "en": "And today, Tekona is drawing water with everyone else at the Well of Mama."
+    }
+  },
+  "kokubunji": {
+    "temple": {
+      "ja": "それから時がたち、国府台（こうのだい）の丘の上に\n下総の国分寺が建てられることになりました。",
+      "en": "In time, the hill at Kōnodai was chosen as the site of Shimōsa’s provincial temple."
+    },
+    "road": {
+      "ja": "里の者たちは、皆で協力して、\n国府台の丘につながる道を整えました。",
+      "en": "The villagers worked together to improve the road up the hill."
+    }
+  },
+  "afterword": {
+    "story": {
+      "ja": "この紙芝居は、市川市真間に伝わる\n「真間の手児奈」をもとにした再話です。",
+      "en": "This is a retelling of “Tekona of Mama,” a legend from Mama in Ichikawa."
+    },
+    "tradition": {
+      "ja": "言い伝えでは、手児奈は夕日の入江に姿を消し、\n里の人びとが真間の井のそばにまつったといいます。",
+      "en": "In the legend, Tekona vanished into the inlet at sunset. The villagers built a shrine to her near the well."
+    },
+    "remains": {
+      "ja": "いまも真間には手児奈霊堂があり、\n真間の井や継橋のあとも残っています。",
+      "en": "Today you can still visit Tekona’s shrine, the Well of Mama and the site of the old bridge."
+    },
+    "references": {
+      "ja": "参考資料\n\n奈良県立万葉文化館「万葉百科」巻9-1807 ほか\n\n市川市「真間の手児奈」\n（出典『市川のむかし話』市川民話の会編）\n\n市川市「市史コラム（下総国葛飾郡の戸籍）」",
+      "en": "Sources\n\nMan’yō Encyclopedia, IX, 1807 and others\nNara Prefecture Complex of Man’yo Culture\n\nCity of Ichikawa, “Tekona of Mama”\nfrom Folktales of Ichikawa\n\nCity History Column on the Katsushika Census"
+    },
+    "clothing": {
+      "ja": "参考資料\n\nコトバンク「位袍」「当色」\n\n国立歴史民俗博物館「れきはく 奈良時代の衣服（教材）」\n\n篠原浩恵「奈良時代の『百姓』衣\n出土遺物から見た復元衣服」",
+      "en": "Sources on clothing\n\nKotobank, entries on court robes and rank colors\n\nNational Museum of Japanese History\nTeaching materials on Nara-period clothing\n\nShinohara, reconstruction of commoners’\nclothing from archaeological finds"
+    },
+    "music": {
+      "ja": "音楽\n\n「Nature」「Downtempo Chill」\n「Soft & Relax Corporate Background」\n「Cinematic Glitch Technology」\n「Soundscape」\nBerryDeep\n\nPixabay Content License",
+      "en": "Music by BerryDeep\n\n“Nature” · “Downtempo Chill”\n“Soft & Relax Corporate Background”\n“Cinematic Glitch Technology”\n“Soundscape”\n\nPixabay Content License"
+    }
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "edition": "editions/app-4.0.103-9b167f3",
+  "gallery": "media/card-scenes-fd1263437a7ff461",
+  "files": {
+    "LICENSE": {
+      "size": 16726,
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    },
+    "favicon.png": {
+      "size": 9624,
+      "sha256": "d60f222ed9bb0f52377810b4345e4817c81f90758c167af7084c0c3d3b51782c"
+    },
+    "previous-pages.json": {
+      "size": 15060,
+      "sha256": "b5c63d6f72a0689d9888f3bf436c2bd9d0fb301a15a1c67d99c65d93fda58208"
+    },
+    "publication.json": {
+      "size": 462,
+      "sha256": "17062ad9bbbc06037cac03c479566611c096d1570cff5859b630a82d5950fb1a"
+    },
+    "resources/tekona-workshop/README.md": {
+      "size": 7267,
+      "sha256": "28485316aa5af4b3df165010be90d140e4f3ca4723eb47d89f63f58bc6e8cf43"
+    },
+    "resources/tekona-workshop/assistant/compose.html": {
+      "size": 21452,
+      "sha256": "a909f2482de54f7a4031a722893cfb01dee3ab25742d98af3b4698233f34570a"
+    },
+    "resources/tekona-workshop/pose-dataset-plan.md": {
+      "size": 13176,
+      "sha256": "63d2ed4fd0fb2540c22c0739cfdf9608517e0fac87522b92a1a51b509cac7c80"
+    },
+    "resources/tekona-workshop/research-notes.md": {
+      "size": 46487,
+      "sha256": "f6b089c999337de94e7efd2ba9542c85dedda218a1e0c8517be6581e27c73d76"
+    },
+    "resources/tekona-workshop/research-worksheet.md": {
+      "size": 5778,
+      "sha256": "df5101f9cbbd083373ba7cbf89045eba57451e8f69458e9b4adf5e95bd1102d5"
+    },
+    "resources/tekona-workshop/tekona-workshop-staff.md": {
+      "size": 28069,
+      "sha256": "b3a391d6da2c4a7f2dff922731b6845a476a415aac8062b0b8cce4fd3f6b62b1"
+    },
+    "resources/tekona-workshop/tekona-workshop.md": {
+      "size": 17994,
+      "sha256": "fbf63a432ca167c653acaa51f2e121cc8250f055d5a45eee66b1d8f786944b42"
+    },
+    "site-shell.css": {
+      "size": 10684,
+      "sha256": "d5d0ec8827a07644df4c1155bdbbad6100363699eaca3cc13fcd7a74a00fb69c"
+    },
+    "stories/tekona/LICENSES.md": {
+      "size": 4269,
+      "sha256": "c576d903af23f5a1e44045f106e888adfd2d7c15a8beb62dca7e799c76bea1ef"
+    },
+    "stories/tekona/README.md": {
+      "size": 30927,
+      "sha256": "d6213ea989aa8bc1f3718560e4f6a3e237b6c179c53a4285e15a3d50e176a76e"
+    },
+    "stories/tekona/assets/dialogue/next-a.svg": {
+      "size": 190,
+      "sha256": "4f25f813f590a704b1f31ea6ffad7c77b1c4999ab4bb42741deb802f7ceb8855"
+    },
+    "stories/tekona/assets/dialogue/next-b.svg": {
+      "size": 190,
+      "sha256": "d108389380e5ee3389b0260ba8f6514d491ac018ddf4a7e533e7e70a8f6e74b4"
+    },
+    "stories/tekona/assets/opening/moon-approach.mp4": {
+      "size": 388381,
+      "sha256": "dbf2a7d4e2bdebfe4d9f4639fec017c19b5ff7b720d115ea42516d72c0b2c070"
+    },
+    "stories/tekona/assets/title-card.svg": {
+      "size": 17372,
+      "sha256": "433355d098def23d346345e2ed2c2f83998fd3b51c6cb685ee0482a3e5497379"
+    },
+    "stories/tekona/card-scenes.gif": {
+      "size": 88293,
+      "sha256": "89cffa0420f46179e6704852f26ca7995d8ccf3e34e2a1d2a1a0d2029641b317"
+    },
+    "stories/tekona/card-scenes/01.webp": {
+      "size": 9900,
+      "sha256": "9dd2c6c5a5566343059c9a06d0f8bcfdbdbd47e85623ccae0c1603fadcd809d3"
+    },
+    "stories/tekona/card-scenes/02.webp": {
+      "size": 20518,
+      "sha256": "15834b605d5297585ab384c43dc91843511f5a4e2d5d1fac77e261c3be16839f"
+    },
+    "stories/tekona/card-scenes/03.webp": {
+      "size": 49870,
+      "sha256": "0e6585cecd415b4a7c88b086718ead0ff028ae473e21ec48fadffbe5111217a4"
+    },
+    "stories/tekona/card-scenes/04.webp": {
+      "size": 18304,
+      "sha256": "85aa3f5c6ab02feed5c62f57bba82a9902a1940cc34389820ec7f19d914754d4"
+    },
+    "stories/tekona/dsl4-artifacts.lock.json": {
+      "size": 6731,
+      "sha256": "7a8813842bf01c4974c6d32561ccaa5ff3bbfd7197e167e626a721cb8b77a6c1"
+    },
+    "stories/tekona/index.html": {
+      "size": 10244,
+      "sha256": "fb82163bb1d319c38c618af084401eb9e201af6ab9eb229a1db7eef4d688bd0b"
+    },
+    "stories/tekona/music-credit.json": {
+      "size": 2393,
+      "sha256": "a2f3255a40c2762dfccca02acfac64aabba4c5804dae43fffa26156adcad8a16"
+    },
+    "stories/tekona/prepare-music.mjs": {
+      "size": 1218,
+      "sha256": "3c6e40b5007f955dbe149ede72d8743357ce4f2c5c7b603414d940040ca44ff2"
+    },
+    "stories/tekona/project-assets-dsl4.yml": {
+      "size": 102775,
+      "sha256": "00c43e92c2bb05da61c3ebe1a9f336a2755846704bd8b562c53707d5b7d19b6d"
+    },
+    "stories/tekona/subtitles.json": {
+      "size": 22869,
+      "sha256": "5d110c968514df5d17b0210fff8a8bf504eaca133481e459a278ff5aab906b49"
+    },
+    "stories/tekona/tekona-4.0.sb3": {
+      "size": 16272166,
+      "sha256": "5630f92618f65618b13191fad2a6426784c527fd5cbd7a56f99fed7fee1eec1d"
+    },
+    "stories/tekona/tekona-blocks-4.0.sb3": {
+      "size": 16514121,
+      "sha256": "404cf55192c98d7f32a419d98a0b2c6d7d4e5ab01d41261f0b8a07483538b99c"
+    },
+    "stories/tekona/tekona-workshop-4.0.sb3": {
+      "size": 15980470,
+      "sha256": "1df24fdc4ff8cf857010be3b0a9afaa9d5faf1182fbc2e5082483c264bf38853"
+    },
+    "stories/tekona/tekona-workshop-blocks-4.0.sb3": {
+      "size": 16514121,
+      "sha256": "404cf55192c98d7f32a419d98a0b2c6d7d4e5ab01d41261f0b8a07483538b99c"
+    },
+    "stories/tekona/tekona.k4.yml": {
+      "size": 129184,
+      "sha256": "741fc348245038b327c853c652323a222c9a24a8cb57ff23112142fcdef5de94"
+    },
+    "stories/tekona/web-4.0/index.html": {
+      "size": 20246933,
+      "sha256": "4ac24831f16bd3ed600f54c206cd331a40656217f0662da5a53ea9db6254d9f7"
+    },
+    "stories/tekona/web-4.0/player-worker.js": {
+      "size": 946,
+      "sha256": "96714b90e1ca3c798fc50454b515cf6659c10c34444000cfba65242e535f2d3e"
+    },
+    "stories/tekona/workshop.config.json": {
+      "size": 472,
+      "sha256": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
+    },
+    "media/card-scenes-fd1263437a7ff461/card-scenes.gif": {
+      "size": 73545,
+      "sha256": "c5f7b8db5f954c7ea4380b23d8658093ce60b821f56f818f48500b3ebe2fadf2"
+    },
+    "media/card-scenes-fd1263437a7ff461/card-scenes/01.webp": {
+      "size": 33746,
+      "sha256": "4ebf5dc5bcecfadda9b28fefffca254a171871f3ffd884b333d4bc0e1cd2ebc7"
+    },
+    "media/card-scenes-fd1263437a7ff461/card-scenes/02.webp": {
+      "size": 20126,
+      "sha256": "c1c540b9d77301b87091d6186bfd8e25b264b5056bc702392be2725601ac78b8"
+    },
+    "media/card-scenes-fd1263437a7ff461/card-scenes/03.webp": {
+      "size": 49630,
+      "sha256": "5dd558040ac02efde0c32677f4333722e2fc3d3a0692a6236eb7b4e549088c5e"
+    },
+    "media/card-scenes-fd1263437a7ff461/card-scenes/04.webp": {
+      "size": 18048,
+      "sha256": "683ab8c2a31c1f0377ebb98bdd6362b4a2c1dc9ec9992e811df11f5e57c3dee3"
+    },
+    "media/card-scenes-fd1263437a7ff461/manifest.json": {
+      "size": 91504,
+      "sha256": "fd1263437a7ff461004a90833f7aabd48216d3f1c46311c99fdec8b47bc3bd6d"
+    }
+  }
+}
