@@ -108,6 +108,8 @@ async function fakeSb3Backend(context: any) {
 /** editor: mock＝契約1の模擬、real＝同梱した実エディタ、none＝未同梱（404）。backend: fake＝模擬の生成・再生、real＝実物 */
 async function newPage({editor = 'mock', backend = 'fake', otherBrowser}: {editor?: 'mock' | 'real' | 'none'; backend?: 'fake' | 'real'; otherBrowser?: Browser} = {}) {
   const context = await (otherBrowser ?? browser).newContext({
+    // Exercise the drawer by default. Layout tests also cover the pinned outline.
+    viewport: {width: 1279, height: 720},
     permissions: otherBrowser ? [] : ['camera', 'clipboard-read', 'clipboard-write'], locale: 'ja-JP', acceptDownloads: true,
   });
   await context.addInitScript(() => {
@@ -1102,7 +1104,7 @@ test('画面幅に応じて作業領域を広げ、狭い画面では1列に戻�
   await page.getByTestId('suitor-option-ryoshi').check();
   await next(page, 'suitor');
   await page.frameLocator('#stick-editor-host iframe').locator('#c').waitFor();
-  for (const width of [320, 390, 768, 900, 1050, 1280, 1439, 1440, 1600, 1680, 1920, 2560]) {
+  for (const width of [320, 390, 768, 900, 1050, 1279, 1280, 1366, 1440, 1600, 1680, 1920, 2560]) {
     await page.setViewportSize({width, height: 900});
     await noOverflow();
     const editor = await bounds('#stick-editor-host iframe');
@@ -1116,12 +1118,12 @@ test('画面幅に応じて作業領域を広げ、狭い画面では1列に戻�
       assert(editor.width > 760, `幅${width}: 横並びに十分な編集幅`);
     }
     if (width >= 1920) assert(editor.width >= 1200);
-    if (width === 1440) {
+    if (width === 1280 || width === 1440) {
       const preview = await bounds('#draw-workspace > .ws40-columns > .ws40-figure:last-child');
       assert.equal(preview.x, source.x);
-      assert(preview.y > source.y && editor.width >= 880);
+      assert(preview.y > source.y && editor.width >= (width === 1280 ? 780 : 880));
     }
-    if (width === 1280) assert(editor.width >= 950);
+    if (width === 1279) assert(editor.width >= 950);
   }
   await page.setViewportSize({width: 1920, height: 900});
   await page.click('#stick-export');
@@ -1139,6 +1141,9 @@ test('画面幅に応じて作業領域を広げ、狭い画面では1列に戻�
   }));
   await next(page, 'copilot');
   await page.locator('#local-pose-trainer iframe:not([data-loading])').waitFor();
+  await page.setViewportSize({width: 1280, height: 900});
+  assert((await bounds('#local-pose-trainer iframe')).width >= 640);
+  await noOverflow();
   await page.setViewportSize({width: 1440, height: 900});
   assert((await bounds('#local-pose-trainer iframe')).width >= 760);
   await noOverflow();
@@ -1178,7 +1183,7 @@ test('実エディタの高さと後続ボタンの位置は画面幅を変え�
   await page.locator('#draw-mode-advanced').click();
   await page.frameLocator(rejected).locator('#copy').waitFor();
 
-  for (const width of [1440, 1100, 760, 390, 320, 1440]) {
+  for (const width of [1440, 1280, 1100, 760, 390, 320, 1280, 1440]) {
     await page.setViewportSize({width, height: 900});
     await page.waitForTimeout(150);
     const measure = () => page.evaluate(() => {
@@ -2224,13 +2229,13 @@ test('目次の作業ZIPで、別ブラウザーへ求婚者・絵・棒人間�
   assert.deepEqual(b.errors, []);
 });
 
-test('1440pxから左に目次を常時表示し、幅を変えても本文を操作できる', async t => {
+test('1280pxから左に目次を常時表示し、幅を変えても本文を操作できる', async t => {
   const {context, page, errors} = await newPage();
   t.after(() => context.close());
   const resize = (width: number) => page.setViewportSize({width, height: 720});
   const outline = page.locator('#step-nav-panel');
   const toggle = page.locator('#step-nav-toggle');
-  await resize(1440);
+  await resize(1280);
   await open(page);
   const checkPinned = async () => {
     await page.locator('#step-nav-panel[data-pinned]:not(:modal)').waitFor();
@@ -2249,6 +2254,8 @@ test('1440pxから左に目次を常時表示し、幅を変えても本文を�
     assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
   };
   await checkPinned();
+  assert(await page.locator('.ws40__title').evaluate(el =>
+    el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1));
   await page.locator('#step-nav-suitor').click();
   await page.locator('#step-suitor:not([hidden])').waitFor();
   await page.getByTestId('suitor-option-ryoshi').check();
@@ -2256,19 +2263,21 @@ test('1440pxから左に目次を常時表示し、幅を変えても本文を�
   await page.locator('#step-suitors [data-suitor-id="sato"][data-selected="true"]').waitFor();
   await page.keyboard.press('Escape');
   await checkPinned();
+  await resize(1440);
+  await checkPinned();
   await resize(1920);
   await checkPinned();
   await resize(2200);
   await checkPinned();
   await page.locator('#step-nav-suitor').focus();
-  await resize(1439);
+  await resize(1279);
   await toggle.waitFor();
   assert(await outline.isHidden());
   assert(await toggle.evaluate(button => button === document.activeElement));
   assert.equal((await toggle.boundingBox())!.x, 0);
   await toggle.click();
   await page.locator('#step-nav-panel:modal').waitFor();
-  await resize(1440);
+  await resize(1280);
   await checkPinned();
   await page.locator('#step-nav-draw').click();
   await page.locator('#step-draw:not([hidden])').waitFor();
@@ -2283,7 +2292,7 @@ test('1440pxから左に目次を常時表示し、幅を変えても本文を�
 });
 
 test('目次ドロワー：PC・スマホで本文の位置と幅を変えず、キー・背景・移動で閉じる', async (t) => {
-  for (const width of [1280, 390, 320]) {
+  for (const width of [1279, 390, 320]) {
     const {context, page} = await newPage();
     t.after(() => context.close());
     await page.setViewportSize({width, height: 850});
