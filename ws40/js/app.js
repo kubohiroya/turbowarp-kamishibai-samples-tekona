@@ -12,13 +12,14 @@ import {suitorProfiles, suitorName} from './suitor-profiles.js';
 import {buildCopilotPrompt, formatCopilotDetails} from './copilot.js';
 import {validateImageFile} from '../vendor/kamishibai-ws/image-format.js';
 import {applyChromaKey, computeImageLayout} from '../vendor/kamishibai-ws/image-layout.js';
+import {detectBitmapGreenBackground} from './green-background.js';
 import {activeMediaCount, installMediaGuards, openMedia, stopAllMedia, stopMedia} from '../vendor/kamishibai-ws/media.js';
 import {normalizeModelUrl} from '../vendor/kamishibai-ws/model-url.js';
 import {orderedClassGuide, verifyOrderedPoseModel} from './model-order.js';
 import {buildWorkSb3, loadMaterials, playSb3} from './sb3-adapter.js';
 import {BLOB_KEYS, DEFAULT_ADJUST, STEPS, checkStepRequirements, defaultState, drawingCourse, hasModelForMode, hasPlaybackModel, selectedImportMode, normalizeState, stepFromHash} from './state.js?v=introduction-1';
 import {download, rasterize} from '../vendor/kamishibai-ws/browser.js';
-import {StickFigureBridge, buildEmbedUrl, fitFrameToContent} from '../vendor/kamishibai-ws/stick-figure-bridge.js';
+import {StickFigureBridge, buildEmbedUrl} from '../vendor/kamishibai-ws/stick-figure-bridge.js';
 import {store, replaceWorkshopEntries} from './store.js?v=workshop-zip-1';
 import {readWorkshopZip, writeWorkshopZip} from './workshop-zip.js';
 import {clearTrainerSessions} from './trainer-reset.js';
@@ -806,9 +807,7 @@ async function loadRejectedEditor() {
     iframe.dataset.testid = 'stick-rejected-frame';
     iframe.allow = 'clipboard-write';
     iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: rejectedEditorWs(suitorId)});
-    // A second auto-fit observer can make the action below both editors
-    // move on every frame at the responsive breakpoint. Use the normal
-    // iframe height and let the embedded editor scroll if it needs room.
+    // Both editors use width-based CSS sizing, not a height feedback observer.
     const nextBridge = new StickFigureBridge(iframe, {
       onConfirm: ({png}) => {
         if (current() && currentStep === 'draw' && state.advanced) void acceptRejectedStick(png);
@@ -903,7 +902,7 @@ async function enterDraw() {
   iframe.allow = 'clipboard-write';
   iframe.src = buildEmbedUrl(editorUrl, {parentOrigin: location.origin, slots: 1, ws: storageWs});
   $('#stick-editor-host').replaceChildren(iframe);
-  iframe.addEventListener('load', () => fitFrameToContent(iframe));
+  // Height is determined by CSS from the available width, not the child's viewport height.
   bridge = new StickFigureBridge(iframe, {
     onConfirm: ({png}) => {
       if (currentStep === 'draw' && state.suitorId === suitorId) {
@@ -1256,7 +1255,7 @@ async function importFile(file) {
     await Promise.all([setBlob('generatedImage', blob), setBlob('kimePng', null)]);
     if (revision !== suitorRevision) return;
     invalidateBuild();
-    updateState({adjust: {...DEFAULT_ADJUST, pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
+    updateState({adjust: {...DEFAULT_ADJUST, chromaKey: detectBitmapGreenBackground(sourceBitmap, DEFAULT_ADJUST.tolerance), pivotX: KIME_CANVAS_SIZE / 2, pivotY: KIME_CANVAS_SIZE / 2}});
     syncAdjustInputs();
     renderImportControls();
     renderKimePreview();
@@ -1487,6 +1486,8 @@ async function importRejected(file) {
     const checked = await validateImageFile(file, {maxBytes: MAX_IMAGE_BYTES});
     if (!checked.ok) throw new Error(workshopError(checked));
     bitmap = await createImageBitmap(new Blob([file], {type: checked.mime}));
+    if (!current()) return;
+    const chromaKey = detectBitmapGreenBackground(bitmap, DEFAULT_ADJUST.tolerance);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = exportSize;
     const context = canvas.getContext('2d');
@@ -1494,6 +1495,11 @@ async function importRejected(file) {
     const {dx, dy, dw, dh} = layout.export;
     context.scale(exportSize / KIME_CANVAS_SIZE, exportSize / KIME_CANVAS_SIZE);
     context.drawImage(bitmap, dx, dy, dw, dh);
+    if (chromaKey) {
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      applyChromaKey(pixels.data, {tolerance: DEFAULT_ADJUST.tolerance});
+      context.putImageData(pixels, 0, 0);
+    }
     const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!png) throw new Error(t('画像をPNGに変換できませんでした。', 'Could not convert the image to PNG.'));
     if (!current()) return;

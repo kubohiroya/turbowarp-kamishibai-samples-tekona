@@ -1,6 +1,6 @@
 /* 40分WSポータル。紙芝居サイトの配色（site-shell.css の変数）に合わせる。 */
 body { margin: 0; background: var(--site-canvas, #fff8ee); color: var(--site-ink, #3f302b); font-family: system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; line-height: 1.6; }
-.ws40 { width: min(1320px, calc(100% - 32px)); margin: 0 auto; padding: 1.5rem 0 3rem; }
+.ws40 { width: min(1920px, calc(100% - 32px)); margin: 0 auto; padding: 1.5rem 0 3rem; }
 .ws40-credit { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 1rem 0 1.5rem; border-top: 1px solid var(--site-line, #dbc9bb); font-size: .9rem; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .ws40__title { font-size: clamp(1.4rem, 3.5vw, 2.1rem); line-height: 1.3; margin: 0 0 .8rem; }
 /* 本文は常に1カラム。目次だけを左から重ねて表示する。 */
@@ -61,7 +61,7 @@ html:has(.ws40-drawer[open]) { overflow: hidden; }
 .ws40-checks li[data-ok="false"]::before { content: "× "; color: #a12222; font-weight: 700; }
 .ws40-camera { width: min(320px, 100%); border-radius: 8px; background: #000; }
 .ws40-suitors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; } /* 8人を4列×2行 */
-@media (max-width: 560px) { .ws40-suitors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ws40-suitors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ws40-suitor { display: block; background: var(--site-paper, #fffdf8); border: 2px solid var(--site-line, #dbc9bb); border-radius: 12px; padding: .6rem; cursor: pointer; }
 .ws40-suitor:has(input:checked) { border-color: var(--site-accent, #963f2f); box-shadow: 0 0 0 3px var(--site-accent-soft, #f5e1d8); }
 .ws40-suitor:has(input:disabled) { opacity: .45; cursor: not-allowed; }
@@ -70,7 +70,16 @@ html:has(.ws40-drawer[open]) { overflow: hidden; }
 .ws40-figure { margin: 0; flex: 0 1 220px; text-align: center; }
 .ws40-figure img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px; }
 .ws40-editor { flex: 1 1 380px; min-width: min(300px, 100%); }
-.ws40-editor iframe { display: block; width: 100%; height: 1400px; /* 中身を読めないときの高さ。読めるときは app.js が中身に合わせる */ border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px; background: #fff; }
+/* Match the embedded editor's 760px breakpoint using its available width.
+   Never measure its viewport-height-dependent flex layout to resize the iframe. */
+#stick-editor-host, #stick-rejected-editor-host { container-type: inline-size; }
+.ws40-editor iframe { display: block; box-sizing: border-box; width: 100%; height: 1400px; border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px; background: #fff; }
+@supports (height: 1cqw) {
+  .ws40-editor iframe { height: clamp(760px, calc(125cqw + 360px), 1400px); }
+}
+@container (min-width: 763px) {
+  .ws40-editor iframe { height: 760px; }
+}
 .ws40-prompt mark { background: #ffedaf; color: inherit; font-weight: 700; }
 .ws40-prompt { white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border: 1px solid var(--site-line, #dbc9bb); border-radius: 8px; padding: .8rem; font-size: .9rem; }
 .ws40 textarea, .ws40 input[type="url"] { width: 100%; font: inherit; padding: .5rem; border-radius: 8px; border: 1px solid var(--site-line, #dbc9bb); box-sizing: border-box; }
@@ -262,12 +271,15 @@ html:has(.ws40-drawer[open]) { overflow: hidden; }
 #reset-confirmation { width: min(34rem, calc(100% - 2rem)); margin: auto; }
 #reset-confirmation::backdrop { background: rgb(0 0 0 / .35); }
 
-.ws40-local-training:has(iframe) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1rem; }
+.ws40-local-training:has(iframe) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 #local-pose-trainer { align-self: start; min-width: 0; }
 #local-pose-trainer iframe { display: block; width: 100%; border: 0; color-scheme: only light; }
 #local-pose-trainer iframe[data-loading] { visibility: hidden; }
-@media (max-width: 780px) {
-  .ws40-local-training:has(iframe) { grid-template-columns: 1fr; }
+@media (min-width: 1180px) {
+  .ws40-local-training:has(iframe) { grid-template-columns: minmax(15rem, .8fr) minmax(0, 2.2fr); }
+}
+@media (min-width: 1500px) {
+  .ws40-local-training:has(iframe) { grid-template-columns: minmax(18rem, 30rem) minmax(0, 1fr); }
 }
 
 .ws40-portable { margin-block-start: .85rem; padding-block-start: .65rem; border-block-start: 1px solid var(--site-line, #dbc9bb); }
@@ -287,4 +299,68 @@ html:lang(en) .ws40 :is(input, button, .ws40-button, select, fieldset) { max-inl
 @media (max-width: 560px) {
   .ws40-heading { align-items: flex-start; }
   html:lang(en) .ws40 .ws40-tablist [role="tab"] { white-space: normal; padding-inline: .4rem; font-size: .88rem; }
+}
+
+
+/* Responsive workshop workspaces: reading remains comfortably sized, while
+   editing, training and comparing artwork use the available desktop width.
+   The table of contents remains an overlay; source order is unchanged. */
+.ws40 :is(#step-portal, #step-tm) { max-inline-size: 76rem; }
+.ws40-step > p:not(.ws40-message, .ws40-error),
+.ws40-tab-body > p,
+#draw-workspace > p,
+#image-generation-workspace > p { max-inline-size: 90ch; }
+.ws40-workspace .ws40-player { max-inline-size: 1280px; }
+.ws40-figure { min-inline-size: 0; }
+.ws40-figure img, .ws40-canvas { box-sizing: border-box; }
+.ws40-adjust, #tm-early-steps { min-inline-size: 0; box-sizing: border-box; }
+.ws40 textarea, .ws40 input { max-inline-size: 100%; }
+.ws40-adjust input[type="range"] { box-sizing: border-box; }
+
+/* Give the editor the whole row on narrow and intermediate screens. */
+#draw-workspace .ws40-columns { display: grid; grid-template-columns: minmax(0, 1fr); }
+#draw-workspace .ws40-columns > .ws40-figure { width: min(220px, 100%); }
+#draw-workspace .ws40-editor { min-width: 0; }
+@media (min-width: 1050px) {
+  #draw-workspace .ws40-columns {
+    grid-template-columns: minmax(120px, 170px) minmax(0, 1fr);
+    grid-template-areas: "source editor" "preview editor";
+    grid-template-rows: auto 1fr;
+  }
+  #draw-workspace .ws40-columns > .ws40-figure:first-child { grid-area: source; }
+  #draw-workspace .ws40-columns > .ws40-editor { grid-area: editor; }
+  #draw-workspace .ws40-columns > .ws40-figure:last-child { grid-area: preview; }
+}
+@media (min-width: 1350px) {
+  #draw-workspace .ws40-columns {
+    grid-template-columns: clamp(170px, 13vw, 260px) minmax(0, 1fr) clamp(170px, 13vw, 260px);
+    grid-template-areas: "source editor preview";
+    grid-template-rows: auto;
+  }
+  #draw-workspace .ws40-columns > .ws40-figure { width: 100%; }
+}
+
+/* Compare the two inputs next to the prompt on desktop, not below it. */
+@media (min-width: 1120px) {
+  #copilot-panel > .ws40-howto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: .75rem 2rem;
+    align-items: start;
+  }
+  #copilot-panel > .ws40-howto > li:first-child { grid-column: 1 / -1; }
+  #copilot-panel > .ws40-howto > li:nth-child(2) { grid-column: 1; grid-row: 2 / span 2; min-width: 0; }
+  #copilot-panel > .ws40-howto > li:nth-child(n + 3) { grid-column: 2; min-width: 0; }
+  #step-copilot .ws40-columns .ws40-figure { flex: 1 1 160px; max-width: 330px; }
+}
+@media (min-width: 800px) {
+  #adjust-panel:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-inline-size: 1280px;
+  }
+  #adjust-panel .ws40-canvas { width: min(600px, 100%); }
+}
+@media (min-width: 1700px) {
+  .ws40-suitors { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
