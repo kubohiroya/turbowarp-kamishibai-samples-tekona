@@ -277,7 +277,10 @@ export async function buildTekona({writeLock = false, outputDirectory, preview, 
       '--history-navigation-available',
       '--channel', 'bundled',
       '--replace-existing',
-      ...(webCli ? ['--runtime-binding', 'remote-cacheable', '--runtime-version', 'latest-compatible'] : []),
+      // Keep assets inside the project: since 4.0.105 Standard remote-cacheable builds default to root
+      // binary entries, which need the App's own Packager entry source that buildRemoteWeb does not install.
+      ...(webCli ? ['--runtime-binding', 'remote-cacheable', '--runtime-version', 'latest-compatible',
+        '--disable-root-binary-entries'] : []),
     ], webCli);
   try {
     let released: ReturnType<typeof unzipSync> | undefined;
