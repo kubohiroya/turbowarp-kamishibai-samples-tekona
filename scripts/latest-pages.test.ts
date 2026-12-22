@@ -108,6 +108,6 @@ test('only official JS for the selected release can be referenced', async () => 
     assert.throws(() => identifyRuntime(version, '0'.repeat(64)));
   }
   // The pinned release's base SB3 embeds the narrative runtime without its capability header.
-  const base = 'd6976275e456d1954078324329c225fe9d04af7ae82349a4fffca42085a9226a';
+  const base = '325583edc0c013c3160cf86bb1791d27558a571f1e5f1c047efc7dc395af5c4c';
   assert.deepEqual(identifyRuntime(version, base), pinnedRuntime(version, 'narrative'));
 });
