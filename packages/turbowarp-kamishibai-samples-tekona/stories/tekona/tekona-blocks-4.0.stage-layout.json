@@ -4,223 +4,351 @@
   "scripts": {
     "dsl4SourceHat": {
       "x": 48,
-      "y": 552
+      "y": 1016
     },
     "dsl4SourceHat1": {
       "x": 48,
-      "y": 3216
+      "y": 3344
     },
     "dsl4SourceHat10": {
       "x": 1342,
-      "y": 17544
+      "y": 13352
     },
     "dsl4SourceHat11": {
-      "x": 2480,
-      "y": 64
+      "x": 1342,
+      "y": 15560
     },
     "dsl4SourceHat12": {
-      "x": 2480,
-      "y": 1976
+      "x": 1342,
+      "y": 17472
     },
     "dsl4SourceHat13": {
-      "x": 2480,
-      "y": 3592
+      "x": 1342,
+      "y": 19088
     },
     "dsl4SourceHat14": {
       "x": 2480,
-      "y": 5840
+      "y": 64
     },
     "dsl4SourceHat15": {
       "x": 2480,
-      "y": 8072
+      "y": 2296
     },
     "dsl4SourceHat16": {
       "x": 2480,
-      "y": 10152
+      "y": 4376
     },
     "dsl4SourceHat17": {
       "x": 2480,
-      "y": 11936
+      "y": 6160
     },
     "dsl4SourceHat18": {
-      "x": 3687,
-      "y": 64
+      "x": 2480,
+      "y": 8128
     },
     "dsl4SourceHat19": {
-      "x": 3687,
-      "y": 3152
+      "x": 2480,
+      "y": 11216
     },
     "dsl4SourceHat2": {
       "x": 48,
-      "y": 5080
+      "y": 5208
     },
     "dsl4SourceHat20": {
-      "x": 3687,
-      "y": 5248
+      "x": 2480,
+      "y": 13312
     },
     "dsl4SourceHat21": {
-      "x": 3687,
-      "y": 6840
+      "x": 2480,
+      "y": 14904
     },
     "dsl4SourceHat22": {
-      "x": 3687,
-      "y": 9024
+      "x": 2480,
+      "y": 17088
     },
     "dsl4SourceHat23": {
       "x": 3687,
-      "y": 10248
+      "y": 64
     },
     "dsl4SourceHat24": {
       "x": 3687,
-      "y": 11808
+      "y": 1808
+    },
+    "dsl4SourceHat24_settings": {
+      "x": 3687,
+      "y": 1624
     },
     "dsl4SourceHat25": {
-      "x": 4789,
-      "y": 64
+      "x": 3687,
+      "y": 2176
+    },
+    "dsl4SourceHat25_settings": {
+      "x": 3687,
+      "y": 1936
     },
     "dsl4SourceHat26": {
-      "x": 4789,
-      "y": 304
+      "x": 3687,
+      "y": 2824
+    },
+    "dsl4SourceHat26_settings": {
+      "x": 3687,
+      "y": 2304
     },
     "dsl4SourceHat27": {
-      "x": 4789,
-      "y": 824
+      "x": 3687,
+      "y": 4872
+    },
+    "dsl4SourceHat27_settings": {
+      "x": 3687,
+      "y": 2952
     },
     "dsl4SourceHat28": {
-      "x": 4789,
-      "y": 2744
+      "x": 4733,
+      "y": 2432
+    },
+    "dsl4SourceHat28_settings": {
+      "x": 4733,
+      "y": 64
     },
     "dsl4SourceHat29": {
-      "x": 4789,
-      "y": 5112
+      "x": 4733,
+      "y": 4928
+    },
+    "dsl4SourceHat29_settings": {
+      "x": 4733,
+      "y": 2560
     },
     "dsl4SourceHat3": {
       "x": 48,
-      "y": 5696
+      "y": 5824
     },
     "dsl4SourceHat30": {
-      "x": 4789,
-      "y": 7480
+      "x": 4733,
+      "y": 7424
+    },
+    "dsl4SourceHat30_settings": {
+      "x": 4733,
+      "y": 5056
     },
     "dsl4SourceHat31": {
-      "x": 4789,
-      "y": 9848
+      "x": 4733,
+      "y": 9920
+    },
+    "dsl4SourceHat31_settings": {
+      "x": 4733,
+      "y": 7552
     },
     "dsl4SourceHat32": {
-      "x": 5580,
+      "x": 5523,
       "y": 64
+    },
+    "dsl4SourceHat32_settings": {
+      "x": 4733,
+      "y": 10048
     },
     "dsl4SourceHat33": {
-      "x": 5580,
-      "y": 1256
+      "x": 5523,
+      "y": 1216
+    },
+    "dsl4SourceHat33_settings": {
+      "x": 5523,
+      "y": 192
     },
     "dsl4SourceHat34": {
-      "x": 5580,
-      "y": 2280
+      "x": 5523,
+      "y": 2368
+    },
+    "dsl4SourceHat34_settings": {
+      "x": 5523,
+      "y": 1344
     },
     "dsl4SourceHat35": {
-      "x": 5580,
-      "y": 3304
+      "x": 5523,
+      "y": 3520
+    },
+    "dsl4SourceHat35_settings": {
+      "x": 5523,
+      "y": 2496
     },
     "dsl4SourceHat36": {
-      "x": 5580,
-      "y": 4328
+      "x": 5523,
+      "y": 4672
+    },
+    "dsl4SourceHat36_settings": {
+      "x": 5523,
+      "y": 3648
     },
     "dsl4SourceHat37": {
-      "x": 5580,
-      "y": 5352
-    },
-    "dsl4SourceHat38": {
-      "x": 5580,
-      "y": 6376
-    },
-    "dsl4SourceHat39": {
-      "x": 6317,
-      "y": 64
-    },
-    "dsl4SourceHat4": {
-      "x": 1342,
-      "y": 64
-    },
-    "dsl4SourceHat40": {
-      "x": 6317,
+      "x": 6132,
       "y": 1088
     },
+    "dsl4SourceHat37_settings": {
+      "x": 6132,
+      "y": 64
+    },
+    "dsl4SourceHat38": {
+      "x": 6132,
+      "y": 2240
+    },
+    "dsl4SourceHat38_settings": {
+      "x": 6132,
+      "y": 1216
+    },
+    "dsl4SourceHat39": {
+      "x": 6132,
+      "y": 3392
+    },
+    "dsl4SourceHat39_settings": {
+      "x": 6132,
+      "y": 2368
+    },
+    "dsl4SourceHat4": {
+      "x": 48,
+      "y": 22304
+    },
+    "dsl4SourceHat40": {
+      "x": 6132,
+      "y": 4544
+    },
+    "dsl4SourceHat40_settings": {
+      "x": 6132,
+      "y": 3520
+    },
     "dsl4SourceHat41": {
-      "x": 6317,
-      "y": 2112
+      "x": 6830,
+      "y": 64
+    },
+    "dsl4SourceHat41_settings": {
+      "x": 6132,
+      "y": 4672
     },
     "dsl4SourceHat42": {
-      "x": 6317,
-      "y": 3136
+      "x": 6830,
+      "y": 1216
+    },
+    "dsl4SourceHat42_settings": {
+      "x": 6830,
+      "y": 192
     },
     "dsl4SourceHat43": {
-      "x": 6317,
-      "y": 4160
+      "x": 6830,
+      "y": 1920
+    },
+    "dsl4SourceHat43_settings": {
+      "x": 6830,
+      "y": 1344
     },
     "dsl4SourceHat44": {
-      "x": 6317,
-      "y": 4736
+      "x": 6830,
+      "y": 2624
+    },
+    "dsl4SourceHat44_settings": {
+      "x": 6830,
+      "y": 2048
     },
     "dsl4SourceHat45": {
-      "x": 6317,
-      "y": 5312
+      "x": 6830,
+      "y": 3776
+    },
+    "dsl4SourceHat45_settings": {
+      "x": 6830,
+      "y": 2752
     },
     "dsl4SourceHat46": {
-      "x": 7056,
+      "x": 7569,
+      "y": 1088
+    },
+    "dsl4SourceHat46_settings": {
+      "x": 7569,
       "y": 64
     },
     "dsl4SourceHat47": {
-      "x": 7056,
-      "y": 1088
+      "x": 7569,
+      "y": 2240
+    },
+    "dsl4SourceHat47_settings": {
+      "x": 7569,
+      "y": 1216
     },
     "dsl4SourceHat48": {
-      "x": 7056,
-      "y": 2112
+      "x": 7569,
+      "y": 3392
+    },
+    "dsl4SourceHat48_settings": {
+      "x": 7569,
+      "y": 2368
     },
     "dsl4SourceHat49": {
-      "x": 7056,
-      "y": 3136
+      "x": 7569,
+      "y": 4544
+    },
+    "dsl4SourceHat49_settings": {
+      "x": 7569,
+      "y": 3520
     },
     "dsl4SourceHat5": {
       "x": 1342,
-      "y": 4256
-    },
-    "dsl4SourceHat50": {
-      "x": 7056,
-      "y": 4160
-    },
-    "dsl4SourceHat51": {
-      "x": 7056,
-      "y": 4960
-    },
-    "dsl4SourceHat52": {
-      "x": 7056,
-      "y": 5536
-    },
-    "dsl4SourceHat53": {
-      "x": 7777,
       "y": 64
     },
+    "dsl4SourceHat50": {
+      "x": 8220,
+      "y": 64
+    },
+    "dsl4SourceHat50_settings": {
+      "x": 7569,
+      "y": 4672
+    },
+    "dsl4SourceHat51": {
+      "x": 8220,
+      "y": 768
+    },
+    "dsl4SourceHat51_settings": {
+      "x": 8220,
+      "y": 192
+    },
+    "dsl4SourceHat52": {
+      "x": 8220,
+      "y": 3264
+    },
+    "dsl4SourceHat52_settings": {
+      "x": 8220,
+      "y": 896
+    },
+    "dsl4SourceHat53": {
+      "x": 8220,
+      "y": 4136
+    },
+    "dsl4SourceHat53_settings": {
+      "x": 8220,
+      "y": 3392
+    },
     "dsl4SourceHat54": {
-      "x": 7777,
-      "y": 808
+      "x": 8220,
+      "y": 4728
+    },
+    "dsl4SourceHat54_settings": {
+      "x": 8220,
+      "y": 4264
     },
     "dsl4SourceHat6": {
       "x": 1342,
-      "y": 8928
+      "y": 4736
     },
     "dsl4SourceHat7": {
       "x": 1342,
-      "y": 10744
+      "y": 6552
     },
     "dsl4SourceHat8": {
       "x": 1342,
-      "y": 12936
+      "y": 8744
     },
     "dsl4SourceHat9": {
       "x": 1342,
-      "y": 14904
+      "y": 10712
+    },
+    "dsl4SourceHat_settings": {
+      "x": 48,
+      "y": 552
     },
     "embedded-yaml-root": {
       "x": 48,
