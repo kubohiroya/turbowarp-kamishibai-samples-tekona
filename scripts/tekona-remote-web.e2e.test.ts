@@ -91,10 +91,11 @@ test('Tekona requires a verified runtime, retries and reopens the player offline
   mode = 'online';
   await retry.click();
   await page.locator('[data-dsl4-title-action=config]').click();
+  // App 4.0.124 offers each language as a radio choice inside the channel's fieldset.
   const subtitles = page.locator('[data-dsl4-settings-language=subtitle]');
-  assert.equal(await subtitles.inputValue(), 'ja');
-  await subtitles.selectOption('en');
-  assert.equal(await subtitles.inputValue(), 'en');
+  assert.equal(await subtitles.locator('input:checked').inputValue(), 'ja');
+  await subtitles.locator('input[value="en"]').check();
+  assert.equal(await subtitles.locator('input:checked').inputValue(), 'en');
   await page.locator('[data-dsl4-settings-done]').click();
   await start.click();
   // The opening animation precedes the first dialogue by more than thirty seconds.

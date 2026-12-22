@@ -8,8 +8,8 @@ TurboWarp 紙芝居の作品ソース、ビルド、GitHub Pages の公開設定
 
 - [作品の公開ページ](https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/)
 - [移行元の Samples コミット](https://github.com/kubohiroya/turbowarp-kamishibai-samples/tree/d316974f90b6bb3e57e20b83cbf6abada5b0597c)
-- [Web 版の生成に使う App 4.0.116](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.116)
-- [配布・編集用 SB3 の App 4.0.116](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.116)
+- [Web 版の生成に使う App 4.0.124](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.124)
+- [配布・編集用 SB3 の App 4.0.124](https://github.com/kubohiroya/turbowarp-kamishibai-app/releases/tag/v4.0.124)
 
 ## 字幕と教材の言語
 
