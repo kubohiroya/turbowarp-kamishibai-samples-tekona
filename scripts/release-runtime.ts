@@ -21,9 +21,9 @@ export function pinnedRuntime(version: string, profile: Profile) {
  * the same code apart from those comment lines, checked when each release was pinned.
  */
 const baseRuntimes: Record<string, string> = {
-  // 4.0.116
-  'd6976275e456d1954078324329c225fe9d04af7ae82349a4fffca42085a9226a':
-    'dd2c6efd724b233dcb5638a2ea06ef70afca151d95e8b0e045ce711421ad0961',
+  // 4.0.123
+  '8cf18ac533fc92471de60e9e167b5bd17877cbf408e5046aee1336bdf9cbf3d3':
+    'b27230204fa5cc2e03614ad27c252e9bb7f180b9879b925154475a1032875b4f',
 };
 
 export function identifyRuntime(version: string, hash: string) {
