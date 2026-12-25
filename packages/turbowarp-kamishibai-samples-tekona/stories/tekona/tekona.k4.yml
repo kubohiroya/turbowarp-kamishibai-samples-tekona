@@ -2191,7 +2191,7 @@ scenes:
                     skin: kokufu-kime
                     sound: Goal Cheer
       - Kokufu.setSkin: kokufu-kime
-      - Kokufu.say: {text: "国府の役人として、\nあなたを一生守ってみせましょう", seconds: 5.3, styles: [Dialogue], waitFor: advance}
+      - Kokufu.say: {text: "国府の役人として、\nあなたを一生お支えいたします", seconds: 5.3, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: "お役目、ごくろうさまです。\nでも、お受けできません", seconds: 5.3, styles: [DialogueLeft], waitFor: advance}
       - Tekona.setSkin: tekona-stand
@@ -2884,7 +2884,7 @@ scenes:
                     skin: sakimori-kime
                     sound: Goal Cheer
       - Sakimori.setSkin: sakimori-kime
-      - Sakimori.say: {text: "遠い九州から帰ったら、\n妻になってくれないか", seconds: 4.7, styles: [Dialogue], waitFor: advance}
+      - Sakimori.say: {text: "あなたの暮らすこの国を、守ってくる。\n帰ったら、妻になってくれないか", seconds: 6.7, styles: [Dialogue], waitFor: advance}
       - Tekona.setSkin: tekona-refuse
       - Tekona.say: {text: "......あなたが無事に戻ることを、心からお祈りしています", seconds: 6.3, styles: [DialogueLeft], waitFor: advance}
       - Tekona.setSkin: tekona-stand
@@ -2897,7 +2897,7 @@ scenes:
                     skin: sakimori-rejected
                     sound: Crowd Gasp
       - Sakimori.setSkin: sakimori-rejected
-      - Sakimori.say: {text: "……その言葉を、持っていく", seconds: 3.3, styles: [Dialogue], waitFor: advance}
+      - Sakimori.say: {text: "……必ず戻る。\nまたあなたに、想いを告げよう", seconds: 4.7, styles: [Dialogue], waitFor: advance}
       - FadeCurtain.setTransparency: 100
       - FadeCurtain.show: {skin: FadeBlack, x: 0, y: 0, scale: 100}
       - FadeCurtain.setLayer: front
