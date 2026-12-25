@@ -3429,7 +3429,7 @@ scenes:
         waitFor: advance
     - narration:
         text: |-
-          いまも真間には手児奈霊堂があり、
+          いまも真間には手児奈霊神堂があり、
           真間の井や継橋のあとも残っています。
         styles: [NarrationCentered]
         seconds: 5.9
