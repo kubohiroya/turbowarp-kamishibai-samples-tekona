@@ -2,17 +2,17 @@
   "formatVersion": 1,
   "runtime": {
     "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
-    "version": "4.0.124",
-    "commit": "2448902574daa601cb199a384a94fc3738674f4b",
-    "basePath": "app-base/kamishibai-4.0.124.sb3",
-    "baseSourceIdentity": "sha256:89ef86e71faba3c82342427c5c193ec53f12ccbf86f2df92eb11b4d3f5fcd86a",
-    "baseSize": 1815194,
-    "baseSha256": "b10bc849b7f7c385a184e1eebc3ce777e1de787803cd106f836cb05bb681f4f6"
+    "version": "4.0.132",
+    "commit": "448a03f6ca177e6846b00ef62161d4cca65a494e",
+    "basePath": "app-base/kamishibai-4.0.132.sb3",
+    "baseSourceIdentity": "sha256:3d45334a36796fd4f0c350f60a8264a5b63677fe2693eaa840ab3f95d8a0bc5a",
+    "baseSize": 1822452,
+    "baseSha256": "126278d32cff76b6fa7d4bbf226d8a58822da582db93646898cf89d8aad2ffb4"
   },
   "builder": {
     "package": "@kubohiroya/turbowarp-kamishibai-app",
-    "version": "4.0.124",
-    "commit": "2448902574daa601cb199a384a94fc3738674f4b"
+    "version": "4.0.132",
+    "commit": "448a03f6ca177e6846b00ef62161d4cca65a494e"
   },
   "sources": [
     {
@@ -28,7 +28,7 @@
     {
       "path": "app-release.json",
       "size": 601,
-      "sha256": "84e6d23a2afd4e1a1aee8618e113a7be6e21d41526b46c500a693e783abe6c7c"
+      "sha256": "c9b317c593b13002560c8e721c157008930909571413615ef89ecdb37f282558"
     },
     {
       "path": "music-credit.json",
@@ -89,23 +89,23 @@
   "outputs": {
     "workshop": {
       "path": "tekona-workshop-4.0.sb3",
-      "size": 16010866,
-      "sha256": "0601683396475e334cd3c303935858243ea1f1699cd9fec1820400362d212f40"
+      "size": 16017773,
+      "sha256": "e981d46c5691418d4bfc9290d27f1445fb80f6319a20a4b4cd631277da21293b"
     },
     "yaml": {
       "path": "tekona-4.0.sb3",
-      "size": 16293117,
-      "sha256": "c19336f1f804bd2c4d0e8a06bbbe39fe926ea625c5746b3040b600a77baa0368"
+      "size": 16303066,
+      "sha256": "bc6427b7a0c21326e7d2b33569c3324f2564ed3eb6993afd726257fecf416def"
     },
     "blocks": {
       "path": "tekona-blocks-4.0.sb3",
-      "size": 16544508,
-      "sha256": "955f7a0437b29dddc784baae11f245462a20efaed7e566993336970ab06d448f"
+      "size": 16552262,
+      "sha256": "d997afdc9eb8dc080be461896e7d49a924934a6348a3aa3fe0702ef5dbfd161f"
     },
     "blockWorkshop": {
       "path": "tekona-workshop-blocks-4.0.sb3",
-      "size": 16544508,
-      "sha256": "955f7a0437b29dddc784baae11f245462a20efaed7e566993336970ab06d448f"
+      "size": 16552262,
+      "sha256": "d997afdc9eb8dc080be461896e7d49a924934a6348a3aa3fe0702ef5dbfd161f"
     }
   },
   "web": {
@@ -114,14 +114,14 @@
     "input": {
       "profile": "dsl4-offline",
       "path": "tekona-4.0.sb3",
-      "size": 16293117,
-      "sha256": "c19336f1f804bd2c4d0e8a06bbbe39fe926ea625c5746b3040b600a77baa0368"
+      "size": 16303066,
+      "sha256": "bc6427b7a0c21326e7d2b33569c3324f2564ed3eb6993afd726257fecf416def"
     },
     "output": {
       "path": "web-4.0/index.html",
       "contentType": "text/html",
-      "size": 20247749,
-      "sha256": "81bdf56251d2577f667ba173e2a30168a72006c1e8bf47b6f92a3584683baea4"
+      "size": 20247757,
+      "sha256": "2b4100928fdcfbb2b9ad61954591eb080bdbeae2bc60084ba3a21cf5bb13bb95"
     },
     "packager": {
       "package": "@turbowarp/packager",
@@ -189,9 +189,9 @@
     },
     "builder": {
       "package": "@kubohiroya/turbowarp-kamishibai-app",
-      "version": "4.0.124",
-      "commit": "2448902574daa601cb199a384a94fc3738674f4b",
-      "sourceIdentity": "sha256:89ef86e71faba3c82342427c5c193ec53f12ccbf86f2df92eb11b4d3f5fcd86a"
+      "version": "4.0.132",
+      "commit": "448a03f6ca177e6846b00ef62161d4cca65a494e",
+      "sourceIdentity": "sha256:3d45334a36796fd4f0c350f60a8264a5b63677fe2693eaa840ab3f95d8a0bc5a"
     },
     "contract": {
       "schemaVersion": 1,
@@ -213,7 +213,7 @@
       ]
     },
     "carrier": {
-      "sha256": "b8d986db8dd57fa0d719bdaebebe64a72d065f418bfde1d740794b55b4500486",
+      "sha256": "82aa0af85f119c0a3b02b5b66b51bb9abd117b7f116e5225976dc09931fe82eb",
       "size": 14686637
     }
   }
