@@ -24,8 +24,8 @@
   "sources": [
     {
       "path": "stories/tekona/tekona.k4.yml",
-      "size": 129184,
-      "sha256": "741fc348245038b327c853c652323a222c9a24a8cb57ff23112142fcdef5de94"
+      "size": 129246,
+      "sha256": "5bb1152f463ce34d7bfcb9086285c4f2d044988a70ee3f6714ad6ecfbd98ddce"
     },
     {
       "path": "stories/tekona/project-assets-dsl4.yml",
@@ -74,8 +74,8 @@
     },
     {
       "path": "stories/tekona/subtitles.json",
-      "size": 22869,
-      "sha256": "5d110c968514df5d17b0210fff8a8bf504eaca133481e459a278ff5aab906b49"
+      "size": 22973,
+      "sha256": "c73f72fa0e4272ececad3167adb159712728aad5a2424181b4aa106f9275ab53"
     }
   ]
 }
