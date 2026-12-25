@@ -1,0 +1,220 @@
+{
+  "formatVersion": 1,
+  "runtime": {
+    "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
+    "version": "4.0.124",
+    "commit": "2448902574daa601cb199a384a94fc3738674f4b",
+    "basePath": "app-base/kamishibai-4.0.124.sb3",
+    "baseSourceIdentity": "sha256:89ef86e71faba3c82342427c5c193ec53f12ccbf86f2df92eb11b4d3f5fcd86a",
+    "baseSize": 1815194,
+    "baseSha256": "b10bc849b7f7c385a184e1eebc3ce777e1de787803cd106f836cb05bb681f4f6"
+  },
+  "builder": {
+    "package": "@kubohiroya/turbowarp-kamishibai-app",
+    "version": "4.0.124",
+    "commit": "2448902574daa601cb199a384a94fc3738674f4b"
+  },
+  "sources": [
+    {
+      "path": "tekona.k4.yml",
+      "size": 129184,
+      "sha256": "741fc348245038b327c853c652323a222c9a24a8cb57ff23112142fcdef5de94"
+    },
+    {
+      "path": "project-assets-dsl4.yml",
+      "size": 102775,
+      "sha256": "00c43e92c2bb05da61c3ebe1a9f336a2755846704bd8b562c53707d5b7d19b6d"
+    },
+    {
+      "path": "app-release.json",
+      "size": 601,
+      "sha256": "84e6d23a2afd4e1a1aee8618e113a7be6e21d41526b46c500a693e783abe6c7c"
+    },
+    {
+      "path": "music-credit.json",
+      "size": 2393,
+      "sha256": "a2f3255a40c2762dfccca02acfac64aabba4c5804dae43fffa26156adcad8a16"
+    },
+    {
+      "path": "assets/dialogue/next-a.svg",
+      "size": 190,
+      "sha256": "4f25f813f590a704b1f31ea6ffad7c77b1c4999ab4bb42741deb802f7ceb8855"
+    },
+    {
+      "path": "assets/dialogue/next-b.svg",
+      "size": 190,
+      "sha256": "d108389380e5ee3389b0260ba8f6514d491ac018ddf4a7e533e7e70a8f6e74b4"
+    },
+    {
+      "path": "assets/opening/moon-approach.mp4",
+      "size": 388381,
+      "sha256": "dbf2a7d4e2bdebfe4d9f4639fec017c19b5ff7b720d115ea42516d72c0b2c070"
+    },
+    {
+      "path": "resources/tekona-workshop/assistant/compose-participants.js",
+      "size": 11151,
+      "sha256": "786dd59cdd4f21c9a02609de155f439192c1fbb961f3357f78d71f0791f400f1"
+    },
+    {
+      "path": "resources/tekona-workshop/assistant/compose.template.html",
+      "size": 10258,
+      "sha256": "2729462d81e63dd0ef4545460564806215e2be25147323c552017445714abba2"
+    },
+    {
+      "path": "workshop.config.json",
+      "size": 472,
+      "sha256": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
+    },
+    {
+      "path": "source-modules.js",
+      "size": 1156,
+      "sha256": "e8a3db1c01bec283b892bfe292c327290c0620140718398db87f8896257eeacc"
+    },
+    {
+      "path": "source-modules-core.js",
+      "size": 5620,
+      "sha256": "aea5c8639716fd7141ec9a8d3cb8e5f853cef1fcb1540be534be09e786cf38be"
+    },
+    {
+      "path": "localization.js",
+      "size": 3929,
+      "sha256": "5d7c70b986538e057ca363df6617a8c7911ebf81da0517ef540fadf766ae5644"
+    },
+    {
+      "path": "subtitles.json",
+      "size": 22869,
+      "sha256": "5d110c968514df5d17b0210fff8a8bf504eaca133481e459a278ff5aab906b49"
+    }
+  ],
+  "outputs": {
+    "workshop": {
+      "path": "tekona-workshop-4.0.sb3",
+      "size": 16010866,
+      "sha256": "0601683396475e334cd3c303935858243ea1f1699cd9fec1820400362d212f40"
+    },
+    "yaml": {
+      "path": "tekona-4.0.sb3",
+      "size": 16293117,
+      "sha256": "c19336f1f804bd2c4d0e8a06bbbe39fe926ea625c5746b3040b600a77baa0368"
+    },
+    "blocks": {
+      "path": "tekona-blocks-4.0.sb3",
+      "size": 16544508,
+      "sha256": "955f7a0437b29dddc784baae11f245462a20efaed7e566993336970ab06d448f"
+    },
+    "blockWorkshop": {
+      "path": "tekona-workshop-blocks-4.0.sb3",
+      "size": 16544508,
+      "sha256": "955f7a0437b29dddc784baae11f245462a20efaed7e566993336970ab06d448f"
+    }
+  },
+  "web": {
+    "enabled": true,
+    "publicPath": "web-4.0/",
+    "input": {
+      "profile": "dsl4-offline",
+      "path": "tekona-4.0.sb3",
+      "size": 16293117,
+      "sha256": "c19336f1f804bd2c4d0e8a06bbbe39fe926ea625c5746b3040b600a77baa0368"
+    },
+    "output": {
+      "path": "web-4.0/index.html",
+      "contentType": "text/html",
+      "size": 20247749,
+      "sha256": "81bdf56251d2577f667ba173e2a30168a72006c1e8bf47b6f92a3584683baea4"
+    },
+    "packager": {
+      "package": "@turbowarp/packager",
+      "version": "3.13.0",
+      "options": {
+        "target": "html",
+        "autoplay": true,
+        "app": {
+          "windowTitle": "市川市国府台の伝承物語　真間の手児奈 | TurboWarp紙芝居"
+        },
+        "cloudVariables": {
+          "mode": "disabled"
+        },
+        "bakeExtensions": true,
+        "packagedRuntime": false
+      },
+      "projectExtensions": [],
+      "scratchRender": {
+        "repository": "kubohiroya/scratch-render",
+        "commit": "1fa6cc7d23e12aabf8db16e8e3ce400538f44165",
+        "upstreamPullRequest": 21,
+        "readbackContext": "willReadFrequently"
+      }
+    },
+    "scriptMode": "embedded",
+    "assets": "embedded",
+    "audioUnlock": {
+      "enabled": true,
+      "events": [
+        "pointerdown",
+        "pointerup",
+        "touchend",
+        "mousedown",
+        "click",
+        "keydown"
+      ],
+      "lifecycleEvents": [
+        "visibilitychange",
+        "pageshow"
+      ],
+      "verification": {
+        "strategy": "state-and-clock",
+        "clockCheckDelayMs": 250,
+        "primesOutput": true
+      }
+    },
+    "allowedOnlineDependencies": [
+      {
+        "urlPrefix": "https://api.github.com/repos/kubohiroya/turbowarp-kamishibai-app/releases",
+        "purpose": "公開安定版の確認"
+      },
+      {
+        "urlPrefix": "https://data.jsdelivr.com/v1/packages/npm/",
+        "purpose": "サイズと SHA-256 の確認"
+      },
+      {
+        "urlPrefix": "https://cdn.jsdelivr.net/npm/",
+        "purpose": "再生ランタイムの取得"
+      }
+    ],
+    "runtimeCapabilities": [],
+    "reproducibility": {
+      "runs": 2,
+      "identical": true
+    },
+    "builder": {
+      "package": "@kubohiroya/turbowarp-kamishibai-app",
+      "version": "4.0.124",
+      "commit": "2448902574daa601cb199a384a94fc3738674f4b",
+      "sourceIdentity": "sha256:89ef86e71faba3c82342427c5c193ec53f12ccbf86f2df92eb11b4d3f5fcd86a"
+    },
+    "contract": {
+      "schemaVersion": 1,
+      "dsl": "4.0",
+      "extensionId": "kubohiroyakamishibai4",
+      "binding": "remote-cacheable",
+      "version": "latest-compatible",
+      "requiredCapabilities": [
+        "direct-story-start-v1",
+        "simple-speech-v1",
+        "story-presentation-v1",
+        "presentation-effects-v1",
+        "script-license-v1",
+        "localized-story-v1",
+        "localized-labels-v1",
+        "narrative-control-v1",
+        "invalidate-source-v1",
+        "invalidate-model-preload-v1"
+      ]
+    },
+    "carrier": {
+      "sha256": "b8d986db8dd57fa0d719bdaebebe64a72d065f418bfde1d740794b55b4500486",
+      "size": 14686637
+    }
+  }
+}
