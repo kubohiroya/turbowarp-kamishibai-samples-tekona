@@ -17,8 +17,8 @@
   },
   "story": {
     "path": "build/story/tekona.k4.yml",
-    "size": 129184,
-    "sha256": "741fc348245038b327c853c652323a222c9a24a8cb57ff23112142fcdef5de94"
+    "size": 129246,
+    "sha256": "5bb1152f463ce34d7bfcb9086285c4f2d044988a70ee3f6714ad6ecfbd98ddce"
   },
   "suitors": {
     "path": "build/story/ws40/suitors.json",

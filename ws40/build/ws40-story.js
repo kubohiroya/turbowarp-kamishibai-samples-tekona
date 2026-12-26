@@ -5936,8 +5936,8 @@ var subtitles_default = {
 			"en": "The Provincial Official"
 		},
 		"proposal": {
-			"ja": "国府の役人として、\nあなたを一生守ってみせましょう",
-			"en": "As a provincial official,\nI pledge to protect you\nall my life."
+			"ja": "国府の役人として、\nあなたを一生お支えいたします",
+			"en": "As a provincial official,\nI pledge to support you\nall my life."
 		},
 		"answer": {
 			"ja": "お役目、ごくろうさまです。\nでも、お受けできません",
@@ -6020,16 +6020,16 @@ var subtitles_default = {
 			"en": "The Young Border Guard"
 		},
 		"proposal": {
-			"ja": "遠い九州から帰ったら、\n妻になってくれないか",
-			"en": "When I return from faraway\nKyushu, will you marry me?"
+			"ja": "あなたの暮らすこの国を、守ってくる。\n帰ったら、妻になってくれないか",
+			"en": "I go to guard this land\nwhere you live. When I return,\nwill you marry me?"
 		},
 		"answer": {
 			"ja": "......あなたが無事に戻ることを、心からお祈りしています",
 			"en": "…I pray with all my heart\nthat you come home safely."
 		},
 		"reaction": {
-			"ja": "……その言葉を、持っていく",
-			"en": "I’ll take those words with me."
+			"ja": "……必ず戻る。\nまたあなたに、想いを告げよう",
+			"en": "I will return. And I will\ntell you again how I feel."
 		}
 	},
 	quarrel: {
@@ -6142,7 +6142,7 @@ var subtitles_default = {
 			"en": "In the legend, Tekona vanished into the inlet at sunset. The villagers built a shrine to her near the well."
 		},
 		"remains": {
-			"ja": "いまも真間には手児奈霊堂があり、\n真間の井や継橋のあとも残っています。",
+			"ja": "いまも真間には手児奈霊神堂があり、\n真間の井や継橋のあとも残っています。",
 			"en": "Today you can still visit Tekona’s shrine, the Well of Mama and the site of the old bridge."
 		},
 		"references": {

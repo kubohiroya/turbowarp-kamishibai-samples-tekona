@@ -17,8 +17,8 @@
   "sources": [
     {
       "path": "tekona.k4.yml",
-      "size": 129184,
-      "sha256": "741fc348245038b327c853c652323a222c9a24a8cb57ff23112142fcdef5de94"
+      "size": 129246,
+      "sha256": "5bb1152f463ce34d7bfcb9086285c4f2d044988a70ee3f6714ad6ecfbd98ddce"
     },
     {
       "path": "project-assets-dsl4.yml",
@@ -82,8 +82,8 @@
     },
     {
       "path": "subtitles.json",
-      "size": 22869,
-      "sha256": "5d110c968514df5d17b0210fff8a8bf504eaca133481e459a278ff5aab906b49"
+      "size": 22973,
+      "sha256": "c73f72fa0e4272ececad3167adb159712728aad5a2424181b4aa106f9275ab53"
     }
   ],
   "outputs": {
@@ -94,18 +94,18 @@
     },
     "yaml": {
       "path": "tekona-4.0.sb3",
-      "size": 16303066,
-      "sha256": "bc6427b7a0c21326e7d2b33569c3324f2564ed3eb6993afd726257fecf416def"
+      "size": 16303129,
+      "sha256": "fff1735f00417923c64a20c2a70b4e86bd88bf0de744b7a5d9d9ca127fefe5ed"
     },
     "blocks": {
       "path": "tekona-blocks-4.0.sb3",
-      "size": 16552262,
-      "sha256": "d997afdc9eb8dc080be461896e7d49a924934a6348a3aa3fe0702ef5dbfd161f"
+      "size": 16552371,
+      "sha256": "c4ae33f5bcd1a006f06fc1127727faa35b291d4c2a0328ae218ae060d6a26d1b"
     },
     "blockWorkshop": {
       "path": "tekona-workshop-blocks-4.0.sb3",
-      "size": 16552262,
-      "sha256": "d997afdc9eb8dc080be461896e7d49a924934a6348a3aa3fe0702ef5dbfd161f"
+      "size": 16552371,
+      "sha256": "c4ae33f5bcd1a006f06fc1127727faa35b291d4c2a0328ae218ae060d6a26d1b"
     }
   },
   "web": {
@@ -114,14 +114,14 @@
     "input": {
       "profile": "dsl4-offline",
       "path": "tekona-4.0.sb3",
-      "size": 16303066,
-      "sha256": "bc6427b7a0c21326e7d2b33569c3324f2564ed3eb6993afd726257fecf416def"
+      "size": 16303129,
+      "sha256": "fff1735f00417923c64a20c2a70b4e86bd88bf0de744b7a5d9d9ca127fefe5ed"
     },
     "output": {
       "path": "web-4.0/index.html",
       "contentType": "text/html",
-      "size": 20247757,
-      "sha256": "2b4100928fdcfbb2b9ad61954591eb080bdbeae2bc60084ba3a21cf5bb13bb95"
+      "size": 20247834,
+      "sha256": "d1d01501232f120cbb535c68f10bb27df870b8b9bef6defa7a6e0ee9e4352bee"
     },
     "packager": {
       "package": "@turbowarp/packager",
@@ -213,8 +213,8 @@
       ]
     },
     "carrier": {
-      "sha256": "82aa0af85f119c0a3b02b5b66b51bb9abd117b7f116e5225976dc09931fe82eb",
-      "size": 14686637
+      "sha256": "61c9f52b138227085fe80cd553a65ffe6d41bd363d069dad8bdb656fb067bc08",
+      "size": 14686698
     }
   },
   "deliveries": {
@@ -235,9 +235,9 @@
     },
     "tekona-4.0.sb3": {
       "path": "tekona-4.0.sb3",
-      "sha256": "9fc330a0229499a45e22e8a256d749425b3c008981c99657584e0fe9fe5da84e",
-      "size": 14686655,
-      "inputSha256": "bc6427b7a0c21326e7d2b33569c3324f2564ed3eb6993afd726257fecf416def",
+      "sha256": "ee6f6f0021f1885225b08ca7959656baa97906d2a0255d02cdf78a65bc0e1976",
+      "size": 14686716,
+      "inputSha256": "fff1735f00417923c64a20c2a70b4e86bd88bf0de744b7a5d9d9ca127fefe5ed",
       "runtime": {
         "id": "kubohiroyakamishibai4",
         "execution": "unsandboxed",
@@ -250,9 +250,9 @@
     },
     "tekona-blocks-4.0.sb3": {
       "path": "tekona-blocks-4.0.sb3",
-      "sha256": "b49481f42c0810ab0b32799095811ea581ce4d29af6d2bff9c5dd2d454996aca",
-      "size": 14733377,
-      "inputSha256": "d997afdc9eb8dc080be461896e7d49a924934a6348a3aa3fe0702ef5dbfd161f",
+      "sha256": "4b0f52b893b59feeb0f6ead7a79cffe6dac581faa360015bab2409d31559ad3e",
+      "size": 14733476,
+      "inputSha256": "c4ae33f5bcd1a006f06fc1127727faa35b291d4c2a0328ae218ae060d6a26d1b",
       "runtime": {
         "id": "kubohiroyakamishibai4",
         "execution": "unsandboxed",
@@ -265,9 +265,9 @@
     },
     "tekona-workshop-blocks-4.0.sb3": {
       "path": "tekona-workshop-blocks-4.0.sb3",
-      "sha256": "b49481f42c0810ab0b32799095811ea581ce4d29af6d2bff9c5dd2d454996aca",
-      "size": 14733377,
-      "inputSha256": "d997afdc9eb8dc080be461896e7d49a924934a6348a3aa3fe0702ef5dbfd161f",
+      "sha256": "4b0f52b893b59feeb0f6ead7a79cffe6dac581faa360015bab2409d31559ad3e",
+      "size": 14733476,
+      "inputSha256": "c4ae33f5bcd1a006f06fc1127727faa35b291d4c2a0328ae218ae060d6a26d1b",
       "runtime": {
         "id": "kubohiroyakamishibai4",
         "execution": "unsandboxed",
