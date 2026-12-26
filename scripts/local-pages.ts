@@ -93,7 +93,7 @@ async function prepare(handouts: boolean) {
       'scripts/previous-pages.test.ts', 'scripts/edition-pages.test.ts', 'scripts/latest-pages.test.ts',
       'scripts/tekona-ws40.test.ts', 'scripts/tekona-localization.test.ts', 'scripts/ws40-english.test.ts',
       'scripts/ws40-portal.test.ts', 'scripts/ws40-sb3.test.ts', 'scripts/settings-hat-layout.test.ts',
-      'scripts/show-script-as-blocks.test.ts');
+      'scripts/show-script-as-blocks.test.ts', 'scripts/release-files.test.ts');
     run('scripts/build-work-pages.ts');
   }
   const digest = await checkSite(output);
@@ -130,6 +130,8 @@ async function deploy() {
   const verified = JSON.parse(await readFile(record, 'utf8'));
   assert.equal(sourceGit('branch', '--show-current'), 'main');
   assert.equal(sourceTree(), verified.tree, 'Source changed since verification.');
+  // The pages link to these files, so they must be published first.
+  run('scripts/release-files.ts', 'status', '--require-all');
   const commit = await publishSite(output, verified.digest, sourceGit('rev-parse', 'HEAD'), verified.previous);
   console.log('Published gh-pages commit', commit);
 }

@@ -230,8 +230,11 @@ export function tekonaWebConfig(story: {textStyles: {openingCaption: {color: str
 }
 
 /** Published builds use the pin; an explicit local preview writes only to .tmp. */
-export async function buildTekona({writeLock = false, outputDirectory, preview, webRelease}: {
-  writeLock?: boolean; outputDirectory?: string; preview?: TekonaPreview; webRelease?: AppRelease;
+export async function buildTekona({writeLock = false, writeSb3 = false, outputDirectory, preview, webRelease}: {
+  writeLock?: boolean;
+  /** Write the SB3 files that the lock already records, instead of comparing them with local ones. */
+  writeSb3?: boolean;
+  outputDirectory?: string; preview?: TekonaPreview; webRelease?: AppRelease;
 } = {}) {
   const release = await readAppRelease(storyRoot);
   const defaults = await readAppRelease();
@@ -554,6 +557,10 @@ export async function buildTekona({writeLock = false, outputDirectory, preview, 
       // and only --write-lock ever wrote them. They went two App generations stale without anything
       // noticing, so compare them too.
       for (const name of outputNames) {
+        if (writeSb3) {
+          await copyFile(path.join(temporary, name), path.join(artifactRoot, name));
+          continue;
+        }
         await requireFresh(async () =>
           assertSameBytes(
             await readFile(path.join(temporary, name)),
@@ -617,8 +624,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const outputDirectory = process.argv.includes('--work-package')
     ? path.join(projectRoot, '.tmp/work-packages/tekona')
     : undefined;
+  assert(!(process.argv.includes('--write-lock') && process.argv.includes('--write-sb3')),
+    '--write-sb3 rebuilds what the lock records; --write-lock replaces the record.');
   const lock = await buildTekona({
-    writeLock: process.argv.includes('--write-lock'), outputDirectory, preview,
+    writeLock: process.argv.includes('--write-lock'), writeSb3: process.argv.includes('--write-sb3'),
+    outputDirectory, preview,
   });
   console.log(`Built tekona ${preview ? 'unpublished local preview' : 'workshop artifacts'} with ${lock.builder.version}.`);
 }

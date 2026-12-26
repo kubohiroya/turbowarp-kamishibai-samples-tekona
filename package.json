@@ -18,6 +18,8 @@
     "pages:handouts": "node scripts/local-pages.ts handouts",
     "pages:deploy": "node scripts/local-pages.ts deploy",
     "fetch:inputs": "node scripts/sb3-assets.ts fetch",
+    "release:record": "node scripts/release-files.ts record",
+    "release:status": "node scripts/release-files.ts status",
     "previous-pages:status": "node scripts/previous-pages.ts status",
     "previous-pages:publish": "node scripts/previous-pages.ts publish",
     "test:ws40": "node --test scripts/ws40-portal.test.ts scripts/ws40-sb3.test.ts scripts/ws40-english.test.ts scripts/tekona-localization.test.ts",

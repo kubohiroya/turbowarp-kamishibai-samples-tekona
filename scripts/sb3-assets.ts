@@ -21,7 +21,9 @@ import {readStoryArtifactRecords} from './story-artifact-records.ts';
  *   present but differs is left alone and reported, because it is usually one just regenerated;
  *   `--force` replaces it with the recorded one.
  * - `pnpm sb3:status` lists the local files that differ from the record or are not recorded.
- * - `pnpm sb3:publish` uploads those files as a new release and records them. A release is never
+ * - `pnpm release:record` records those files under a new release, which GitHub Actions creates
+ *   after the merge (release-files.ts).
+ * - `node scripts/sb3-assets.ts publish` uploads them from here instead. A release is never
  *   changed afterwards: a new file always goes to a new release, so a recorded URL keeps its bytes.
  */
 
@@ -201,8 +203,7 @@ export async function fetchSb3Assets({
   if (paths === undefined) {
     queue = await expectedSb3Assets(root);
   } else {
-    const manifest = await readSb3Manifest(root);
-    const recorded = new Map(manifest.files.map((asset) => [asset.path, asset]));
+    const recorded = new Map((await expectedSb3Assets(root)).map((asset) => [asset.path, asset]));
     queue = [...new Set(paths)].map((filename) => {
       const asset = recorded.get(filename);
       assert(asset, `${filename}: not recorded in ${manifestFilename}.`);
@@ -280,23 +281,13 @@ const execFileAsync = promisify(execFile);
 const runCommand: RunCommand = async (command, args) =>
   (await execFileAsync(command, [...args], {cwd: projectRoot, maxBuffer: 16 * 1024 * 1024})).stdout;
 
-/**
- * Upload every changed or new local SB3 as one new release and record it. The release targets
- * the commit given (default: origin/main), which only names where the tag sits; the files are
- * read from disk. Check them against their story locks before uploading and verify the release
- * against the local files afterwards.
- */
-export async function publishSb3Assets({
-  root = projectRoot,
-  run = runCommand,
-  date = new Date(),
-  target,
-}: {
-  root?: string;
-  run?: RunCommand;
-  date?: Date;
-  target?: string;
-} = {}): Promise<{tag: string; files: Sb3Asset[]} | null> {
+interface PlannedRelease {
+  tag: string;
+  files: Sb3Asset[];
+}
+
+/** Every changed or new local SB3, checked against its story lock, as one new release. */
+async function planSb3Release(root: string, date: Date): Promise<PlannedRelease | null> {
   const status = await sb3Status(root);
   assert.equal(
     status.missing.length,
@@ -305,8 +296,9 @@ export async function publishSb3Assets({
   );
   if (status.changes.length === 0) return null;
   const locked = await readStoryArtifactRecords(root);
+  const tag = releaseTag(status.changes, date);
   const names = new Map<string, string>();
-  for (const change of status.changes) {
+  const files = status.changes.map((change): Sb3Asset => {
     const record = locked.get(change.path);
     if (record && (change.size !== record.size || change.sha256 !== record.sha256)) {
       assert.fail(
@@ -318,35 +310,6 @@ export async function publishSb3Assets({
     const name = path.posix.basename(change.path);
     assert(!names.has(name), `${change.path} and ${names.get(name)} share the asset name ${name}.`);
     names.set(name, change.path);
-  }
-  const tag = releaseTag(status.changes, date);
-  const commit = target ?? (await run('git', ['rev-parse', 'origin/main'])).trim();
-  assert.match(commit, /^[a-f0-9]{40}$/u);
-  const notes = [
-    'SB3 files for turbowarp-kamishibai-samples-tekona, recorded in sb3-assets.json.',
-    'The work is published at https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ .',
-    '',
-    ...status.changes.map((change) => `- \`${change.path}\` (${change.size} bytes, sha256 ${change.sha256})`),
-  ].join('\n');
-  await run('gh', [
-    'release', 'create', tag,
-    '--repo', repository,
-    '--target', commit,
-    '--title', tag,
-    '--notes', notes,
-    '--latest=false',
-    ...status.changes.map((change) => path.join(root, change.path)),
-  ]);
-  const published = JSON.parse(
-    await run('gh', ['release', 'view', tag, '--repo', repository, '--json', 'assets']),
-  ) as {assets: {name: string; size: number; digest?: string}[]};
-  const files = status.changes.map((change): Sb3Asset => {
-    const name = path.posix.basename(change.path);
-    const asset = published.assets.find((candidate) => candidate.name === name);
-    assert(asset, `${tag} has no asset ${name}.`);
-    assert.equal(asset.size, change.size, `${tag}/${name}: uploaded size differs.`);
-    if (asset.digest) assert.equal(asset.digest, `sha256:${change.sha256}`, `${tag}/${name}: uploaded digest differs.`);
-    const record = locked.get(change.path);
     return {
       path: change.path,
       size: change.size,
@@ -355,19 +318,77 @@ export async function publishSb3Assets({
       ...(record ? {runtime: record.runtime} : {}),
     };
   });
+  return {tag, files};
+}
+
+async function writeRecords(files: readonly Sb3Asset[], root: string): Promise<void> {
   const manifest = await readSb3Manifest(root);
-  const updated = new Map(files.map((file) => [file.path, file]));
+  const updated = new Set(files.map((file) => file.path));
   await writeSb3Manifest(
-    {
-      ...manifest,
-      files: [
-        ...manifest.files.filter((file) => !updated.has(file.path)),
-        ...files,
-      ],
-    },
+    {...manifest, files: [...manifest.files.filter((file) => !updated.has(file.path)), ...files]},
     root,
   );
-  return {tag, files};
+}
+
+/** Record the changed local SB3 files under the release that GitHub Actions creates after the merge. */
+export async function recordSb3Assets({root = projectRoot, date = new Date()}: {
+  root?: string;
+  date?: Date;
+} = {}): Promise<PlannedRelease | null> {
+  const planned = await planSb3Release(root, date);
+  if (planned) await writeRecords(planned.files, root);
+  return planned;
+}
+
+/**
+ * Upload every changed or new local SB3 as one new release and record it. The release targets
+ * the commit given (default: origin/main), which only names where the tag sits; the files are
+ * read from disk. They are checked against their story locks before uploading, and the release is
+ * verified against the local files afterwards.
+ */
+export async function publishSb3Assets({
+  root = projectRoot,
+  run = runCommand,
+  date = new Date(),
+  target,
+}: {
+  root?: string;
+  run?: RunCommand;
+  date?: Date;
+  target?: string;
+} = {}): Promise<PlannedRelease | null> {
+  const planned = await planSb3Release(root, date);
+  if (!planned) return null;
+  const {tag, files} = planned;
+  const commit = target ?? (await run('git', ['rev-parse', 'origin/main'])).trim();
+  assert.match(commit, /^[a-f0-9]{40}$/u);
+  const notes = [
+    'SB3 files for turbowarp-kamishibai-samples-tekona, recorded in sb3-assets.json.',
+    'The work is published at https://kubohiroya.github.io/turbowarp-kamishibai-samples-tekona/ .',
+    '',
+    ...files.map((file) => `- \`${file.path}\` (${file.size} bytes, sha256 ${file.sha256})`),
+  ].join('\n');
+  await run('gh', [
+    'release', 'create', tag,
+    '--repo', repository,
+    '--target', commit,
+    '--title', tag,
+    '--notes', notes,
+    '--latest=false',
+    ...files.map((file) => path.join(root, file.path)),
+  ]);
+  const published = JSON.parse(
+    await run('gh', ['release', 'view', tag, '--repo', repository, '--json', 'assets']),
+  ) as {assets: {name: string; size: number; digest?: string}[]};
+  for (const file of files) {
+    const name = path.posix.basename(file.path);
+    const asset = published.assets.find((candidate) => candidate.name === name);
+    assert(asset, `${tag} has no asset ${name}.`);
+    assert.equal(asset.size, file.size, `${tag}/${name}: uploaded size differs.`);
+    if (asset.digest) assert.equal(asset.digest, `sha256:${file.sha256}`, `${tag}/${name}: uploaded digest differs.`);
+  }
+  await writeRecords(files, root);
+  return planned;
 }
 
 /** Remove a recorded file that a work no longer has. */
