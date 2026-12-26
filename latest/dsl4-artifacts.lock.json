@@ -94,8 +94,8 @@
     },
     "yaml": {
       "path": "tekona-4.0.sb3",
-      "size": 16304883,
-      "sha256": "21b9b3554e996a582296d829ad674353383c68a57166129392a5e4fc652a20a9"
+      "size": 16355631,
+      "sha256": "e8572d367ff07067662531cc44b2aef3c63d761f700dcd79e88fa8a1aa177c28"
     },
     "blocks": {
       "path": "tekona-blocks-4.0.sb3",
@@ -114,8 +114,8 @@
     "input": {
       "profile": "dsl4-offline",
       "path": "tekona-4.0.sb3",
-      "size": 16304883,
-      "sha256": "21b9b3554e996a582296d829ad674353383c68a57166129392a5e4fc652a20a9"
+      "size": 16355631,
+      "sha256": "e8572d367ff07067662531cc44b2aef3c63d761f700dcd79e88fa8a1aa177c28"
     },
     "output": {
       "path": "web-4.0/index.html",
@@ -235,9 +235,9 @@
     },
     "tekona-4.0.sb3": {
       "path": "tekona-4.0.sb3",
-      "sha256": "a6c14bdf8e057849d1de1e9acf5ff8e9fbc8d65609ef2439d99fb5bc7718c261",
-      "size": 14686719,
-      "inputSha256": "21b9b3554e996a582296d829ad674353383c68a57166129392a5e4fc652a20a9",
+      "sha256": "98e591247a6921578627065d5e5e7a5853faebab3f2b4ed096f56d9eabc55f34",
+      "size": 14735085,
+      "inputSha256": "e8572d367ff07067662531cc44b2aef3c63d761f700dcd79e88fa8a1aa177c28",
       "runtime": {
         "id": "kubohiroyakamishibai4",
         "execution": "unsandboxed",
