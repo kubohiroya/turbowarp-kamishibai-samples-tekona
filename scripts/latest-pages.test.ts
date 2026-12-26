@@ -4,6 +4,7 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import {unzipSync} from 'fflate';
 
 import {assertLatestProject, publishLatestPages} from './latest-pages.ts';
 
@@ -96,8 +97,8 @@ test('a loader download must match both its delivery digest and the original Web
 
 test('only official JS for the selected release can be referenced', async () => {
   const {pinnedRuntime, identifyRuntime} = await import('./release-runtime.ts');
-  const {readAppRelease} = await import('./app-dependency.ts');
-  const {version} = await readAppRelease();
+  const {readAppRelease, appBasePath} = await import('./app-dependency.ts');
+  const {version, artifact} = await readAppRelease();
   for (const profile of ['playback', 'narrative'] as const) {
     const spec = pinnedRuntime(version, profile);
     assert.equal(spec.source.type, 'remote-cacheable');
@@ -107,7 +108,11 @@ test('only official JS for the selected release can be referenced', async () => 
     assert.throws(() => pinnedRuntime('4.0.999999', profile));
     assert.throws(() => identifyRuntime(version, '0'.repeat(64)));
   }
-  // The pinned release's base SB3 embeds the narrative runtime without its capability header.
-  const base = '8cf18ac533fc92471de60e9e167b5bd17877cbf408e5046aee1336bdf9cbf3d3';
+  const bytes = await readFile(appBasePath(version));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), artifact.sha256);
+  const project = JSON.parse(new TextDecoder().decode(unzipSync(bytes)['project.json']));
+  const url = project.extensionURLs.kubohiroyakamishibai4;
+  assert.match(url, /^data:text\/javascript;base64,/u);
+  const base = createHash('sha256').update(Buffer.from(url.split(',')[1], 'base64')).digest('hex');
   assert.deepEqual(identifyRuntime(version, base), pinnedRuntime(version, 'narrative'));
 });

@@ -59,8 +59,8 @@ export const suitorProfiles = {
   },
   kokufu: {
     character: t(
-      'まじめで几帳面な役人。少し緊張しながら「あなたを一生守ってみせましょう」と約束します。',
-      'A serious, meticulous official. A little nervous, he promises, “I’ll protect you all my life.”',
+      'まじめで几帳面な役人。少し緊張しながら「あなたを一生お支えいたします」と約束します。',
+      'A serious, meticulous official. A little nervous, he promises, “I’ll support you all my life.”',
     ),
     history: t(
       '都から派遣された国司は、国府で下総国を治めました。役人の衣の色は位で決まり、この人物の深緑の袍（ほう）は六位の色です。',
@@ -89,8 +89,8 @@ export const suitorProfiles = {
   },
   sakimori: {
     character: t(
-      '旅立ちを前に、決意と不安が入り交じる若者。「遠い九州から帰ったら、妻になってくれないか」と尋ねます。',
-      'Determined but anxious as he prepares to depart, he asks, “When I return from distant Kyushu, will you marry me?”',
+      '旅立ちを前に、決意と不安が入り交じる若者。「あなたの暮らすこの国を、守ってくる。帰ったら、妻になってくれないか」と尋ねます。',
+      'Determined but anxious as he prepares to depart, he asks, “I go to guard this land where you live. When I return, will you marry me?”',
     ),
     history: t(
       '東国から九州の守りにつくために送り出された人を防人（さきもり）といいます。『万葉集』巻20には下総国の防人の歌も残っています。',

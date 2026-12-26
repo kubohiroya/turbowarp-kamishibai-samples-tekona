@@ -2839,16 +2839,7 @@ test('⑤で撮影だけ省き、同じファイルを別の人物でも選び�
     if (!advanced) {
       await page.click('#build-add-suitor');
     } else {
-      const survey = page.locator('#step-build > :last-child').getByRole('link', {
-        name: '体験授業のアンケート（12/22まで）', exact: true,
-      });
-      const url = 'https://forms.cloud.microsoft/r/3K8MpTCBDZ?origin=lprLink';
-      assert.equal(await survey.getAttribute('href'), url);
-      const [tab] = await Promise.all([context.waitForEvent('page'), survey.click()]);
-      await tab.waitForURL(url);
-      assert.equal(await tab.evaluate(() => window.opener), null);
       assert(await page.locator('#step-build').isVisible());
-      await tab.close();
     }
   }
   assert.deepEqual(errors, []);
