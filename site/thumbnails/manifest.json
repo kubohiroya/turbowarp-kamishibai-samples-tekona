@@ -1,9 +1,9 @@
 {
   "formatVersion": 1,
   "capturedAt": "2026-12-26",
-  "captureUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/0847b8806fd6a399a188258df79a84aecb885a14/stories/tekona/web-4.0/index.html",
-  "captureProjectUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261226-797c4c6f/tekona-4.0.sb3",
-  "sourceCommit": "0847b8806fd6a399a188258df79a84aecb885a14",
+  "captureUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/fea4cc3e50648caa947f6431cdc8a9a294b84df8/stories/tekona/web-4.0/index.html",
+  "captureProjectUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261226-1c8da323/tekona-4.0.sb3",
+  "sourceCommit": "fea4cc3e50648caa947f6431cdc8a9a294b84df8",
   "method": "コミットのApp 4.0.133生成済みオフラインWeb版をループバック経由でChromiumに読み込み、ロード済みタイトルと、実プロジェクトの背景・コスチュームで記録済みの静止3構図を再撮影。カメラ・認識は使わない。",
   "frames": [
     {
@@ -578,7 +578,7 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/well-autumn/well-woman-c.svg": "33e3cf9000b57a9ca53939ed35ba38c7cb20125ff06ced73fbff70a1a4dbbf5a",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "02c2a35f52dc3f27684346c813c77198622cc8a7167aec16df65f16fe01d7245",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "6e9be7ace8e480d2433e9e08fb58efdcfef41b47e08415735853654c43b20a56",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "00c43e92c2bb05da61c3ebe1a9f336a2755846704bd8b562c53707d5b7d19b6d",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "5bb1152f463ce34d7bfcb9086285c4f2d044988a70ee3f6714ad6ecfbd98ddce",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/workshop.config.json": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
@@ -593,13 +593,13 @@
   "captureArtifacts": {
     "playback": {
       "path": "tekona-4.0.sb3",
-      "size": 16304883,
-      "sha256": "21b9b3554e996a582296d829ad674353383c68a57166129392a5e4fc652a20a9"
+      "size": 16355631,
+      "sha256": "e8572d367ff07067662531cc44b2aef3c63d761f700dcd79e88fa8a1aa177c28"
     },
     "web": {
       "path": "web-4.0/index.html",
-      "size": 27164031,
-      "sha256": "a40859f7cf452b029b2f59bb3c5aba859e3dc6c8dd9b6734b09bd8044aa51124"
+      "size": 27227010,
+      "sha256": "8183d259bdb1eb77d555a8ca4059d41ded29bfa3386d6947f37e14f9f20a6ba5"
     }
   }
 }

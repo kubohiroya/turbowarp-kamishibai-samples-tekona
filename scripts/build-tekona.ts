@@ -15,6 +15,7 @@ import {resolveBlockAuthoringBuilder} from './block-authoring-builder.ts';
 import {buildEditableBlockSource} from './build-dsl4-block-source.ts';
 import {arrangeSb3, arrangeSb3File} from './arrange-sb3.ts';
 import {buildPackagedWeb} from './build-packaged-web.ts';
+import {showScriptAsBlocks} from './show-script-as-blocks.ts';
 import {layOutStageScripts, stageLayoutPath} from './stage-layout.ts';
 import type {WebConfig} from './story-config.ts';
 import {assertSameBytes} from './same-bytes.ts';
@@ -399,6 +400,12 @@ export async function buildTekona({writeLock = false, outputDirectory, preview, 
       build(authoringRoot, yamlPath, carrier, true, await verifiedWebCli(webRelease));
       await arrangeSb3File(carrier);
     }
+
+    // Open the distributed story as blocks. The remote player above keeps the plain YAML view.
+    await writeFile(yamlPath, await layOutStageScripts(
+      await showScriptAsBlocks(await readFile(yamlPath), builder.root),
+      {layoutPath: stageLayoutPath(preview ? destination : storyRoot, tekonaYamlOutput), writeLock},
+    ));
 
     // The participant template must still compose into a valid story.
     const submission = parseSubmission(sampleSubmission);

@@ -94,8 +94,8 @@
     },
     "yaml": {
       "path": "tekona-4.0.sb3",
-      "size": 16304883,
-      "sha256": "21b9b3554e996a582296d829ad674353383c68a57166129392a5e4fc652a20a9"
+      "size": 16355631,
+      "sha256": "e8572d367ff07067662531cc44b2aef3c63d761f700dcd79e88fa8a1aa177c28"
     },
     "blocks": {
       "path": "tekona-blocks-4.0.sb3",
@@ -114,14 +114,14 @@
     "input": {
       "profile": "dsl4-offline",
       "path": "tekona-4.0.sb3",
-      "size": 16304883,
-      "sha256": "21b9b3554e996a582296d829ad674353383c68a57166129392a5e4fc652a20a9"
+      "size": 16355631,
+      "sha256": "e8572d367ff07067662531cc44b2aef3c63d761f700dcd79e88fa8a1aa177c28"
     },
     "output": {
       "path": "web-4.0/index.html",
       "contentType": "text/html",
-      "size": 27164031,
-      "sha256": "a40859f7cf452b029b2f59bb3c5aba859e3dc6c8dd9b6734b09bd8044aa51124"
+      "size": 27227010,
+      "sha256": "8183d259bdb1eb77d555a8ca4059d41ded29bfa3386d6947f37e14f9f20a6ba5"
     },
     "packager": {
       "package": "@turbowarp/packager",

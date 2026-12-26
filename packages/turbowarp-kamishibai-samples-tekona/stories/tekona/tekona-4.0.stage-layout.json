@@ -1,0 +1,123 @@
+{
+  "formatVersion": 1,
+  "generator": "TurboWarp Plus editor workspace.cleanUp(), scripts beside their settings",
+  "scripts": {
+    "embedded-yaml-document": {
+      "x": 828,
+      "y": 184
+    },
+    "embedded-yaml-document-10": {
+      "x": 4316,
+      "y": 64
+    },
+    "embedded-yaml-document-11": {
+      "x": 4316,
+      "y": 2312
+    },
+    "embedded-yaml-document-12": {
+      "x": 4316,
+      "y": 3928
+    },
+    "embedded-yaml-document-13": {
+      "x": 5502,
+      "y": 64
+    },
+    "embedded-yaml-document-14": {
+      "x": 5502,
+      "y": 2032
+    },
+    "embedded-yaml-document-15": {
+      "x": 5502,
+      "y": 2648
+    },
+    "embedded-yaml-document-16": {
+      "x": 5502,
+      "y": 4856
+    },
+    "embedded-yaml-document-17": {
+      "x": 6927,
+      "y": 64
+    },
+    "embedded-yaml-document-18": {
+      "x": 6927,
+      "y": 2256
+    },
+    "embedded-yaml-document-19": {
+      "x": 6927,
+      "y": 5344
+    },
+    "embedded-yaml-document-2": {
+      "x": 48,
+      "y": 31856
+    },
+    "embedded-yaml-document-20": {
+      "x": 6927,
+      "y": 7312
+    },
+    "embedded-yaml-document-21": {
+      "x": 8146,
+      "y": 64
+    },
+    "embedded-yaml-document-22": {
+      "x": 8146,
+      "y": 8288
+    },
+    "embedded-yaml-document-23": {
+      "x": 8146,
+      "y": 11184
+    },
+    "embedded-yaml-document-24": {
+      "x": 8146,
+      "y": 12968
+    },
+    "embedded-yaml-document-25": {
+      "x": 9351,
+      "y": 64
+    },
+    "embedded-yaml-document-3": {
+      "x": 1826,
+      "y": 248
+    },
+    "embedded-yaml-document-4": {
+      "x": 1826,
+      "y": 2480
+    },
+    "embedded-yaml-document-5": {
+      "x": 1826,
+      "y": 18872
+    },
+    "embedded-yaml-document-6": {
+      "x": 3168,
+      "y": 64
+    },
+    "embedded-yaml-document-7": {
+      "x": 3168,
+      "y": 1880
+    },
+    "embedded-yaml-document-8": {
+      "x": 3168,
+      "y": 3792
+    },
+    "embedded-yaml-document-9": {
+      "x": 3168,
+      "y": 5384
+    },
+    "embedded-yaml-root": {
+      "x": 48,
+      "y": 64
+    },
+    "graphYaml1_18_1": {
+      "x": 48,
+      "y": 184
+    },
+    "titleFlag": {
+      "x": 48,
+      "y": 31672
+    },
+    "titleStageClick": {
+      "x": 1826,
+      "y": 64
+    }
+  },
+  "comments": {}
+}
