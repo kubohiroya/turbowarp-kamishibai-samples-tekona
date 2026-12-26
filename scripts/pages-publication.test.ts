@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {pathToFileURL} from 'node:url';
+import {projectRoot} from './app-dependency.ts';
 import {git, siteDigest, treeDigest, verbatimGitEnvironment} from './pages-publication.ts';
 import {handoutOnly} from './local-pages.ts';
 
@@ -108,3 +109,13 @@ for (const checkout of ['worktree', 'clone']) {
     assert.equal(git(published, 'rev-parse', 'gh-pages'), previous, 'staging must not push');
   });
 }
+
+test('The work pages offer the story as one SB3, not one file per script view', async () => {
+  // The editor shows the same embedded script as blocks or YAML. The block file stays published
+  // for its fixed URL and the workshop, but the pages must not present it as another edition.
+  for (const name of ['details.html', 'story.html']) {
+    const html = await readFile(path.join(projectRoot, 'site', name), 'utf8');
+    const files = new Set(Array.from(html.matchAll(/tekona-(?!workshop-)[a-z0-9.-]*\.sb3/gu), ([file]) => file));
+    assert.deepEqual([...files], ['tekona-4.0.sb3'], name);
+  }
+});
