@@ -2,24 +2,24 @@
   "formatVersion": 1,
   "runtime": {
     "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-app",
-    "version": "4.0.132",
-    "commit": "448a03f6ca177e6846b00ef62161d4cca65a494e",
-    "basePath": "app-base/kamishibai-4.0.132.sb3",
-    "baseSourceIdentity": "sha256:3d45334a36796fd4f0c350f60a8264a5b63677fe2693eaa840ab3f95d8a0bc5a",
-    "baseSize": 1822452,
-    "baseSha256": "126278d32cff76b6fa7d4bbf226d8a58822da582db93646898cf89d8aad2ffb4"
+    "version": "4.0.133",
+    "commit": "04eaf14f0e33a1a19f2cc16a4645684a846a9257",
+    "basePath": "app-base/kamishibai-4.0.133.sb3",
+    "baseSourceIdentity": "sha256:1cc15092f9e6c7150edbee1e1bb969dd7c92cef5feab031886e7275a1b769e58",
+    "baseSize": 1824163,
+    "baseSha256": "9a9466af1aca326de19ea35cd6412d3c04266675bfa0beeacba82c7624f1a01c"
   },
   "browserEntry": {
     "package": "@kubohiroya/turbowarp-kamishibai-app",
     "export": "./browser",
-    "publishedVersion": "4.0.132",
-    "commit": "448a03f6ca177e6846b00ef62161d4cca65a494e",
-    "tarballSha256": "d98ff8a1759a7e4af559d99b8609628619f9d27335abe1259db408550745e872"
+    "publishedVersion": "4.0.133",
+    "commit": "04eaf14f0e33a1a19f2cc16a4645684a846a9257",
+    "tarballSha256": "d5b5a0eb225e1fdbc5f33725d9282c4fda33b09ccafcde08084e14a8e3f297e2"
   },
   "base": {
     "path": "stories/tekona/tekona-workshop-4.0.sb3",
-    "size": 16017773,
-    "sha256": "e981d46c5691418d4bfc9290d27f1445fb80f6319a20a4b4cd631277da21293b"
+    "size": 16019694,
+    "sha256": "8378520011635360c6bee039a4cbfa990c368417f7a1f0b6a02bcb1478b51527"
   },
   "sources": [
     {
