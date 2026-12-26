@@ -56,7 +56,7 @@ Release は GitHub Actions（`.github/workflows/release-files.yml`）が作り�
 
 1. `node scripts/build-tekona.ts --write-lock` で SB3 を作り直します。版を退役させる場合は、`legacy/pages-<版ID>` ブランチを push して `site/previous-pages.json` に加えます。
 2. `pnpm release:record` で、新しい SB3 と旧版の ZIP の名前・サイズ・SHA-256・URL を記録し、コミットします。この時点では URL の先はまだありません。
-3. PR では、固定した App とリポジトリの内容から同じファイルを作れることを確かめます。
+3. PR では、固定した App とリポジトリの内容から同じファイルを作れることを確かめます。配置は記録済みの `*.stage-layout.json` を使うので、ブラウザは要りません（`build-tekona.ts --write-sb3`）。
 4. `main` へのマージ後、Actions が同じファイルを作り直し、記録と一致したときだけ Release に添付します。公開済みのファイルは置き換えません。
 5. `pnpm release:status` で未公開のファイルがなくなったことを確かめ、`pnpm pages:deploy` を実行します。残っていれば公開は止まります。
 

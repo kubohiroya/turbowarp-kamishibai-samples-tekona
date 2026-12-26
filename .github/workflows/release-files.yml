@@ -50,7 +50,7 @@ jobs:
         run: |
           needed=$MISSING
           if [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git diff --quiet HEAD^1 HEAD -- \
-            .github/workflows/release-files.yml scripts/release-files.ts scripts/sb3-assets.ts; then
+            .github/workflows/release-files.yml scripts/release-files.ts scripts/sb3-assets.ts scripts/build-tekona.ts; then
             needed=true
           fi
           printf 'needed=%s\ncommit=%s\n' "$needed" "$(node -p "require('./app-release.json').commit")" >> "$GITHUB_OUTPUT"
@@ -70,8 +70,8 @@ jobs:
         if: steps.build.outputs.needed == 'true'
         run: |
           node scripts/release-files.ts inputs
-          node scripts/build-tekona.ts --write-lock
-          git diff --exit-code
+          # Fails unless the build matches dsl4-artifacts.lock.json; it needs no browser.
+          node scripts/build-tekona.ts --write-sb3
       - name: Compare the files with their records
         run: node scripts/release-files.ts check ${{ steps.build.outputs.needed == 'true' && '--sb3' || '' }}
       - if: github.event_name == 'push' && steps.status.outputs.sb3 == 'true'
