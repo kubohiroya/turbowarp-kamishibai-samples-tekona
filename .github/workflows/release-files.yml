@@ -1,0 +1,106 @@
+name: Publish the recorded files as Releases
+
+# sb3-assets.json and site/previous-pages.json record files before they are published. A pull
+# request only proves that they can be made again; main creates their Releases. Pages is still
+# published by `pnpm pages:deploy`, which waits for these files.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-files-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TZ: Asia/Tokyo
+
+jobs:
+  # Installs and runs the App, so it has no write permission.
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      sb3: ${{ steps.status.outputs.sb3 }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TURBOWARP_KAMISHIBAI_APP_ROOT: ${{ github.workspace }}/.tmp/app
+      TURBOWARP_KAMISHIBAI_BLOCK_AUTHORING_ROOT: ${{ github.workspace }}/.tmp/app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/release-files.test.ts scripts/previous-pages.test.ts
+      - id: status
+        run: node scripts/release-files.ts status
+      # The build takes minutes, so it runs only for an SB3 to be published or a change to this automation.
+      - id: build
+        env:
+          MISSING: ${{ steps.status.outputs.sb3 }}
+        run: |
+          needed=$MISSING
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git diff --quiet HEAD^1 HEAD -- \
+            .github/workflows/release-files.yml scripts/release-files.ts scripts/sb3-assets.ts; then
+            needed=true
+          fi
+          printf 'needed=%s\ncommit=%s\n' "$needed" "$(node -p "require('./app-release.json').commit")" >> "$GITHUB_OUTPUT"
+      - if: steps.build.outputs.needed == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: kubohiroya/turbowarp-kamishibai-app
+          ref: ${{ steps.build.outputs.commit }}
+          path: .tmp/app
+          persist-credentials: false
+      - if: steps.build.outputs.needed == 'true'
+        working-directory: .tmp/app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build:lib
+      - name: Build the SB3 files again
+        if: steps.build.outputs.needed == 'true'
+        run: |
+          node scripts/release-files.ts inputs
+          node scripts/build-tekona.ts --write-lock
+          git diff --exit-code
+      - name: Compare the files with their records
+        run: node scripts/release-files.ts check ${{ steps.build.outputs.needed == 'true' && '--sb3' || '' }}
+      - if: github.event_name == 'push' && steps.status.outputs.sb3 == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sb3
+          path: stories/tekona/*.sb3
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: github.event_name == 'push'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - if: needs.verify.outputs.sb3 == 'true'
+        uses: actions/download-artifact@v7
+        with:
+          name: sb3
+          path: stories/tekona
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-files.ts publish
