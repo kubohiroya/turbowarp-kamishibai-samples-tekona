@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import {pathToFileURL} from 'node:url';
 import {git, siteDigest, treeDigest, verbatimGitEnvironment} from './pages-publication.ts';
 import {handoutOnly} from './local-pages.ts';
 
@@ -65,3 +67,44 @@ test('the verbatim git settings follow any GIT_CONFIG_* entries already set', ()
   assert.equal(env.GIT_CONFIG_VALUE_1, 'false');
   assert.equal(env.GIT_CONFIG_KEY_2, 'core.attributesFile');
 });
+
+for (const checkout of ['worktree', 'clone']) {
+  test('the site replaces the published files when run from a ' + checkout, async t => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'tekona-pages-stage-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    const identity = ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid'];
+    const published = path.join(dir, 'published');
+    await mkdir(path.join(published, '.old'), {recursive: true});
+    for (const name of ['old.html', '.hidden', '.old/file', 'index.html']) await writeFile(path.join(published, name), 'old');
+    git(published, 'init', '-q', '-b', 'gh-pages');
+    git(published, 'add', '-A');
+    git(published, ...identity, 'commit', '-qm', 'old');
+    const previous = git(published, 'rev-parse', 'HEAD');
+
+    const pages = path.join(dir, 'pages');
+    await mkdir(pages);
+    await writeFile(path.join(pages, '.nojekyll'), '');
+    await writeFile(path.join(pages, 'index.html'), 'new');
+
+    // gh-pages resolves its cache, and globby its ignored paths, from the working directory.
+    const work = path.join(dir, 'work');
+    await mkdir(work);
+    await writeFile(path.join(work, 'package.json'), '{}');
+    if (checkout === 'worktree') await writeFile(path.join(work, '.git'), 'gitdir: ../elsewhere\n');
+    else await mkdir(path.join(work, '.git'));
+    const module = pathToFileURL(path.resolve('scripts/pages-publication.ts')).href;
+    const script = `const {stageSite} = await import(${JSON.stringify(module)});
+      const {default: ghPages} = await import(${JSON.stringify(import.meta.resolve('gh-pages'))});
+      const [root, repo] = process.argv.slice(1);
+      await stageSite(root, repo, 'new');
+      console.log(ghPages.getCacheDir(repo));`;
+    const clone = execFileSync(process.execPath, ['--input-type=module', '-e', script, pages, published], {
+      cwd: work, encoding: 'utf8',
+      env: {...process.env, GIT_AUTHOR_NAME: 'test', GIT_AUTHOR_EMAIL: 'test@example.invalid',
+        GIT_COMMITTER_NAME: 'test', GIT_COMMITTER_EMAIL: 'test@example.invalid'},
+    }).trim();
+    assert.equal(treeDigest(clone, 'HEAD'), await siteDigest(pages));
+    assert.equal(git(clone, 'show', '-s', '--format=%P', 'HEAD'), previous);
+    assert.equal(git(published, 'rev-parse', 'gh-pages'), previous, 'staging must not push');
+  });
+}

@@ -102,6 +102,27 @@ export function remoteHead(name: string) {
   return git(projectRoot, 'ls-remote', repository, 'refs/heads/' + name).split('\t')[0];
 }
 
+/** Commit the site to gh-pages' cached clone of `repo`, replacing every file there, without pushing. */
+export async function stageSite(root: string, repo: string, message: string) {
+  // gh-pages spawns git with this process's environment, so stage with the verbatim settings.
+  const environment = process.env;
+  process.env = verbatimGitEnvironment(environment);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      ghPages.publish(root, {
+        branch, repo, dotfiles: true, nojekyll: true, push: false,
+        // The first orphan checkout still contains the default branch's dotfiles.
+        // globby looks up an ignored path in the working directory, not in the clone. In a git
+        // worktree `.git` is a file, and `!.git/**` fails there with ENOTDIR; `**/.git/**` does not.
+        remove: ['.', '**/.*', '**/.*/**', '!**/.git/**'],
+        message,
+      }, (error?: Error) => error ? reject(error) : resolve());
+    });
+  } finally {
+    process.env = environment;
+  }
+}
+
 export async function publishSite(root: string, expected: string, source: string, previous: string) {
   assert.match(source, /^[0-9a-f]{40}$/u);
   assert.equal(git(projectRoot, 'remote', 'get-url', '--push', 'origin'), repository);
@@ -109,21 +130,7 @@ export async function publishSite(root: string, expected: string, source: string
   assert.equal(remoteHead(branch), previous, 'The published branch has changed');
   assert.equal(await siteDigest(root), expected, 'The verified files have changed');
   // gh-pages 6 also pushes tags by default. Stage with the package, then push just the audited ref.
-  // gh-pages spawns git with this process's environment, so stage with the verbatim settings.
-  const environment = process.env;
-  process.env = verbatimGitEnvironment(environment);
-  try {
-    await new Promise<void>((resolve, reject) => {
-      ghPages.publish(root, {
-        branch, repo: repository, dotfiles: true, nojekyll: true, push: false,
-        // The first orphan checkout still contains the default branch's dotfiles.
-        remove: ['.', '**/.*', '**/.*/**', '!.git/**'],
-        message: 'deploy: publish verified Pages from ' + source,
-      }, (error?: Error) => error ? reject(error) : resolve());
-    });
-  } finally {
-    process.env = environment;
-  }
+  await stageSite(root, repository, 'deploy: publish verified Pages from ' + source);
   assert.equal(git(cache, 'remote', 'get-url', '--push', 'origin'), repository);
   assert.equal(git(cache, 'branch', '--show-current'), branch);
   assert.equal(treeDigest(cache, 'HEAD'), expected, 'gh-pages output differs from verified site');
