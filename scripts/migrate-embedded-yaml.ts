@@ -10,6 +10,84 @@ import type { ScratchProject } from "./scratch.ts";
 
 const runtimePrefix = "kubohiroyakamishibai4_kubohiroyakamishibairuntime4__";
 
+/** The definitions that belong under a document's settings hat, and their story keys. */
+const settingsDefinitions = new Map([
+  ["control", "controls"],
+  ["titleScreen", "titleScreen"],
+  ["ending", "ending"],
+  ["viewport", "viewport"],
+  ["asset", "assets"],
+  ["cover", "cover"],
+  ["textStyle", "textStyles"],
+  ["variable", "variables"],
+  ["loading", "loading"],
+  ["recognition", "recognition"],
+  ["actor", "actors"],
+]);
+const settingsKeys = new Set(settingsDefinitions.values());
+
+/** Since App 4.0.119 every document keeps its settings and actors under its own settings hat. */
+export function assertSettingsHats(project: ScratchProject): void {
+  const hats = project.targets.flatMap((target) =>
+    Object.values(target.blocks)
+      .filter(({ opcode }) => opcode === `${runtimePrefix}embeddedYamlConfig`)
+      .map((hat) => ({ target, hat })),
+  );
+  assert(hats.length > 0, "The story must keep its settings under a settings hat.");
+  /** The definitions of a script body, including the ones inside "use this part" sections. */
+  const body = (
+    blocks: ScratchProject["targets"][number]["blocks"],
+    start: string | null | undefined,
+  ): { settings: number; other: number } => {
+    const count = { settings: 0, other: 0 };
+    for (let id = start; id; id = blocks[id]!.next) {
+      const block = blocks[id]!;
+      const name = block.opcode.slice(runtimePrefix.length);
+      if (name === "yamlLineComment") continue;
+      if (name === "useSection") {
+        const inner = body(blocks, block.inputs?.SUBSTACK?.[1] as string | undefined);
+        if (inner.settings && !inner.other) count.settings += inner.settings;
+        else count.other++;
+        continue;
+      }
+      const setting =
+        settingsDefinitions.has(name) ||
+        (name === "property" &&
+          settingsKeys.has(JSON.parse(String(block.inputs?.PATH?.[1]?.[1] ?? "null"))?.[0]));
+      if (setting) count.settings++;
+      else count.other++;
+    }
+    return count;
+  };
+  const owners = new Set<unknown>();
+  for (const { target, hat } of hats) {
+    assert.equal(hat.topLevel, true);
+    assert.equal(hat.parent, null);
+    const reference = hat.fields?.DOCUMENT?.[0];
+    assert(!owners.has(reference), "A document must have one settings hat.");
+    owners.add(reference);
+    assert.equal(
+      Object.values(target.blocks).filter(
+        ({ opcode, fields }) =>
+          opcode === `${runtimePrefix}embeddedYaml` && fields?.DOCUMENT?.[0] === reference,
+      ).length,
+      1,
+      "A settings hat must sit beside the script of its document.",
+    );
+    const { settings, other } = body(target.blocks, hat.next);
+    assert(settings > 0, "A settings hat must hold its settings.");
+    assert.equal(other, 0, "A settings hat must hold settings and actors only.");
+  }
+  for (const target of project.targets)
+    for (const block of Object.values(target.blocks))
+      if (block.opcode === `${runtimePrefix}embeddedYaml`)
+        assert.equal(
+          body(target.blocks, block.next).settings,
+          0,
+          "Settings and actors must be under the settings hat, not in the script.",
+        );
+}
+
 /** Check the editable document shape without reimplementing the App's migration or DSL parser. */
 export function assertEmbeddedYamlBlockSource(project: ScratchProject): void {
   const stage = project.targets.find((target) => target.isStage);
@@ -54,6 +132,7 @@ export function assertEmbeddedYamlBlockSource(project: ScratchProject): void {
     typeof documents[0]!.next === "string",
     "The migrated script must keep its editable block body.",
   );
+  assertSettingsHats(project);
   for (const target of project.targets) {
     for (const block of Object.values(target.blocks)) {
       assert(
