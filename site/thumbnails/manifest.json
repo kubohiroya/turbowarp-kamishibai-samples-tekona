@@ -1,13 +1,39 @@
 {
   "formatVersion": 1,
-  "capturedAt": "2026-12-26",
+  "capturedAt": "2026-12-27",
   "captureUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/fea4cc3e50648caa947f6431cdc8a9a294b84df8/stories/tekona/web-4.0/index.html",
   "captureProjectUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20261226-1c8da323/tekona-4.0.sb3",
   "sourceCommit": "fea4cc3e50648caa947f6431cdc8a9a294b84df8",
-  "method": "コミットのApp 4.0.133生成済みオフラインWeb版をループバック経由でChromiumに読み込み、ロード済みタイトルと、実プロジェクトの背景・コスチュームで記録済みの静止3構図を再撮影。カメラ・認識は使わない。",
+  "method": "コミットのApp 4.0.133生成済みオフラインWeb版をループバック経由でChromiumに読み込み、冒頭を実際に再生してコウノトリが飛び立つ瞬間（1枚目）を撮影。2〜4枚目は実プロジェクトの背景・コスチュームで、手児奈の足と井戸、国府の役人の求婚、防人と父母の別れを静止配置して撮影。カメラ・認識は使わない。",
   "frames": [
     {
-      "title": true
+      "playback": "opening",
+      "stage": "AvantDusk",
+      "actors": [
+        {
+          "name": "Stork",
+          "skin": "stork-kick-extend"
+        }
+      ]
+    },
+    {
+      "stage": "WellMorning",
+      "actors": [
+        {
+          "name": "WellTimber",
+          "skin": "well-timber",
+          "x": -5.5,
+          "y": -79,
+          "scale": 100
+        },
+        {
+          "name": "WellFeetInset",
+          "skin": "well-feet-inset",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
     },
     {
       "stage": "MamaWell",
@@ -18,31 +44,27 @@
           "x": -150,
           "y": -75,
           "scale": 60
-        }
-      ]
-    },
-    {
-      "stage": "HataoriHouse",
-      "actors": [
-        {
-          "name": "Tekona",
-          "skin": "tekona-stand",
-          "x": -150,
-          "y": -71,
-          "scale": 60
         },
         {
-          "name": "Hataori",
+          "name": "Kokufu",
           "skin": "kime",
-          "x": 65,
-          "y": -71,
+          "x": 140,
+          "y": -75,
           "scale": 60
         }
       ]
     },
     {
-      "stage": "Tsugihashi",
-      "actors": []
+      "stage": "SakimoriDeparture",
+      "actors": [
+        {
+          "name": "Farewell",
+          "skin": "departure-01",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
     }
   ],
   "encoding": {
@@ -584,11 +606,11 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/workshop.config.json": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
   },
   "files": {
-    "card-scenes.gif": "f98dec5ee55d7a6c4ce92c2bf1aa00059f94ca9d03328fae4094e84bb9f729d5",
-    "card-scenes/01.webp": "55a2deb719129d1e2dc173d588670fab8bcdc64f51490fb7278190c5ccebbad0",
-    "card-scenes/02.webp": "fd9a530f6dafbbaf862247d20c5ff44b6ab29b00a90a83ce1fd4ded94eb12915",
-    "card-scenes/03.webp": "9189e8d76a2b18a082e125f4f8737c8e3a5e7d7b30c039da5b7c63f48e9fc3ee",
-    "card-scenes/04.webp": "dd8d6bfbc96538ff87e90143cef7526da9ce746e1677d1cfbe7ed54be11ff275"
+    "card-scenes.gif": "7adeaabd99c526d7c81928a25f8ab31d6b0ee2eaf990782cb0547a6571aebf5e",
+    "card-scenes/01.webp": "6c69db6790ae0114e07be3a59eb9be8a8e7c1691bee8c88d934025e6c0f2163e",
+    "card-scenes/02.webp": "ba80974fb9439bb12bbea7d739fb70f2069cb8ac5e9cb351c0858876a8fe9b6a",
+    "card-scenes/03.webp": "d805346f7484a65260ecd5ddacfb7ce9a19ead8130b0e85f2339d4c2925691ad",
+    "card-scenes/04.webp": "353d0a422b3f8b1025b9883f099e05222428d9d3f5e002e311c031223513e729"
   },
   "captureArtifacts": {
     "playback": {
