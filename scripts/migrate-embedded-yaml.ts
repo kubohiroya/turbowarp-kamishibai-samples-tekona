@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { strFromU8, unzipSync } from "fflate";
 
-import type { ScratchProject } from "./scratch.ts";
+import type { ScratchProject } from "@kubohiroya/turbowarp-kamishibai-work-tools/scratch-project";
 
 const runtimePrefix = "kubohiroyakamishibai4_kubohiroyakamishibairuntime4__";
 

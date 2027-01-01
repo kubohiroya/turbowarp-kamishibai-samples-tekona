@@ -14,7 +14,7 @@ import {pathToFileURL} from 'node:url';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 
 import {assertEmbeddedYamlBlockSource} from './migrate-embedded-yaml.ts';
-import type {ScratchProject} from './scratch.ts';
+import type {ScratchProject} from '@kubohiroya/turbowarp-kamishibai-work-tools/scratch-project';
 
 interface RuntimeComponent {
   source: {text: string};
