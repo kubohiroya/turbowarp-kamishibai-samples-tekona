@@ -45,6 +45,7 @@
     "marked": "18.4.1",
     "playwright": "1.65.1",
     "prettier": "3.10.1",
+    "teachable-machine-training-runtime": "npm:@kubohiroya/turbowarp-teachable-machine@4.6.1",
     "turbowarp-kamishibai-samples-tekona": "workspace:*",
     "typescript": "6.0.3",
     "vite": "8.4.0",

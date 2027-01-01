@@ -48,6 +48,9 @@ importers:
       prettier:
         specifier: 3.10.1
         version: 3.10.1
+      teachable-machine-training-runtime:
+        specifier: npm:@kubohiroya/turbowarp-teachable-machine@4.6.1
+        version: '@kubohiroya/turbowarp-teachable-machine@4.6.1'
       turbowarp-kamishibai-samples-tekona:
         specifier: workspace:*
         version: link:packages/turbowarp-kamishibai-samples-tekona
@@ -175,6 +178,10 @@ packages:
   '@kubohiroya/turbowarp-svg-text@0.17.0':
     resolution: {integrity: sha512-oUBoYwz/lG+mLJOpYi9hJZ6xOn+Gy/wBrzUgzgnc8jSXNjmX03DljwJwSfueFUZpNt29e3NC7vBWL80gkhhJRw==}
     engines: {node: '>=24'}
+
+  '@kubohiroya/turbowarp-teachable-machine@4.6.1':
+    resolution: {integrity: sha512-LPa1qvYMW+2uQRd667i7e6RSIjduTcH55zzHzH1xyHeWgOiFApxN1s6GfrSZqLkOWNtY788idXCsGlYaoMH+xQ==}
+    engines: {node: ^22.18.0 || >=24}
 
   '@kubohiroya/turbowarp-teachable-machine@4.6.3':
     resolution: {integrity: sha512-MgdlJGt0CmP0oYmY2PklS4GQzhWfShzKmoabfXiy4c6umIwRRj88ZH6FT5CNOiZwDwujWIqs9DHxJYOEHocXLA==}
@@ -1247,6 +1254,8 @@ snapshots:
       '@turbowarp/jszip': 3.12.0
 
   '@kubohiroya/turbowarp-svg-text@0.17.0': {}
+
+  '@kubohiroya/turbowarp-teachable-machine@4.6.1': {}
 
   '@kubohiroya/turbowarp-teachable-machine@4.6.3': {}
 
