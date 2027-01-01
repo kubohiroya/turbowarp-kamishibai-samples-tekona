@@ -1,3 +1,4 @@
+import {vendoredExtensionsDirectory} from './app-dependency.ts';
 import {pinnedRuntime} from './release-runtime.ts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -218,7 +219,7 @@ export async function stageWs40Builder({projectRoot, packageRoot, outputDirector
 
   // 試演用の再生ページ。作品は sb3-adapter.js が Scratch.vm.loadProject で読み込ませる。
   const [{buildPackagedWeb}, {tekonaWebConfig}, {zipSync}, {parse}] = await Promise.all([
-    import('./build-packaged-web.ts'), import('./build-tekona.ts'), import('fflate'), import('yaml'),
+    import('@kubohiroya/turbowarp-kamishibai-work-tools/build-packaged-web'), import('./build-tekona.ts'), import('fflate'), import('yaml'),
   ]);
   const temporary = await mkdtemp(path.join(os.tmpdir(), 'ws40-player-'));
   try {
@@ -226,6 +227,7 @@ export async function stageWs40Builder({projectRoot, packageRoot, outputDirector
     await writeFile(blank, blankSb3(zipSync));
     const config = tekonaWebConfig(parse(await readFile(path.join(packageRoot, story, 'tekona.k4.yml'), 'utf8')));
     const player = await buildPackagedWeb({
+      vendoredExtensionsDirectory,
       inputSb3Path: blank,
       outputSampleDirectory: temporary,
       rawWebConfig: {

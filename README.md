@@ -60,7 +60,7 @@ Release は GitHub Actions（`.github/workflows/release-files.yml`）が作り�
 4. `main` へのマージ後、Actions が同じファイルを作り直し、記録と一致したときだけ Release に添付します。公開済みのファイルは置き換えません。
 5. `pnpm release:status` で未公開のファイルがなくなったことを確かめ、`pnpm pages:deploy` を実行します。残っていれば公開は止まります。
 
-SB3 の作り直しには数分かかるため、未公開の SB3 があるときと、この自動化を変えた PR でだけ行います。BGM は公開済みの SB3 から取り出し、`music-credit.json` のハッシュと照合します。曲を差し替えた SB3 は Actions では作れないので、`node scripts/sb3-assets.ts publish` で手元から公開します。
+SB3 の作り直しには数分かかるため、未公開の SB3 があるときと、この自動化を変えた PR でだけ行います。BGM は公開済みの SB3 から取り出し、`music-credit.json` のハッシュと照合します。曲を差し替えた SB3 は Actions では作れないので、`pnpm exec kamishibai-work-tools sb3-assets publish` で手元から公開します。
 
 ## 40分ワークショップの構成
 

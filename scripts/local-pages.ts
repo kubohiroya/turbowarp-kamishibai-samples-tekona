@@ -86,11 +86,11 @@ async function prepare(handouts: boolean) {
     await rebuildHandouts(previous);
     run('--test', 'scripts/pages-publication.test.ts', 'scripts/ws40-portal.test.ts');
   } else {
-    run('scripts/sb3-assets.ts', 'fetch');
+    run('node_modules/@kubohiroya/turbowarp-kamishibai-work-tools/dist/bin.js', 'sb3-assets', 'fetch');
     run('scripts/tekona-ws40-lock.ts');
     run('scripts/ws40-vendor-app-browser.ts', '--check');
-    run('--test', 'scripts/pages-publication.test.ts', 'scripts/thumbnail-gallery.test.ts',
-      'scripts/previous-pages.test.ts', 'scripts/edition-pages.test.ts', 'scripts/latest-pages.test.ts',
+    run('--test', 'scripts/pages-publication.test.ts', 'scripts/tekona-latest-pages.test.ts',
+      'scripts/work-pages.test.ts',
       'scripts/tekona-ws40.test.ts', 'scripts/tekona-localization.test.ts', 'scripts/ws40-english.test.ts',
       'scripts/ws40-portal.test.ts', 'scripts/ws40-sb3.test.ts', 'scripts/settings-hat-layout.test.ts',
       'scripts/show-script-as-blocks.test.ts', 'scripts/release-files.test.ts');

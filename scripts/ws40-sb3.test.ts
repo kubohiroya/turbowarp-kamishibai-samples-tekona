@@ -22,7 +22,7 @@ import {
 import {ws40StoryFiles, ws40StoryModules} from '../packages/turbowarp-kamishibai-samples-tekona/ws40.js';
 import {rehearsalKimePng} from './build-tekona-ws40.ts';
 import {appPackage, browserPin, bundleFilename, checkBrowserPin, runtimeFilename, vendorDirectory} from './ws40-vendor-app-browser.ts';
-import {resolveAppRelease} from './app-release.ts';
+import {resolveAppRelease} from '@kubohiroya/turbowarp-kamishibai-work-tools/app-release';
 import {stageWs40Builder} from './ws40-portal.ts';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

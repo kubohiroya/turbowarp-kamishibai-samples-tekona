@@ -9,7 +9,7 @@ import {alignDsl4BlockAssetBundle} from './simplify-published-dsl4-blocks.ts';
 import {migrateEditableBlockSource} from './migrate-embedded-yaml.ts';
 
 import type {ScratchProject} from './scratch.ts';
-import {assertSameBytes} from './same-bytes.ts';
+import {assertSameBytes} from '@kubohiroya/turbowarp-kamishibai-work-tools/same-bytes';
 
 /** Verify the upstream wrapper permits the bundle's per-component Scratch proxy. */
 export function assertBlockSourceRuntimeWrapper(source: string): void {

@@ -12,16 +12,19 @@
   },
   "license": "MPL-2.0",
   "packageManager": "pnpm@12.31.0",
+  "kamishibaiWork": {
+    "repository": "kubohiroya/turbowarp-kamishibai-samples-tekona"
+  },
   "scripts": {
     "build": "node scripts/build-work-pages.ts",
     "pages:prepare": "node scripts/local-pages.ts prepare",
     "pages:handouts": "node scripts/local-pages.ts handouts",
     "pages:deploy": "node scripts/local-pages.ts deploy",
-    "fetch:inputs": "node scripts/sb3-assets.ts fetch",
+    "fetch:inputs": "kamishibai-work-tools sb3-assets fetch",
     "release:record": "node scripts/release-files.ts record",
     "release:status": "node scripts/release-files.ts status",
-    "previous-pages:status": "node scripts/previous-pages.ts status",
-    "previous-pages:publish": "node scripts/previous-pages.ts publish",
+    "previous-pages:status": "kamishibai-work-tools previous-pages status",
+    "previous-pages:publish": "kamishibai-work-tools previous-pages publish",
     "test:ws40": "node --test scripts/ws40-portal.test.ts scripts/ws40-sb3.test.ts scripts/ws40-english.test.ts scripts/tekona-localization.test.ts",
     "test:ws40:e2e": "node --test scripts/ws40-portal.e2e.test.ts scripts/ws40-language.e2e.test.ts",
     "test:ws40-e2e": "node --test scripts/ws40-e2e.test.ts"
@@ -35,7 +38,7 @@
   },
   "devDependencies": {
     "@kubohiroya/sb3-toolchain": "^0.35.3",
-    "@kubohiroya/turbowarp-kamishibai-work-tools": "0.1.0",
+    "@kubohiroya/turbowarp-kamishibai-work-tools": "0.3.0",
     "@kubohiroya/turbowarp-kamishibai-site-navigation": "^0.4.1",
     "@kubohiroya/turbowarp-kamishibai-ws": "https://codeload.github.com/kubohiroya/turbowarp-kamishibai-ws/tar.gz/02126f7eac17b5917b623a11be4366aa1f88d4c2",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",

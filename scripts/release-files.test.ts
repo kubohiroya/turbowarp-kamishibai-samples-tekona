@@ -6,8 +6,9 @@ import path from 'node:path';
 import {test, type TestContext} from 'node:test';
 
 import {missingFiles, publishFiles, type RecordedFile} from './release-files.ts';
-import {repository} from './sb3-assets.ts';
+import {work} from './app-dependency.ts';
 
+const {repository} = work;
 const tag = 'sb3-20261226-12345678';
 const target = 'c'.repeat(40);
 const notFound = Object.assign(new Error('failed'), {stderr: 'gh: Not Found (HTTP 404)\n'});

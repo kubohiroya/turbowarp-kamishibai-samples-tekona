@@ -16,25 +16,21 @@
  * - `publish`: do the same, then create the Releases (GitHub Actions, on main).
  */
 import assert from 'node:assert/strict';
-import {execFile} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {promisify} from 'node:util';
 
-import {appBaseRelativePath, projectRoot, readAppRelease} from './app-dependency.ts';
+import {appBaseRelativePath, projectRoot, readAppRelease, work} from './app-dependency.ts';
 import {
-  archiveName, buildEditionArchive, pagesRepository, pendingPreviousEditions, readPreviousEditions,
+  archiveName, buildEditionArchive, pendingPreviousEditions, readPreviousEditions,
   releaseTag, writePreviousEditions, type PreviousEdition,
-} from './previous-pages.ts';
-import {
-  fetchSb3Assets, readSb3Manifest, recordSb3Assets, repository, type RunCommand,
-} from './sb3-assets.ts';
+} from '@kubohiroya/turbowarp-kamishibai-work-tools/previous-pages';
+import {fetchSb3Assets, readSb3Manifest, recordSb3Assets} from '@kubohiroya/turbowarp-kamishibai-work-tools/sb3-assets';
+import {commandRunner, type RunCommand} from '@kubohiroya/turbowarp-kamishibai-work-tools/work-repository';
 
-const execFileAsync = promisify(execFile);
-const runCommand: RunCommand = async (command, args) =>
-  (await execFileAsync(command, [...args], {cwd: projectRoot, maxBuffer: 16 * 1024 * 1024})).stdout;
+const {repository} = work;
+const runCommand = commandRunner(projectRoot);
 
 /** The published SB3 that the build takes the soundtrack from; the tracks are not in the repository. */
 const soundtrackPath = 'stories/tekona/tekona-4.0.sb3';
@@ -136,16 +132,16 @@ export async function publishFiles(missing: readonly MissingRelease[], {target, 
 async function buildFromSnapshot(edition: PreviousEdition) {
   await runCommand('git', ['fetch', '--quiet', '--depth', '1', 'origin',
     `+refs/heads/${edition.ref}:refs/remotes/origin/${edition.ref}`]);
-  return buildEditionArchive({edition});
+  return buildEditionArchive({edition, root: projectRoot});
 }
 
 /** Every file that sb3-assets.json and site/previous-pages.json record. */
 async function recordedFiles(): Promise<RecordedFile[]> {
-  const sb3 = (await readSb3Manifest()).files.map((file): RecordedFile => ({
+  const sb3 = (await readSb3Manifest(work)).files.map((file): RecordedFile => ({
     kind: 'sb3', label: file.path, size: file.size, sha256: file.sha256, url: file.url,
     make: async () => path.join(projectRoot, file.path),
   }));
-  const archives = (await readPreviousEditions()).flatMap((edition): RecordedFile[] => edition.archive ? [{
+  const archives = (await readPreviousEditions(work)).flatMap((edition): RecordedFile[] => edition.archive ? [{
     kind: 'archive', label: edition.edition, size: edition.archive.size, sha256: edition.archive.sha256,
     url: edition.archive.url, make: async () => (await buildFromSnapshot(edition)).filename,
   }] : []);
@@ -155,12 +151,12 @@ async function recordedFiles(): Promise<RecordedFile[]> {
 /** Record the ZIP of each retired edition that has none, under the Release that Actions will create. */
 async function recordPreviousEditions(date: Date): Promise<string[]> {
   const recorded: string[] = [];
-  for (const edition of await pendingPreviousEditions()) {
+  for (const edition of await pendingPreviousEditions(work)) {
     const {size, sha256} = await buildFromSnapshot(edition);
     const name = archiveName(edition.edition);
-    const url = `https://github.com/${pagesRepository}/releases/download/${releaseTag([{name, sha256}], date)}/${name}`;
-    await writePreviousEditions((await readPreviousEditions()).map((entry) =>
-      entry.edition === edition.edition ? {...entry, archive: {name, size, sha256, url}} : entry));
+    const url = `https://github.com/${repository}/releases/download/${releaseTag([{name, sha256}], date)}/${name}`;
+    await writePreviousEditions((await readPreviousEditions(work)).map((entry) =>
+      entry.edition === edition.edition ? {...entry, archive: {name, size, sha256, url}} : entry), projectRoot);
     recorded.push(name);
   }
   return recorded;
@@ -169,7 +165,7 @@ async function recordPreviousEditions(date: Date): Promise<string[]> {
 /** Fetch the App base and the newest published SB3; build-tekona.ts checks both against its pins. */
 async function fetchBuildInputs(): Promise<void> {
   const {version} = await readAppRelease();
-  await fetchSb3Assets({paths: [appBaseRelativePath(version)]});
+  await fetchSb3Assets({work, paths: [appBaseRelativePath(version)]});
   const releases = JSON.parse(await runCommand('gh', ['api', `repos/${repository}/releases?per_page=100`])) as Release[];
   const asset = releases
     .filter((release) => !release.draft && release.tag_name.startsWith('sb3-'))
@@ -192,7 +188,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     missing.flatMap(({tag, files}) => files.map((file) => `${tag}/${releaseOf(file).name}`)).join('\n  ') || 'none';
   if (command === 'record') {
     const date = new Date();
-    const sb3 = await recordSb3Assets({date});
+    const sb3 = await recordSb3Assets({work, date});
     const recorded = [...(sb3?.files ?? []).map((file) => file.path), ...await recordPreviousEditions(date)];
     console.log(`Recorded:\n  ${recorded.join('\n  ') || 'none'}`);
   } else if (command === 'inputs') {
