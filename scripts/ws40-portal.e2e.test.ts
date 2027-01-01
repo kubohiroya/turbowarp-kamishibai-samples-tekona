@@ -1996,10 +1996,15 @@ async function openRestoredTrainer(t: import('node:test').TestContext, camera: '
   t.after(() => rm(trainer, {recursive: true, force: true}));
   await cp(path.join(trainerDist!, 'assets'), path.join(trainer, 'assets'), {recursive: true});
   await cp(path.join(trainerDist!, 'pose.html'), path.join(trainer, 'pose.html'));
-  const pkg = new URL(import.meta.resolve('@kubohiroya/turbowarp-teachable-machine/package.json'));
-  const {version} = JSON.parse(await readFile(pkg, 'utf8'));
-  await page.route(`https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-teachable-machine@${version}/dist/runtime.js`,
-    route => route.fulfill({path: fileURLToPath(new URL('dist/runtime.js', pkg))}));
+  // The training page and the story player pin their runtimes independently.
+  for (const pkg of [
+    new URL(import.meta.resolve('teachable-machine-training-runtime/package.json')),
+    new URL(import.meta.resolve('@kubohiroya/turbowarp-teachable-machine/package.json')),
+  ]) {
+    const {version} = JSON.parse(await readFile(pkg, 'utf8'));
+    await page.route(`https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-teachable-machine@${version}/dist/runtime.js`,
+      route => route.fulfill({path: fileURLToPath(new URL('dist/runtime.js', pkg))}));
+  }
   await page.route('https://accounts.google.com/gsi/client', route => route.fulfill({contentType: 'text/javascript', body: ''}));
   for (const name of ['model-stride16.json', 'group1-shard1of2.bin', 'group1-shard2of2.bin']) {
     const asset = import.meta.resolve('@kubohiroya/turbowarp-teachable-machine/posenet-assets/' + name);
