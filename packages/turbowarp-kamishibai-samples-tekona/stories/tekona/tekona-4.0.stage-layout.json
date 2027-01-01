@@ -7,100 +7,100 @@
       "y": 184
     },
     "embedded-yaml-document-10": {
-      "x": 4316,
+      "x": 3659,
       "y": 64
     },
     "embedded-yaml-document-11": {
-      "x": 4316,
-      "y": 2312
+      "x": 3659,
+      "y": 4472
     },
     "embedded-yaml-document-12": {
-      "x": 4316,
-      "y": 3928
+      "x": 3659,
+      "y": 8248
     },
     "embedded-yaml-document-13": {
-      "x": 5502,
+      "x": 4553,
       "y": 64
     },
     "embedded-yaml-document-14": {
-      "x": 5502,
-      "y": 2032
+      "x": 4553,
+      "y": 3952
     },
     "embedded-yaml-document-15": {
-      "x": 5502,
-      "y": 2648
+      "x": 4553,
+      "y": 4888
     },
     "embedded-yaml-document-16": {
-      "x": 5502,
-      "y": 4856
+      "x": 4553,
+      "y": 9256
     },
     "embedded-yaml-document-17": {
-      "x": 6927,
+      "x": 5434,
       "y": 64
     },
     "embedded-yaml-document-18": {
-      "x": 6927,
-      "y": 2256
+      "x": 5434,
+      "y": 4416
     },
     "embedded-yaml-document-19": {
-      "x": 6927,
-      "y": 5344
+      "x": 5434,
+      "y": 10864
     },
     "embedded-yaml-document-2": {
       "x": 48,
       "y": 31856
     },
     "embedded-yaml-document-20": {
-      "x": 6927,
-      "y": 7312
+      "x": 5434,
+      "y": 14752
     },
     "embedded-yaml-document-21": {
-      "x": 8146,
+      "x": 6542,
       "y": 64
     },
     "embedded-yaml-document-22": {
-      "x": 8146,
+      "x": 6542,
       "y": 8288
     },
     "embedded-yaml-document-23": {
-      "x": 8146,
-      "y": 11184
+      "x": 6542,
+      "y": 14304
     },
     "embedded-yaml-document-24": {
-      "x": 8146,
-      "y": 12968
+      "x": 6542,
+      "y": 18488
     },
     "embedded-yaml-document-25": {
-      "x": 9351,
+      "x": 7648,
       "y": 64
     },
     "embedded-yaml-document-3": {
-      "x": 1826,
+      "x": 1798,
       "y": 248
     },
     "embedded-yaml-document-4": {
-      "x": 1826,
-      "y": 2480
+      "x": 1798,
+      "y": 4520
     },
     "embedded-yaml-document-5": {
-      "x": 1826,
-      "y": 18872
+      "x": 1798,
+      "y": 26792
     },
     "embedded-yaml-document-6": {
-      "x": 3168,
+      "x": 2765,
       "y": 64
     },
     "embedded-yaml-document-7": {
-      "x": 3168,
-      "y": 1880
+      "x": 2765,
+      "y": 3440
     },
     "embedded-yaml-document-8": {
-      "x": 3168,
-      "y": 3792
+      "x": 2765,
+      "y": 7152
     },
     "embedded-yaml-document-9": {
-      "x": 3168,
-      "y": 5384
+      "x": 2765,
+      "y": 10424
     },
     "embedded-yaml-root": {
       "x": 48,
@@ -115,7 +115,7 @@
       "y": 31672
     },
     "titleStageClick": {
-      "x": 1826,
+      "x": 1798,
       "y": 64
     }
   },
