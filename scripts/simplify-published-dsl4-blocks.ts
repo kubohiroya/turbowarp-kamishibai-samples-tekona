@@ -9,7 +9,7 @@ import {parse, stringify} from 'yaml';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import type {ScratchExtensionComponent} from './scratch.ts';
 import {assertBlockSourceRuntimeWrapper} from './build-dsl4-block-source.ts';
-import {assertSameBytes} from './same-bytes.ts';
+import {assertSameBytes} from '@kubohiroya/turbowarp-kamishibai-work-tools/same-bytes';
 import {
   dsl4ExecutableValue,
   record,

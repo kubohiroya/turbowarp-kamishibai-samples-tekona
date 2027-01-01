@@ -5,7 +5,7 @@ import {readFile, readdir} from 'node:fs/promises';
 import {devNull} from 'node:os';
 import path from 'node:path';
 import ghPages from 'gh-pages';
-import {assertLatestProject} from './latest-pages.ts';
+import {assertLatestProject} from '@kubohiroya/turbowarp-kamishibai-work-tools/latest-pages';
 import {projectRoot} from './app-dependency.ts';
 
 export const repository = 'https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona.git';

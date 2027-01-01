@@ -1,4 +1,4 @@
-import type {AppRelease} from './app-release.ts';
+import type {AppRelease} from '@kubohiroya/turbowarp-kamishibai-work-tools/app-release';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -10,16 +10,16 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createDeterministicSb3, importSb3} from '@kubohiroya/sb3-toolchain';
 import {parse, stringify} from 'yaml';
 
-import {appBasePath, appRuntimeIdentity, readAppRelease} from './app-dependency.ts';
+import {appBasePath, appRuntimeIdentity, readAppRelease, vendoredExtensionsDirectory} from './app-dependency.ts';
 import {resolveBlockAuthoringBuilder} from './block-authoring-builder.ts';
 import {buildEditableBlockSource} from './build-dsl4-block-source.ts';
 import {arrangeSb3, arrangeSb3File} from './arrange-sb3.ts';
-import {buildPackagedWeb} from './build-packaged-web.ts';
+import {buildPackagedWeb} from '@kubohiroya/turbowarp-kamishibai-work-tools/build-packaged-web';
 import {showScriptAsBlocks} from './show-script-as-blocks.ts';
 import {layOutStageScripts, stageLayoutPath} from './stage-layout.ts';
-import type {WebConfig} from './story-config.ts';
-import {assertSameBytes} from './same-bytes.ts';
-import {requireFresh} from './artifact-freshness.ts';
+import type {WebConfig} from '@kubohiroya/turbowarp-kamishibai-work-tools/story-config';
+import {assertSameBytes} from '@kubohiroya/turbowarp-kamishibai-work-tools/same-bytes';
+import {requireFresh} from '@kubohiroya/turbowarp-kamishibai-work-tools/artifact-freshness';
 import {assertWs40Lock, writeWs40Lock} from './tekona-ws40-lock.ts';
 import {composeDsl4Source, readExportedDsl4Source} from './simplify-published-dsl4-blocks.ts';
 import {tekonaPackageRoot, tekonaSoundRoot, tekonaStoryRoot as storyRoot} from 'turbowarp-kamishibai-samples-tekona';
@@ -510,6 +510,7 @@ export async function buildTekona({writeLock = false, writeSb3 = false, outputDi
     // ワークショップ用のSB3は参加者が編集するためのものなので、Web版は作らない。
     const webConfig = tekonaWebConfig(story);
     const web = await buildPackagedWeb({
+      vendoredExtensionsDirectory,
       inputSb3Path: path.join(temporary, tekonaYamlOutput),
       outputSampleDirectory: temporary,
       rawWebConfig: webConfig,

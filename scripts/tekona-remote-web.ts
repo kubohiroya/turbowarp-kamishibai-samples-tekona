@@ -8,10 +8,10 @@ import {execFileSync} from 'node:child_process';
 import {unzipSync, strFromU8} from 'fflate';
 
 import {withAppFavicon} from './app-favicon.ts';
-import {projectRoot} from './app-dependency.ts';
-import {buildPackagedWeb} from './build-packaged-web.ts';
-import type {WebConfig} from './story-config.ts';
-import type {AppRelease} from './app-release.ts';
+import {projectRoot, vendoredExtensionsDirectory} from './app-dependency.ts';
+import {buildPackagedWeb} from '@kubohiroya/turbowarp-kamishibai-work-tools/build-packaged-web';
+import type {WebConfig} from '@kubohiroya/turbowarp-kamishibai-work-tools/story-config';
+import type {AppRelease} from '@kubohiroya/turbowarp-kamishibai-work-tools/app-release';
 
 export const webAppRoot = path.join(projectRoot, '.tmp/web-app');
 
@@ -41,6 +41,7 @@ export async function buildRemoteWeb(
   assert.equal(contract.version, 'latest-compatible');
   assert.deepEqual(project.extensionURLs, {});
   const web = await buildPackagedWeb({
+    vendoredExtensionsDirectory,
     inputSb3Path, outputSampleDirectory, enableSvgRenderCache: true,
     rawWebConfig: {...config, allowedOnlineDependencies: [
       {urlPrefix: 'https://api.github.com/repos/kubohiroya/turbowarp-kamishibai-app/releases', purpose: '公開安定版の確認'},

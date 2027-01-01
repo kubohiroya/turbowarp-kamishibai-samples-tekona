@@ -17,7 +17,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 
-import {resolveAppRelease, type AppRelease} from './app-release.ts';
+import {resolveAppRelease, type AppRelease} from '@kubohiroya/turbowarp-kamishibai-work-tools/app-release';
 import {tekonaStoryRoot} from 'turbowarp-kamishibai-samples-tekona';
 
 const run = promisify(execFile);

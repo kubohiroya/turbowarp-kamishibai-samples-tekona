@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {copyFile, cp, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
-import {withAppFavicon} from './app-favicon.ts';
-import {publishEditionPages, renderEditionHistory} from './edition-pages.ts';
+import {appFavicon, withAppFavicon} from './app-favicon.ts';
+import {renderSiteHeader} from '@kubohiroya/turbowarp-kamishibai-site-navigation';
+import {publishEditionPages, renderEditionHistory} from '@kubohiroya/turbowarp-kamishibai-work-tools/edition-pages';
 import {publishTekonaLatestPages} from './tekona-latest-pages.ts';
-import {readPreviousEditions} from './previous-pages.ts';
-import {retainPreviousPages} from './retain-pages.ts';
-import {readThumbnailGallery} from './thumbnail-gallery.ts';
-import {projectRoot, readAppRelease} from './app-dependency.ts';
+import {readPreviousEditions} from '@kubohiroya/turbowarp-kamishibai-work-tools/previous-pages';
+import {retainPreviousPages} from '@kubohiroya/turbowarp-kamishibai-work-tools/retain-pages';
+import {readThumbnailGallery} from '@kubohiroya/turbowarp-kamishibai-work-tools/thumbnail-gallery';
+import {projectRoot, readAppRelease, work} from './app-dependency.ts';
 import {stageWs40Handouts} from './ws40-handouts.ts';
 import {buildWs40} from './build-tekona-ws40.ts';
 import {buildTekona} from './build-tekona.ts';
@@ -42,7 +43,7 @@ assert.equal(
 assert.equal(publish.story, 'tekona');
 assert(new URL(publish.publicUrl).pathname.endsWith(`/${publish.edition}/stories/${publish.story}/`));
 
-const previousEditions = await readPreviousEditions(projectRoot);
+const previousEditions = await readPreviousEditions(work);
 
 const thumbnails = await readThumbnailGallery(projectRoot);
 const pages = path.join(projectRoot, 'dist/pages');
@@ -124,8 +125,13 @@ for (const relative of currentPages) {
   await writeFile(file, withAppFavicon(await readFile(file, 'utf8')));
 }
 
-await retainPreviousPages(projectRoot, pages);
-await publishEditionPages(pages, publish, previousEditions, 'web-4.0/index.html');
+await retainPreviousPages(work, pages);
+await publishEditionPages(pages, publish, previousEditions, 'web-4.0/index.html', {
+  headHtml: appFavicon,
+  renderHeader: (assetBase) => renderSiteHeader({
+    assetBase, site: 'turbowarp-kamishibai-samples', pathname: '/turbowarp-kamishibai-samples/',
+  }),
+});
 await publishTekonaLatestPages(pages, publish, thumbnails.href);
 
 for (const [html, directory] of [[storyHtml, story], [details, pages]] as const) {

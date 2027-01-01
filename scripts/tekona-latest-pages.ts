@@ -1,7 +1,9 @@
 import {copyFile, cp, mkdir} from 'node:fs/promises';
 import path from 'node:path';
 
-import {publishLatestPages} from './latest-pages.ts';
+import {publishLatestPages} from '@kubohiroya/turbowarp-kamishibai-work-tools/latest-pages';
+
+import {appFavicon} from './app-favicon.ts';
 
 /** Publish latest/ with the routes Tekona published before the shared layout. */
 export async function publishTekonaLatestPages(
@@ -11,7 +13,7 @@ export async function publishTekonaLatestPages(
 ): Promise<void> {
   const story = path.join(pages, publication.edition, 'stories', publication.story);
   const latest = await publishLatestPages(pages, `${publication.edition}/stories/${publication.story}`,
-    ['tekona-4.0.sb3'], '真間の手児奈の作品ページを開く');
+    ['tekona-4.0.sb3'], '真間の手児奈の作品ページを開く', {headHtml: appFavicon});
   await Promise.all([
     mkdir(path.join(latest, 'web'), {recursive: true}),
     mkdir(path.join(latest, 'downloads'), {recursive: true}),

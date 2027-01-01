@@ -14,10 +14,10 @@ import {deflateSync} from 'node:zlib';
 import {strFromU8, unzipSync} from 'fflate';
 import {parse} from 'yaml';
 
-import {appRuntimeIdentity, readAppRelease} from './app-dependency.ts';
+import {appRuntimeIdentity, readAppRelease, vendoredExtensionsDirectory} from './app-dependency.ts';
 import {assertWs40Lock, ws40LockPath} from './tekona-ws40-lock.ts';
 import {resolveBlockAuthoringBuilder} from './block-authoring-builder.ts';
-import {buildPackagedWeb} from './build-packaged-web.ts';
+import {buildPackagedWeb} from '@kubohiroya/turbowarp-kamishibai-work-tools/build-packaged-web';
 import {tekonaWebConfig} from './build-tekona.ts';
 import {tekonaStoryRoot as storyRoot} from 'turbowarp-kamishibai-samples-tekona';
 import {ws40StoryFiles, ws40StoryModules, checkWs40Suitors} from 'turbowarp-kamishibai-samples-tekona/ws40';
@@ -165,6 +165,7 @@ export async function buildWs40({suitorIds, web = () => false, outputRoot = rehe
     if (web(job.name)) {
       const directory = path.join(outputRoot, `${job.name}-web`);
       const packaged = await buildPackagedWeb({
+        vendoredExtensionsDirectory,
         inputSb3Path: output,
         outputSampleDirectory: directory,
         rawWebConfig: tekonaWebConfig(story),
