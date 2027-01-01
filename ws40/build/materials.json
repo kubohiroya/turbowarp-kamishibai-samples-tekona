@@ -2,18 +2,18 @@
   "formatVersion": 1,
   "app": {
     "package": "@kubohiroya/turbowarp-kamishibai-app",
-    "version": "4.0.133",
+    "version": "4.0.142",
     "bundle": "vendor/kamishibai-app-browser/kamishibai-app-browser.js",
     "runtimeExtension": {
       "path": "vendor/kamishibai-app-browser/dsl4-narrative-playback-runtime-extension.js",
-      "size": 3762797,
-      "sha256": "452d5836c96d2933bf3b6ee27fe23e4124735165cde8afb4f7c378e98c61fa0d"
+      "size": 3774345,
+      "sha256": "0ef5a2f3c553024daa3c47d3d842774a8688c2a6df4b699fb0404bfeb7c0e0e1"
     }
   },
   "base": {
     "path": "build/tekona-workshop-4.0.sb3",
-    "size": 16019694,
-    "sha256": "8378520011635360c6bee039a4cbfa990c368417f7a1f0b6a02bcb1478b51527"
+    "size": 16024996,
+    "sha256": "91ebbd3b35c78206a6c72d9b87e3f4567174ae4ef5d26f57f056738217d6cf48"
   },
   "story": {
     "path": "build/story/tekona.k4.yml",
