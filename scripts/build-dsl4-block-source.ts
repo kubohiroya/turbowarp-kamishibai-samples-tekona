@@ -8,7 +8,7 @@ import {strFromU8, unzipSync} from 'fflate';
 import {alignDsl4BlockAssetBundle} from './simplify-published-dsl4-blocks.ts';
 import {migrateEditableBlockSource} from './migrate-embedded-yaml.ts';
 
-import type {ScratchProject} from './scratch.ts';
+import type {ScratchProject} from '@kubohiroya/turbowarp-kamishibai-work-tools/scratch-project';
 import {assertSameBytes} from '@kubohiroya/turbowarp-kamishibai-work-tools/same-bytes';
 
 /** Verify the upstream wrapper permits the bundle's per-component Scratch proxy. */
@@ -33,7 +33,6 @@ export async function buildEditableBlockSource(
   inputPath: string,
   sourceDirectory: string,
   storyArchive: Uint8Array,
-  refreshRuntime?: (sourceDirectory: string) => Promise<void>,
   appRoot?: string,
   entryFile = 'story.k4.yml',
 ): Promise<Buffer> {
@@ -41,7 +40,6 @@ export async function buildEditableBlockSource(
   const runtimePath = path.join(sourceDirectory, 'extensions/kubohiroyakamishibai4.js');
   const runtime = await readFile(runtimePath, 'utf8');
   assertBlockSourceRuntimeWrapper(runtime);
-  await refreshRuntime?.(sourceDirectory);
   const projectPath = path.join(sourceDirectory, 'project.source.json');
   const project = JSON.parse(await readFile(projectPath, 'utf8')) as ScratchProject;
   const story = JSON.parse(

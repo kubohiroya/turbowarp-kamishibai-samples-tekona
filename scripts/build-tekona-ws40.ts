@@ -16,7 +16,7 @@ import {parse} from 'yaml';
 
 import {appRuntimeIdentity, readAppRelease, vendoredExtensionsDirectory} from './app-dependency.ts';
 import {assertWs40Lock, ws40LockPath} from './tekona-ws40-lock.ts';
-import {resolveBlockAuthoringBuilder} from './block-authoring-builder.ts';
+import {appCheckoutDirectory, resolveAppCheckout} from '@kubohiroya/turbowarp-kamishibai-work-tools/app-checkout';
 import {buildPackagedWeb} from '@kubohiroya/turbowarp-kamishibai-work-tools/build-packaged-web';
 import {tekonaWebConfig} from './build-tekona.ts';
 import {tekonaStoryRoot as storyRoot} from 'turbowarp-kamishibai-samples-tekona';
@@ -84,7 +84,7 @@ export async function buildWs40({suitorIds, web = () => false, outputRoot = rehe
     process.env.TURBOWARP_KAMISHIBAI_TEKONA_APP_ROOT ??
     path.join(projectRoot, '.tmp/turbowarp-kamishibai-app-tekona')
   );
-  const builder = await resolveBlockAuthoringBuilder(tekonaAppRoot, appRuntimeIdentity(release));
+  const builder = resolveAppCheckout(tekonaAppRoot ?? appCheckoutDirectory(projectRoot), {runtime: appRuntimeIdentity(release)});
   const appVersion = JSON.parse(await readFile(path.join(builder.root, 'package.json'), 'utf8')).version;
   assert.equal(appVersion, release.version, 'The ws40 build uses the App release pinned for Tekona.');
 

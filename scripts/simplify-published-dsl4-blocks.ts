@@ -7,7 +7,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {parse, stringify} from 'yaml';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
-import type {ScratchExtensionComponent} from './scratch.ts';
+import type {ScratchExtensionComponent} from '@kubohiroya/turbowarp-kamishibai-work-tools/scratch-project';
 import {assertBlockSourceRuntimeWrapper} from './build-dsl4-block-source.ts';
 import {assertSameBytes} from '@kubohiroya/turbowarp-kamishibai-work-tools/same-bytes';
 import {

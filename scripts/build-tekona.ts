@@ -11,12 +11,13 @@ import {createDeterministicSb3, importSb3} from '@kubohiroya/sb3-toolchain';
 import {parse, stringify} from 'yaml';
 
 import {appBasePath, appRuntimeIdentity, readAppRelease, vendoredExtensionsDirectory} from './app-dependency.ts';
-import {resolveBlockAuthoringBuilder} from './block-authoring-builder.ts';
+import {appCheckoutDirectory, resolveAppCheckout} from '@kubohiroya/turbowarp-kamishibai-work-tools/app-checkout';
 import {buildEditableBlockSource} from './build-dsl4-block-source.ts';
 import {arrangeSb3, arrangeSb3File} from './arrange-sb3.ts';
 import {buildPackagedWeb} from '@kubohiroya/turbowarp-kamishibai-work-tools/build-packaged-web';
 import {showScriptAsBlocks} from './show-script-as-blocks.ts';
-import {layOutStageScripts, stageLayoutPath} from './stage-layout.ts';
+import {placeSettingsHats} from './settings-hat-layout.ts';
+import {layOutStageScripts, stageLayoutPath} from '@kubohiroya/turbowarp-kamishibai-work-tools/stage-layout';
 import type {WebConfig} from '@kubohiroya/turbowarp-kamishibai-work-tools/story-config';
 import {assertSameBytes} from '@kubohiroya/turbowarp-kamishibai-work-tools/same-bytes';
 import {requireFresh} from '@kubohiroya/turbowarp-kamishibai-work-tools/artifact-freshness';
@@ -246,8 +247,7 @@ export async function buildTekona({writeLock = false, writeSb3 = false, outputDi
     root: path.resolve(preview.appRoot),
     cli: path.join(path.resolve(preview.appRoot), 'bin/turbowarp-kamishibai.mjs'),
     authorOptions: ['--block-sections', 'true'],
-    refreshRuntime: undefined,
-  } : await resolveBlockAuthoringBuilder(tekonaAppRoot, appRuntimeIdentity(release));
+  } : resolveAppCheckout(tekonaAppRoot ?? appCheckoutDirectory(projectRoot), {runtime: appRuntimeIdentity(release)});
   const packageJson = JSON.parse(await readFile(path.join(builder.root, 'package.json'), 'utf8'));
   if (!preview) assert.equal(packageJson.version, release.version);
   const basePath = preview ? path.resolve(preview.basePath) : appBasePath(release.version);
@@ -404,10 +404,11 @@ export async function buildTekona({writeLock = false, writeSb3 = false, outputDi
       await arrangeSb3File(carrier);
     }
 
+    const arrangement = {arrange: arrangeSb3, placeScripts: placeSettingsHats};
     // Open the distributed story as blocks. The remote player above keeps the plain YAML view.
     await writeFile(yamlPath, await layOutStageScripts(
       await showScriptAsBlocks(await readFile(yamlPath), builder.root),
-      {layoutPath: stageLayoutPath(preview ? destination : storyRoot, tekonaYamlOutput), writeLock},
+      {layoutPath: stageLayoutPath(preview ? destination : storyRoot, tekonaYamlOutput), writeLock, ...arrangement},
     ));
 
     // The participant template must still compose into a valid story.
@@ -445,10 +446,9 @@ export async function buildTekona({writeLock = false, writeSb3 = false, outputDi
       authoredPath,
       path.join(temporary, 'block-source'),
       await readFile(authoringBasePath),
-      builder.refreshRuntime,
       builder.root,
       sourceName,
-    ), {layoutPath: stageLayoutPath(preview ? destination : storyRoot, tekonaBlocksOutput), writeLock}));
+    ), {layoutPath: stageLayoutPath(preview ? destination : storyRoot, tekonaBlocksOutput), writeLock, ...arrangement}));
     const exported = path.join(temporary, 'exported');
     const exportResult = run(['export-block-dsl', '--input', blocksPath, '--output-dir', exported, '--name', 'tekona', '--format', 'json']);
     const project = JSON.parse(strFromU8(unzipSync(await readFile(blocksPath))['project.json']!));

@@ -8,7 +8,7 @@ import {strFromU8, unzipSync} from 'fflate';
 import {parse} from 'yaml';
 import {tekonaStoryRoot} from 'turbowarp-kamishibai-samples-tekona';
 
-import type {ScratchProject} from './scratch.ts';
+import type {ScratchProject} from '@kubohiroya/turbowarp-kamishibai-work-tools/scratch-project';
 import {assertShownAsBlocks, storyComponent} from './show-script-as-blocks.ts';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
