@@ -5,24 +5,20 @@ import {createHash} from 'node:crypto';
 import {copyFile, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {fileURLToPath, pathToFileURL} from 'node:url';
+import {fileURLToPath} from 'node:url';
 
 import {createDeterministicSb3, importSb3} from '@kubohiroya/sb3-toolchain';
 import {parse, stringify} from 'yaml';
 
-import {appBasePath, appRuntimeIdentity, readAppRelease, vendoredExtensionsDirectory} from './app-dependency.ts';
+import {appBasePath, appRuntimeIdentity, loadWorkSb3, readAppRelease, vendoredExtensionsDirectory} from './app-dependency.ts';
 import {appCheckoutDirectory, resolveAppCheckout} from '@kubohiroya/turbowarp-kamishibai-work-tools/app-checkout';
-import {buildEditableBlockSource} from './build-dsl4-block-source.ts';
 import {arrangeSb3, arrangeSb3File} from './arrange-sb3.ts';
 import {buildPackagedWeb} from '@kubohiroya/turbowarp-kamishibai-work-tools/build-packaged-web';
-import {showScriptAsBlocks} from './show-script-as-blocks.ts';
-import {placeSettingsHats} from './settings-hat-layout.ts';
 import {layOutStageScripts, stageLayoutPath} from '@kubohiroya/turbowarp-kamishibai-work-tools/stage-layout';
 import type {WebConfig} from '@kubohiroya/turbowarp-kamishibai-work-tools/story-config';
 import {assertSameBytes} from '@kubohiroya/turbowarp-kamishibai-work-tools/same-bytes';
 import {requireFresh} from '@kubohiroya/turbowarp-kamishibai-work-tools/artifact-freshness';
 import {assertWs40Lock, writeWs40Lock} from './tekona-ws40-lock.ts';
-import {composeDsl4Source, readExportedDsl4Source} from './simplify-published-dsl4-blocks.ts';
 import {tekonaPackageRoot, tekonaSoundRoot, tekonaStoryRoot as storyRoot} from 'turbowarp-kamishibai-samples-tekona';
 import {writeTekonaSourceModules} from 'turbowarp-kamishibai-samples-tekona/source-modules';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
@@ -404,10 +400,18 @@ export async function buildTekona({writeLock = false, writeSb3 = false, outputDi
       await arrangeSb3File(carrier);
     }
 
-    const arrangement = {arrange: arrangeSb3, placeScripts: placeSettingsHats};
+    const {
+      assertEmbeddedDocuments, attachDocumentSettings, composeStorySource, embedBlockDocuments,
+      installStoryAssets, placeSettingsHats, readExportedStory, showScriptAsBlocks,
+    } = await loadWorkSb3(builder.root);
+    const arrangement: Pick<Parameters<typeof layOutStageScripts>[1], 'arrange' | 'placeScripts'> = {
+      arrange: arrangeSb3,
+      // The layout is measured in the English editor; the Japanese labels are wider.
+      placeScripts: (...measured) => placeSettingsHats(...measured, {columnGap: 192}),
+    };
     // Open the distributed story as blocks. The remote player above keeps the plain YAML view.
     await writeFile(yamlPath, await layOutStageScripts(
-      await showScriptAsBlocks(await readFile(yamlPath), builder.root),
+      await showScriptAsBlocks(await readFile(yamlPath), {verify: assertEmbeddedDocuments}),
       {layoutPath: stageLayoutPath(preview ? destination : storyRoot, tekonaYamlOutput), writeLock, ...arrangement},
     ));
 
@@ -430,31 +434,19 @@ export async function buildTekona({writeLock = false, writeSb3 = false, outputDi
       '--output', authoredPath,
       ...builder.authorOptions,
     ]);
-    // The legacy reader collects separate configuration hats into the entry. Attach their
-    // declarations to the owning documents before the App validates and migrates them.
-    const {mergeKamishibaiConfigurationDeclarations} = await import(pathToFileURL(path.join(
-      builder.root, 'dist/dsl4/embedded-yaml-include-views.js',
-    )).href);
-    const authored = unzipSync(await readFile(authoredPath));
-    const withDocumentBodies = mergeKamishibaiConfigurationDeclarations(
-      JSON.parse(strFromU8(authored['project.json']!)),
-    );
-    authored['project.json'] = strToU8(JSON.stringify(withDocumentBodies));
-    await writeFile(authoredPath, zipSync(authored, {mtime: new Date(1980, 0, 1)}));
     const blocksPath = path.join(temporary, tekonaBlocksOutput);
-    await writeFile(blocksPath, await layOutStageScripts(await buildEditableBlockSource(
-      authoredPath,
-      path.join(temporary, 'block-source'),
-      await readFile(authoringBasePath),
-      builder.root,
-      sourceName,
+    await writeFile(blocksPath, await layOutStageScripts(await embedBlockDocuments(
+      await installStoryAssets(
+        attachDocumentSettings(await readFile(authoredPath)), await readFile(authoringBasePath),
+      ),
+      {entryFile: sourceName},
     ), {layoutPath: stageLayoutPath(preview ? destination : storyRoot, tekonaBlocksOutput), writeLock, ...arrangement}));
     const exported = path.join(temporary, 'exported');
     const exportResult = run(['export-block-dsl', '--input', blocksPath, '--output-dir', exported, '--name', 'tekona', '--format', 'json']);
     const project = JSON.parse(strFromU8(unzipSync(await readFile(blocksPath))['project.json']!));
-    const exportedStory = parse(await readExportedDsl4Source(exportResult, builder.root, project));
-    const authoringStory = parse(await composeDsl4Source(
-      await readFile(path.join(authoringRoot, sourceName), 'utf8'), builder.root, authoringRoot, project,
+    const exportedStory = parse(await readExportedStory(exportResult, project));
+    const authoringStory = parse(await composeStorySource(
+      await readFile(path.join(authoringRoot, sourceName), 'utf8'), authoringRoot, project,
     ));
     assert.deepEqual(exportedStory.assets, authoringStory.assets, 'The block source must preserve every asset declaration.');
     // A switched scene whose constant is off stays in the SB3 but is not composed.

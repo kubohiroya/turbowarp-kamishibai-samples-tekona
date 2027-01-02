@@ -1,10 +1,10 @@
 {
   "playback": {
-    "url": "https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-kamishibai-app@4.0.142/dist/builder/generated/dsl4-playback-runtime-extension.js",
-    "sha256": "0ef5a2f3c553024daa3c47d3d842774a8688c2a6df4b699fb0404bfeb7c0e0e1"
+    "url": "https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-kamishibai-app@4.0.143/dist/builder/generated/dsl4-playback-runtime-extension.js",
+    "sha256": "591b3e7ec2dc13d3e03c84af02284a326690eb2782d9eb9a6603b9dd136d7c7a"
   },
   "narrative": {
-    "url": "https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-kamishibai-app@4.0.142/dist/builder/generated/dsl4-narrative-authoring-runtime-extension.js",
-    "sha256": "5d090e6ad4da7545e4c87b33e323da1acc8518d69514995d14907b6d045f0388"
+    "url": "https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-kamishibai-app@4.0.143/dist/builder/generated/dsl4-narrative-authoring-runtime-extension.js",
+    "sha256": "7f2700f7587c37ebbf3201be34391271351f649ea5fe2b38dee3c98cccb51b40"
   }
 }
