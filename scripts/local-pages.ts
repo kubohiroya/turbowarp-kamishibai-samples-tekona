@@ -92,8 +92,8 @@ async function prepare(handouts: boolean) {
     run('--test', 'scripts/pages-publication.test.ts', 'scripts/tekona-latest-pages.test.ts',
       'scripts/work-pages.test.ts',
       'scripts/tekona-ws40.test.ts', 'scripts/tekona-localization.test.ts', 'scripts/ws40-english.test.ts',
-      'scripts/ws40-portal.test.ts', 'scripts/ws40-sb3.test.ts', 'scripts/settings-hat-layout.test.ts',
-      'scripts/show-script-as-blocks.test.ts', 'scripts/release-files.test.ts');
+      'scripts/ws40-portal.test.ts', 'scripts/ws40-sb3.test.ts',
+      'scripts/distributed-sb3.test.ts', 'scripts/release-files.test.ts');
     run('scripts/build-work-pages.ts');
   }
   const digest = await checkSite(output);
