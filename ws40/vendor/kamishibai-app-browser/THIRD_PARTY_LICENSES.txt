@@ -1,6 +1,6 @@
-Packages bundled into kamishibai-app-browser.js with @kubohiroya/turbowarp-kamishibai-app@4.0.142.
+Packages bundled into kamishibai-app-browser.js with @kubohiroya/turbowarp-kamishibai-app@4.0.143.
 
-== @kubohiroya/turbowarp-asset-cache@0.11.1 (MPL-2.0) ==
+== @kubohiroya/turbowarp-asset-cache@0.11.2 (MPL-2.0) ==
 
 Mozilla Public License Version 2.0
 ==================================
@@ -1137,7 +1137,7 @@ This repository uses the Mozilla Public License Version 2.0.
 
 See https://www.mozilla.org/MPL/2.0/ for the full license text.
 
-== @kubohiroya/turbowarp-runtime-expression@0.13.3 (MPL-2.0) ==
+== @kubohiroya/turbowarp-runtime-expression@0.13.4 (MPL-2.0) ==
 
 Mozilla Public License Version 2.0
 ==================================
@@ -1513,7 +1513,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
 
-== @kubohiroya/turbowarp-teachable-machine@4.6.3 (MPL-2.0) ==
+== @kubohiroya/turbowarp-teachable-machine@4.6.4 (MPL-2.0) ==
 
 Mozilla Public License Version 2.0
 ==================================
