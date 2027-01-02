@@ -407,5 +407,17 @@
       "sha256": "5ce96199d140b99414e26b6e8d4d52c70631d0a49e2c50ee90399979d3ec9fe9",
       "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/pages-20270102-c94cdaaa/pages-app-4.0.142-6f96837.zip"
     }
+  },
+  {
+    "repository": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona.git",
+    "ref": "legacy/pages-app-4.0.143-27e43ff",
+    "commit": "155a6c9329ac613ac4a81f8b9da6ef15f889cefb",
+    "edition": "editions/app-4.0.143-27e43ff",
+    "archive": {
+      "name": "pages-app-4.0.143-27e43ff.zip",
+      "size": 81838998,
+      "sha256": "edfa74882835717b7bfbe295a325daa7614d8359cb6f5b94f62704230d06f374",
+      "url": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/pages-20270102-7b181cb0/pages-app-4.0.143-27e43ff.zip"
+    }
   }
 ]

@@ -1,6 +1,6 @@
-Packages bundled into kamishibai-app-browser.js with @kubohiroya/turbowarp-kamishibai-app@4.0.143.
+Packages bundled into kamishibai-app-browser.js with @kubohiroya/turbowarp-kamishibai-app@4.0.144.
 
-== @kubohiroya/turbowarp-asset-cache@0.11.2 (MPL-2.0) ==
+== @kubohiroya/turbowarp-asset-cache@0.11.3 (MPL-2.0) ==
 
 Mozilla Public License Version 2.0
 ==================================

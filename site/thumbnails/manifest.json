@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "capturedAt": "2027-01-02",
-  "captureUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/5d53650a4b23345bab3465cae2c3bf71d6ceada1/stories/tekona/web-4.0/index.html",
-  "captureProjectUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20270102-7678155f/tekona-4.0.sb3",
-  "sourceCommit": "5d53650a4b23345bab3465cae2c3bf71d6ceada1",
-  "method": "コミットのApp 4.0.143生成済みオフラインWeb版をループバック経由でChromiumに読み込み、冒頭を実際に再生してコウノトリが飛び立つ瞬間（1枚目）を撮影。2〜4枚目は実プロジェクトの背景・コスチュームで、手児奈の足と井戸、国府の役人の求婚、防人と父母の別れを静止配置して撮影。カメラ・認識は使わない。",
+  "captureUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/blob/49910216184d93ea77a06a21912cb7603b386ec4/stories/tekona/web-4.0/index.html",
+  "captureProjectUrl": "https://github.com/kubohiroya/turbowarp-kamishibai-samples-tekona/releases/download/sb3-20270102-c8b5785d/tekona-4.0.sb3",
+  "sourceCommit": "49910216184d93ea77a06a21912cb7603b386ec4",
+  "method": "コミットのApp 4.0.144生成済みオフラインWeb版をループバック経由でChromiumに読み込み、冒頭を実際に再生してコウノトリが飛び立つ瞬間（1枚目）を撮影。2〜4枚目は実プロジェクトの背景・コスチュームで、手児奈の足と井戸、国府の役人の求婚、防人と父母の別れを静止配置して撮影。カメラ・認識は使わない。",
   "frames": [
     {
       "playback": "opening",
@@ -74,7 +74,7 @@
     "gif": "480x360, 1600ms/frame, 64 colors, no dithering, loop"
   },
   "sourceFiles": {
-    "app-release.json": "0ed73cb97d7edc89af2d363c9b004563a5a0a046f4fae4f36aa29811f3c706ff",
+    "app-release.json": "f7e0da746043201ed55c0189094a0278ed90da8465fc8d57b4be7a8ae296523c",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/aki.svg": "15d6692212d2c2152726fca64f223fbc8adfe9c571a6b38d451311ae2767d49c",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-01.svg": "db429283844b5f5bba5fc4c1ab9ad8fed736b86b7dbcbff00cb530f4caaefff1",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/ambient/aki-reeds-02.svg": "224b328f9ce598e0a68412630dad60c87365ef1306f0c345b845cd31ac8fe647",
@@ -602,28 +602,28 @@
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/well-autumn/well-woman-c.svg": "33e3cf9000b57a9ca53939ed35ba38c7cb20125ff06ced73fbff70a1a4dbbf5a",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yoake.svg": "1a429c6767bf2f087d943921e510f459842418a5b0cf84a82139f9219291766e",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/assets/yugure.svg": "97bf5f9abe6596f05a4de9f1b9a9899ea86b6d18ef839cc41c01454d7ecc99ac",
-    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "ac3aeb120755c5e2a4dcb4b5fc07115fe5246fe45d69cbcaeb554baa7d643097",
+    "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/dsl4-artifacts.lock.json": "2aa85bb61c57b072e0841f3db197129816f4aee93f221e4a0d3e4ced3cb9a59a",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/project-assets-dsl4.yml": "00c43e92c2bb05da61c3ebe1a9f336a2755846704bd8b562c53707d5b7d19b6d",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/tekona.k4.yml": "5bb1152f463ce34d7bfcb9086285c4f2d044988a70ee3f6714ad6ecfbd98ddce",
     "packages/turbowarp-kamishibai-samples-tekona/stories/tekona/workshop.config.json": "1ab36e560d90bb4aa4ca033d09c8beeaedfc3fb817c12ca611465ece9653c004"
   },
   "files": {
-    "card-scenes.gif": "a4d583bac2e188bb858c42b8449f6f44ebfb20ee6fc01d0b7700ac9e963b5b21",
-    "card-scenes/01.webp": "d9a39f577c34bb787f2ca34de12e1ea94dee37f1f436d91bbb508141e4d0c803",
-    "card-scenes/02.webp": "f08146d54e622ed457d6c3fd52bbdf20d8846cc46270d33a3cf883501bd138df",
-    "card-scenes/03.webp": "885354ca2ef2ed6b25ee909f67fe0aa4367dee889aa8ce722362d7353fc0da32",
-    "card-scenes/04.webp": "25d6d86df5e7bf9ff7cf14a9443ff95d561dbe7d5412170deaf48a2f981524a7"
+    "card-scenes.gif": "3664b2581bfa0ca424f8aab7c42f5abeee6e021007192063198a497f35e266b2",
+    "card-scenes/01.webp": "bcf994e4b18a78f3ace8730be9d60a0040c7e0899e4de58175d8cbe52d0de0e5",
+    "card-scenes/02.webp": "ba80974fb9439bb12bbea7d739fb70f2069cb8ac5e9cb351c0858876a8fe9b6a",
+    "card-scenes/03.webp": "d805346f7484a65260ecd5ddacfb7ce9a19ead8130b0e85f2339d4c2925691ad",
+    "card-scenes/04.webp": "353d0a422b3f8b1025b9883f099e05222428d9d3f5e002e311c031223513e729"
   },
   "captureArtifacts": {
     "playback": {
       "path": "tekona-4.0.sb3",
-      "size": 16358121,
-      "sha256": "c30da08aac225067e58010dcaa8ff8d82daaa2f6b79d41904d75fad652491496"
+      "size": 16364043,
+      "sha256": "b553148bf45d17983a049ea29f524be93fb6bfdf00b2d3b270a1eeb8aef1b522"
     },
     "web": {
       "path": "web-4.0/index.html",
-      "size": 27249521,
-      "sha256": "3420e1931f603ea3ff4980f3b6dc8cf3fc0a87fb722c767baba029d11abec7da"
+      "size": 27265002,
+      "sha256": "fbb0f4b2a547b3b86777c08c70a34f727e710493726a70a882ff637abac163f8"
     }
   }
 }
